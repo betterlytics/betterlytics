@@ -74,7 +74,7 @@ function siteQueryFor(
     granularity: range.granularity,
     queryFilters: [],
     timezone,
-    userJourney: { numberOfSteps: 3, numberOfJourneys: 5 },
+    userJourney: { numberOfSteps: 3, numberOfJourneys: 5, stepFilters: {} },
   } satisfies BASiteQuery;
 }
 

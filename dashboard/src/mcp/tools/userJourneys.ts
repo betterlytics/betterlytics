@@ -39,7 +39,7 @@ export async function executeUserJourneys(rawInput: unknown, siteId: string) {
     timeRange,
     timezone: input.timezone,
     queryFilters: filters,
-    userJourney: { numberOfSteps: input.maxSteps, numberOfJourneys: input.limit },
+    userJourney: { numberOfSteps: input.maxSteps, numberOfJourneys: input.limit, stepFilters: {} },
   });
 
   return getUserJourneyForSankeyDiagram(siteQuery, input.maxSteps, input.limit);

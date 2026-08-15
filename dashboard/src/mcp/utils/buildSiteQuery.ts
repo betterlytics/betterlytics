@@ -14,7 +14,11 @@ const DEFAULT_GRANULARITY: BASiteQuery['granularity'] = 'day';
 
 // BASiteQuery requires userJourney, but only the user_journeys tool reads it. Every other
 // tool gets this filler, so the dummy values live here instead of in each tool.
-const DEFAULT_USER_JOURNEY: BASiteQuery['userJourney'] = { numberOfSteps: 3, numberOfJourneys: 50 };
+const DEFAULT_USER_JOURNEY: BASiteQuery['userJourney'] = {
+  numberOfSteps: 3,
+  numberOfJourneys: 50,
+  stepFilters: {},
+};
 
 export function buildSiteQuery({
   siteId,
