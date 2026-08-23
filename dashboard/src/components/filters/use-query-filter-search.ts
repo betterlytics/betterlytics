@@ -62,7 +62,9 @@ export function useQueryFilterSearch(filter: QueryFilter, options?: UseQueryFilt
   }, [searchMetadataResult]);
 
   const source = useFilterOptionsSource();
-  const { options: fetchedOptions, isLoading } = source.useFilterOptionsQuery({
+  const { useFilterOptionsQuery } = source;
+  const { options: fetchedOptions, isLoading, emptyIndicator } = useFilterOptionsQuery({
+    filter,
     query,
     column: filter.column,
     search: isDirty && !alwaysSearchClient ? debouncedSearch || undefined : undefined,
@@ -125,5 +127,6 @@ export function useQueryFilterSearch(filter: QueryFilter, options?: UseQueryFilt
     options: filteredOptions,
     isTruncated,
     isLoading: isLoadingOptions,
+    emptyIndicator,
   };
 }

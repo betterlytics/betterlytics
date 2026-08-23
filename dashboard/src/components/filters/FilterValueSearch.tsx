@@ -3,7 +3,6 @@ import { MultiSelect, type Option } from '@/components/MultiSelect';
 import { type QueryFilter } from '@/entities/analytics/filter.entities';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQueryFilterSearch } from './use-query-filter-search';
-import { useFilterOptionsSource } from './FilterOptionsSourceProvider';
 import { cn } from '@/lib/utils';
 import { formatString } from '@/utils/formatters';
 import { FilterValueLabel } from '@/components/filters/FilterValueLabel';
@@ -57,9 +56,8 @@ export function FilterValueSearch<TEntity>({
   const tMisc = useTranslations('misc');
   const formatValue = useFilterValueFormatter();
   const locale = useLocale();
-  const { emptyIndicator } = useFilterOptionsSource();
 
-  const { search, setSearch, options, isTruncated, isLoading } = useQueryFilterSearch(filter, {
+  const { search, setSearch, options, isTruncated, isLoading, emptyIndicator } = useQueryFilterSearch(filter, {
     useExtendedRange,
     disabled,
   });
