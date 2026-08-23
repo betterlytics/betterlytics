@@ -5,7 +5,6 @@ import { ChevronDownIcon, FilterIcon } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { useQueryFiltersContext } from '@/contexts/QueryFiltersContextProvider';
 import { useQueryFilters } from '@/hooks/use-query-filters';
 import { filterEmptyQueryFilters } from '@/utils/queryFilters';
@@ -17,6 +16,7 @@ import { baEvent } from '@/lib/ba-event';
 import { usePropertyKeys } from '@/hooks/use-property-keys';
 import { useAllowedQueryFilters, useDefaultFilterColumn } from '@/hooks/use-is-filter-column-allowed';
 import { QueryFiltersSelectorContent } from '@/components/filters/QueryFiltersSelectorContent';
+import { FilterCountBadge } from '@/components/filters/FilterCountBadge';
 
 const initOrDefault = (filters: QueryFilter[], defaultColumn: TableFilterColumn): QueryFilter[] =>
   filters.length > 0
@@ -89,9 +89,7 @@ export default function QueryFiltersSelector(props: QueryFiltersSelectorProps) {
       <div className='flex flex-1 items-center gap-2'>
         <FilterIcon className='h-4 w-4' />
         <span>{t('selector.triggerLabel')}</span>
-        {activeFilterCount > 0 && (
-          <Badge className='h-4.5 min-w-4.5 rounded-full px-1 text-[11px] tabular-nums'>{activeFilterCount}</Badge>
-        )}
+        <FilterCountBadge count={activeFilterCount} />
       </div>
       <ChevronDownIcon className='shrink-0 opacity-50' />
     </Button>
