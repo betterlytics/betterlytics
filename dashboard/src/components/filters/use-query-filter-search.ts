@@ -61,9 +61,8 @@ export function useQueryFilterSearch(filter: QueryFilter, options?: UseQueryFilt
     return searchMetadataResult === null || searchMetadataResult.shouldUseServerSearch;
   }, [searchMetadataResult]);
 
-  const source = useFilterOptionsSource();
-  const { useFilterOptionsQuery } = source;
-  const { options: fetchedOptions, isLoading, emptyIndicator } = useFilterOptionsQuery({
+  const { useFilterOptionsQuery } = useFilterOptionsSource();
+  const { options: fetchedOptions, isLoading, emptyIndicator, scopeKey: sourceScopeKey } = useFilterOptionsQuery({
     filter,
     query,
     column: filter.column,
@@ -77,7 +76,7 @@ export function useQueryFilterSearch(filter: QueryFilter, options?: UseQueryFilt
   useEffect(() => {
     setSearchMetadataResult(null);
     setServerOptions([]);
-  }, [filter.column, source.scopeKey]);
+  }, [filter.column, sourceScopeKey]);
 
   useEffect(() => {
     if (disabled) return;
