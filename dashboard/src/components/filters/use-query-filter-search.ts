@@ -1,10 +1,9 @@
 'use client';
 
-import { trpc } from '@/trpc/client';
 import { QueryFilter } from '@/entities/analytics/filter.entities';
-import { useDashboardId } from '@/hooks/use-dashboard-id';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useAnalyticsQuery } from '@/hooks/use-analytics-query';
+import { useFilterOptionsSource } from '@/components/filters/FilterOptionsSourceProvider';
 import { subDays } from 'date-fns';
 import { useLocale } from 'next-intl';
 import { getCountrySearchTerms } from '@/utils/countryCodes';
@@ -12,7 +11,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 const SEARCH_LIMIT = 5000;
 const EXTENDED_RANGE_DAYS = 30;
-const EMPTY_OPTIONS: string[] = [];
 
 type SearchMetadataResult = {
   shouldUseServerSearch: boolean;
@@ -41,7 +39,6 @@ export function useQueryFilterSearch(filter: QueryFilter, options?: UseQueryFilt
     return { ...baseQuery, startDate: effectiveStartDate };
   }, [options?.useExtendedRange, baseQuery]);
 
-  const dashboardId = useDashboardId();
   const locale = useLocale();
 
   // Country values are searched by name, which the server can't match, and never come close to the limit
@@ -64,27 +61,21 @@ export function useQueryFilterSearch(filter: QueryFilter, options?: UseQueryFilt
     return searchMetadataResult === null || searchMetadataResult.shouldUseServerSearch;
   }, [searchMetadataResult]);
 
-  const { data: fetchedOptions = EMPTY_OPTIONS, isLoading } = trpc.filters.getFilterOptions.useQuery(
-    {
-      dashboardId,
-      query,
-      column: filter.column,
-      search: isDirty && !alwaysSearchClient ? debouncedSearch || undefined : undefined,
-      limit: SEARCH_LIMIT,
-      // The extended range only widens which values are found; they still rank by the selected period
-      rankFrom: query.startDate < baseQuery.startDate ? baseQuery.startDate : undefined,
-    },
-    {
-      staleTime: 5 * 60 * 1000,
-      gcTime: 5 * 60 * 1000,
-      enabled: shouldSearchServer && !disabled,
-    },
-  );
+  const source = useFilterOptionsSource();
+  const { options: fetchedOptions, isLoading } = source.useFilterOptionsQuery({
+    query,
+    column: filter.column,
+    search: isDirty && !alwaysSearchClient ? debouncedSearch || undefined : undefined,
+    limit: SEARCH_LIMIT,
+    // The extended range only widens which values are found; they still rank by the selected period
+    rankFrom: query.startDate < baseQuery.startDate ? baseQuery.startDate : undefined,
+    enabled: shouldSearchServer && !disabled,
+  });
 
   useEffect(() => {
     setSearchMetadataResult(null);
     setServerOptions([]);
-  }, [filter.column]);
+  }, [filter.column, source.scopeKey]);
 
   useEffect(() => {
     if (disabled) return;
