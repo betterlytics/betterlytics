@@ -18,17 +18,20 @@ WORKDIR /app
 
 ENV NODE_OPTIONS="--max-old-space-size=4096"
 
-RUN pnpm install -g prisma@6.9.0
+COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+COPY dashboard/package.json ./dashboard/
+COPY backend/package.json ./backend/
+COPY docs/package.json ./docs/
+RUN pnpm install --frozen-lockfile --filter dashboard
 
-COPY package*.json .
-RUN pnpm fetch --prod
+COPY dashboard/.env.build ./.env
+COPY dashboard/prisma ./dashboard/prisma
 
-COPY .env.build /.env
-COPY ./prisma ./prisma
+WORKDIR /app/dashboard
 
-RUN pnpm prisma generate
+RUN pnpm exec prisma generate
 
-COPY . .
+COPY dashboard/ .
 
 RUN pnpm run build
 
@@ -43,10 +46,14 @@ ENV HOSTNAME="0.0.0.0"
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-COPY --from=builder /app/public ./public
+COPY --from=builder /app/dashboard/public ./dashboard/public
 
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/dashboard/.next/standalone ./
+# Next roots the standalone output at the workspace; the worker resolves @prisma/client from the dashboard package
+COPY --from=builder --chown=nextjs:nodejs /app/dashboard/.next/standalone/worker.js ./dashboard/worker.js
+COPY --from=builder --chown=nextjs:nodejs /app/dashboard/.next/static ./dashboard/.next/static
+
+WORKDIR /app/dashboard
 
 USER nextjs
 

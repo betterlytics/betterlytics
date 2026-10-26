@@ -138,7 +138,6 @@ RUN echo "Copying initializer dependencies..."
 COPY --from=initializer-builder /app/node_modules /app/initializer/node_modules
 
 # Copy initializer source files
-COPY initializer/package.json /app/initializer/
 COPY scripts/ /app/initializer/scripts/
 COPY migrations/ /app/initializer/migrations/
 COPY dashboard/prisma/ /app/initializer/prisma/
