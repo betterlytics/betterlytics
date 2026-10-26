@@ -1,4 +1,4 @@
-FROM node:20-slim AS base
+FROM node:24.22.1-bookworm-slim AS base
 
 ENV NEXT_TELEMETRY_DISABLED=1
 

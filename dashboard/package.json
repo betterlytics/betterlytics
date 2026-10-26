@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build && pnpm run build:worker",
-    "build:worker": "esbuild src/worker.ts --bundle --platform=node --target=node20 --jsx=automatic --external:@prisma/client --external:@prisma/engines --external:bcrypt --tsconfig=tsconfig.json --alias:server-only=./scripts/server-only-stub.js --inject:./scripts/import-meta-url-shim.js --define:import.meta.url=importMetaUrl --outfile=.next/standalone/worker.js",
+    "build:worker": "esbuild src/worker.ts --bundle --platform=node --target=node24 --jsx=automatic --external:@prisma/client --external:@prisma/engines --external:bcrypt --tsconfig=tsconfig.json --alias:server-only=./scripts/server-only-stub.js --inject:./scripts/import-meta-url-shim.js --define:import.meta.url=importMetaUrl --outfile=.next/standalone/worker.js",
     "start": "next start",
     "worker": "tsx --env-file=../.env src/worker.ts",
     "lint": "next lint",
@@ -134,7 +134,7 @@
     "@types/d3-time-format": "^4.0.3",
     "@types/geojson": "^7946.0.16",
     "@types/leaflet": "^1.9.17",
-    "@types/node": "^20",
+    "@types/node": "^24",
     "@types/nodemailer": "^7.0.9",
     "@types/prismjs": "^1.26.5",
     "@types/react": "^19",
