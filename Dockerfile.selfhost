@@ -130,7 +130,6 @@ COPY --from=backend-builder /app/assets /app/backend/assets
 RUN echo "Copying dashboard..."
 COPY --from=dashboard-builder /app/dashboard/public /app/dashboard/public
 COPY --from=dashboard-builder /app/dashboard/.next/standalone /app/
-COPY --from=dashboard-builder /app/dashboard/.next/standalone/worker.js /app/dashboard/worker.js
 COPY --from=dashboard-builder /app/dashboard/.next/static /app/dashboard/.next/static
 
 # Copy initializer dependencies

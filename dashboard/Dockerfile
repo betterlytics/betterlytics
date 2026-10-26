@@ -49,8 +49,6 @@ RUN adduser --system --uid 1001 nextjs
 COPY --from=builder /app/dashboard/public ./dashboard/public
 
 COPY --from=builder --chown=nextjs:nodejs /app/dashboard/.next/standalone ./
-# Next roots the standalone output at the workspace; the worker resolves @prisma/client from the dashboard package
-COPY --from=builder --chown=nextjs:nodejs /app/dashboard/.next/standalone/worker.js ./dashboard/worker.js
 COPY --from=builder --chown=nextjs:nodejs /app/dashboard/.next/static ./dashboard/.next/static
 
 WORKDIR /app/dashboard
