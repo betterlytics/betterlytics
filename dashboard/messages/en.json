@@ -2607,28 +2607,27 @@
       },
       "setup": {
         "title": "Add it to the client you *already* use",
-        "lede": "Create a token in your Betterlytics settings, paste one snippet into your client and start asking. In VS Code it's a single click.",
+        "lede": "Add the server URL to your client and sign in when it asks. In VS Code it's a single click.",
         "label": "Your client",
-        "other": "Any remote MCP client that accepts a token works too.",
+        "other": "Any remote MCP client works too, by signing in or with a personal access token.",
         "install": {
           "vs-code": "Install in VS Code",
           "cursor": "Add to Cursor"
         },
         "installNote": {
-          "vs-code": "Or skip the file. VS Code opens and asks for your token.",
-          "cursor": "Or skip the file. Paste your token in the setup guide and Cursor installs it."
+          "vs-code": "Or skip the file. VS Code adds the server and asks you to sign in.",
+          "cursor": "Or skip the file. The setup guide adds it to Cursor in one click."
         },
         "clients": {
-          "claude": "In Settings, open Developer, then Edit Config, and add this.",
-          "claude-code": "Run this in your terminal.",
-          "cursor": "Add this to your project.",
-          "vs-code": "Add this to your project.",
-          "windsurf": "Add this to Windsurf's MCP config.",
-          "antigravity": "Add this to Antigravity's MCP config.",
-          "codex": "Add this to your Codex config."
+          "claude": "In Settings, open Connectors, add a custom connector with this URL and click Connect.",
+          "claude-code": "Run this in your terminal. The second line opens the sign-in.",
+          "cursor": "Add this to your project, then sign in from Cursor's MCP settings.",
+          "vs-code": "Add this to your project. VS Code asks you to sign in when the server starts.",
+          "windsurf": "Add this to Windsurf's MCP config. It opens the sign-in when it connects.",
+          "antigravity": "Add this to Antigravity's MCP config. It opens the sign-in when it connects.",
+          "codex": "Add this to your Codex config, then run codex mcp login betterlytics."
         },
         "notes": {
-          "claude": "Needs Node.js to run mcp-remote. On Windows, use the config in the setup guide.",
           "antigravity": "For one workspace, add it to .agents/mcp_config.json instead."
         },
         "copy": "Copy",
@@ -2642,11 +2641,11 @@
           },
           "scope": {
             "title": "You choose what it sees",
-            "body": "Each token covers one site, so your agent only sees the sites you choose."
+            "body": "When you sign in, you pick the dashboards your agent can read."
           },
           "revoke": {
             "title": "Yours to revoke",
-            "body": "Revoke a token any time and its access ends at once. Or set it to expire on its own."
+            "body": "Revoke a connection under Settings > MCP and its access ends at once."
           }
         }
       },
@@ -2666,11 +2665,11 @@
           },
           "clients": {
             "q": "Which AI clients work with it?",
-            "a": "The setup guide has steps for Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity and Codex. Any other client works too if it can connect to a remote MCP server with an API token."
+            "a": "The setup guide has steps for Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity and Codex. Any other client works too if it can connect to a remote MCP server, by signing in or with a personal access token."
           },
           "scope": {
             "q": "What can my agent see?",
-            "a": "Nearly everything on the site you connect: traffic, sessions, events, funnels, journeys, global properties, errors with their stack traces and session trails, monitors, incidents and status pages."
+            "a": "Nearly everything on the dashboards you pick: traffic, sessions, events, funnels, journeys, global properties, errors with their stack traces and session trails, monitors, incidents and status pages."
           },
           "provider": {
             "q": "Does my data go to the AI provider?",
@@ -2678,11 +2677,11 @@
           },
           "sites": {
             "q": "Can I connect more than one site?",
-            "a": "Yes. Each token covers one site, so create one for each and add them to your client under their own names, like betterlytics-shop and betterlytics-blog."
+            "a": "Yes. When you sign in, you pick the dashboards your agent can read, or all of them. You can change them later under Settings > MCP."
           },
           "revoke": {
             "q": "How do I take access away?",
-            "a": "Delete the token in Betterlytics and your agent loses access right away. Tokens can also expire on their own after 30, 90 or 180 days."
+            "a": "Revoke the connection under Settings > MCP and your agent loses access right away. Personal access tokens can also expire on their own after 30, 90 or 180 days."
           },
           "schema": {
             "q": "Do I need to know how the data is stored?",

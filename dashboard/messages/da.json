@@ -2607,28 +2607,27 @@
       },
       "setup": {
         "title": "Tilføj det til den klient, du *allerede* bruger",
-        "lede": "Opret en token i dine Betterlytics-indstillinger, indsæt ét kodestykke i din klient, og begynd at spørge. I VS Code er det ét klik.",
+        "lede": "Tilføj server-URL'en til din klient, og log ind, når den beder om det. I VS Code er det ét klik.",
         "label": "Din klient",
-        "other": "Alle remote MCP-klienter med en token virker også.",
+        "other": "Alle remote MCP-klienter virker også, med login eller en personlig adgangstoken.",
         "install": {
           "vs-code": "Installér i VS Code",
           "cursor": "Tilføj til Cursor"
         },
         "installNote": {
-          "vs-code": "Eller spring filen over. VS Code åbner og beder om din token.",
-          "cursor": "Eller spring filen over. Indsæt din token i opsætningsguiden, så klarer Cursor resten."
+          "vs-code": "Eller spring filen over. VS Code tilføjer serveren og beder dig logge ind.",
+          "cursor": "Eller spring filen over. Opsætningsguiden tilføjer den til Cursor med ét klik."
         },
         "clients": {
-          "claude": "Åbn Developer under Settings, klik på Edit Config, og tilføj dette.",
-          "claude-code": "Kør dette i din terminal.",
-          "cursor": "Tilføj dette til dit projekt.",
-          "vs-code": "Tilføj dette til dit projekt.",
-          "windsurf": "Tilføj dette til Windsurfs MCP-konfiguration.",
-          "antigravity": "Tilføj dette til Antigravitys MCP-konfiguration.",
-          "codex": "Tilføj dette til din Codex-konfiguration."
+          "claude": "Åbn Connectors under Settings, tilføj en custom connector med denne URL, og klik på Connect.",
+          "claude-code": "Kør dette i din terminal. Anden linje åbner login.",
+          "cursor": "Tilføj dette til dit projekt, og log ind fra Cursors MCP-indstillinger.",
+          "vs-code": "Tilføj dette til dit projekt. VS Code beder dig logge ind, når serveren starter.",
+          "windsurf": "Tilføj dette til Windsurfs MCP-konfiguration. Den åbner login, når den forbinder.",
+          "antigravity": "Tilføj dette til Antigravitys MCP-konfiguration. Den åbner login, når den forbinder.",
+          "codex": "Tilføj dette til din Codex-konfiguration, og kør derefter codex mcp login betterlytics."
         },
         "notes": {
-          "claude": "Kræver Node.js for at køre mcp-remote. På Windows skal du bruge konfigurationen fra opsætningsguiden.",
           "antigravity": "Til et enkelt workspace skal du i stedet tilføje det til .agents/mcp_config.json."
         },
         "copy": "Kopiér",
@@ -2642,11 +2641,11 @@
           },
           "scope": {
             "title": "Du bestemmer, hvad den ser",
-            "body": "Hver token dækker ét website, så din agent ser kun de websites, du vælger."
+            "body": "Når du logger ind, vælger du de dashboards, din agent kan læse."
           },
           "revoke": {
             "title": "Tilbagekald, når du vil",
-            "body": "Tilbagekald en token når som helst, så stopper adgangen med det samme. Eller giv den en udløbsdato."
+            "body": "Tilbagekald en forbindelse under Indstillinger > MCP, så stopper adgangen med det samme."
           }
         }
       },
@@ -2666,11 +2665,11 @@
           },
           "clients": {
             "q": "Hvilke AI-klienter virker det med?",
-            "a": "Opsætningsguiden har en vejledning til Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity og Codex. Andre klienter virker også, hvis de kan oprette forbindelse til en remote MCP-server med en API-token."
+            "a": "Opsætningsguiden har en vejledning til Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity og Codex. Andre klienter virker også, hvis de kan oprette forbindelse til en remote MCP-server, med login eller en personlig adgangstoken."
           },
           "scope": {
             "q": "Hvad kan min agent se?",
-            "a": "Næsten alt på det website, du forbinder: trafik, sessioner, events, funnels, brugerrejser, globale egenskaber, fejl med stack traces og sessionsforløb, monitorer, hændelser og statussider."
+            "a": "Næsten alt på de dashboards, du vælger: trafik, sessioner, events, funnels, brugerrejser, globale egenskaber, fejl med stack traces og sessionsforløb, monitorer, hændelser og statussider."
           },
           "provider": {
             "q": "Bliver mine data sendt til AI-udbyderen?",
@@ -2678,11 +2677,11 @@
           },
           "sites": {
             "q": "Kan jeg forbinde mere end ét website?",
-            "a": "Ja. Hver token dækker ét website, så opret én til hvert website, og tilføj dem til din klient under hvert sit navn, fx betterlytics-shop og betterlytics-blog."
+            "a": "Ja. Når du logger ind, vælger du de dashboards, din agent kan læse, eller dem alle. Du kan ændre dem senere under Indstillinger > MCP."
           },
           "revoke": {
             "q": "Hvordan fjerner jeg adgangen igen?",
-            "a": "Slet din token i Betterlytics, så mister din agent adgangen med det samme. Tokens kan også udløbe af sig selv efter 30, 90 eller 180 dage."
+            "a": "Tilbagekald forbindelsen under Indstillinger > MCP, så mister din agent adgangen med det samme. Personlige adgangstokens kan også udløbe af sig selv efter 30, 90 eller 180 dage."
           },
           "schema": {
             "q": "Skal jeg vide, hvordan dataene er gemt?",

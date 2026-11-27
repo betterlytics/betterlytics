@@ -2607,28 +2607,27 @@
       },
       "setup": {
         "title": "Legg det til i klienten du *allerede* bruker",
-        "lede": "Opprett en API-nøkkel i Betterlytics-innstillingene dine, lim inn én kodesnutt i klienten din og begynn å spørre. I VS Code holder det med ett klikk.",
+        "lede": "Legg server-URL-en til i klienten din og logg inn når den ber om det. I VS Code holder det med ett klikk.",
         "label": "Klienten din",
-        "other": "Eksterne MCP-klienter med API-nøkkel fungerer også.",
+        "other": "Eksterne MCP-klienter fungerer også, med innlogging eller en personlig tilgangsnøkkel.",
         "install": {
           "vs-code": "Installer i VS Code",
           "cursor": "Legg til i Cursor"
         },
         "installNote": {
-          "vs-code": "Eller hopp over filen. VS Code åpnes og ber om API-nøkkelen din.",
-          "cursor": "Eller hopp over filen. Lim inn API-nøkkelen i oppsettsguiden, så tar Cursor seg av installasjonen."
+          "vs-code": "Eller hopp over filen. VS Code legger til serveren og ber deg logge inn.",
+          "cursor": "Eller hopp over filen. Oppsettsguiden legger den til i Cursor med ett klikk."
         },
         "clients": {
-          "claude": "Åpne Developer under Settings, deretter Edit Config, og legg til dette.",
-          "claude-code": "Kjør dette i terminalen din.",
-          "cursor": "Legg dette til i prosjektet ditt.",
-          "vs-code": "Legg dette til i prosjektet ditt.",
-          "windsurf": "Legg dette til i MCP-konfigurasjonen til Windsurf.",
-          "antigravity": "Legg dette til i MCP-konfigurasjonen til Antigravity.",
-          "codex": "Legg dette til i Codex-konfigurasjonen din."
+          "claude": "Åpne Connectors under Settings, legg til en custom connector med denne URL-en og klikk på Connect.",
+          "claude-code": "Kjør dette i terminalen din. Den andre linjen åpner innloggingen.",
+          "cursor": "Legg dette til i prosjektet ditt, og logg inn fra MCP-innstillingene i Cursor.",
+          "vs-code": "Legg dette til i prosjektet ditt. VS Code ber deg logge inn når serveren starter.",
+          "windsurf": "Legg dette til i MCP-konfigurasjonen til Windsurf. Den åpner innloggingen når den kobler til.",
+          "antigravity": "Legg dette til i MCP-konfigurasjonen til Antigravity. Den åpner innloggingen når den kobler til.",
+          "codex": "Legg dette til i Codex-konfigurasjonen din, og kjør deretter codex mcp login betterlytics."
         },
         "notes": {
-          "claude": "Krever Node.js for å kjøre mcp-remote. På Windows bruker du konfigurasjonen i oppsettsguiden.",
           "antigravity": "For ett enkelt workspace legger du det heller til i .agents/mcp_config.json."
         },
         "copy": "Kopier",
@@ -2642,11 +2641,11 @@
           },
           "scope": {
             "title": "Du bestemmer hva den ser",
-            "body": "Hver API-nøkkel gjelder ett nettsted, så agenten din ser bare nettstedene du velger."
+            "body": "Når du logger inn, velger du hvilke oversikter agenten din kan lese."
           },
           "revoke": {
             "title": "Trekk tilbake når du vil",
-            "body": "Trekk tilbake en API-nøkkel når som helst, så stopper tilgangen med en gang. Eller gi den en utløpsdato."
+            "body": "Trekk tilbake en tilkobling under Innstillinger > MCP, så stopper tilgangen med en gang."
           }
         }
       },
@@ -2666,11 +2665,11 @@
           },
           "clients": {
             "q": "Hvilke AI-klienter fungerer det med?",
-            "a": "Oppsettsguiden viser steg for steg hvordan du setter det opp i Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity og Codex. Andre klienter fungerer også, så lenge de kan koble til en ekstern MCP-server med en API-nøkkel."
+            "a": "Oppsettsguiden viser steg for steg hvordan du setter det opp i Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity og Codex. Andre klienter fungerer også, så lenge de kan koble til en ekstern MCP-server, med innlogging eller en personlig tilgangsnøkkel."
           },
           "scope": {
             "q": "Hva kan agenten min se?",
-            "a": "Nesten alt på nettstedet du kobler til: trafikk, sesjoner, hendelser, trakter, brukerreiser, globale egenskaper, feil med stack traces og sesjonsforløp, monitorer, driftshendelser og statussider."
+            "a": "Nesten alt i oversiktene du velger: trafikk, sesjoner, hendelser, trakter, brukerreiser, globale egenskaper, feil med stack traces og sesjonsforløp, monitorer, driftshendelser og statussider."
           },
           "provider": {
             "q": "Blir dataene mine sendt til AI-leverandøren?",
@@ -2678,11 +2677,11 @@
           },
           "sites": {
             "q": "Kan jeg koble til mer enn ett nettsted?",
-            "a": "Ja. Hver API-nøkkel gjelder ett nettsted, så opprett én for hvert nettsted og legg dem til i klienten under hvert sitt navn, for eksempel betterlytics-shop og betterlytics-blog."
+            "a": "Ja. Når du logger inn, velger du hvilke oversikter agenten din kan lese, eller alle. Du kan endre dem senere under Innstillinger > MCP."
           },
           "revoke": {
             "q": "Hvordan fjerner jeg tilgangen?",
-            "a": "Slett API-nøkkelen i Betterlytics, så mister agenten din tilgangen med en gang. API-nøkler kan også utløpe av seg selv etter 30, 90 eller 180 dager."
+            "a": "Trekk tilbake tilkoblingen under Innstillinger > MCP, så mister agenten din tilgangen med en gang. Personlige tilgangsnøkler kan også utløpe av seg selv etter 30, 90 eller 180 dager."
           },
           "schema": {
             "q": "Må jeg vite hvordan dataene er lagret?",
