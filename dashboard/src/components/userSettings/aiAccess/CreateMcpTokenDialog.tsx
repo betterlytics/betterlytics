@@ -77,7 +77,7 @@ export default function CreateMcpTokenDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isPending && onClose()}>
-      <DialogContent className='sm:max-w-lg'>
+      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-lg'>
         {plainToken ? (
           <>
             <DialogHeader>
