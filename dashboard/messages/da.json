@@ -2681,7 +2681,7 @@
           },
           "revoke": {
             "q": "Hvordan fjerner jeg adgangen igen?",
-            "a": "Tilbagekald forbindelsen under Indstillinger > MCP, så mister din agent adgangen med det samme. Personlige adgangstokens kan også udløbe af sig selv efter 30, 90 eller 180 dage."
+            "a": "Tilbagekald forbindelsen eller slet din token under Indstillinger > MCP, så mister din agent adgangen med det samme. Personlige adgangstokens kan også udløbe af sig selv efter 30, 90 eller 180 dage."
           },
           "schema": {
             "q": "Skal jeg vide, hvordan dataene er gemt?",

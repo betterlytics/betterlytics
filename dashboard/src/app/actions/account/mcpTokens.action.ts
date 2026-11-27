@@ -1,7 +1,9 @@
 'use server';
 
 import { z } from 'zod';
+import { revalidatePath } from 'next/cache';
 import { withUserAuth } from '@/auth/auth-actions';
+import { DASHBOARD_MCP_PAGE_ROUTE } from '@/constants/mcp';
 import type { User } from '@/entities/auth/session.entities';
 import {
   McpTokenDashboardIdsSchema,
@@ -24,13 +26,16 @@ export const listPersonalMcpTokensAction = withUserAuth(async (user: User): Prom
 );
 
 export const createPersonalMcpTokenAction = withUserAuth(
-  async (user: User, name: string, dashboardIds: string[], lifetime: McpTokenLifetime) =>
-    createPersonalMcpToken(
+  async (user: User, name: string, dashboardIds: string[], lifetime: McpTokenLifetime) => {
+    const created = await createPersonalMcpToken(
       user.id,
       McpTokenNameSchema.parse(name),
       McpTokenDashboardIdsSchema.parse(dashboardIds),
       McpTokenLifetimeSchema.parse(lifetime),
-    ),
+    );
+    revalidatePath(DASHBOARD_MCP_PAGE_ROUTE, 'page');
+    return created;
+  },
 );
 
 export const updatePersonalMcpTokenDashboardsAction = withUserAuth(
@@ -40,9 +45,11 @@ export const updatePersonalMcpTokenDashboardsAction = withUserAuth(
       TokenIdSchema.parse(tokenId),
       McpTokenDashboardIdsSchema.parse(dashboardIds),
     );
+    revalidatePath(DASHBOARD_MCP_PAGE_ROUTE, 'page');
   },
 );
 
 export const revokePersonalMcpTokenAction = withUserAuth(async (user: User, tokenId: string): Promise<void> => {
   await revokePersonalMcpToken(user.id, TokenIdSchema.parse(tokenId));
+  revalidatePath(DASHBOARD_MCP_PAGE_ROUTE, 'page');
 });

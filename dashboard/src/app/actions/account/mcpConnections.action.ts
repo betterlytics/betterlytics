@@ -1,8 +1,10 @@
 'use server';
 
 import { z } from 'zod';
+import { revalidatePath } from 'next/cache';
 import { getTranslations } from 'next-intl/server';
 import { withUserAuth } from '@/auth/auth-actions';
+import { DASHBOARD_MCP_PAGE_ROUTE } from '@/constants/mcp';
 import type { User } from '@/entities/auth/session.entities';
 import { McpGrantSelectionSchema, type McpGrantSelection } from '@/entities/dashboard/mcpOAuth.entities';
 import { UserException } from '@/lib/exceptions';
@@ -30,6 +32,7 @@ export const listMcpConnectionsAction = withUserAuth(async (user: User): Promise
 export const revokeMcpConnectionAction = withUserAuth(async (user: User, clientId: string): Promise<void> => {
   await requireMcpOAuth();
   await revokeMcpConnection(user.id, ClientIdSchema.parse(clientId));
+  revalidatePath(DASHBOARD_MCP_PAGE_ROUTE, 'page');
 });
 
 export const updateMcpConnectionDashboardsAction = withUserAuth(
@@ -40,5 +43,6 @@ export const updateMcpConnectionDashboardsAction = withUserAuth(
       ClientIdSchema.parse(clientId),
       McpGrantSelectionSchema.parse(selection),
     );
+    revalidatePath(DASHBOARD_MCP_PAGE_ROUTE, 'page');
   },
 );

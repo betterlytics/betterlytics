@@ -2681,7 +2681,7 @@
           },
           "revoke": {
             "q": "How do I take access away?",
-            "a": "Revoke the connection under Settings > MCP and your agent loses access right away. Personal access tokens can also expire on their own after 30, 90 or 180 days."
+            "a": "Revoke the connection, or delete the token, under Settings > MCP and your agent loses access right away. Personal access tokens can also expire on their own after 30, 90 or 180 days."
           },
           "schema": {
             "q": "Do I need to know how the data is stored?",

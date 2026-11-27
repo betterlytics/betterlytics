@@ -2641,11 +2641,11 @@
           },
           "scope": {
             "title": "Du bestemmer hva den ser",
-            "body": "Når du logger inn, velger du hvilke oversikter agenten din kan lese."
+            "body": "Når du logger inn, velger du hvilke dashbord agenten din kan lese."
           },
           "revoke": {
             "title": "Trekk tilbake når du vil",
-            "body": "Trekk tilbake en tilkobling under Innstillinger > MCP, så stopper tilgangen med en gang."
+            "body": "Tilbakekall en tilkobling under Innstillinger > MCP, så stopper tilgangen med en gang."
           }
         }
       },
@@ -2669,7 +2669,7 @@
           },
           "scope": {
             "q": "Hva kan agenten min se?",
-            "a": "Nesten alt i oversiktene du velger: trafikk, sesjoner, hendelser, trakter, brukerreiser, globale egenskaper, feil med stack traces og sesjonsforløp, monitorer, driftshendelser og statussider."
+            "a": "Nesten alt på dashbordene du velger: trafikk, sesjoner, hendelser, trakter, brukerreiser, globale egenskaper, feil med stack traces og sesjonsforløp, monitorer, driftshendelser og statussider."
           },
           "provider": {
             "q": "Blir dataene mine sendt til AI-leverandøren?",
@@ -2677,11 +2677,11 @@
           },
           "sites": {
             "q": "Kan jeg koble til mer enn ett nettsted?",
-            "a": "Ja. Når du logger inn, velger du hvilke oversikter agenten din kan lese, eller alle. Du kan endre dem senere under Innstillinger > MCP."
+            "a": "Ja. Når du logger inn, velger du hvilke dashbord agenten din kan lese, eller alle. Du kan endre dem senere under Innstillinger > MCP."
           },
           "revoke": {
             "q": "Hvordan fjerner jeg tilgangen?",
-            "a": "Trekk tilbake tilkoblingen under Innstillinger > MCP, så mister agenten din tilgangen med en gang. Personlige tilgangsnøkler kan også utløpe av seg selv etter 30, 90 eller 180 dager."
+            "a": "Tilbakekall tilkoblingen eller slett tilgangsnøkkelen under Innstillinger > MCP, så mister agenten din tilgangen med en gang. Personlige tilgangsnøkler kan også utløpe av seg selv etter 30, 90 eller 180 dager."
           },
           "schema": {
             "q": "Må jeg vite hvordan dataene er lagret?",

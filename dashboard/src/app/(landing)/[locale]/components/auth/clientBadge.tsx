@@ -47,13 +47,16 @@ export function ClientBadge({ verified, className }: { verified: boolean; classN
 
 /** A sign-in or sign-up heading that names the app being connected, marked like the consent page. */
 export function ConnectTitle({ title, client }: { title: string; client: McpConnectClient }) {
+  // an app without a name is already called by its host
+  const host = client.identityHost !== client.name ? client.identityHost : null;
   return (
     <>
       {title} <ClientBadge verified={client.verified} className='align-middle' />
-      {client.identityHost ? (
-        <span className='ml-2 align-middle font-mono text-caption tracking-normal text-muted'>
-          {client.identityHost}
-        </span>
+      {host ? (
+        <>
+          {' '}
+          <span className='align-middle font-mono text-caption tracking-normal break-all text-muted'>{host}</span>
+        </>
       ) : null}
     </>
   );

@@ -2641,7 +2641,7 @@
           },
           "scope": {
             "title": "Decidi tu cosa vede",
-            "body": "Quando accedi, scegli i dashboard che il tuo agente può leggere."
+            "body": "Quando accedi, scegli le dashboard che il tuo agente può leggere."
           },
           "revoke": {
             "title": "Revoca quando vuoi",
@@ -2669,7 +2669,7 @@
           },
           "scope": {
             "q": "Cosa può vedere il mio agente?",
-            "a": "Quasi tutti i dati dei dashboard che scegli: traffico, sessioni, eventi, funnel, percorsi utente, proprietà globali, errori con stack trace e traccia della sessione, monitor, incidenti e pagine di stato."
+            "a": "Quasi tutti i dati delle dashboard che scegli: traffico, sessioni, eventi, funnel, percorsi utente, proprietà globali, errori con stack trace e traccia della sessione, monitor, incidenti e pagine di stato."
           },
           "provider": {
             "q": "I miei dati vengono inviati al provider AI?",
@@ -2677,11 +2677,11 @@
           },
           "sites": {
             "q": "Posso collegare più di un sito?",
-            "a": "Sì. Quando accedi, scegli i dashboard che il tuo agente può leggere, o tutti. Puoi modificarli in seguito in Impostazioni > MCP."
+            "a": "Sì. Quando accedi, scegli le dashboard che il tuo agente può leggere, o tutte. Puoi modificarle in seguito in Impostazioni > MCP."
           },
           "revoke": {
             "q": "Come revoco l’accesso?",
-            "a": "Revoca la connessione in Impostazioni > MCP e il tuo agente perde subito l’accesso. I token di accesso personali possono anche scadere automaticamente dopo 30, 90 o 180 giorni."
+            "a": "Revoca la connessione o elimina il token in Impostazioni > MCP e il tuo agente perde subito l’accesso. I token di accesso personali possono anche scadere automaticamente dopo 30, 90 o 180 giorni."
           },
           "schema": {
             "q": "Devo sapere come sono archiviati i dati?",
