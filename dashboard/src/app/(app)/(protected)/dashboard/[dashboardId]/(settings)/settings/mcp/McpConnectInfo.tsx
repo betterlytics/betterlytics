@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,7 +17,14 @@ interface McpConnectInfoProps {
 
 export function McpConnectInfo({ endpointUrl }: McpConnectInfoProps) {
   const t = useTranslations('mcp.connect');
+  const router = useRouter();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  // tokens and connections changed in the dialog show in this page's access list and turn-off counts
+  const handleSettingsOpenChange = (open: boolean) => {
+    setIsSettingsOpen(open);
+    if (!open) router.refresh();
+  };
 
   const docsLink = (chunks: React.ReactNode) => (
     <ExternalLink
@@ -56,7 +64,7 @@ export function McpConnectInfo({ endpointUrl }: McpConnectInfoProps) {
         <p className='text-muted-foreground text-xs'>{t('endpointHint')}</p>
       </div>
 
-      <UserSettingsDialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen} initialTab='aiAccess' />
+      <UserSettingsDialog open={isSettingsOpen} onOpenChange={handleSettingsOpenChange} initialTab='aiAccess' />
     </div>
   );
 }
