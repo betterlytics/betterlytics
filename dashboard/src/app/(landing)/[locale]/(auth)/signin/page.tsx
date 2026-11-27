@@ -18,7 +18,7 @@ import { isMcpOAuthEnabled } from '@/mcp/auth/oauth';
 import { getMcpSignInRequest, signedOAuthQuery } from '@/services/auth/mcpConsent.service';
 import { isFirstUser } from '@/services/auth/signupGate.service';
 import { AuthPanel, AuthPrompt } from '@/landing/components/auth/authPanel';
-import { ClientBadge } from '@/landing/components/auth/clientBadge';
+import { ConnectTitle } from '@/landing/components/auth/clientBadge';
 import { authMetadata } from '@/landing/components/auth/metadata';
 import { SignInForm } from '@/landing/components/auth/signInForm';
 
@@ -69,16 +69,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
     <>
       {isFeatureEnabled('isCloud') && <StructuredData config={await buildSEOConfig(SEO_CONFIGS.signin)} />}
       <AuthPanel
-        title={
-          client ? (
-            <>
-              {t('connectTitle', { client: client.name })}{' '}
-              <ClientBadge verified={client.verified} className='align-middle' />
-            </>
-          ) : (
-            t('title')
-          )
-        }
+        title={client ? <ConnectTitle title={t('connectTitle', { client: client.name })} client={client} /> : t('title')}
         lede={client ? t('connectLede', { client: client.name }) : t('lede')}
         foot={
           registrationEnabled || inviteToken ? (

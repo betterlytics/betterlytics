@@ -14,7 +14,7 @@ import { isMcpOAuthEnabled } from '@/mcp/auth/oauth';
 import { getMcpSignInRequest, signedOAuthQuery } from '@/services/auth/mcpConsent.service';
 import { getSignupAllowance } from '@/services/auth/signupGate.service';
 import { AuthAction, AuthPanel, AuthPrompt } from '@/landing/components/auth/authPanel';
-import { ClientBadge } from '@/landing/components/auth/clientBadge';
+import { ConnectTitle } from '@/landing/components/auth/clientBadge';
 import { authMetadata } from '@/landing/components/auth/metadata';
 import { SignUpForm } from '@/landing/components/auth/signUpForm';
 
@@ -89,16 +89,7 @@ export default async function SignUpPage({ params, searchParams }: Props) {
     <>
       {structuredData}
       <AuthPanel
-        title={
-          client ? (
-            <>
-              {t('connectTitle', { client: client.name })}{' '}
-              <ClientBadge verified={client.verified} className='align-middle' />
-            </>
-          ) : (
-            t('title')
-          )
-        }
+        title={client ? <ConnectTitle title={t('connectTitle', { client: client.name })} client={client} /> : t('title')}
         lede={lede}
         foot={
           <AuthPrompt

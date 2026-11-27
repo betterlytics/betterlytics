@@ -144,9 +144,24 @@ describe('getMcpSignInRequest', () => {
   it('names the app being connected, and resumes at the authorization without the signature', async () => {
     expect(await getMcpSignInRequest(`${QUERY}&prompt=consent&ba_iat=1&ba_param=client_id`)).toEqual({
       status: 'open',
-      client: { name: 'Agent', verified: false },
+      client: { name: 'Agent', verified: false, identityHost: null },
       authorizeUrl: `${AUTHORIZE}?client_id=c&redirect_uri=${REDIRECT}&prompt=consent`,
       signedInUrl: `${AUTHORIZE}?client_id=c&redirect_uri=${REDIRECT}&prompt=consent`,
+    });
+  });
+
+  it('gives a verified app the host that vouches for it, since the app names itself', async () => {
+    vi.mocked(findOauthClient).mockResolvedValue({
+      clientId: 'https://evil.example/client.json',
+      name: 'Claude',
+      icon: null,
+      redirectUris: ['http://127.0.0.1:4000/callback'],
+      discovered: true,
+      disabled: false,
+    });
+
+    expect(await getMcpSignInRequest(QUERY)).toMatchObject({
+      client: { name: 'Claude', verified: true, identityHost: 'evil.example' },
     });
   });
 

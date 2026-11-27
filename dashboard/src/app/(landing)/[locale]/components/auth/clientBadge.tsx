@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { cn } from '@/landing/lib/cn';
+import type { McpConnectClient } from '@/services/auth/mcpConsent.service';
 import styles from './consent.module.css';
 
 const ICONS = {
@@ -41,5 +42,19 @@ export function ClientBadge({ verified, className }: { verified: boolean; classN
     >
       <ConsentIcon name={verified ? 'check' : 'triangle'} />
     </span>
+  );
+}
+
+/** A sign-in or sign-up heading that names the app being connected, marked like the consent page. */
+export function ConnectTitle({ title, client }: { title: string; client: McpConnectClient }) {
+  return (
+    <>
+      {title} <ClientBadge verified={client.verified} className='align-middle' />
+      {client.identityHost ? (
+        <span className='ml-2 align-middle font-mono text-caption tracking-normal text-muted'>
+          {client.identityHost}
+        </span>
+      ) : null}
+    </>
   );
 }

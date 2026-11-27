@@ -115,11 +115,14 @@ export function toMcpAuthorizeUrl(value: unknown): string | null {
   }
 }
 
+// the client picks its own name, so a verified one shows the host that vouches for it
+export type McpConnectClient = { name: string; verified: boolean; identityHost: string | null };
+
 export type McpSignInRequest =
   | {
       status: 'open';
       // the app being connected, unless the client is gone or disabled
-      client: { name: string; verified: boolean } | null;
+      client: McpConnectClient | null;
       authorizeUrl: string;
       // where a signed-in visitor goes on, or null when the request asks them to sign in again (prompt=login or
       // max_age), which signing in here does: the provider then drops both. Already having an account answers
@@ -147,8 +150,9 @@ export async function getMcpSignInRequest(oauthQuery: string): Promise<McpSignIn
   };
   const client = await findOauthClient(clientId);
   if (!client || client.disabled) return { ...open, client: null };
-  const name = clientDisplayName(client.name, clientIdentityHost(client), redirectHost) ?? redirectHost;
-  return { ...open, client: { name, verified: client.discovered } };
+  const identityHost = clientIdentityHost(client);
+  const name = clientDisplayName(client.name, identityHost, redirectHost) ?? redirectHost;
+  return { ...open, client: { name, verified: client.discovered, identityHost } };
 }
 
 async function requireOpenRequest(oauthQuery: string): Promise<URLSearchParams> {
