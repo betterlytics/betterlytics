@@ -4023,6 +4023,7 @@
         "pageLabel": "Side",
         "pagePlaceholder": "https://...",
         "wildcardHint": "Erstatt * med en ekte verdi, eller åpne en annen side og gå til den i vinduet.",
+        "offDomainWarning": "Denne siden er ikke på {domain}. Åpne bare nettsteder du stoler på.",
         "hideText": "Slå på personvernmaskering",
         "errors": {
           "empty": "Skriv inn adressen til siden som skal åpnes.",

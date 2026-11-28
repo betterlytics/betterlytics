@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { trpc } from '@/trpc/client';
 import { useBAQueryParams } from '@/trpc/hooks';
@@ -24,6 +25,7 @@ import {
 import { createHeatmapCaptureLinkAction } from '@/app/actions/analytics/heatmapCaptures.actions';
 import { HEATMAP_CAPTURE_LINK_TTL_MS, type HeatmapCapture } from '@/entities/analytics/heatmapCaptures.entities';
 import type { HeatmapDevice } from '@/entities/analytics/clickHeatmap.entities';
+import { isUrlOnDomain } from '@/utils/domainValidation';
 import {
   captureUrl,
   captureWindowFeatures,
@@ -162,6 +164,9 @@ export function CaptureDialog({
       : null;
   const pathWildcard = 'error' in target && target.error === 'wildcard';
   const note = alert ?? (pathWildcard ? t('wildcardHint') : null);
+  // The page gets a live capture link, so a host off the domain could upload a made-up capture
+  const domain = originQuery.data?.domain;
+  const offDomain = domain && 'url' in target && !isUrlOnDomain(target.url, domain) ? domain : null;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -221,6 +226,12 @@ export function CaptureDialog({
                 >
                   {note}
                 </p>
+              )}
+              {offDomain && (
+                <div className='flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400'>
+                  <TriangleAlert className='mt-0.5 size-4 shrink-0' />
+                  <span>{t('offDomainWarning', { domain: offDomain })}</span>
+                </div>
               )}
             </div>
             <SettingToggle

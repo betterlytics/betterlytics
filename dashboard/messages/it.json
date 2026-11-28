@@ -4023,6 +4023,7 @@
         "pageLabel": "Pagina",
         "pagePlaceholder": "https://...",
         "wildcardHint": "Sostituisci * con un valore reale, oppure apri un'altra pagina e raggiungila nella finestra.",
+        "offDomainWarning": "Questa pagina non è su {domain}. Apri solo siti di cui ti fidi.",
         "hideText": "Attiva il mascheramento della privacy",
         "errors": {
           "empty": "Inserisci l'indirizzo della pagina da aprire.",
