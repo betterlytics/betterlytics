@@ -136,6 +136,35 @@ describe('tokens left from a revoked connection', () => {
   });
 });
 
+function cimdClient(clientId: string, name: string) {
+  return {
+    clientId,
+    name,
+    icon: null,
+    redirectUris: ['http://127.0.0.1:4000/callback'],
+    discovered: true,
+    disabled: false,
+  };
+}
+
+describe('verified clients', () => {
+  it('verifies only a CIMD client whose document a known host serves', async () => {
+    const cases = [
+      [cimdClient('https://claude.ai/oauth/mcp-oauth-client-metadata', 'Claude'), true],
+      [cimdClient('https://chatgpt.com/oauth/abc123/client.json', 'ChatGPT'), true],
+      [cimdClient('https://claude-connect.app/client.json', 'Claude'), false],
+      [cimdClient('https://claude.ai.evil.example/client.json', 'Claude'), false],
+      [{ ...cimdClient('https://claude.ai/oauth/mcp-oauth-client-metadata', 'Claude'), discovered: false }, false],
+    ] as const;
+
+    for (const [client, verified] of cases) {
+      vi.mocked(findOauthClient).mockResolvedValue(client);
+      expect(await getMcpSignInRequest(QUERY)).toMatchObject({ client: { verified } });
+      expect(await getMcpConsentRequest('user-1', QUERY)).toMatchObject({ verified });
+    }
+  });
+});
+
 describe('getMcpSignInRequest', () => {
   const AUTHORIZE = 'https://betterlytics.example/api/auth/oauth2/authorize';
 
@@ -150,18 +179,11 @@ describe('getMcpSignInRequest', () => {
     });
   });
 
-  it('gives a verified app the host that vouches for it, since the app names itself', async () => {
-    vi.mocked(findOauthClient).mockResolvedValue({
-      clientId: 'https://evil.example/client.json',
-      name: 'Claude',
-      icon: null,
-      redirectUris: ['http://127.0.0.1:4000/callback'],
-      discovered: true,
-      disabled: false,
-    });
+  it('gives a CIMD app the host that vouches for it, since the app names itself', async () => {
+    vi.mocked(findOauthClient).mockResolvedValue(cimdClient('https://evil.example/client.json', 'Claude'));
 
     expect(await getMcpSignInRequest(QUERY)).toMatchObject({
-      client: { name: 'Claude', verified: true, identityHost: 'evil.example' },
+      client: { name: 'Claude', verified: false, identityHost: 'evil.example' },
     });
   });
 

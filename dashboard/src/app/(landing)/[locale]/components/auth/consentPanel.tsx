@@ -112,7 +112,7 @@ export function ConsentPanel({
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const busy = pending !== null;
-  const warnUnverified = !request.verified;
+  const warnSelfRegistered = !request.identityHost;
   const warnLoopback = request.onlyLoopbackRedirects;
   const termsPending = requireTerms && !acceptedTerms;
   // onboarding's add-site step, which comes back here through the authorization, so the new site is listed
@@ -175,7 +175,7 @@ export function ConsentPanel({
               <dt>{t('facts.app')}</dt>
               <dd>
                 {client}
-                <ClientBadge verified={request.verified} />
+                <ClientBadge client={request} />
               </dd>
             </div>
             {request.identityHost ? (
@@ -194,9 +194,9 @@ export function ConsentPanel({
             </div>
           </dl>
 
-          {warnUnverified || warnLoopback ? (
+          {warnSelfRegistered || warnLoopback ? (
             <div className={styles.warn} role='note'>
-              {warnUnverified ? (
+              {warnSelfRegistered ? (
                 <p id={ids.unverified}>
                   <Icon name='triangle' />
                   {t('warnings.unverified', { client })}
@@ -384,7 +384,7 @@ export function ConsentPanel({
             aria-busy={pending === 'allow' || undefined}
             aria-describedby={
               [
-                warnUnverified ? ids.unverified : null,
+                warnSelfRegistered ? ids.unverified : null,
                 warnLoopback ? ids.loopback : null,
                 canAllow ? null : ids.hint,
                 termsPending ? ids.termsLabel : null,

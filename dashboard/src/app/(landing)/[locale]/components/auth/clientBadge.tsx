@@ -28,9 +28,19 @@ export function ConsentIcon({ name }: { name: keyof typeof ICONS }) {
   );
 }
 
-/** Whether we can vouch for an MCP client, next to its name wherever the connection is asked for. */
-export function ClientBadge({ verified, className }: { verified: boolean; className?: string }) {
+/**
+ * Next to an MCP client's name wherever the connection is asked for: a check for one from a known host, a warning
+ * for one that registered itself, and nothing for any other CIMD client, which shows its host instead.
+ */
+export function ClientBadge({
+  client: { verified, identityHost },
+  className,
+}: {
+  client: Pick<McpConnectClient, 'verified' | 'identityHost'>;
+  className?: string;
+}) {
   const t = useTranslations('public.auth.consent.facts');
+  if (!verified && identityHost) return null;
   const label = verified ? t('verified') : t('unverified');
   return (
     <span
@@ -51,7 +61,7 @@ export function ConnectTitle({ title, client }: { title: string; client: McpConn
   const host = client.identityHost !== client.name ? client.identityHost : null;
   return (
     <>
-      {title} <ClientBadge verified={client.verified} className='align-middle' />
+      {title} <ClientBadge client={client} className='align-middle' />
       {host ? (
         <>
           {' '}

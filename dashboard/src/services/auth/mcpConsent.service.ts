@@ -10,7 +10,7 @@ import { env } from '@/lib/env';
 import { UserException } from '@/lib/exceptions';
 import { MCP_OAUTH_ISSUER } from '@/mcp/auth/oauth';
 import { isLoopbackRedirect } from '@/mcp/auth/redirect-uri';
-import { clientDisplayName, clientIdentityHost, urlHost } from '@/mcp/auth/client-identity';
+import { clientDisplayName, clientIdentityHost, isVerifiedClient, urlHost } from '@/mcp/auth/client-identity';
 import { findUserMemberships } from '@/repositories/postgres/dashboard.repository';
 import {
   deleteOrphanedMcpTokens,
@@ -34,7 +34,7 @@ const SIGNATURE_PARAMS = ['sig', 'exp', 'ba_iat', 'ba_param', 'ba_pl'];
 
 export type McpConsentRequest = {
   clientName: string;
-  // CIMD clients are vouched for by the host of their client_id URL; DCR clients name themselves
+  // a CIMD client from a known host; any other CIMD client still has its identityHost, a DCR client has neither
   verified: boolean;
   identityHost: string | null;
   logoUrl: string | null;
@@ -115,7 +115,7 @@ export function toMcpAuthorizeUrl(value: unknown): string | null {
   }
 }
 
-// the client picks its own name, so a verified one shows the host that vouches for it
+// the client picks its own name, so a CIMD one shows the host that vouches for it
 export type McpConnectClient = { name: string; verified: boolean; identityHost: string | null };
 
 export type McpSignInRequest =
@@ -152,7 +152,7 @@ export async function getMcpSignInRequest(oauthQuery: string): Promise<McpSignIn
   if (!client || client.disabled) return { ...open, client: null };
   const identityHost = clientIdentityHost(client);
   const name = clientDisplayName(client.name, identityHost, redirectHost) ?? redirectHost;
-  return { ...open, client: { name, verified: client.discovered, identityHost } };
+  return { ...open, client: { name, verified: isVerifiedClient(client), identityHost } };
 }
 
 async function requireOpenRequest(oauthQuery: string): Promise<URLSearchParams> {
@@ -197,7 +197,7 @@ export async function getMcpConsentRequest(userId: string, oauthQuery: string): 
 
   return {
     clientName: clientDisplayName(client.name, identityHost, redirectHost) ?? redirectHost,
-    verified: client.discovered,
+    verified: isVerifiedClient(client),
     identityHost,
     logoUrl,
     redirectHost,
