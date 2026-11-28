@@ -22,10 +22,17 @@ const VERIFIED_CLIENT_HOSTS = new Set([
   'antigravity.google',
 ]);
 
-/** A CIMD client from a host we know. Any host can serve a document that names itself Claude, so that alone isn't. */
-export function isVerifiedClient(client: Pick<OauthClientDetails, 'clientId' | 'discovered'>): boolean {
+/**
+ * How far we vouch for a client: a CIMD client from a host we know is verified; one from any other host is only
+ * identified by that host, since any host can serve a document that names itself Claude; a DCR client registered
+ * itself and is neither.
+ */
+export type ClientTrust = 'verified' | 'identified' | 'selfRegistered';
+
+export function clientTrust(client: Pick<OauthClientDetails, 'clientId' | 'discovered'>): ClientTrust {
   const host = clientIdentityHost(client);
-  return host !== null && VERIFIED_CLIENT_HOSTS.has(host);
+  if (!host) return 'selfRegistered';
+  return VERIFIED_CLIENT_HOSTS.has(host) ? 'verified' : 'identified';
 }
 
 /** The client's own name, or the host it is known by when it registered without one. */

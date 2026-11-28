@@ -218,7 +218,7 @@ function ConnectionRow({ connection, disabled, onEdit, onRevoke }: ConnectionRow
           <p className='truncate font-medium' title={connection.name}>
             {connection.name}
           </p>
-          {!connection.verified && (
+          {connection.trust === 'selfRegistered' && (
             <Badge variant='outline' className='text-muted-foreground shrink-0'>
               {t('unverified')}
             </Badge>

@@ -80,7 +80,7 @@ beforeEach(() => {
 });
 
 describe('listMcpConnections', () => {
-  it('names a CIMD client by its client_id host, verified, with a label per known scope', async () => {
+  it('names a CIMD client by its client_id host, verified for a known host, with a label per known scope', async () => {
     mocks.findMcpConnections.mockResolvedValue([record()]);
 
     const { connections } = await listMcpConnections('user-1');
@@ -90,7 +90,7 @@ describe('listMcpConnections', () => {
         clientId: 'https://claude.ai/oauth/mcp-client.json',
         name: 'Claude',
         host: 'claude.ai',
-        verified: true,
+        trust: 'verified',
         scopes: ['readAnalytics'],
         allDashboards: true,
         dashboards: [
@@ -105,7 +105,7 @@ describe('listMcpConnections', () => {
     expect(mocks.findMcpConnections).toHaveBeenCalledWith('user-1');
   });
 
-  it('shows a DCR client unverified, under its first redirect host, and named by it when it gave no name', async () => {
+  it('shows a DCR client self-registered, under its first redirect host, and named by it when it gave no name', async () => {
     mocks.findMcpConnections.mockResolvedValue([
       record({
         client: {
@@ -120,7 +120,11 @@ describe('listMcpConnections', () => {
 
     const [connection] = (await listMcpConnections('user-1')).connections;
 
-    expect(connection).toMatchObject({ name: '127.0.0.1:33418', host: '127.0.0.1:33418', verified: false });
+    expect(connection).toMatchObject({
+      name: '127.0.0.1:33418',
+      host: '127.0.0.1:33418',
+      trust: 'selfRegistered',
+    });
     expect(connection!.lastUsedAt).toBeNull();
   });
 
@@ -334,7 +338,7 @@ describe('getDashboardMcpConnections', () => {
         consentId: 'consent-1',
         name: 'claude.ai',
         host: 'claude.ai',
-        verified: true,
+        trust: 'verified',
         member: { name: 'Ada', email: 'ada@example.com' },
         connectedAt,
         lastUsedAt: null,
@@ -343,7 +347,7 @@ describe('getDashboardMcpConnections', () => {
     expect(mocks.findDashboardMcpConnections).toHaveBeenCalledWith('dash-1');
   });
 
-  it('marks a self-registered client unverified, with its redirect host', async () => {
+  it('marks a self-registered client, with its redirect host', async () => {
     mocks.findDashboardMcpConnections.mockResolvedValue([
       {
         ...record('consent-1', { allDashboards: true, dashboardIds: [], excludedDashboardIds: [] }),
@@ -357,7 +361,7 @@ describe('getDashboardMcpConnections', () => {
     ]);
 
     expect(await getDashboardMcpConnections('dash-1')).toMatchObject([
-      { name: 'Claude Code', host: '127.0.0.1:5000', verified: false },
+      { name: 'Claude Code', host: '127.0.0.1:5000', trust: 'selfRegistered' },
     ]);
   });
 

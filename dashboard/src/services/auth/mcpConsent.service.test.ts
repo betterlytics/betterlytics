@@ -147,20 +147,23 @@ function cimdClient(clientId: string, name: string) {
   };
 }
 
-describe('verified clients', () => {
-  it('verifies only a CIMD client whose document a known host serves', async () => {
+describe('client trust', () => {
+  it('verifies only a CIMD client whose document a known host serves, and marks a DCR one self-registered', async () => {
     const cases = [
-      [cimdClient('https://claude.ai/oauth/mcp-oauth-client-metadata', 'Claude'), true],
-      [cimdClient('https://chatgpt.com/oauth/abc123/client.json', 'ChatGPT'), true],
-      [cimdClient('https://claude-connect.app/client.json', 'Claude'), false],
-      [cimdClient('https://claude.ai.evil.example/client.json', 'Claude'), false],
-      [{ ...cimdClient('https://claude.ai/oauth/mcp-oauth-client-metadata', 'Claude'), discovered: false }, false],
+      [cimdClient('https://claude.ai/oauth/mcp-oauth-client-metadata', 'Claude'), 'verified'],
+      [cimdClient('https://chatgpt.com/oauth/abc123/client.json', 'ChatGPT'), 'verified'],
+      [cimdClient('https://claude-connect.app/client.json', 'Claude'), 'identified'],
+      [cimdClient('https://claude.ai.evil.example/client.json', 'Claude'), 'identified'],
+      [
+        { ...cimdClient('https://claude.ai/oauth/mcp-oauth-client-metadata', 'Claude'), discovered: false },
+        'selfRegistered',
+      ],
     ] as const;
 
-    for (const [client, verified] of cases) {
+    for (const [client, trust] of cases) {
       vi.mocked(findOauthClient).mockResolvedValue(client);
-      expect(await getMcpSignInRequest(QUERY)).toMatchObject({ client: { verified } });
-      expect(await getMcpConsentRequest('user-1', QUERY)).toMatchObject({ verified });
+      expect(await getMcpSignInRequest(QUERY)).toMatchObject({ client: { trust } });
+      expect(await getMcpConsentRequest('user-1', QUERY)).toMatchObject({ trust });
     }
   });
 });
@@ -173,7 +176,7 @@ describe('getMcpSignInRequest', () => {
   it('names the app being connected, and resumes at the authorization without the signature', async () => {
     expect(await getMcpSignInRequest(`${QUERY}&prompt=consent&ba_iat=1&ba_param=client_id`)).toEqual({
       status: 'open',
-      client: { name: 'Agent', verified: false, identityHost: null },
+      client: { name: 'Agent', trust: 'selfRegistered', identityHost: null },
       authorizeUrl: `${AUTHORIZE}?client_id=c&redirect_uri=${REDIRECT}&prompt=consent`,
       signedInUrl: `${AUTHORIZE}?client_id=c&redirect_uri=${REDIRECT}&prompt=consent`,
     });
@@ -183,7 +186,7 @@ describe('getMcpSignInRequest', () => {
     vi.mocked(findOauthClient).mockResolvedValue(cimdClient('https://evil.example/client.json', 'Claude'));
 
     expect(await getMcpSignInRequest(QUERY)).toMatchObject({
-      client: { name: 'Claude', verified: false, identityHost: 'evil.example' },
+      client: { name: 'Claude', trust: 'identified', identityHost: 'evil.example' },
     });
   });
 

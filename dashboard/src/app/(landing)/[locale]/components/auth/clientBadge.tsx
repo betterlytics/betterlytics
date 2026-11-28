@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { cn } from '@/landing/lib/cn';
+import type { ClientTrust } from '@/mcp/auth/client-identity';
 import type { McpConnectClient } from '@/services/auth/mcpConsent.service';
 import styles from './consent.module.css';
 
@@ -28,19 +29,11 @@ export function ConsentIcon({ name }: { name: keyof typeof ICONS }) {
   );
 }
 
-/**
- * Next to an MCP client's name wherever the connection is asked for: a check for one from a known host, a warning
- * for one that registered itself, and nothing for any other CIMD client, which shows its host instead.
- */
-export function ClientBadge({
-  client: { verified, identityHost },
-  className,
-}: {
-  client: Pick<McpConnectClient, 'verified' | 'identityHost'>;
-  className?: string;
-}) {
+/** Next to an MCP client's name wherever the connection is asked for; a client identified by its host shows that. */
+export function ClientBadge({ trust, className }: { trust: ClientTrust; className?: string }) {
   const t = useTranslations('public.auth.consent.facts');
-  if (!verified && identityHost) return null;
+  if (trust === 'identified') return null;
+  const verified = trust === 'verified';
   const label = verified ? t('verified') : t('unverified');
   return (
     <span
@@ -61,7 +54,7 @@ export function ConnectTitle({ title, client }: { title: string; client: McpConn
   const host = client.identityHost !== client.name ? client.identityHost : null;
   return (
     <>
-      {title} <ClientBadge client={client} className='align-middle' />
+      {title} <ClientBadge trust={client.trust} className='align-middle' />
       {host ? (
         <>
           {' '}

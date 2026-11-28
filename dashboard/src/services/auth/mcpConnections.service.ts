@@ -4,7 +4,13 @@ import type { DashboardRole } from '@prisma/client';
 import { getTranslations } from 'next-intl/server';
 import type { McpGrantSelection } from '@/entities/dashboard/mcpOAuth.entities';
 import { UserException } from '@/lib/exceptions';
-import { clientDisplayName, clientIdentityHost, urlHost } from '@/mcp/auth/client-identity';
+import {
+  type ClientTrust,
+  clientDisplayName,
+  clientIdentityHost,
+  clientTrust,
+  urlHost,
+} from '@/mcp/auth/client-identity';
 import { MCP_READ_SCOPE } from '@/mcp/auth/oauth';
 import { findUserMemberships } from '@/repositories/postgres/dashboard.repository';
 import {
@@ -33,7 +39,7 @@ export type McpConnection = {
   name: string;
   // the client_id host for a CIMD client, which vouches for it; the first redirect host for a DCR client
   host: string | null;
-  verified: boolean;
+  trust: ClientTrust;
   scopes: McpScopeLabel[];
   allDashboards: boolean;
   // the granted dashboards the user is still a member of, including ones with AI access off
@@ -55,7 +61,7 @@ export type DashboardMcpConnection = {
   consentId: string;
   name: string;
   host: string | null;
-  verified: boolean;
+  trust: ClientTrust;
   member: { name: string | null; email: string };
   connectedAt: Date | null;
   lastUsedAt: Date | null;
@@ -94,7 +100,7 @@ export async function listMcpConnections(userId: string): Promise<McpConnections
       clientId: record.client.clientId,
       name,
       host,
-      verified: record.client.discovered,
+      trust: clientTrust(record.client),
       scopes: [...new Set(record.scopes.filter(hasScopeLabel).map((scope) => SCOPE_LABELS[scope]))],
       allDashboards: record.grant?.allDashboards ?? false,
       dashboards: grantedDashboards(record.grant, memberships)
@@ -140,7 +146,7 @@ export async function getDashboardMcpConnections(dashboardId: string): Promise<D
     .map((record) => ({
       consentId: record.consentId,
       ...clientName(record.client),
-      verified: record.client.discovered,
+      trust: clientTrust(record.client),
       member: record.member,
       connectedAt: record.connectedAt,
       lastUsedAt: record.lastUsedAt,

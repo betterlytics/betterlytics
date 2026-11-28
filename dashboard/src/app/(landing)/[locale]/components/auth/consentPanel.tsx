@@ -112,7 +112,7 @@ export function ConsentPanel({
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const busy = pending !== null;
-  const warnSelfRegistered = !request.identityHost;
+  const warnSelfRegistered = request.trust === 'selfRegistered';
   const warnLoopback = request.onlyLoopbackRedirects;
   const termsPending = requireTerms && !acceptedTerms;
   // onboarding's add-site step, which comes back here through the authorization, so the new site is listed
@@ -175,7 +175,7 @@ export function ConsentPanel({
               <dt>{t('facts.app')}</dt>
               <dd>
                 {client}
-                <ClientBadge client={request} />
+                <ClientBadge trust={request.trust} />
               </dd>
             </div>
             {request.identityHost ? (

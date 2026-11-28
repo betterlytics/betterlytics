@@ -26,7 +26,7 @@ type AccessItem = {
   id: string;
   name: string;
   // a connection's client: self-registered ones name themselves, so they are marked and show their host
-  verified?: boolean;
+  selfRegistered?: boolean;
   host?: string | null;
   member: string;
   // connected or created
@@ -57,7 +57,7 @@ export function McpAccessList({ dashboardId, connections, tokens }: McpAccessLis
       kind: 'connection',
       id: connection.consentId,
       name: connection.name,
-      verified: connection.verified,
+      selfRegistered: connection.trust === 'selfRegistered',
       host: connection.host,
       member: connection.member.name || connection.member.email,
       since: connection.connectedAt,
@@ -110,7 +110,7 @@ export function McpAccessList({ dashboardId, connections, tokens }: McpAccessLis
                 <Badge variant='outline' className='text-muted-foreground shrink-0'>
                   {t(`access.kind.${item.kind}`)}
                 </Badge>
-                {item.verified === false && (
+                {item.selfRegistered && (
                   <Badge variant='outline' className='text-muted-foreground shrink-0'>
                     {tAccess('unverified')}
                   </Badge>
