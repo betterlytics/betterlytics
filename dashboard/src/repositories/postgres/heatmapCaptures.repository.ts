@@ -82,18 +82,21 @@ export async function findHeatmapCaptures(
 const MAX_ADDRESS_SOURCES = 100;
 
 /**
- * The newest captures that can lend a page's capture dialog an address: the page's own and, for
- * a page with wildcards, those of pages starting with the same text up to its first wildcard
+ * The newest captures, optionally by one member, that can lend a page's capture dialog an address:
+ * the page's own and, for a page with wildcards, those of pages starting with the same text up to
+ * its first wildcard
  */
 export async function findHeatmapCaptureAddressSources(
   dashboardId: string,
   path: string,
+  createdById?: string,
 ): Promise<HeatmapCaptureAddressSource[]> {
   const wildcard = path.indexOf('*');
   const rows = await prisma.heatmapCapture.findMany({
     where: {
       dashboardId,
-      OR: [{ path }, ...(wildcard === -1 ? [] : [{ path: { startsWith: path.slice(0, wildcard + 1) } }])],
+      createdById,
+      path: wildcard === -1 ? path : { startsWith: path.slice(0, wildcard + 1) },
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: MAX_ADDRESS_SOURCES,

@@ -115,8 +115,9 @@
   }
 
   // The heatmap's page with its wildcards filled in from this page's address, when the two share
-  // the text before each of them, such as /dashboard/abc/pages from /dashboard/abc/settings.
-  // Anyone can make a capture link with any page path, so only an address on this origin is offered.
+  // the text before each of them, such as /dashboard/abc/pages from /dashboard/abc/settings. Filled
+  // like fillPagePath in the dashboard, except that every wildcard needs a value. Anyone can make a
+  // capture link with any page path, so only a path on this origin is offered, as the panel shows it.
   function coveredPage(current) {
     var parts = capture.page.split("*");
     var currentParts = current.split("*");
@@ -132,6 +133,8 @@
     }
     try {
       var url = new URL(path, window.location.href);
+      url.search = "";
+      url.hash = "";
       return url.origin === window.location.origin ? url : null;
     } catch (e) {
       return null;
@@ -569,7 +572,11 @@
         warning.hidden = !warningText;
         if (jumpUrl) {
           jump.href = jumpUrl.href;
-          jump.textContent = "Go to " + jumpUrl.pathname;
+          var shownPath = jumpUrl.pathname;
+          try {
+            shownPath = decodeURI(shownPath);
+          } catch (e) {}
+          jump.textContent = "Go to " + shownPath;
         }
         jump.hidden = !jumpUrl;
         button.hidden = !s.label;

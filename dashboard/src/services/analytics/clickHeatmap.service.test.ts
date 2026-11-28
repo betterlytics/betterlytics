@@ -77,6 +77,7 @@ describe('getCaptureOrigin', () => {
       address: 'https://www.example.com/pricing',
     });
     expect(getMostVisitedHost).toHaveBeenCalledWith(siteQuery, '/pricing', 'example.com', { anyHost: true });
+    expect(findHeatmapCaptureAddressSources).toHaveBeenCalledWith('dash', '/pricing', 'me');
     expect(findHeatmapCaptureAddressSources).toHaveBeenCalledWith('dash', '/pricing');
   });
 
@@ -150,6 +151,18 @@ describe('getCaptureOrigin', () => {
           source('/org/*/project/*/files', 'https://example.com/org/acme/project/42/files'),
         ]),
       ).resolves.toBe('https://example.com/org/acme/project/42/settings');
+    });
+
+    it("keeps the editor's own capture when everyone's newest are other members'", async () => {
+      vi.mocked(findHeatmapCaptureAddressSources).mockImplementation(async (_dashboardId, _path, createdById) =>
+        createdById
+          ? [source('/dashboard/*/pages', 'https://app.example.com/dashboard/mine/pages', 'me')]
+          : [source('/dashboard/*', 'https://app.example.com/dashboard/theirs')],
+      );
+
+      await expect(getCaptureOrigin(siteQuery, 'dash', 'me', '/dashboard/*/referrers')).resolves.toMatchObject({
+        address: 'https://app.example.com/dashboard/mine/referrers',
+      });
     });
 
     it('skips captures of pages off the domain, which any link holder could have uploaded', async () => {

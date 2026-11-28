@@ -40,15 +40,11 @@ const DOCS_URL = 'https://betterlytics.io/docs/dashboard/heatmaps';
 /**
  * The address and origin the dialog suggests. The panel runs it and hands it to the dialog, so the
  * address is filled in when the dialog opens, also right after a new period. A capture of any page
- * sharing the wildcards can change it, so it is fetched again on every page and on coming back
- * from the capture window.
+ * sharing the wildcards can change it, so capturing and deleting invalidate it on every page.
  */
 export function useCaptureOrigin(pagePath: string, enabled: boolean) {
   const { input, options } = useBAQueryParams();
-  return trpc.clickHeatmap.captureOrigin.useQuery(
-    { ...input, url: pagePath },
-    { ...options, enabled, staleTime: 0, refetchOnWindowFocus: 'always' },
-  );
+  return trpc.clickHeatmap.captureOrigin.useQuery({ ...input, url: pagePath }, { ...options, enabled });
 }
 
 // A wildcard left in the address is selected, so typing or pasting its value replaces it
@@ -71,6 +67,7 @@ export function CaptureDialog({ onClose, pagePath, device, originQuery, onCaptur
   const t = useTranslations('components.heatmaps.capture');
   const tDevices = useTranslations('components.heatmaps.devices');
   const dashboardId = useDashboardId();
+  const utils = trpc.useUtils();
   const addressRef = useRef<HTMLInputElement>(null);
 
   // Null until edited, so the suggested address can still arrive after the dialog opens
@@ -118,9 +115,10 @@ export function CaptureDialog({ onClose, pagePath, device, originQuery, onCaptur
   useEffect(() => {
     if (!arrived) return;
     toast.success(t('captured'));
+    void utils.clickHeatmap.captureOrigin.invalidate();
     onCaptured(arrived.id);
     onClose();
-  }, [arrived, onCaptured, onClose, t]);
+  }, [arrived, onCaptured, onClose, t, utils]);
 
   useEffect(() => {
     if (waitingSince === null) return;
@@ -222,6 +220,11 @@ export function CaptureDialog({ onClose, pagePath, device, originQuery, onCaptur
                 onChange={(event) => {
                   setEditedAddress(event.target.value);
                   setError(null);
+                }}
+                onFocus={(event) => {
+                  // Also when coming back to the field, where Tab selects it all and a click places the caret
+                  const field = event.currentTarget;
+                  if (wildcardIndex(field.value) !== -1) requestAnimationFrame(() => selectWildcard(field));
                 }}
                 onPaste={(event) => {
                   // A full address replaces the field, also when only its wildcard is selected

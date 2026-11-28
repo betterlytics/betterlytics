@@ -71,6 +71,7 @@ export function CaptureHistoryMenu({ captures, shownCaptureId, onSelect, trigger
       toast.success(t('deleted'));
       setDeletingId(null);
       void utils.heatmapCaptures.list.invalidate();
+      void utils.clickHeatmap.captureOrigin.invalidate();
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : t('deleteFailed')),
   });

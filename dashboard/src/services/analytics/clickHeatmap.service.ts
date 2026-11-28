@@ -48,12 +48,14 @@ const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/;
  */
 export async function getCaptureOrigin(siteQuery: BASiteQuery, dashboardId: string, userId: string, url: string) {
   const dashboard = await findDashboardById(dashboardId);
-  const [host, sources] = await Promise.all([
+  const [host, ownSources, sources] = await Promise.all([
     getMostVisitedHost(siteQuery, url, dashboard.domain, { anyHost: true }),
+    // Fetched apart, so other members' newer captures can't crowd out the editor's own
+    findHeatmapCaptureAddressSources(dashboardId, url, userId),
     findHeatmapCaptureAddressSources(dashboardId, url),
   ]);
   const origin = originOf(host ?? dashboard.domain);
-  const address = capturedAddress(url, dashboard.domain, userId, sources) ?? `${origin}${url}`;
+  const address = capturedAddress(url, dashboard.domain, userId, [...ownSources, ...sources]) ?? `${origin}${url}`;
   return { origin, domain: dashboard.domain, address };
 }
 
@@ -81,7 +83,8 @@ function capturedAddress(
     }
     const own = source.createdById === userId;
     const wildcardsLeft = pathnameOf(address).split('*').length - 1;
-    // Sources come newest first, so a later one only wins by being the editor's own or filling more
+    // Sources come newest first, so a later one only wins by being the editor's own or filling more.
+    // The editor's own come before everyone's, which repeats them.
     if (!best || (own && !best.own) || (own === best.own && wildcardsLeft < best.wildcardsLeft)) {
       best = { address, own, wildcardsLeft };
     }

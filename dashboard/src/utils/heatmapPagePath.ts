@@ -2,6 +2,7 @@
  * The values a real page path gives a heatmap page path's wildcards, or null when it doesn't
  * belong to it. The tracker's `data-dynamic-urls` grouping stores each wildcard as `*`, also
  * for `**` patterns that span several segments, so a `*` stands for one or more characters.
+ * wildcardValues in static/capture.js reads them the same way.
  */
 export function matchPagePath(pagePath: string, path: string): string[] | null {
   const parts = pagePath.split('*');
@@ -33,6 +34,8 @@ export function matchesPagePath(pagePath: string, path: string): boolean {
 // the two share the text before each wildcard. The tracker groups pages by the start of their
 // path and appends the rest, so `/dashboard/*` and `/dashboard/*/pages` come from one pattern
 // and share their `*`. Only single path segments are taken; null when no wildcard gets a value.
+// coveredPage in static/capture.js fills the same way on the captured site, but only offers a page
+// with every wildcard filled; the scripts can't share code with the dashboard.
 export function fillPagePath(pagePath: string, otherPagePath: string, otherAddress: string): string | null {
   const values = matchPagePath(otherPagePath, pathnameOf(otherAddress));
   if (!values) return null;
