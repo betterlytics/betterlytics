@@ -3,12 +3,13 @@ import 'server-only';
 import { createHash, randomBytes } from 'crypto';
 import { getTranslations } from 'next-intl/server';
 import type { AuthContext } from '@/entities/auth/authContext.entities';
-import type {
-  CreateHeatmapCaptureLinkInput,
-  HeatmapCapture,
-  HeatmapCaptureFilter,
+import {
+  heatmapCaptureCutoff,
+  type CreateHeatmapCaptureLinkInput,
+  type HeatmapCapture,
+  type HeatmapCaptureFilter,
 } from '@/entities/analytics/heatmapCaptures.entities';
-import { replayStorage, s3Env } from '@/lib/env';
+import { env, replayStorage, s3Env } from '@/lib/env';
 import { UserException } from '@/lib/exceptions';
 import {
   createHeatmapCaptureLink,
@@ -54,21 +55,21 @@ export async function createCaptureLink(ctx: AuthContext, input: CreateHeatmapCa
 
 export async function listCaptures(ctx: AuthContext, filter: HeatmapCaptureFilter): Promise<HeatmapCapture[]> {
   assertMemberContext(ctx);
-  return await findHeatmapCaptures(ctx.dashboardId, filter);
+  return await findHeatmapCaptures(ctx.dashboardId, filter, heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS));
 }
 
 export async function openCaptureSnapshot(ctx: AuthContext, captureId: string) {
   assertMemberContext(ctx);
-  const location = await findHeatmapCaptureLocation(ctx.dashboardId, captureId);
+  const location = await findHeatmapCaptureLocation(
+    ctx.dashboardId,
+    captureId,
+    heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS),
+  );
   if (!location) return null;
   return await captureSnapshotStoreFor(location.storage).get(ctx.siteId, location.storageKey);
 }
 
-// The snapshot goes first: if that fails the row stays, so the capture is still listed and
-// can be deleted again instead of leaving an unlisted copy behind.
+// Only the row: the snapshot stays unreachable in its store until it expires there
 export async function deleteCapture(ctx: AuthContext, captureId: string): Promise<void> {
-  const location = await findHeatmapCaptureLocation(ctx.dashboardId, captureId);
-  if (!location) return;
-  await captureSnapshotStoreFor(location.storage).delete(ctx.siteId, location.storageKey);
   await deleteHeatmapCaptureRow(ctx.dashboardId, captureId);
 }

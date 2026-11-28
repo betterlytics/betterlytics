@@ -69,16 +69,3 @@ export const HeatmapClickAnchorSchema = z.object({
 });
 
 export type HeatmapClickAnchor = z.infer<typeof HeatmapClickAnchorSchema>;
-
-export const HeatmapReplaySnapshotSchema = z.object({
-  sessionId: z.string(),
-  filename: z.string(),
-  snapshotMs: z.coerce.number(),
-  viewportWidth: z.coerce.number(),
-  viewportHeight: z.coerce.number(),
-  recordedAtMs: z.coerce.number(),
-});
-
-export type HeatmapReplaySnapshot = z.infer<typeof HeatmapReplaySnapshotSchema>;
-
-export type HeatmapBackground = { kind: 'replay'; snapshot: HeatmapReplaySnapshot } | { kind: 'none' };

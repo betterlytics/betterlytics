@@ -26,10 +26,6 @@ export function matchPagePath(pagePath: string, path: string): string[] | null {
   return values;
 }
 
-export function matchesPagePath(pagePath: string, path: string): boolean {
-  return matchPagePath(pagePath, path) !== null;
-}
-
 // A page path with its wildcards filled in from a real address of another page path, as far as
 // the two share the text before each wildcard. The tracker groups pages by the start of their
 // path and appends the rest, so `/dashboard/*` and `/dashboard/*/pages` come from one pattern

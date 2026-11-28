@@ -138,7 +138,8 @@
     return "";
   }
 
-  // Classes read better, but long class names can use up the cap before the chain is unique
+  // Classes read better, but long class names can use up the cap before the chain is unique.
+  // The backend accepts only the shapes built here, so change backend/src/heatmap/selector.rs too.
   function selectorFor(target) {
     return chainFor(target, true) || chainFor(target, false);
   }

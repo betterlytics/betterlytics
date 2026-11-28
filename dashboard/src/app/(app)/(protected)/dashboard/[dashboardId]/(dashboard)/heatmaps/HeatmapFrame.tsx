@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
 const DOT_GRID = {
@@ -111,8 +110,6 @@ type FrameViewProps = {
   viewKey: string;
   /** For an empty state, which stays on screen while a view replacing it loads */
   holdable?: boolean;
-  /** Whether this view may load behind a held empty state; off for views the editor asked for */
-  loadBehind?: boolean;
   children: ReactNode;
 };
 
@@ -121,14 +118,14 @@ type FrameViewProps = {
  * something to draw, the new view loads out of sight behind the empty state and replaces it once
  * nothing in it is loading, so the canvas changes once and shows no spinner.
  */
-export function FrameView({ viewKey, holdable = false, loadBehind = true, children }: FrameViewProps) {
+export function FrameView({ viewKey, holdable = false, children }: FrameViewProps) {
   const parentRegistry = useContext(FrameLoadingContext);
   const parentHeld = useContext(FrameHeldContext);
   const [registry] = useState(createLoadingRegistry);
   const [shown, setShown] = useState({ key: viewKey, holdable });
   const shownView = useRef<ReactNode>(children);
 
-  const holding = shown.key !== viewKey && shown.holdable && loadBehind;
+  const holding = shown.key !== viewKey && shown.holdable;
   if (shown.key !== viewKey && !holding) setShown({ key: viewKey, holdable });
   if (!holding) shownView.current = children;
 
@@ -226,30 +223,19 @@ export function FrameMessage({ icon, title, description, children }: FrameMessag
 type FrameLabelProps = {
   icon?: ReactNode;
   label: string;
-  hint?: string;
   tone?: 'muted' | 'warning';
 };
 
-export function FrameLabel({ icon, label, hint, tone = 'muted' }: FrameLabelProps) {
-  const content = (
+export function FrameLabel({ icon, label, tone = 'muted' }: FrameLabelProps) {
+  return (
     <span
       className={cn(
         'flex min-w-0 items-center gap-1.5 px-1.5',
         tone === 'warning' ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground',
-        hint && 'cursor-default',
       )}
     >
       {icon && <span className='shrink-0 [&_svg]:h-3.5 [&_svg]:w-3.5'>{icon}</span>}
       <span className='truncate'>{label}</span>
     </span>
-  );
-  if (!hint) return content;
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{content}</TooltipTrigger>
-      <TooltipContent side='bottom' className='max-w-xs'>
-        {hint}
-      </TooltipContent>
-    </Tooltip>
   );
 }

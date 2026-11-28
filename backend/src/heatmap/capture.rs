@@ -22,7 +22,7 @@ use once_cell::sync::Lazy;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use tokio::sync::Semaphore;
-use tracing::{error, warn};
+use tracing::error;
 use url::Url;
 
 use super::{MAX_DOCUMENT_HEIGHT, MAX_VIEWPORT_WIDTH, bucket_width, device_from_viewport};
@@ -45,8 +45,7 @@ const MAX_TOKEN_CHARS: usize = 256;
 /// never covers Authorization, so spec-following browsers would refuse it
 const CAPTURE_TOKEN_HEADER: &str = "x-capture-token";
 const MAX_PAGE_URL_CHARS: usize = 2048;
-const KEPT_PER_PAGE_AND_DEVICE: i64 = 10;
-/// Outside the replay `site/` prefix, so the documented replay expiry rule never matches
+/// Expired by its own bucket lifecycle rule, documented next to the replays' `site/` rule
 const S3_PREFIX: &str = "heatmap-captures/";
 
 // A 40 MB snapshot takes real CPU to inflate and parse; captures are rare, so keep it to a few.
@@ -281,16 +280,9 @@ async fn store_capture(
         tx.commit().await
     };
     if let Err(e) = insert.await {
-        error!(dashboard_id = %link.dashboard_id, "Failed to record heatmap capture, removing its snapshot: {}", e);
-        if let Err(e) = delete_snapshots(ctx, &link.site_id, &[(ctx.mode.as_str().to_string(), storage_key)]).await {
-            error!(dashboard_id = %link.dashboard_id, "Failed to remove orphaned heatmap capture snapshot: {}", e);
-        }
+        // The snapshot stays behind unlisted and expires with the others (TTL or bucket lifecycle rule)
+        error!(dashboard_id = %link.dashboard_id, "Failed to record heatmap capture: {}", e);
         return Err(Refusal::internal());
-    }
-    drop(conn);
-
-    if let Err(e) = trim_history(ctx, &link).await {
-        warn!(dashboard_id = %link.dashboard_id, "Failed to trim heatmap capture history, retried on the next capture: {}", e);
     }
 
     Ok(capture_id)
@@ -443,47 +435,6 @@ async fn put_snapshot(store: &CaptureStore, site_id: &str, capture_id: &str, key
         error!(site_id, "Failed to store heatmap capture snapshot: {}", e);
         Refusal::internal()
     })
-}
-
-/// Deletes snapshots by the storage each capture row recorded, which may differ from the
-/// current mode when an install switched REPLAY_STORAGE
-async fn delete_snapshots(ctx: &CaptureCtx, site_id: &str, captures: &[(String, String)]) -> anyhow::Result<()> {
-    let clickhouse_ids: Vec<String> = captures
-        .iter()
-        .filter(|(storage, _)| storage == ReplayStorage::ClickHouse.as_str())
-        .map(|(_, key)| key.clone())
-        .collect();
-    if !clickhouse_ids.is_empty() {
-        ctx.db.delete_heatmap_captures(site_id, &clickhouse_ids).await?;
-    }
-    for (_, key) in captures.iter().filter(|(storage, _)| storage == ReplayStorage::S3.as_str()) {
-        let s3 = ctx.s3.as_ref().ok_or_else(|| anyhow::anyhow!("S3 is not configured"))?;
-        s3.delete_object(key).await?;
-    }
-    Ok(())
-}
-
-/// Keeps the newest captures per page and device. Snapshots go first, so a failed delete
-/// leaves the row behind to retry on the next capture rather than orphaning a snapshot.
-async fn trim_history(ctx: &CaptureCtx, link: &Link) -> anyhow::Result<()> {
-    let conn = ctx.pool.connection().await?;
-    let rows = conn
-        .query(
-            r#"SELECT "id", "storage", "storageKey" FROM "HeatmapCapture"
-               WHERE "dashboardId" = $1 AND "path" = $2 AND "device" = $3
-               ORDER BY "createdAt" DESC, "id" DESC
-               OFFSET $4"#,
-            &[&link.dashboard_id, &link.path, &link.device, &KEPT_PER_PAGE_AND_DEVICE],
-        )
-        .await?;
-    if rows.is_empty() {
-        return Ok(());
-    }
-    let ids: Vec<String> = rows.iter().map(|r| r.get(0)).collect();
-    let snapshots: Vec<(String, String)> = rows.iter().map(|r| (r.get(1), r.get(2))).collect();
-    delete_snapshots(ctx, &link.site_id, &snapshots).await?;
-    conn.execute(r#"DELETE FROM "HeatmapCapture" WHERE "id" = ANY($1)"#, &[&ids]).await?;
-    Ok(())
 }
 
 #[cfg(test)]

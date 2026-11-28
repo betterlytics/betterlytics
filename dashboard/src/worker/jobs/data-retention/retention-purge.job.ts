@@ -1,9 +1,15 @@
 import { findRetentionPurgeCandidates } from '@/repositories/postgres/dashboardSettings.repository';
+import {
+  deleteExpiredHeatmapCaptures,
+  deleteSurplusHeatmapCaptures,
+} from '@/repositories/postgres/heatmapCaptures.repository';
 import type { RetentionPurgeCandidate } from '@/entities/dashboard/dashboardSettings.entities';
+import { heatmapCaptureCutoff } from '@/entities/analytics/heatmapCaptures.entities';
 import { getWorkerClickHouseClient } from '@/worker/workerClickhouse';
 import type { Job } from '@/worker/jobs/types';
 import { retentionPurgeJobDefinition } from '@/worker/jobs/definitions';
 import { MIN_DATA_RETENTION_DAYS } from '@/lib/billing/capabilities';
+import { workerEnv } from '@/lib/env/worker.env';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -81,6 +87,18 @@ function groupByRetentionDays(targets: RetentionPurgeTarget[]): Map<number, stri
   return buckets;
 }
 
+/**
+ * Capture rows go with the replays after REPLAY_RETENTION_DAYS rather than by data retention, on
+ * every dashboard including deleted ones, and past the kept number per page and device. The
+ * snapshots expire in their own stores.
+ */
+export async function purgeHeatmapCaptures(now: Date): Promise<{ expired: number; surplus: number }> {
+  const cutoff = heatmapCaptureCutoff(workerEnv.REPLAY_RETENTION_DAYS, now);
+  const expired = cutoff ? await deleteExpiredHeatmapCaptures(cutoff) : 0;
+  const surplus = await deleteSurplusHeatmapCaptures();
+  return { expired, surplus };
+}
+
 async function runRetentionPurge(): Promise<void> {
   const now = new Date();
   const createdBefore = new Date(now.getTime() - MIN_DATA_RETENTION_DAYS * DAY_MS);
@@ -100,7 +118,7 @@ async function runRetentionPurge(): Promise<void> {
   });
 
   const client = getWorkerClickHouseClient();
-  const failures: Array<{ table: string; retentionDays: number; siteCount: number }> = [];
+  const failures: Array<{ table: string; retentionDays: number; siteCount?: number }> = [];
 
   for (const [retentionDays, siteIds] of buckets) {
     const cutoffSeconds = Math.floor((now.getTime() - retentionDays * DAY_MS) / 1000);
@@ -120,6 +138,14 @@ async function runRetentionPurge(): Promise<void> {
         });
       }
     }
+  }
+
+  try {
+    const deleted = await purgeHeatmapCaptures(now);
+    console.info({ job: 'retention-purge', table: 'HeatmapCapture', ...deleted });
+  } catch (err) {
+    failures.push({ table: 'HeatmapCapture', retentionDays: workerEnv.REPLAY_RETENTION_DAYS });
+    console.error({ job: 'retention-purge', table: 'HeatmapCapture', success: false, err });
   }
 
   console.info({

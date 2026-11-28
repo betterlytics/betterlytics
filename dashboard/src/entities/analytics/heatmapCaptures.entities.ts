@@ -5,6 +5,15 @@ export { HeatmapDeviceSchema, type HeatmapDevice } from '@/entities/analytics/cl
 
 export const HEATMAP_CAPTURE_LINK_TTL_MS = 15 * 60_000;
 export const MAX_UNUSED_HEATMAP_CAPTURE_LINKS = 3;
+export const KEPT_HEATMAP_CAPTURES_PER_PAGE_AND_DEVICE = 10;
+
+/**
+ * Captures created before this have expired, like replays after REPLAY_RETENTION_DAYS. Undefined
+ * when they never expire.
+ */
+export function heatmapCaptureCutoff(retentionDays: number, now = new Date()): Date | undefined {
+  return retentionDays > 0 ? new Date(now.getTime() - retentionDays * 24 * 60 * 60_000) : undefined;
+}
 
 export const HeatmapPagePathSchema = z
   .string()

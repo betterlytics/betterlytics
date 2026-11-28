@@ -1,14 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventType, type eventWithTime } from '@rrweb/types';
 import { SNAPSHOT_SETTLE_MS, type HeatmapClickAnchor } from '@/entities/analytics/clickHeatmap.entities';
-import {
-  findInDocument,
-  findInFrame,
-  placeClicks,
-  type Candidate,
-  type ElementBox,
-  type LocatedElement,
-} from './placeClicks';
+import { findInDocument, placeClicks, type Candidate, type ElementBox, type LocatedElement } from './placeClicks';
 import { snapshotEvents } from './snapshotEvents';
 
 const PAGE_HEIGHT = 4000;
@@ -149,23 +142,6 @@ describe('placeClicks', () => {
       PAGE_HEIGHT,
     );
     expect(layers.size).toBe(0);
-  });
-
-  it('keeps the clicks it cannot place at their page position when asked to, except fixed ones', () => {
-    const layers = placeClicks(
-      [
-        anchor('a.renamed', { x: 640, y: 900, count: 2 }),
-        anchor('nav.sticky', { fixed: true, count: 4 }),
-        anchor('button#buy', onBuy),
-      ],
-      find,
-      PAGE_HEIGHT,
-      { keepUnplaced: true },
-    );
-    expect(layers.get(null)).toEqual([
-      { x: 640, y: 900, count: 2 },
-      { x: 360, y: 1020, count: 1 },
-    ]);
   });
 
   it('places clicks on the page itself by their page position', () => {
@@ -365,44 +341,6 @@ describe('findInDocument', () => {
   });
 });
 
-describe('findInFrame', () => {
-  const page = { width: 1440, height: 1732 };
-  // A button in a centered 1100 px column of the 1440 px frame
-  const box = { left: 194, top: 1158, width: 120, height: 48 };
-
-  it('finds the elements the frame reported, located on the page itself', () => {
-    const area = { left: 170, top: 1100, width: 1100, height: 200 };
-    const find = findInFrame(new Map([['button#plan-a', [{ box, area }]]]), page);
-    const [found] = find('button#plan-a');
-    expect(found.area).toEqual(area);
-    expect(found.locate()).toEqual({ host: null, ...box });
-    expect(find('button#gone')).toEqual([]);
-  });
-
-  it('puts a click from a wider and taller window on its element in the frame', () => {
-    // Made at 594,1358 in a 1905 x 1080 window on a 1927 px page; the x is scaled to the frame
-    const find = findInFrame(new Map([['button#plan-a', [{ box, area: box }]]]), page);
-    const layers = placeClicks(
-      [anchor('button#plan-a', { x: 449, y: 1358, relY: 1358 / 1927 })],
-      find,
-      page.height,
-      { keepUnplaced: true },
-    );
-    expect(layers.get(null)).toEqual([{ x: 254, y: 1182, count: 1 }]);
-  });
-
-  it('keeps the page position of a click whose element reaches outside the drawn page', () => {
-    // The next slide of a carousel, laid out past the frame's right edge
-    const slide = { left: 1500, top: 300, width: 1440, height: 600 };
-    const find = findInFrame(new Map([['div.slide > a', [{ box: slide, area: slide }]]]), page);
-    expect(find('div.slide > a')).toEqual([]);
-    const layers = placeClicks([anchor('div.slide > a', { x: 700, y: 640, relY: 640 / 1927 })], find, page.height, {
-      keepUnplaced: true,
-    });
-    expect(layers.get(null)).toEqual([{ x: 700, y: 640, count: 1 }]);
-  });
-});
-
 describe('snapshotEvents', () => {
   const T = 1_755_600_000_000;
   const event = (type: EventType, timestamp: number) => ({ type, timestamp, data: {} }) as unknown as eventWithTime;
@@ -415,7 +353,7 @@ describe('snapshotEvents', () => {
       event(EventType.IncrementalSnapshot, T + 1000),
       event(EventType.IncrementalSnapshot, T + SNAPSHOT_SETTLE_MS + 1),
     ];
-    expect(snapshotEvents(events, T)?.map((e) => e.timestamp)).toEqual([T, T, T + 1000]);
+    expect(snapshotEvents(events)?.map((e) => e.timestamp)).toEqual([T, T, T + 1000]);
   });
 
   it('stops at the next page', () => {
@@ -425,12 +363,11 @@ describe('snapshotEvents', () => {
       event(EventType.Meta, T + 100),
       event(EventType.FullSnapshot, T + 100),
     ];
-    expect(snapshotEvents(events, T)).toHaveLength(2);
-    expect(snapshotEvents(events, T + 100)?.[0].timestamp).toBe(T + 100);
+    expect(snapshotEvents(events)).toHaveLength(2);
   });
 
-  it('refuses a segment without a full snapshot', () => {
-    expect(snapshotEvents([event(EventType.Meta, T), event(EventType.IncrementalSnapshot, T)], T)).toBeNull();
-    expect(snapshotEvents([event(EventType.IncrementalSnapshot, T)], T)).toBeNull();
+  it('refuses events without a full snapshot', () => {
+    expect(snapshotEvents([event(EventType.Meta, T), event(EventType.IncrementalSnapshot, T)])).toBeNull();
+    expect(snapshotEvents([event(EventType.IncrementalSnapshot, T)])).toBeNull();
   });
 });

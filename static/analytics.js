@@ -57,9 +57,8 @@
 
   // Read before isCaptureMode() takes a capture link out of the address
   var pageHash = window.location.hash;
-  // A capture link from the dashboard, or the Heatmaps page framing the live page: capture.js
-  // takes over and nothing is sent, whatever the replay, heatmap, sampling and consent settings say.
-  // The site's own calls keep working.
+  // A capture link from the dashboard: capture.js takes over and nothing is sent, whatever the
+  // replay, heatmap, sampling and consent settings say. The site's own calls keep working.
   var capturing = isCaptureMode();
 
   // "off" | "domain" | "full" (defaults to "domain")
@@ -283,7 +282,6 @@
   function isCaptureMode() {
     var framed = window.top !== window;
     var ownToken = "bhc_" + siteId + ".";
-    if (pageHash === "#bl-preview" && framed) return true;
     if (pageHash.indexOf("#bl-capture=") === 0) {
       // The link holds a live token, so it leaves the address right away, taken up or not
       try {

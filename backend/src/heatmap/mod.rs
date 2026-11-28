@@ -2,6 +2,7 @@
 //! stored as one `analytics.heatmap_clicks` row per click.
 
 pub mod capture;
+mod selector;
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -302,6 +303,7 @@ fn validate_click(click: &RawClick, page_width: u32, document_height: u32) -> Re
     if click.selector.is_empty()
         || click.selector.chars().count() > MAX_SELECTOR_CHARS
         || has_control_chars(&click.selector)
+        || !selector::has_collector_shape(&click.selector)
     {
         return Err(DropReason::Selector);
     }
@@ -419,7 +421,7 @@ mod tests {
 
     fn batch_body(clicks: usize) -> Vec<u8> {
         let clicks: Vec<_> = (0..clicks)
-            .map(|i| json!({"page_x": 10, "page_y": 20, "selector": format!("#c{i}"), "offset_x": 0.5, "offset_y": 0.5}))
+            .map(|i| json!({"page_x": 10, "page_y": 20, "selector": format!("button#c{i}"), "offset_x": 0.5, "offset_y": 0.5}))
             .collect();
         serde_json::to_vec(&json!({
             "site_id": SITE, "url": "https://example.com/pricing?q=1#top", "screen_resolution": "1920x1080",
@@ -473,7 +475,7 @@ mod tests {
 
     #[test]
     fn clicks_inside_the_page_are_kept() {
-        assert_eq!(validate_click(&click(10.0, 20.0, "#buy", (0.5, 0.5)), 1280, 4000), Ok(()));
+        assert_eq!(validate_click(&click(10.0, 20.0, "button#buy", (0.5, 0.5)), 1280, 4000), Ok(()));
         assert_eq!(validate_click(&click(0.0, 0.0, "a", (0.0, 0.0)), 1280, 4000), Ok(()));
         assert_eq!(validate_click(&click(1280.0, 4000.0, "a", (1.0, 1.0)), 1280, 4000), Ok(()));
     }
@@ -517,6 +519,12 @@ mod tests {
         assert_eq!(validate_click(&click(1.0, 1.0, &long, (0.5, 0.5)), 1280, 4000), Err(DropReason::Selector));
         assert_eq!(validate_click(&click(1.0, 1.0, "", (0.5, 0.5)), 1280, 4000), Err(DropReason::Selector));
         assert_eq!(validate_click(&click(1.0, 1.0, "a\nb", (0.5, 0.5)), 1280, 4000), Err(DropReason::Selector));
+    }
+
+    #[test]
+    fn selectors_the_collector_never_builds_are_dropped() {
+        assert_eq!(validate_click(&click(1.0, 1.0, "div:has(span)", (0.5, 0.5)), 1280, 4000), Err(DropReason::Selector));
+        assert_eq!(validate_click(&click(1.0, 1.0, "#buy", (0.5, 0.5)), 1280, 4000), Err(DropReason::Selector));
     }
 
     #[test]
@@ -578,7 +586,7 @@ mod tests {
         assert_eq!(h.send_clicks("81.4.101.10", 2).await, Ok(()));
         let rows = h.stored();
         let selectors: Vec<_> = rows.iter().map(|r| r.selector.as_str()).collect();
-        assert_eq!(selectors, ["#c0", "#c1"]);
+        assert_eq!(selectors, ["button#c0", "button#c1"]);
         for row in &rows {
             assert_eq!((row.url.as_str(), row.device.as_str()), ("/pricing", "desktop"));
             assert_eq!((row.page_x, row.page_y), (10, 20));

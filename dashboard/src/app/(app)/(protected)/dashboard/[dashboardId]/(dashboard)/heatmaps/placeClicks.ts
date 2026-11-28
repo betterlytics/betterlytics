@@ -28,16 +28,14 @@ const MAX_DRIFT = 0.25;
  * Puts each click on its element, by its offset inside it. When the selector matches several
  * elements, the one clearly closest to where the clicks were made gets them. Clicks whose element
  * is missing, can't be told apart from look-alikes, or sits far from where they were made are left
- * out: at their page position they would land on whatever this layout has there. With
- * `keepUnplaced` they are drawn at their page position anyway, for the live page, where no click
- * should go missing. Clicks on the page itself have no element and are drawn at their page
- * position, unless they were on a fixed part, whose page position includes the scroll.
+ * out: at their page position they would land on whatever this layout has there. Clicks on the
+ * page itself have no element and are drawn at their page position, unless they were on a fixed
+ * part, whose page position includes the scroll.
  */
 export function placeClicks<Host>(
   anchors: HeatmapClickAnchor[],
   find: (selector: string) => Candidate<Host>[],
   pageHeight: number,
-  { keepUnplaced = false }: { keepUnplaced?: boolean } = {},
 ): PlacedClicks<Host> {
   const found = new Map<string, Candidate<Host>[]>();
   const located = new Map<Candidate<Host>, LocatedElement<Host>>();
@@ -60,10 +58,7 @@ export function placeClicks<Host>(
       found.set(anchor.selector, candidates);
     }
     const candidate = pick(candidates, anchor, pageHeight);
-    if (!candidate) {
-      if (keepUnplaced && !anchor.fixed) add(null, { x: anchor.x, y: anchor.y, count: anchor.count });
-      continue;
-    }
+    if (!candidate) continue;
     let box = located.get(candidate);
     if (!box) {
       box = candidate.locate();
@@ -114,8 +109,7 @@ const MAX_CANDIDATES = 20;
  * made in. An element inside a fixed, sticky or scrolling part is located from that part's content
  * corner, so heat drawn inside the part stays on it. A static part is made positioned before the
  * element is located, so a layer inside it is placed against it; only an element that gets clicks
- * is located. static/capture.js finds elements on the live page by the same rules, minus the ones
- * cut off by a part around them, since heat is drawn on the page itself there.
+ * is located.
  */
 export function findInDocument(doc: Document): (selector: string) => Candidate<HTMLElement>[] {
   const view = doc.defaultView;
@@ -140,28 +134,6 @@ export function findInDocument(doc: Document): (selector: string) => Candidate<H
     }
     return candidates;
   };
-}
-
-/** An element the framed live page found: its box on the page, and the area its clicks are compared with */
-export type FrameElement = { box: ElementBox; area: ElementBox };
-
-/**
- * Finds a selector's elements among those the framed live page reported. The frame leaves out
- * elements in fixed or sticky parts and ones cut off by a part around them, so every one is
- * located on the page itself. One that doesn't fit inside the drawn page finds nothing, so its
- * clicks keep their page position instead of being drawn where they can't be seen.
- */
-export function findInFrame(
-  found: ReadonlyMap<string, FrameElement[]>,
-  page: { width: number; height: number },
-): (selector: string) => Candidate<never>[] {
-  return (selector) =>
-    (found.get(selector) ?? [])
-      .filter(
-        ({ box }) =>
-          box.left >= 0 && box.top >= 0 && box.left + box.width <= page.width && box.top + box.height <= page.height,
-      )
-      .map(({ box, area }) => ({ area, locate: () => ({ host: null, ...box }) }));
 }
 
 function onPage(rect: ElementBox, view: Window | null): ElementBox {

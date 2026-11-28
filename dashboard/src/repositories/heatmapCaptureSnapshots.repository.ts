@@ -12,7 +12,6 @@ export interface HeatmapCaptureSnapshotStore {
     siteId: string,
     storageKey: string,
   ): Promise<{ body: string | ReadableStream; contentEncoding?: string } | null>;
-  delete(siteId: string, storageKey: string): Promise<void>;
 }
 
 export function captureSnapshotStoreFor(storage: HeatmapCaptureStorage): HeatmapCaptureSnapshotStore {

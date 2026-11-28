@@ -9,15 +9,16 @@ import {
 import { env } from '@/lib/env';
 import { findDashboardById } from '@/repositories/postgres/dashboard.repository';
 import { findHeatmapCaptureAddressSources } from '@/repositories/postgres/heatmapCaptures.repository';
-import { findLatestReplaySnapshot } from '@/repositories/clickhouse/replaySnapshots.repository';
 import { isUrlOnDomain } from '@/utils/domainValidation';
 import { fillPagePath, pathnameOf } from '@/utils/heatmapPagePath';
 import { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
-import type { HeatmapCaptureAddressSource } from '@/entities/analytics/heatmapCaptures.entities';
+import {
+  heatmapCaptureCutoff,
+  type HeatmapCaptureAddressSource,
+} from '@/entities/analytics/heatmapCaptures.entities';
 import {
   HEATMAP_MAX_PAGE_HEIGHT,
   HEATMAP_PAGE_LIMIT,
-  HeatmapBackground,
   HeatmapDevice,
 } from '@/entities/analytics/clickHeatmap.entities';
 
@@ -27,15 +28,6 @@ export async function getHasHeatmapClicks(siteId: string): Promise<boolean> {
 
 export async function getHeatmapPagesForSite(siteQuery: BASiteQuery) {
   return getHeatmapPages(siteQuery, HEATMAP_PAGE_LIMIT);
-}
-
-export async function getHeatmapBackground(
-  siteQuery: BASiteQuery,
-  url: string,
-  device: HeatmapDevice,
-): Promise<HeatmapBackground> {
-  const snapshot = await findLatestReplaySnapshot(siteQuery, url, device);
-  return snapshot ? { kind: 'replay', snapshot } : { kind: 'none' };
 }
 
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/;
@@ -48,11 +40,12 @@ const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/;
  */
 export async function getCaptureOrigin(siteQuery: BASiteQuery, dashboardId: string, userId: string, url: string) {
   const dashboard = await findDashboardById(dashboardId);
+  const capturedAfter = heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS);
   const [host, ownSources, sources] = await Promise.all([
-    getMostVisitedHost(siteQuery, url, dashboard.domain, { anyHost: true }),
+    getMostVisitedHost(siteQuery, url, dashboard.domain),
     // Fetched apart, so other members' newer captures can't crowd out the editor's own
-    findHeatmapCaptureAddressSources(dashboardId, url, userId),
-    findHeatmapCaptureAddressSources(dashboardId, url),
+    findHeatmapCaptureAddressSources(dashboardId, url, capturedAfter, userId),
+    findHeatmapCaptureAddressSources(dashboardId, url, capturedAfter),
   ]);
   const origin = originOf(host ?? dashboard.domain);
   const address = capturedAddress(url, dashboard.domain, userId, [...ownSources, ...sources]) ?? `${origin}${url}`;
@@ -90,13 +83,6 @@ function capturedAddress(
     }
   }
   return best?.address ?? null;
-}
-
-/** The origin on the dashboard's domain that visitors opened a page on most, or null without any */
-export async function getVisitedOrigin(siteQuery: BASiteQuery, dashboardId: string, url: string) {
-  const dashboard = await findDashboardById(dashboardId);
-  const host = await getMostVisitedHost(siteQuery, url, dashboard.domain);
-  return { origin: host ? originOf(host) : null, domain: dashboard.domain };
 }
 
 // In development, pages on the dashboard's own host (dashboard tracking) open on its port

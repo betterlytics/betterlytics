@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { DeleteObjectCommand, GetObjectCommand, NoSuchKey } from '@aws-sdk/client-s3';
+import { GetObjectCommand, NoSuchKey } from '@aws-sdk/client-s3';
 import { getS3Client } from '@/lib/s3-client';
 import { s3Env } from '@/lib/env';
 import type { HeatmapCaptureSnapshotStore } from '@/repositories/heatmapCaptureSnapshots.repository';
@@ -35,9 +35,5 @@ export const s3CaptureSnapshotStore: HeatmapCaptureSnapshotStore = {
       if (error instanceof NoSuchKey) return null;
       throw error;
     }
-  },
-
-  async delete(siteId, key) {
-    await getS3Client().send(new DeleteObjectCommand({ Bucket: getBucket(), Key: ownedKey(siteId, key) }));
   },
 };

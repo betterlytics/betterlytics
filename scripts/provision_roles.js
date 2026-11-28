@@ -38,8 +38,8 @@ const ROLES = [
     // claim a capture link and write the capture row; reusing this role avoids a new env var.
     grants: {
       AnalyticsSalt: ["SELECT", "INSERT", "DELETE"],
-      HeatmapCaptureLink: ["SELECT", "UPDATE"],
-      HeatmapCapture: ["SELECT", "INSERT", "DELETE"],
+      HeatmapCaptureLink: ["SELECT", 'UPDATE ("usedAt")'],
+      HeatmapCapture: ["INSERT"],
       Dashboard: ["SELECT"],
     },
   },

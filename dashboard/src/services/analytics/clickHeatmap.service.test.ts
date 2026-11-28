@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { getCaptureOrigin, getHeatmapBackground } from './clickHeatmap.service';
+import { getCaptureOrigin } from './clickHeatmap.service';
 import { getMostVisitedHost } from '@/repositories/clickhouse/clickHeatmap.repository';
-import { findLatestReplaySnapshot } from '@/repositories/clickhouse/replaySnapshots.repository';
 import { findDashboardById } from '@/repositories/postgres/dashboard.repository';
 import { findHeatmapCaptureAddressSources } from '@/repositories/postgres/heatmapCaptures.repository';
 import type { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
@@ -13,10 +12,6 @@ vi.mock('@/repositories/clickhouse/clickHeatmap.repository', () => ({
   hasHeatmapClicks: vi.fn(),
 }));
 
-vi.mock('@/repositories/clickhouse/replaySnapshots.repository', () => ({
-  findLatestReplaySnapshot: vi.fn(),
-}));
-
 vi.mock('@/repositories/postgres/dashboard.repository', () => ({
   findDashboardById: vi.fn(),
 }));
@@ -25,7 +20,11 @@ vi.mock('@/repositories/postgres/heatmapCaptures.repository', () => ({
   findHeatmapCaptureAddressSources: vi.fn(),
 }));
 
-const mockEnv = vi.hoisted(() => ({ IS_DEVELOPMENT: false, PUBLIC_BASE_URL: 'http://run-3.localhost:3020' }));
+const mockEnv = vi.hoisted(() => ({
+  IS_DEVELOPMENT: false,
+  PUBLIC_BASE_URL: 'http://run-3.localhost:3020',
+  REPLAY_RETENTION_DAYS: 60,
+}));
 vi.mock('@/lib/env', () => ({ env: mockEnv }));
 
 const siteQuery = { siteId: 'test-site' } as unknown as BASiteQuery;
@@ -34,30 +33,8 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
-describe('getHeatmapBackground', () => {
-  it("uses a visitor's replay snapshot of the page on that device", async () => {
-    const snapshot = {
-      sessionId: '42',
-      filename: '1755600020000-abc123-0001.json',
-      snapshotMs: 1755600005000,
-      viewportWidth: 1263,
-      viewportHeight: 900,
-      recordedAtMs: 1755600005000,
-    };
-    vi.mocked(findLatestReplaySnapshot).mockResolvedValue(snapshot);
-
-    await expect(getHeatmapBackground(siteQuery, '/pricing', 'desktop')).resolves.toEqual({
-      kind: 'replay',
-      snapshot,
-    });
-    expect(findLatestReplaySnapshot).toHaveBeenCalledWith(siteQuery, '/pricing', 'desktop');
-  });
-
-  it('has no background without a snapshot', async () => {
-    vi.mocked(findLatestReplaySnapshot).mockResolvedValue(null);
-
-    await expect(getHeatmapBackground(siteQuery, '/pricing', 'mobile')).resolves.toEqual({ kind: 'none' });
-  });
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('getCaptureOrigin', () => {
@@ -68,6 +45,7 @@ describe('getCaptureOrigin', () => {
   });
 
   it('opens the host most visitors used, over https', async () => {
+    vi.useFakeTimers({ now: new Date('2026-11-28T12:00:00Z'), toFake: ['Date'] });
     vi.mocked(getMostVisitedHost).mockResolvedValue('www.example.com');
     vi.mocked(findDashboardById).mockResolvedValue(dashboard('example.com'));
 
@@ -76,9 +54,10 @@ describe('getCaptureOrigin', () => {
       domain: 'example.com',
       address: 'https://www.example.com/pricing',
     });
-    expect(getMostVisitedHost).toHaveBeenCalledWith(siteQuery, '/pricing', 'example.com', { anyHost: true });
-    expect(findHeatmapCaptureAddressSources).toHaveBeenCalledWith('dash', '/pricing', 'me');
-    expect(findHeatmapCaptureAddressSources).toHaveBeenCalledWith('dash', '/pricing');
+    expect(getMostVisitedHost).toHaveBeenCalledWith(siteQuery, '/pricing', 'example.com');
+    const sixtyDaysAgo = new Date('2026-09-29T12:00:00Z');
+    expect(findHeatmapCaptureAddressSources).toHaveBeenCalledWith('dash', '/pricing', sixtyDaysAgo, 'me');
+    expect(findHeatmapCaptureAddressSources).toHaveBeenCalledWith('dash', '/pricing', sixtyDaysAgo);
   });
 
   it("opens a host off the dashboard's domain when the page is only visited there", async () => {
@@ -154,10 +133,11 @@ describe('getCaptureOrigin', () => {
     });
 
     it("keeps the editor's own capture when everyone's newest are other members'", async () => {
-      vi.mocked(findHeatmapCaptureAddressSources).mockImplementation(async (_dashboardId, _path, createdById) =>
-        createdById
-          ? [source('/dashboard/*/pages', 'https://app.example.com/dashboard/mine/pages', 'me')]
-          : [source('/dashboard/*', 'https://app.example.com/dashboard/theirs')],
+      vi.mocked(findHeatmapCaptureAddressSources).mockImplementation(
+        async (_dashboardId, _path, _after, createdById) =>
+          createdById
+            ? [source('/dashboard/*/pages', 'https://app.example.com/dashboard/mine/pages', 'me')]
+            : [source('/dashboard/*', 'https://app.example.com/dashboard/theirs')],
       );
 
       await expect(getCaptureOrigin(siteQuery, 'dash', 'me', '/dashboard/*/referrers')).resolves.toMatchObject({

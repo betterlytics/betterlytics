@@ -1,26 +1,20 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import type { eventWithTime } from '@rrweb/types';
-import { Globe, History, TriangleAlert } from 'lucide-react';
+import { History, TriangleAlert } from 'lucide-react';
 import { trpc } from '@/trpc/client';
 import { useBAQueryParams } from '@/trpc/hooks';
 import { useDashboardId } from '@/hooks/use-dashboard-id';
 import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
-import {
-  HEATMAP_DEVICE_VIEWPORT_HEIGHTS,
-  HEATMAP_DEVICE_WIDTHS,
-  type HeatmapDevice,
-  type HeatmapReplaySnapshot,
-} from '@/entities/analytics/clickHeatmap.entities';
+import type { HeatmapDevice } from '@/entities/analytics/clickHeatmap.entities';
 import type { HeatmapCapture } from '@/entities/analytics/heatmapCaptures.entities';
 import { CaptureButton, CaptureHistoryMenu, useCaptureDetails } from './CaptureActions';
 import { CaptureDialog, useCaptureOrigin } from './CaptureDialog';
 import { FrameContent, FrameLabel, FrameMenuButton, FrameSpinner, FrameView } from './HeatmapFrame';
 import { HeatmapLoadError, NoCaptureMessage, SetUpHeatmapsMessage } from './HeatmapsEmptyState';
-import { LiveHeatmapView } from './LiveHeatmapView';
 import { SnapshotHeatmapView } from './SnapshotHeatmapView';
 
 type HeatmapPanelProps = {
@@ -33,10 +27,10 @@ type HeatmapPanelProps = {
 };
 
 /**
- * Picks the background for a page and device, in order: the chosen or newest capture, a
- * visitor's replay layout, the live page when it allows framing, else a prompt to capture. A site
- * without any heatmap clicks gets the setup prompt instead of anything but a capture. Mounted once
- * per page and device, so a new period keeps showing the current data until new data replaces it.
+ * Picks the background for a page and device: the chosen or newest capture, else a prompt to
+ * capture. A site without any heatmap clicks gets the setup prompt instead of the capture prompt.
+ * Mounted once per page and device, so a new period keeps showing the current data until new data
+ * replaces it.
  */
 export function HeatmapPanel({
   url,
@@ -48,16 +42,11 @@ export function HeatmapPanel({
   const t = useTranslations('components.heatmaps');
   const dashboardId = useDashboardId();
   const { isDemo, hasPermission } = useDashboardAuth();
-  const { input, options } = useBAQueryParams();
   const originQuery = useCaptureOrigin(url, hasPermission('canCaptureHeatmaps'));
   const capturesQuery = trpc.heatmapCaptures.list.useQuery(
     { dashboardId, path: url },
     // A capture finished in its own window shows up once the editor is back here
     { enabled: !isDemo, refetchOnWindowFocus: 'always' },
-  );
-  const backgroundQuery = trpc.clickHeatmap.background.useQuery(
-    { ...input, url, device },
-    { ...options, enabled: siteHasClicks !== false },
   );
   // Only ever grows, so a background that failed never comes back and the order always ends
   const [unusable, setUnusable] = useState<ReadonlySet<string>>(new Set());
@@ -65,32 +54,12 @@ export function HeatmapPanel({
   const markUnusable = (key: string) =>
     setUnusable((current) => (current.has(key) ? current : new Set(current).add(key)));
 
-  // The first replay layout stays for as long as the panel is open, so a newer visitor's replay
-  // turning up in a refresh doesn't swap the layout; only one that fails is replaced
-  const [replay, setReplay] = useState<HeatmapReplaySnapshot>();
-  const latestReplay = backgroundQuery.data?.kind === 'replay' ? backgroundQuery.data.snapshot : undefined;
-  if (latestReplay && latestReplay !== replay && (!replay || unusable.has(snapshotKey(replay)))) {
-    setReplay(latestReplay);
-  }
-
   const pageCaptures = capturesQuery.data ?? [];
   const captures = pageCaptures.filter((item) => item.device === device);
   const capture = captures.find((item) => item.id === selectedCaptureId) ?? captures[0];
-  // Public views have no captures (the query stays disabled) and no live page
+  // Public views have no captures (the query stays disabled)
   const capturesLoading = capturesQuery.isPending && !isDemo;
   const useCapture = capture !== undefined && !unusable.has(`capture/${capture.id}`);
-  const useReplay = !useCapture && replay !== undefined && !unusable.has(snapshotKey(replay));
-  const wantsLivePage =
-    siteHasClicks !== false &&
-    !isDemo &&
-    !capturesLoading &&
-    !backgroundQuery.isPending &&
-    !useCapture &&
-    !useReplay;
-  const livePageQuery = trpc.clickHeatmap.livePage.useQuery(
-    { ...input, url },
-    { ...options, enabled: wantsLivePage },
-  );
 
   const openCapture = () => setCapturing(true);
   const captureButton = <CaptureButton onClick={openCapture} />;
@@ -111,7 +80,6 @@ export function HeatmapPanel({
 
   let view: ReactNode;
   let viewKey: string;
-  const livePage = livePageQuery.data;
   if (capturesLoading) {
     viewKey = 'loading';
     view = (
@@ -139,41 +107,12 @@ export function HeatmapPanel({
         <SetUpHeatmapsMessage />
       </FrameContent>
     );
-  } else if (
-    siteHasClicks === undefined ||
-    backgroundQuery.isPending ||
-    (wantsLivePage && livePageQuery.isPending)
-  ) {
+  } else if (siteHasClicks === undefined) {
     viewKey = 'loading';
     view = (
       <FrameContent info={history} actions={captureButton}>
         <FrameSpinner />
       </FrameContent>
-    );
-  } else if (useReplay) {
-    const key = snapshotKey(replay);
-    viewKey = key;
-    view = (
-      <ReplayHeatmap
-        url={url}
-        device={device}
-        snapshot={replay}
-        history={history}
-        actions={captureButton}
-        onUnusable={() => markUnusable(key)}
-      />
-    );
-  } else if (livePage && !unusable.has(`live/${livePage}`)) {
-    viewKey = `live/${livePage}`;
-    view = (
-      <LiveHeatmap
-        url={url}
-        device={device}
-        pageUrl={livePage}
-        history={history}
-        actions={captureButton}
-        onUnusable={() => markUnusable(`live/${livePage}`)}
-      />
     );
   } else {
     viewKey = 'none';
@@ -194,9 +133,7 @@ export function HeatmapPanel({
 
   return (
     <>
-      <FrameView viewKey={viewKey} holdable={viewKey === 'none'} loadBehind={!useCapture}>
-        {view}
-      </FrameView>
+      <FrameView viewKey={viewKey}>{view}</FrameView>
       {capturing && (
         <CaptureDialog
           pagePath={url}
@@ -207,53 +144,6 @@ export function HeatmapPanel({
         />
       )}
     </>
-  );
-}
-
-function snapshotKey(snapshot: HeatmapReplaySnapshot) {
-  return `replay/${snapshot.sessionId}/${snapshot.filename}/${snapshot.snapshotMs}`;
-}
-
-type LiveHeatmapProps = {
-  url: string;
-  device: HeatmapDevice;
-  pageUrl: string;
-  history: ReactNode;
-  actions: ReactNode;
-  onUnusable: () => void;
-};
-
-function LiveHeatmap({ url, device, pageUrl, history, actions, onUnusable }: LiveHeatmapProps) {
-  const t = useTranslations('components.heatmaps');
-  const { input, options } = useBAQueryParams();
-  const width = HEATMAP_DEVICE_WIDTHS[device];
-  const anchorsQuery = trpc.clickHeatmap.anchors.useQuery({ ...input, url, device, width }, options);
-
-  return (
-    <FrameContent
-      info={
-        <>
-          {history}
-          <FrameLabel icon={<Globe />} label={t('source.live')} hint={t('source.liveHint')} />
-        </>
-      }
-      actions={actions}
-    >
-      {anchorsQuery.data ? (
-        <LiveHeatmapView
-          pageUrl={pageUrl}
-          pagePath={url}
-          width={width}
-          viewportHeight={HEATMAP_DEVICE_VIEWPORT_HEIGHTS[device]}
-          anchors={anchorsQuery.data}
-          onUnusable={onUnusable}
-        />
-      ) : anchorsQuery.isError ? (
-        <HeatmapLoadError onRetry={() => void anchorsQuery.refetch()} retrying={anchorsQuery.isFetching} />
-      ) : (
-        <FrameSpinner />
-      )}
-    </FrameContent>
   );
 }
 
@@ -288,14 +178,13 @@ type SnapshotBodyProps = {
   url: string;
   device: HeatmapDevice;
   width: number;
-  snapshotMs: number;
   events: eventWithTime[] | undefined;
   info: ReactNode;
   actions: ReactNode;
   onUnusable: () => void;
 };
 
-function SnapshotBody({ url, device, width, snapshotMs, events, info, actions, onUnusable }: SnapshotBodyProps) {
+function SnapshotBody({ url, device, width, events, info, actions, onUnusable }: SnapshotBodyProps) {
   const { input, options } = useBAQueryParams();
   const anchorsQuery = trpc.clickHeatmap.anchors.useQuery({ ...input, url, device, width }, options);
 
@@ -304,7 +193,6 @@ function SnapshotBody({ url, device, width, snapshotMs, events, info, actions, o
       {events && anchorsQuery.data ? (
         <SnapshotHeatmapView
           events={events}
-          snapshotMs={snapshotMs}
           device={device}
           viewportWidth={width}
           anchors={anchorsQuery.data}
@@ -350,7 +238,6 @@ function CaptureHeatmap({
       url={url}
       device={device}
       width={capture.viewportWidth}
-      snapshotMs={NaN}
       events={events}
       info={
         <CaptureHistoryMenu
@@ -359,51 +246,6 @@ function CaptureHeatmap({
           onSelect={onSelectCapture}
           trigger={<FrameMenuButton label={t('source.capture', { date })} />}
         />
-      }
-      actions={actions}
-      onUnusable={onUnusable}
-    />
-  );
-}
-
-type ReplayHeatmapProps = {
-  url: string;
-  device: HeatmapDevice;
-  snapshot: HeatmapReplaySnapshot;
-  history: ReactNode;
-  actions: ReactNode;
-  onUnusable: () => void;
-};
-
-function ReplayHeatmap({ snapshot, url, device, history, actions, onUnusable }: ReplayHeatmapProps) {
-  const t = useTranslations('components.heatmaps');
-  const locale = useLocale();
-  const dashboardId = useDashboardId();
-  const params = new URLSearchParams({
-    dashboardId,
-    sessionId: snapshot.sessionId,
-    filename: snapshot.filename,
-    snapshotMs: String(snapshot.snapshotMs),
-  });
-  const events = useSnapshotEvents(
-    ['heatmap-replay-snapshot', dashboardId, snapshot.sessionId, snapshot.filename, snapshot.snapshotMs],
-    `/api/replay/snapshot?${params}`,
-    onUnusable,
-  );
-  const recordedOn = new Date(snapshot.recordedAtMs).toLocaleDateString(locale, { dateStyle: 'medium' });
-
-  return (
-    <SnapshotBody
-      url={url}
-      device={device}
-      width={snapshot.viewportWidth}
-      snapshotMs={snapshot.snapshotMs}
-      events={events}
-      info={
-        <>
-          {history}
-          <FrameLabel label={t('source.replay', { date: recordedOn })} />
-        </>
       }
       actions={actions}
       onUnusable={onUnusable}

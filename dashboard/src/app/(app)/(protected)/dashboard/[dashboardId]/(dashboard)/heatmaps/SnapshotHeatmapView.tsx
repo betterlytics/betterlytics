@@ -31,7 +31,6 @@ const RESERVE_SCROLLBAR = 'html { scrollbar-gutter: stable !important; }';
 
 type SnapshotHeatmapViewProps = {
   events: eventWithTime[];
-  snapshotMs: number;
   device: HeatmapDevice;
   viewportWidth: number;
   anchors: HeatmapClickAnchor[];
@@ -46,7 +45,6 @@ type SnapshotHeatmapViewProps = {
  */
 export function SnapshotHeatmapView({
   events,
-  snapshotMs,
   device,
   viewportWidth,
   anchors,
@@ -63,7 +61,7 @@ export function SnapshotHeatmapView({
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame || size.width === 0 || size.height === 0) return;
-    const slice = snapshotEvents(events, snapshotMs);
+    const slice = snapshotEvents(events);
     if (!slice) {
       callbacks.current.onUnusable();
       return;
@@ -133,7 +131,7 @@ export function SnapshotHeatmapView({
       setLayout(null);
       destroy();
     };
-  }, [events, snapshotMs, device, viewportWidth, size]);
+  }, [events, device, viewportWidth, size]);
 
   useEffect(() => {
     if (!layout?.documentElement) return;

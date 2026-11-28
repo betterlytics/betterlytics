@@ -6,7 +6,7 @@ const v160ChangelogEntryEn: ChangelogEntryData = {
     releasedAt: '2026-12-01',
     title: 'Heatmaps',
     summary:
-      'See where visitors click on every page with the new Heatmaps page, split by desktop, tablet and mobile. Clicks are drawn over a capture of your page, a session replay or your live page, and editors can capture a page in a few clicks.',
+      'See where visitors click on every page with the new Heatmaps page, split by desktop, tablet and mobile. Clicks are drawn over a capture of your page, which editors can take in a few clicks.',
   },
   sections: [
     {
@@ -18,7 +18,7 @@ const v160ChangelogEntryEn: ChangelogEntryData = {
           items: [
             'Heatmaps show where visitors click on each page, with a separate heatmap for desktop, tablet and mobile. Turn them on with data-heatmaps="true" on the tracking script.',
             'Editors can capture a page from the Heatmaps page to draw its clicks over an exact copy of it, with a capture history for each page and device.',
-            'Pages without a capture show their clicks over a session replay recorded on that device, or over the live page when your site allows framing.',
+            'Pages without a capture show a prompt to capture them.',
           ],
         },
       ],
@@ -38,7 +38,7 @@ const v160ChangelogModalEn: ChangelogEntryData = {
           items: [
             'Heatmaps show where visitors click, for each page and device.',
             'Capture a page to see its clicks over an exact copy of it.',
-            'Without a capture, clicks show over a session replay or the live page.',
+            'Without a capture, a page shows a prompt to capture it.',
           ],
         },
       ],

@@ -1,6 +1,7 @@
 import prisma from '@/lib/postgres';
 import {
   HEATMAP_CAPTURE_LINK_TTL_MS,
+  KEPT_HEATMAP_CAPTURES_PER_PAGE_AND_DEVICE,
   MAX_UNUSED_HEATMAP_CAPTURE_LINKS,
   HeatmapCaptureAddressSourceSchema,
   HeatmapCaptureLocationSchema,
@@ -66,17 +67,32 @@ const captureSelect = {
   capturedFromUrl: true,
 } as const;
 
+/** Newest first, the kept number per page and device; the ones past it wait for the retention purge */
 export async function findHeatmapCaptures(
   dashboardId: string,
   filter: HeatmapCaptureFilter,
+  createdAfter: Date | undefined,
 ): Promise<HeatmapCapture[]> {
   const rows = await prisma.heatmapCapture.findMany({
-    where: { dashboardId, path: filter.path, device: filter.device },
+    where: {
+      dashboardId,
+      path: filter.path,
+      device: filter.device,
+      createdAt: createdAfter && { gt: createdAfter },
+    },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     select: captureSelect,
   });
 
-  return rows.map((row) => HeatmapCaptureSchema.parse(row));
+  const counts = new Map<string, number>();
+  return rows
+    .filter((row) => {
+      const key = `${row.device} ${row.path}`;
+      const count = (counts.get(key) ?? 0) + 1;
+      counts.set(key, count);
+      return count <= KEPT_HEATMAP_CAPTURES_PER_PAGE_AND_DEVICE;
+    })
+    .map((row) => HeatmapCaptureSchema.parse(row));
 }
 
 const MAX_ADDRESS_SOURCES = 100;
@@ -89,6 +105,7 @@ const MAX_ADDRESS_SOURCES = 100;
 export async function findHeatmapCaptureAddressSources(
   dashboardId: string,
   path: string,
+  createdAfter: Date | undefined,
   createdById?: string,
 ): Promise<HeatmapCaptureAddressSource[]> {
   const wildcard = path.indexOf('*');
@@ -97,6 +114,7 @@ export async function findHeatmapCaptureAddressSources(
       dashboardId,
       createdById,
       path: wildcard === -1 ? path : { startsWith: path.slice(0, wildcard + 1) },
+      createdAt: createdAfter && { gt: createdAfter },
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: MAX_ADDRESS_SOURCES,
@@ -109,9 +127,10 @@ export async function findHeatmapCaptureAddressSources(
 export async function findHeatmapCaptureLocation(
   dashboardId: string,
   captureId: string,
+  createdAfter: Date | undefined,
 ): Promise<HeatmapCaptureLocation | null> {
   const row = await prisma.heatmapCapture.findFirst({
-    where: { id: captureId, dashboardId },
+    where: { id: captureId, dashboardId, createdAt: createdAfter && { gt: createdAfter } },
     select: { storage: true, storageKey: true },
   });
 
@@ -120,4 +139,27 @@ export async function findHeatmapCaptureLocation(
 
 export async function deleteHeatmapCaptureRow(dashboardId: string, captureId: string): Promise<void> {
   await prisma.heatmapCapture.deleteMany({ where: { id: captureId, dashboardId } });
+}
+
+/** Across every dashboard, deleted ones included */
+export async function deleteExpiredHeatmapCaptures(cutoff: Date): Promise<number> {
+  const { count } = await prisma.heatmapCapture.deleteMany({ where: { createdAt: { lte: cutoff } } });
+  return count;
+}
+
+/** Across every dashboard, the captures past the kept number per page and device */
+export async function deleteSurplusHeatmapCaptures(): Promise<number> {
+  return await prisma.$executeRaw`
+    DELETE FROM "HeatmapCapture"
+    WHERE "id" IN (
+      SELECT "id" FROM (
+        SELECT "id", ROW_NUMBER() OVER (
+          PARTITION BY "dashboardId", "path", "device"
+          ORDER BY "createdAt" DESC, "id" DESC
+        ) AS "rank"
+        FROM "HeatmapCapture"
+      ) AS "ranked"
+      WHERE "rank" > ${KEPT_HEATMAP_CAPTURES_PER_PAGE_AND_DEVICE}
+    )
+  `;
 }

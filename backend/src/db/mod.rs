@@ -13,13 +13,11 @@ use crate::metrics::MetricsCollector;
 use crate::processing::{BotEvent, ProcessedEvent};
 
 mod models;
-pub use models::{ActiveSessionRow, BotEventRow, EventRow, HeatmapCaptureRow, HeatmapClickRow, ReferrerSourceCategoryRow, SessionReplayMetaRow, SessionReplayRow, SessionReplaySegmentRow, SessionReplaySnapshotRow, TelemetryPingRow};
+pub use models::{ActiveSessionRow, BotEventRow, EventRow, HeatmapCaptureRow, HeatmapClickRow, ReferrerSourceCategoryRow, SessionReplayMetaRow, SessionReplayRow, SessionReplaySegmentRow, TelemetryPingRow};
 
 const EVENT_CHANNEL_CAPACITY: usize = 100_000;
 const BOT_CHANNEL_CAPACITY: usize = 10_000;
 const HEATMAP_CHANNEL_CAPACITY: usize = 100_000;
-const REPLAY_SNAPSHOT_CHANNEL_CAPACITY: usize = 10_000;
-pub const REPLAY_SNAPSHOTS_TABLE: &str = "analytics.session_replay_snapshots";
 const INSERTER_TIMEOUT_SECS: u64 = 5;
 /// Cap on awaiting the insert acknowledgement, so a black-hole connection
 /// surfaces as a retryable timeout instead of hanging the flush.
@@ -248,22 +246,6 @@ impl Database {
         self.insert_one("analytics.session_replay_segments", &row).await
     }
 
-    /// Started only with session replay on, since only replay uploads feed it
-    pub fn spawn_replay_snapshot_inserter(
-        &self,
-        metrics: Option<Arc<MetricsCollector>>,
-    ) -> (Sender<SessionReplaySnapshotRow>, JoinHandle<()>) {
-        let (tx, rx) = mpsc::channel(REPLAY_SNAPSHOT_CHANNEL_CAPACITY);
-        let handle = tokio::spawn(run_inserter(
-            self.clickhouse.inner().clone(),
-            REPLAY_SNAPSHOTS_TABLE,
-            rx,
-            Some,
-            metrics,
-        ));
-        (tx, handle)
-    }
-
     /// A plain insert: async_insert would buffer a snapshot of up to 40 MB in the server's queue
     pub async fn insert_heatmap_capture(&self, row: HeatmapCaptureRow) -> Result<()> {
         // The write streams up to 40 MB while the upload holds its capture link's row lock, so a
@@ -274,18 +256,6 @@ impl Database {
             .with_timeouts(timeout, timeout);
         insert.write(&row).await?;
         insert.end().await?;
-        Ok(())
-    }
-
-    pub async fn delete_heatmap_captures(&self, site_id: &str, capture_ids: &[String]) -> Result<()> {
-        let delete = self.clickhouse.inner()
-            .query("DELETE FROM analytics.heatmap_captures WHERE site_id = ? AND has(?, capture_id)")
-            .bind(site_id)
-            .bind(capture_ids)
-            .execute();
-        tokio::time::timeout(Duration::from_secs(HEATMAP_CAPTURE_TIMEOUT_SECS), delete)
-            .await
-            .map_err(|_| anyhow::anyhow!("heatmap capture delete timed out"))??;
         Ok(())
     }
 

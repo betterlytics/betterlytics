@@ -1,17 +1,12 @@
-// Betterlytics heatmap capture and live page preview. analytics.js loads this instead of tracking
-// when the page is opened from a capture link from the dashboard or framed by the Heatmaps page.
-// A capture is one snapshot of the editor's own view of the page.
+// Betterlytics heatmap capture. analytics.js loads this instead of tracking when the page is
+// opened from a capture link from the dashboard. A capture is one snapshot of the editor's own
+// view of the page.
 (function () {
   var config = window.__betterlytics_capture__;
   if (!config || window.__betterlytics_capture_started__) {
     return;
   }
   window.__betterlytics_capture_started__ = true;
-
-  if (config.hash === "#bl-preview") {
-    if (window.parent !== window) startPreview();
-    return;
-  }
 
   // isCaptureMode() in analytics.js reads this key too, for the link's token and expires
   var CAPTURE_STORAGE_KEY = "betterlytics:capture";
@@ -624,167 +619,5 @@
       if (stored) sessionStorage.removeItem(CAPTURE_STORAGE_KEY);
     } catch (e) {}
     return null;
-  }
-
-  // The Heatmaps page frames the live page: tell the dashboard how tall the page is, which page the
-  // frame ended up on, and where the elements that got clicks are, so it can put the clicks on
-  // them. Messages go only to the dashboard, the origin this script is served from, since the
-  // page's height and path can tell another site something about the visitor.
-  function startPreview() {
-    var dashboardOrigin;
-    try {
-      dashboardOrigin = new URL(config.scriptsBaseUrl).origin;
-    } catch (e) {
-      return;
-    }
-    // The dashboard asks for its 2000 most clicked selectors at most, and heatmap.js keeps them
-    // under 500 characters. A selector matching more than 20 elements was made on a very
-    // different page, as on captures.
-    var MAX_FIND_SELECTORS = 2000;
-    var MAX_SELECTOR_CHARS = 500;
-    var MAX_MATCHES = 20;
-    // Elements are looked up again once the page has been still this long after a report or the
-    // end of a transition or animation, and once more a while after a report, for animations run
-    // by scripts
-    var FIND_DELAY_MS = 300;
-    var SETTLED_FIND_DELAY_MS = 1500;
-    var SCROLLING_OVERFLOW = /^(auto|scroll|overlay)$/;
-    var selectors = [];
-    var lastFound = null;
-    var findTimer = null;
-    var settledTimer = null;
-
-    // The heat is drawn at the frame's full width, the width visitors' clicks were recorded at,
-    // so the page's own scrollbar must not take any of it. The dashboard scrolls the frame.
-    document.documentElement.style.setProperty("scrollbar-width", "none", "important");
-    function post(message) {
-      window.parent.postMessage(message, dashboardOrigin);
-    }
-    function report() {
-      post({
-        type: "betterlytics:preview",
-        height: config.documentHeight(),
-        path: window.location.pathname,
-      });
-      // Late content and scrolling can move the elements
-      scheduleFind();
-      if (selectors.length > 0) {
-        clearTimeout(settledTimer);
-        settledTimer = setTimeout(sendFound, SETTLED_FIND_DELAY_MS);
-      }
-    }
-    function scheduleFind() {
-      if (selectors.length === 0) return;
-      clearTimeout(findTimer);
-      findTimer = setTimeout(sendFound, FIND_DELAY_MS);
-    }
-    // Sent when asked, then again whenever the elements have moved
-    function sendFound(asked) {
-      var found = findElements();
-      var json = JSON.stringify(found);
-      if (asked !== true && json === lastFound) return;
-      lastFound = json;
-      post({ type: "betterlytics:preview-found", found: found });
-    }
-    window.addEventListener("message", function (event) {
-      if (event.source !== window.parent || event.origin !== dashboardOrigin) {
-        return;
-      }
-      var data = event.data;
-      if (!data) return;
-      // The frame keeps a visitor's window height and is scrolled along with the heatmap
-      if (data.type === "betterlytics:preview-scroll" && typeof data.y === "number") {
-        window.scrollTo({ top: data.y, behavior: "instant" });
-        // Scrolling can load more of the page
-        report();
-      } else if (data.type === "betterlytics:preview-find" && Array.isArray(data.selectors)) {
-        selectors = data.selectors
-          .filter(function (selector) {
-            return typeof selector === "string" && selector.length <= MAX_SELECTOR_CHARS;
-          })
-          .slice(0, MAX_FIND_SELECTORS);
-        sendFound(true);
-      }
-    });
-    // Content revealed on scroll and carousels move elements after the report
-    document.addEventListener("transitionend", scheduleFind, true);
-    document.addEventListener("animationend", scheduleFind, true);
-
-    // Each selector's elements, as [left, top, width, height] boxes on the page: the element's own,
-    // and the area its clicks are compared with, which is the outermost part around it that scrolls
-    // its own content, since a click's page position includes the visitor's scroll there. Elements
-    // in a fixed or sticky part, cut off by a part around them (a carousel's other slides, say), or
-    // off the page aren't where the dashboard draws the page's heat, so they are left out.
-    // findInDocument in the dashboard's placeClicks.ts finds elements on captures by the same rules,
-    // except that it keeps elements that are cut off, and only counts scrolling parts it can draw
-    // heat inside; the frame is another origin, so the two can't share code.
-    function findElements() {
-      var root = document.documentElement;
-      var pageScrolls = root.scrollHeight > root.clientHeight;
-      var pageWidth = root.clientWidth;
-      var found = [];
-      for (var i = 0; i < selectors.length; i++) {
-        var matches;
-        try {
-          matches = document.querySelectorAll(selectors[i]);
-        } catch (e) {
-          continue;
-        }
-        if (matches.length > MAX_MATCHES) continue;
-        var elements = [];
-        for (var j = 0; j < matches.length; j++) {
-          var element = elementOnPage(matches[j], pageScrolls, pageWidth);
-          if (element) elements.push(element);
-        }
-        if (elements.length > 0) found.push({ selector: selectors[i], elements: elements });
-      }
-      return found;
-    }
-    function elementOnPage(element, pageScrolls, pageWidth) {
-      var rect = element.getBoundingClientRect();
-      if (!(rect.width > 0 && rect.height > 0)) return null;
-      // Moved off the page until it opens, like some menus and drawers
-      if (rect.right <= 0 || rect.left >= pageWidth || rect.bottom + window.scrollY <= 0) return null;
-      var area = rect;
-      for (var el = element; el && el !== document.documentElement; el = el.parentElement) {
-        var style = window.getComputedStyle(el);
-        if (style.position === "fixed" || style.position === "sticky") return null;
-        // The body's overflow belongs to the page unless the body scrolls in place of it
-        if (el === element || (el === document.body && pageScrolls) || !cutsOffContent(style)) {
-          continue;
-        }
-        var part = el.getBoundingClientRect();
-        if (rect.right <= part.left || rect.left >= part.right || rect.bottom <= part.top || rect.top >= part.bottom) {
-          return null;
-        }
-        if (scrollsOwnContent(el, style)) area = part;
-      }
-      return { box: pageBox(rect), area: pageBox(area) };
-    }
-    function cutsOffContent(style) {
-      return style.overflowX !== "visible" || style.overflowY !== "visible";
-    }
-    function scrollsOwnContent(el, style) {
-      return (
-        (SCROLLING_OVERFLOW.test(style.overflowY) && el.scrollHeight > el.clientHeight) ||
-        (SCROLLING_OVERFLOW.test(style.overflowX) && el.scrollWidth > el.clientWidth)
-      );
-    }
-    function pageBox(rect) {
-      return [
-        Math.round(rect.left + window.scrollX),
-        Math.round(rect.top + window.scrollY),
-        Math.round(rect.width),
-        Math.round(rect.height),
-      ];
-    }
-
-    report();
-    // Late content keeps changing the height for a while after load
-    var reports = 0;
-    var timer = setInterval(function () {
-      report();
-      if (++reports >= 20) clearInterval(timer);
-    }, 500);
   }
 })();
