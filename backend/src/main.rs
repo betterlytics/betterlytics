@@ -271,14 +271,18 @@ async fn main() {
 
     // Built only when replay is enabled, so the config assert has already validated
     // the storage mode for this config.
+    let mut replay_snapshot_inserter = None;
     let replay_ctx = config.enable_session_replay.then(|| {
         let store = match config.replay_storage {
             ReplayStorage::S3 => SegmentStore::S3(s3_service.clone().expect("asserted by config validation")),
             ReplayStorage::ClickHouse => SegmentStore::ClickHouse(db.clone()),
         };
+        let (snapshot_tx, inserter) = db.spawn_replay_snapshot_inserter(metrics_collector.clone());
+        replay_snapshot_inserter = Some(inserter);
         Arc::new(ReplayCtx {
             mode: config.replay_storage,
             store,
+            snapshot_tx,
         })
     });
 
@@ -381,6 +385,10 @@ async fn main() {
             error!(?result, "Heatmap click inserter task exited while the server is running, exiting");
             std::process::exit(1);
         }
+        result = join_if_started(replay_snapshot_inserter.as_mut()) => {
+            error!(?result, "Replay snapshot inserter task exited while the server is running, exiting");
+            std::process::exit(1);
+        }
     }
 
     info!("HTTP server stopped, draining buffered data");
@@ -397,6 +405,12 @@ async fn main() {
             Ok(()) => info!("Heatmap click pipeline drained"),
             Err(e) => error!("Heatmap click inserter task failed during drain: {}", e),
         }
+        if let Some(inserter) = replay_snapshot_inserter {
+            match inserter.await {
+                Ok(()) => info!("Replay snapshot pipeline drained"),
+                Err(e) => error!("Replay snapshot inserter task failed during drain: {}", e),
+            }
+        }
         monitor::clickhouse_writer::flush_all_writers().await;
     };
     if tokio::time::timeout(SHUTDOWN_DEADLINE, drain).await.is_err() {
@@ -408,6 +422,14 @@ async fn main() {
     }
 
     info!("Shutdown complete");
+}
+
+/// Never resolves for an inserter that wasn't started
+async fn join_if_started(handle: Option<&mut tokio::task::JoinHandle<()>>) -> Result<(), tokio::task::JoinError> {
+    match handle {
+        Some(handle) => handle.await,
+        None => std::future::pending().await,
+    }
 }
 
 /// Resolves when SIGTERM (Unix) or Ctrl+C is received.

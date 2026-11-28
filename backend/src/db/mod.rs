@@ -18,6 +18,8 @@ pub use models::{ActiveSessionRow, BotEventRow, EventRow, HeatmapCaptureRow, Hea
 const EVENT_CHANNEL_CAPACITY: usize = 100_000;
 const BOT_CHANNEL_CAPACITY: usize = 10_000;
 const HEATMAP_CHANNEL_CAPACITY: usize = 100_000;
+const REPLAY_SNAPSHOT_CHANNEL_CAPACITY: usize = 10_000;
+pub const REPLAY_SNAPSHOTS_TABLE: &str = "analytics.session_replay_snapshots";
 const INSERTER_TIMEOUT_SECS: u64 = 5;
 /// Cap on awaiting the insert acknowledgement, so a black-hole connection
 /// surfaces as a retryable timeout instead of hanging the flush.
@@ -196,22 +198,13 @@ impl Database {
     where
         R: clickhouse::Row + serde::Serialize,
     {
-        self.insert_rows(table, std::slice::from_ref(row)).await
-    }
-
-    async fn insert_rows<R>(&self, table: &str, rows: &[R]) -> Result<()>
-    where
-        R: clickhouse::Row + serde::Serialize,
-    {
         let mut inserter = self.async_insert_client()
             .inserter(table)?
             .with_timeouts(
                 Some(Duration::from_secs(INSERTER_TIMEOUT_SECS)),
                 Some(Duration::from_secs(INSERTER_END_TIMEOUT_SECS)),
             );
-        for row in rows {
-            inserter.write(row)?;
-        }
+        inserter.write(row)?;
         inserter.end().await?;
         Ok(())
     }
@@ -255,8 +248,20 @@ impl Database {
         self.insert_one("analytics.session_replay_segments", &row).await
     }
 
-    pub async fn insert_replay_snapshots(&self, rows: &[SessionReplaySnapshotRow]) -> Result<()> {
-        self.insert_rows("analytics.session_replay_snapshots", rows).await
+    /// Started only with session replay on, since only replay uploads feed it
+    pub fn spawn_replay_snapshot_inserter(
+        &self,
+        metrics: Option<Arc<MetricsCollector>>,
+    ) -> (Sender<SessionReplaySnapshotRow>, JoinHandle<()>) {
+        let (tx, rx) = mpsc::channel(REPLAY_SNAPSHOT_CHANNEL_CAPACITY);
+        let handle = tokio::spawn(run_inserter(
+            self.clickhouse.inner().clone(),
+            REPLAY_SNAPSHOTS_TABLE,
+            rx,
+            Some,
+            metrics,
+        ));
+        (tx, handle)
     }
 
     /// A plain insert: async_insert would buffer a snapshot of up to 40 MB in the server's queue

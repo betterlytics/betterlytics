@@ -21,7 +21,9 @@ use crate::visitor;
 use crate::analytics::{VisitorAttrs, detect_device_type_from_resolution};
 use chrono::{DateTime, NaiveDate, Utc};
 
-use crate::db::{SessionReplayMetaRow, SharedDatabase, SessionReplayRow, SessionReplaySnapshotRow};
+use tokio::sync::mpsc::{Sender, error::TrySendError};
+
+use crate::db::{REPLAY_SNAPSHOTS_TABLE, SessionReplayMetaRow, SharedDatabase, SessionReplayRow, SessionReplaySnapshotRow};
 use crate::heatmap::{bucket_width, device_from_viewport, MAX_VIEWPORT_WIDTH};
 use crate::processing::EventProcessor;
 use crate::metrics::MetricsCollector;
@@ -99,6 +101,7 @@ fn merge_chunk_rage_clicks(meta: &mut SessionReplayMetaRow, rage_click_count: Op
 pub struct ReplayCtx {
     pub mode: ReplayStorage,
     pub store: SegmentStore,
+    pub snapshot_tx: Sender<SessionReplaySnapshotRow>,
 }
 
 fn valid_chunk_id(id: &str) -> bool {
@@ -449,13 +452,28 @@ async fn store_segment(
         received_at,
         client_bounds,
     );
-    if !snapshots.is_empty() {
-        if let Err(e) = db.insert_replay_snapshots(&snapshots).await {
-            warn!(site_id = %p.site_id, session_id = identity.session_id, "Failed to index replay snapshots for heatmaps: {}", e);
-        }
-    }
+    enqueue_snapshots(replay_ctx, metrics, snapshots);
 
     Ok(Uploaded::Stored { bytes: stored_len })
+}
+
+/// Queued for the batch inserter, so the upload never waits on ClickHouse while it holds the
+/// session lock. A full or closed queue drops the rows, which only loses heatmap backgrounds.
+fn enqueue_snapshots(replay_ctx: &ReplayCtx, metrics: Option<&MetricsCollector>, rows: Vec<SessionReplaySnapshotRow>) {
+    let total = rows.len();
+    for (queued, row) in rows.into_iter().enumerate() {
+        let reason = match replay_ctx.snapshot_tx.try_send(row) {
+            Ok(()) => continue,
+            Err(TrySendError::Full(_)) => "channel_full",
+            Err(TrySendError::Closed(_)) => "channel_closed",
+        };
+        let dropped = (total - queued) as u64;
+        if let Some(m) = metrics {
+            m.increment_events_dropped(reason, REPLAY_SNAPSHOTS_TABLE, dropped);
+        }
+        warn!(reason, dropped, "Replay snapshot queue unavailable, dropping heatmap layout index rows");
+        return;
+    }
 }
 
 fn store_error(e: StoreError) -> Rejection {
