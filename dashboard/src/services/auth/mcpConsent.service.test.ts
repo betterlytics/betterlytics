@@ -151,6 +151,7 @@ describe('client trust', () => {
   it('verifies only a CIMD client whose document a known host serves, and marks a DCR one self-registered', async () => {
     const cases = [
       [cimdClient('https://claude.ai/oauth/mcp-oauth-client-metadata', 'Claude'), 'verified'],
+      [cimdClient('https://claude.com/oauth/mcp-oauth-client-metadata', 'Claude'), 'verified'],
       [cimdClient('https://chatgpt.com/oauth/abc123/client.json', 'ChatGPT'), 'verified'],
       [cimdClient('https://claude-connect.app/client.json', 'Claude'), 'identified'],
       [cimdClient('https://claude.ai.evil.example/client.json', 'Claude'), 'identified'],
@@ -164,6 +165,26 @@ describe('client trust', () => {
       vi.mocked(findOauthClient).mockResolvedValue(client);
       expect(await getMcpSignInRequest(QUERY)).toMatchObject({ client: { trust } });
       expect(await getMcpConsentRequest('user-1', QUERY)).toMatchObject({ trust });
+    }
+  });
+});
+
+describe('client names', () => {
+  it('drops the emoji and check marks a client could pass for verified with, and is its host when nothing is left', async () => {
+    const cases = [
+      ['Claude ✅', 'Claude'],
+      ['✔ Cursor', 'Cursor'],
+      ['Claude ✔\u{FE0F}', 'Claude'],
+      ['✅', 'claude-connect.app'],
+      ['Acme Agent', 'Acme Agent'],
+      ['クロード', 'クロード'],
+      ['Клод', 'Клод'],
+    ] as const;
+
+    for (const [name, shown] of cases) {
+      vi.mocked(findOauthClient).mockResolvedValue(cimdClient('https://claude-connect.app/client.json', name));
+      expect(await getMcpSignInRequest(QUERY)).toMatchObject({ client: { name: shown } });
+      expect(await getMcpConsentRequest('user-1', QUERY)).toMatchObject({ clientName: shown });
     }
   });
 });

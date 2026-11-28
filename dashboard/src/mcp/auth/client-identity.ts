@@ -16,6 +16,7 @@ export function clientIdentityHost(client: Pick<OauthClientDetails, 'clientId' |
 // Hosts serving the metadata documents of Claude and Claude Code, ChatGPT, VS Code, Cursor and Antigravity
 const VERIFIED_CLIENT_HOSTS = new Set([
   'claude.ai',
+  'claude.com',
   'chatgpt.com',
   'vscode.dev',
   'cursor.com',
@@ -35,7 +36,13 @@ export function clientTrust(client: Pick<OauthClientDetails, 'clientId' | 'disco
   return VERIFIED_CLIENT_HOSTS.has(host) ? 'verified' : 'identified';
 }
 
-/** The client's own name, or the host it is known by when it registered without one. */
+// Emoji and check marks, with the variation selectors, joiners and keycap marks they leave behind
+const BADGE_LOOKALIKES = /[\p{Extended_Pictographic}\u{2611}\u{2713}\u{2714}\u{FE0E}\u{FE0F}\u{200D}\u{20E3}]/gu;
+
+/**
+ * The client's own name, less the emoji and check marks it could pass for verified with, or the host it is known by
+ * when it registered without one or nothing else is left.
+ */
 export function clientDisplayName(name: string | null, identityHost: string | null, redirectHost: string | null) {
-  return name?.trim() || identityHost || redirectHost;
+  return name?.replace(BADGE_LOOKALIKES, '').replace(/\s+/g, ' ').trim() || identityHost || redirectHost;
 }
