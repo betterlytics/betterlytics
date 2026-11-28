@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use axum::{
     Json,
-    extract::{Query, State, rejection::{BytesRejection, QueryRejection}},
+    extract::{FromRequest, Query, Request, State, rejection::QueryRejection},
     http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
 };
@@ -173,13 +173,13 @@ struct Snapshot {
     page_url: String,
 }
 
+/// Takes the request rather than `Bytes`, so the body is only read once the link checks out
 pub async fn upload_capture(
     State(ctx): State<Arc<CaptureCtx>>,
-    headers: HeaderMap,
     query: Result<Query<CaptureParams>, QueryRejection>,
-    body: Result<Bytes, BytesRejection>,
+    request: Request,
 ) -> Response {
-    let result = store_capture(&ctx, &headers, query, body).await;
+    let result = store_capture(&ctx, query, request).await;
     let outcome = match &result {
         Ok(_) => "stored",
         Err(r) => r.reason.as_str(),
@@ -199,11 +199,10 @@ pub async fn upload_capture(
 
 async fn store_capture(
     ctx: &CaptureCtx,
-    headers: &HeaderMap,
     query: Result<Query<CaptureParams>, QueryRejection>,
-    body: Result<Bytes, BytesRejection>,
+    request: Request,
 ) -> Result<String, Refusal> {
-    let token = capture_token(headers).ok_or_else(Refusal::link_invalid)?;
+    let token = capture_token(request.headers()).ok_or_else(Refusal::link_invalid)?;
     let link = find_link(&ctx.pool, &hash_token(token)).await?.ok_or_else(Refusal::link_invalid)?;
 
     let Query(params) = query.map_err(|_| Refusal::new(Reason::Invalid, "Invalid capture parameters."))?;
@@ -215,7 +214,8 @@ async fn store_capture(
     };
     check_viewport(&link.device, bucket_width(viewport_width, params.window_width))?;
 
-    let body = match body {
+    // Applies the route's DefaultBodyLimit like the extractor would
+    let body = match Bytes::from_request(request, &()).await {
         Ok(body) => body,
         Err(e) if e.status() == StatusCode::PAYLOAD_TOO_LARGE => return Err(too_large()),
         Err(_) => return Err(Refusal::new(Reason::Invalid, "The capture could not be read.")),
