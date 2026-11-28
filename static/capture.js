@@ -84,26 +84,78 @@
       .then(function () {
         if (window.location.pathname !== preparedPath) return prepare();
         phase = "ready";
+        var check = pageCheck();
         panel.show(
           "ready",
           capture.hideText
             ? "Set the page up the way visitors see it, then capture it. You can go to another page first. Text is hidden and form fields are masked."
             : "Set the page up the way visitors see it, then capture it. You can go to another page first. Text and images are kept as you see them; form fields are masked.",
-          pageWarning()
+          check.warning,
+          check.jump
         );
       });
   }
 
-  // The page path this page's visits are grouped under, by the page's own data-dynamic-urls.
-  // Another page may be captured on purpose, such as a staging copy on another path.
-  function pageWarning() {
-    if (!capture.page) return "";
+  // Whether this page is one the heatmap covers, by the page path its visits are grouped under
+  // with the page's own data-dynamic-urls. Another page may be captured on purpose, such as a
+  // staging copy on another path.
+  function pageCheck() {
+    if (!capture.page) return {};
+    var current;
     try {
-      if (new URL(config.normalize(window.location.href)).pathname === capture.page) return "";
+      current = new URL(config.normalize(window.location.href)).pathname;
     } catch (e) {
-      return "";
+      return {};
     }
-    return "This page isn't one of the pages the heatmap " + capture.page + " covers. Go to one of those, or capture this page anyway.";
+    if (current === capture.page) return {};
+    var warning = "This page isn't one of the pages the heatmap " + capture.page + " covers.";
+    var jump = coveredPage(current);
+    if (jump) return { warning: warning, jump: jump };
+    return { warning: warning + " Go to one of those, or capture this page anyway." };
+  }
+
+  // The heatmap's page with its wildcards filled in from this page's address, when the two share
+  // the text before each of them, such as /dashboard/abc/pages from /dashboard/abc/settings.
+  // Anyone can make a capture link with any page path, so only an address on this origin is offered.
+  function coveredPage(current) {
+    var parts = capture.page.split("*");
+    var currentParts = current.split("*");
+    var values = wildcardValues(current, window.location.pathname);
+    if (parts.length === 1 || !values) return null;
+    var path = parts[0];
+    for (var i = 1; i < parts.length; i++) {
+      var value = values[i - 1];
+      if (value === undefined || value.indexOf("/") !== -1 || parts[i - 1] !== currentParts[i - 1]) {
+        return null;
+      }
+      path += value + parts[i];
+    }
+    try {
+      var url = new URL(path, window.location.href);
+      return url.origin === window.location.origin ? url : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // The values a real path gives a page path's wildcards, read like matchPagePath in the dashboard
+  function wildcardValues(pagePath, path) {
+    var parts = pagePath.split("*");
+    if (parts.length === 1) return path === pagePath ? [] : null;
+    var last = parts[parts.length - 1];
+    if (path.indexOf(parts[0]) !== 0) return null;
+    var values = [];
+    var position = parts[0].length;
+    for (var i = 1; i < parts.length - 1; i++) {
+      var found = path.indexOf(parts[i], position + 1);
+      if (found === -1) return null;
+      values.push(path.slice(position, found));
+      position = found + parts[i].length;
+    }
+    var end = path.length - last.length;
+    if (end <= position || path.slice(end) !== last) return null;
+    values.push(path.slice(position, end));
+    return values;
   }
 
   function startCapture() {
@@ -459,13 +511,16 @@
       "font:14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.35)}" +
       ".title{font-weight:600;margin:0 0 6px}.message{margin:0 0 12px;color:#d1d5db}.warning{margin:0 0 12px;color:#fcd34d}" +
       "button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:#6366f1;color:#fff}" +
-      "button[hidden],.warning[hidden]{display:none}.failed .title,.final .title{color:#fca5a5}" +
+      ".jump{display:block;margin:-6px 0 12px;color:#a5b4fc;font-weight:600;word-break:break-all}" +
+      "button[hidden],.warning[hidden],.jump[hidden]{display:none}.failed .title,.final .title{color:#fca5a5}" +
       "</style>" +
-      '<div class="panel"><p class="title"></p><p class="message"></p><p class="warning" hidden></p><button type="button"></button></div>';
+      '<div class="panel"><p class="title"></p><p class="message"></p><p class="warning" hidden></p>' +
+      '<a class="jump" hidden></a><button type="button"></button></div>';
     var box = root.querySelector(".panel");
     var title = root.querySelector(".title");
     var message = root.querySelector(".message");
     var warning = root.querySelector(".warning");
+    var jump = root.querySelector(".jump");
     var button = root.querySelector("button");
     var action = null;
     button.addEventListener("click", function () {
@@ -505,13 +560,18 @@
     };
 
     return {
-      show: function (state, text, warningText) {
+      show: function (state, text, warningText, jumpUrl) {
         var s = states[state];
         box.className = "panel " + state;
         title.textContent = s.title;
         message.textContent = text;
         warning.textContent = warningText || "";
         warning.hidden = !warningText;
+        if (jumpUrl) {
+          jump.href = jumpUrl.href;
+          jump.textContent = "Go to " + jumpUrl.pathname;
+        }
+        jump.hidden = !jumpUrl;
         button.hidden = !s.label;
         button.textContent = s.label || "";
         action = s.action;

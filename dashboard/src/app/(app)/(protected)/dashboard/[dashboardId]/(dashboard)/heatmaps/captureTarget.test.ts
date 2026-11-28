@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { HeatmapCapture } from '@/entities/analytics/heatmapCaptures.entities';
-import { captureUrl, captureWindowFeatures, initialCaptureAddress, resolveCaptureAddress } from './captureTarget';
+import { captureUrl, captureWindowFeatures, resolveCaptureAddress, wildcardIndex } from './captureTarget';
 
 const origin = 'https://www.example.com';
 
@@ -8,25 +7,38 @@ describe('resolveCaptureAddress', () => {
   it('opens a full address on any host, without its fragment', () => {
     expect(resolveCaptureAddress('https://staging.example.net/checkout?step=2#top', origin)).toEqual({
       url: 'https://staging.example.net/checkout?step=2',
+      home: false,
     });
     expect(resolveCaptureAddress('  http://localhost:3000/cart ', origin)).toEqual({
       url: 'http://localhost:3000/cart',
+      home: false,
     });
   });
 
   it('opens a path on the suggested origin', () => {
-    expect(resolveCaptureAddress('/pricing', origin)).toEqual({ url: 'https://www.example.com/pricing' });
+    expect(resolveCaptureAddress('/pricing', origin)).toEqual({
+      url: 'https://www.example.com/pricing',
+      home: false,
+    });
     expect(resolveCaptureAddress('/pricing', undefined)).toEqual({ error: 'invalidUrl' });
   });
 
-  it('refuses a wildcard left in the path, but takes one in the query string', () => {
-    expect(resolveCaptureAddress('https://www.example.com/profile/*/posts', origin)).toEqual({ error: 'wildcard' });
-    expect(resolveCaptureAddress('/profile/*/posts', origin)).toEqual({ error: 'wildcard' });
+  it('opens the home page for a wildcard left in the path, but takes one in the query string', () => {
+    expect(resolveCaptureAddress('https://shop.example.com:8443/profile/*/posts?tab=1', origin)).toEqual({
+      url: 'https://shop.example.com:8443/',
+      home: true,
+    });
+    expect(resolveCaptureAddress('/profile/*/posts', origin)).toEqual({
+      url: 'https://www.example.com/',
+      home: true,
+    });
     expect(resolveCaptureAddress('https://www.example.com/search?test=*', origin)).toEqual({
       url: 'https://www.example.com/search?test=*',
+      home: false,
     });
     expect(resolveCaptureAddress('https://www.example.com/page#*', origin)).toEqual({
       url: 'https://www.example.com/page',
+      home: false,
     });
   });
 
@@ -42,34 +54,19 @@ describe('resolveCaptureAddress', () => {
   );
 });
 
-describe('initialCaptureAddress', () => {
-  const capture = (capturedFromUrl: string) => ({ capturedFromUrl }) as HeatmapCapture;
-
-  const site = { origin, domain: 'example.com' };
-
-  it("starts from the page captured last on the dashboard's domain, else the page path on the suggested origin", () => {
-    expect(
-      initialCaptureAddress('/profile/*/posts', site, [
-        capture('https://shop.example.com/profile/b/posts'),
-        capture('https://www.example.com/profile/a/posts'),
-      ]),
-    ).toBe('https://shop.example.com/profile/b/posts');
-    expect(initialCaptureAddress('/profile/*/posts', site, [])).toBe('https://www.example.com/profile/*/posts');
-    expect(initialCaptureAddress('/profile/*/posts', undefined, [])).toBeNull();
-    expect(initialCaptureAddress('/profile/*/posts', null, [])).toBeNull();
+describe('wildcardIndex', () => {
+  it('finds the first wildcard in the path of a full address or a path', () => {
+    expect(wildcardIndex('https://www.example.com/profile/*/posts/*')).toBe(32);
+    expect(wildcardIndex('/profile/*/posts')).toBe(9);
+    expect(wildcardIndex('http://localhost:3000/*')).toBe(22);
   });
 
-  it('skips captures of pages off the domain, which any link holder could have uploaded', () => {
-    expect(
-      initialCaptureAddress('/profile/*/posts', site, [
-        capture('https://evil.test/profile/b/posts'),
-        capture('https://example.com.evil.test/profile/b/posts'),
-        capture('https://www.example.com/profile/a/posts'),
-      ]),
-    ).toBe('https://www.example.com/profile/a/posts');
-    expect(initialCaptureAddress('/pricing', site, [capture('http://localhost:3000/pricing')])).toBe(
-      'https://www.example.com/pricing',
-    );
+  it('skips wildcards in the host, query string and fragment', () => {
+    expect(wildcardIndex('https://*.example.com/pricing')).toBe(-1);
+    expect(wildcardIndex('https://www.example.com/search?q=*')).toBe(-1);
+    expect(wildcardIndex('https://www.example.com/page#*')).toBe(-1);
+    expect(wildcardIndex('https://www.example.com/pricing')).toBe(-1);
+    expect(wildcardIndex('')).toBe(-1);
   });
 });
 

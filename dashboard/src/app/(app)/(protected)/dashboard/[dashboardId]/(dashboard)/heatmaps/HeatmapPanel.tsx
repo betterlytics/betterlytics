@@ -201,7 +201,6 @@ export function HeatmapPanel({
         <CaptureDialog
           pagePath={url}
           device={device}
-          pageCaptures={pageCaptures}
           originQuery={originQuery}
           onClose={() => setCapturing(false)}
           onCaptured={onSelectCapture}

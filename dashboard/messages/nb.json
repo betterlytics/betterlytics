@@ -4022,16 +4022,16 @@
         "learnMore": "Lær mer",
         "pageLabel": "Side",
         "pagePlaceholder": "https://...",
-        "wildcardHint": "Erstatt * med en ekte verdi, eller åpne en annen side og gå til den i vinduet.",
+        "wildcardHint": "Skriv inn verdien for *, eller start fra forsiden.",
         "offDomainWarning": "Denne siden er ikke på {domain}. Åpne bare nettsteder du stoler på.",
         "hideText": "Slå på personvernmaskering",
         "errors": {
           "empty": "Skriv inn adressen til siden som skal åpnes.",
-          "wildcard": "Erstatt * i stien med en ekte verdi.",
           "invalidUrl": "Skriv inn en full adresse som starter med https:// eller http://.",
           "originFailed": "Fant ikke adressen til nettstedet. Skriv inn hele adressen til siden."
         },
         "open": "Åpne siden",
+        "openHome": "Åpne forsiden",
         "cancel": "Avbryt",
         "close": "Lukk",
         "waiting": "Venter på opptaket",

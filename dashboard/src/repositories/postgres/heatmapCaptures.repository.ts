@@ -2,10 +2,12 @@ import prisma from '@/lib/postgres';
 import {
   HEATMAP_CAPTURE_LINK_TTL_MS,
   MAX_UNUSED_HEATMAP_CAPTURE_LINKS,
+  HeatmapCaptureAddressSourceSchema,
   HeatmapCaptureLocationSchema,
   HeatmapCaptureSchema,
   type CreateHeatmapCaptureLinkInput,
   type HeatmapCapture,
+  type HeatmapCaptureAddressSource,
   type HeatmapCaptureFilter,
   type HeatmapCaptureLocation,
 } from '@/entities/analytics/heatmapCaptures.entities';
@@ -75,6 +77,30 @@ export async function findHeatmapCaptures(
   });
 
   return rows.map((row) => HeatmapCaptureSchema.parse(row));
+}
+
+const MAX_ADDRESS_SOURCES = 100;
+
+/**
+ * The newest captures that can lend a page's capture dialog an address: the page's own and, for
+ * a page with wildcards, those of pages starting with the same text up to its first wildcard
+ */
+export async function findHeatmapCaptureAddressSources(
+  dashboardId: string,
+  path: string,
+): Promise<HeatmapCaptureAddressSource[]> {
+  const wildcard = path.indexOf('*');
+  const rows = await prisma.heatmapCapture.findMany({
+    where: {
+      dashboardId,
+      OR: [{ path }, ...(wildcard === -1 ? [] : [{ path: { startsWith: path.slice(0, wildcard + 1) } }])],
+    },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: MAX_ADDRESS_SOURCES,
+    select: { path: true, capturedFromUrl: true, createdById: true },
+  });
+
+  return rows.map((row) => HeatmapCaptureAddressSourceSchema.parse(row));
 }
 
 export async function findHeatmapCaptureLocation(

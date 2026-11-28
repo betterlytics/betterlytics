@@ -4022,16 +4022,16 @@
         "learnMore": "Learn more",
         "pageLabel": "Page",
         "pagePlaceholder": "https://...",
-        "wildcardHint": "Replace * with a real value, or open another page and go to it in the window.",
+        "wildcardHint": "Type the value for *, or start from the home page.",
         "offDomainWarning": "This page isn't on {domain}. Only open sites you trust.",
         "hideText": "Enable privacy masking",
         "errors": {
           "empty": "Enter the address of the page to open.",
-          "wildcard": "Replace * in the path with a real value.",
           "invalidUrl": "Enter a full address starting with https:// or http://.",
           "originFailed": "Couldn't look up the site's address. Enter the page's full address."
         },
         "open": "Open page",
+        "openHome": "Open home page",
         "cancel": "Cancel",
         "close": "Close",
         "waiting": "Waiting for the capture",

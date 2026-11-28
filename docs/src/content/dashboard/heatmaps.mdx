@@ -62,7 +62,7 @@ Viewers can't capture pages. Ask an owner, admin or editor of the dashboard, or 
 
 ### Choosing the page to open
 
-The **Page** field holds the full address the window opens. It starts with the address captured last on your dashboard's domain. Otherwise it starts with the page on the host most visitors used on your dashboard's domain, or on another host when your domain has no visits to the page. You can change it to:
+The **Page** field holds the full address the window opens. It starts with the address the page was captured from last on your dashboard's domain, preferring your own captures. Otherwise it starts with the page on the host most visitors used on your dashboard's domain, or on another host when your domain has no visits to the page. You can change it to:
 
 - **A page with a query string**, such as `https://www.example.com/search?q=shoes`.
 - **Another host** with this dashboard's tracking script, such as a second domain the dashboard tracks, a staging copy, or `http://localhost:3000`.
@@ -70,7 +70,10 @@ The **Page** field holds the full address the window opens. It starts with the a
 
 ### Pages with wildcards
 
-A page grouped with `data-dynamic-urls`, such as `/profile/*/posts`, isn't a single real page. Replace the `*` in the **Page** field with a real value, or open another page and go to a real one in the window. The capture is stored under the pattern.
+A page grouped with `data-dynamic-urls`, such as `/profile/*/posts`, isn't a single real page. The capture is stored under the pattern.
+
+- **A page sharing the pattern was captured before**, such as `/profile/*` from `/profile/betterlytics`: the **Page** field fills in its value and starts with `/profile/betterlytics/posts`, preferring your own captures.
+- **Otherwise**, the `*` is selected in the **Page** field, so you can type the value in its place. Or click **Open home page** and go to a real page in the window. Once you're on a page with a value for the pattern, such as `/profile/betterlytics`, the Betterlytics panel links to `/profile/betterlytics/posts`.
 
 ## Capture history
 

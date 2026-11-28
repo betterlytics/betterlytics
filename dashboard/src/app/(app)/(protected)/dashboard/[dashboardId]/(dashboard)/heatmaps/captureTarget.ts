@@ -3,20 +3,18 @@ import {
   HEATMAP_DEVICE_WIDTHS,
   type HeatmapDevice,
 } from '@/entities/analytics/clickHeatmap.entities';
-import type { HeatmapCapture } from '@/entities/analytics/heatmapCaptures.entities';
-import { isUrlOnDomain } from '@/utils/domainValidation';
-
-export type CaptureAddressError = 'empty' | 'invalidUrl' | 'wildcard';
+export type CaptureAddressError = 'empty' | 'invalidUrl';
 
 /**
  * The address the capture window opens: a full http(s) address on any host, or a path on the
  * suggested origin. Any page will do as a start, since the editor can go on to other pages in
- * the window. Only a wildcard left in the path is refused; a `*` in the query string is a value.
+ * the window, so a wildcard left in the path opens the home page instead. A `*` in the query
+ * string is a value.
  */
 export function resolveCaptureAddress(
   address: string,
   defaultOrigin: string | undefined,
-): { url: string } | { error: CaptureAddressError } {
+): { url: string; home: boolean } | { error: CaptureAddressError } {
   const trimmed = address.trim();
   if (trimmed === '') return { error: 'empty' };
   const isPath = trimmed.startsWith('/') && !trimmed.startsWith('//');
@@ -29,24 +27,17 @@ export function resolveCaptureAddress(
     return { error: 'invalidUrl' };
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return { error: 'invalidUrl' };
-  if (url.pathname.includes('*')) return { error: 'wildcard' };
+  if (url.pathname.includes('*')) return { url: `${url.origin}/`, home: true };
   url.hash = '';
-  return { url: url.href };
+  return { url: url.href, home: false };
 }
 
-/**
- * The address the dialog starts from: the page captured last on the dashboard's domain, else the
- * page path on the suggested origin. Any link holder can upload a snapshot of any host, so a
- * stored address off the domain is never offered to the next editor along with a fresh link.
- */
-export function initialCaptureAddress(
-  pagePath: string,
-  site: { origin: string; domain: string } | null | undefined,
-  pageCaptures: HeatmapCapture[],
-): string | null {
-  if (!site) return null;
-  const onDomain = pageCaptures.find((capture) => isUrlOnDomain(capture.capturedFromUrl, site.domain));
-  return onDomain?.capturedFromUrl ?? `${site.origin}${pagePath}`;
+/** Where the first wildcard in an address's path is, so the dialog can select it, or -1 */
+export function wildcardIndex(address: string): number {
+  const pathStart = /^[a-z][a-z\d+.-]*:\/\/[^/?#]*/i.exec(address)?.[0].length ?? 0;
+  const pathLength = address.slice(pathStart).search(/[?#]/);
+  const index = address.slice(pathStart, pathLength === -1 ? undefined : pathStart + pathLength).indexOf('*');
+  return index === -1 ? -1 : pathStart + index;
 }
 
 // The page path lets the panel on the page tell the editor when a page isn't one the heatmap covers

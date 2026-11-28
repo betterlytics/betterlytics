@@ -23,14 +23,14 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { createHeatmapCaptureLinkAction } from '@/app/actions/analytics/heatmapCaptures.actions';
-import { HEATMAP_CAPTURE_LINK_TTL_MS, type HeatmapCapture } from '@/entities/analytics/heatmapCaptures.entities';
+import { HEATMAP_CAPTURE_LINK_TTL_MS } from '@/entities/analytics/heatmapCaptures.entities';
 import type { HeatmapDevice } from '@/entities/analytics/clickHeatmap.entities';
 import { isUrlOnDomain } from '@/utils/domainValidation';
 import {
   captureUrl,
   captureWindowFeatures,
-  initialCaptureAddress,
   resolveCaptureAddress,
+  wildcardIndex,
   type CaptureAddressError,
 } from './captureTarget';
 
@@ -38,33 +38,36 @@ const POLL_MS = 3000;
 const DOCS_URL = 'https://betterlytics.io/docs/dashboard/heatmaps';
 
 /**
- * The origin the dialog suggests. The panel runs it and hands it to the dialog, so the address is
- * filled in when the dialog opens, also right after a new period.
+ * The address and origin the dialog suggests. The panel runs it and hands it to the dialog, so the
+ * address is filled in when the dialog opens, also right after a new period. A capture of any page
+ * sharing the wildcards can change it, so it is fetched again on every page and on coming back
+ * from the capture window.
  */
 export function useCaptureOrigin(pagePath: string, enabled: boolean) {
   const { input, options } = useBAQueryParams();
-  return trpc.clickHeatmap.captureOrigin.useQuery({ ...input, url: pagePath }, { ...options, enabled });
+  return trpc.clickHeatmap.captureOrigin.useQuery(
+    { ...input, url: pagePath },
+    { ...options, enabled, staleTime: 0, refetchOnWindowFocus: 'always' },
+  );
+}
+
+// A wildcard left in the address is selected, so typing or pasting its value replaces it
+function selectWildcard(field: HTMLInputElement) {
+  const index = wildcardIndex(field.value);
+  if (index === -1) field.setSelectionRange(field.value.length, field.value.length);
+  else field.setSelectionRange(index, index + 1);
 }
 
 type CaptureDialogProps = {
   onClose: () => void;
   pagePath: string;
   device: HeatmapDevice;
-  /** The page's captures on every device, newest first */
-  pageCaptures: HeatmapCapture[];
   originQuery: ReturnType<typeof useCaptureOrigin>;
   onCaptured: (captureId: string) => void;
 };
 
 /** Mounted while open, so every capture starts from fresh inputs */
-export function CaptureDialog({
-  onClose,
-  pagePath,
-  device,
-  pageCaptures,
-  originQuery,
-  onCaptured,
-}: CaptureDialogProps) {
+export function CaptureDialog({ onClose, pagePath, device, originQuery, onCaptured }: CaptureDialogProps) {
   const t = useTranslations('components.heatmaps.capture');
   const tDevices = useTranslations('components.heatmaps.devices');
   const dashboardId = useDashboardId();
@@ -82,14 +85,20 @@ export function CaptureDialog({
     if (!field) return;
     event.preventDefault();
     field.focus();
-    field.setSelectionRange(field.value.length, field.value.length);
+    selectWildcard(field);
   };
 
   const origin = originQuery.data?.origin;
-  const suggestedAddress = initialCaptureAddress(pagePath, originQuery.data, pageCaptures);
+  const suggestedAddress = originQuery.data?.address ?? null;
   const loadingAddress = editedAddress === null && suggestedAddress === null && originQuery.isPending;
   const address = editedAddress ?? suggestedAddress ?? (loadingAddress ? '' : pagePath);
   const target = resolveCaptureAddress(address, origin);
+
+  // The suggested address can arrive after the dialog opened
+  useEffect(() => {
+    const field = addressRef.current;
+    if (field && editedAddress === null && document.activeElement === field) selectWildcard(field);
+  }, [suggestedAddress, editedAddress]);
 
   // The capture arrives from the other window; the list is polled until it shows up
   const capturesQuery = trpc.heatmapCaptures.list.useQuery(
@@ -162,8 +171,8 @@ export function CaptureDialog({
     : originQuery.isError && address.trim().startsWith('/')
       ? t('errors.originFailed')
       : null;
-  const pathWildcard = 'error' in target && target.error === 'wildcard';
-  const note = alert ?? (pathWildcard ? t('wildcardHint') : null);
+  const opensHome = 'url' in target && target.home;
+  const note = alert ?? (opensHome ? t('wildcardHint') : null);
   // The page gets a live capture link, so a host off the domain could upload a made-up capture
   const domain = originQuery.data?.domain;
   const offDomain = domain && 'url' in target && !isUrlOnDomain(target.url, domain) ? domain : null;
@@ -214,6 +223,14 @@ export function CaptureDialog({
                   setEditedAddress(event.target.value);
                   setError(null);
                 }}
+                onPaste={(event) => {
+                  // A full address replaces the field, also when only its wildcard is selected
+                  const pasted = event.clipboardData.getData('text').trim();
+                  if (!/^https?:\/\//i.test(pasted)) return;
+                  event.preventDefault();
+                  setEditedAddress(pasted);
+                  setError(null);
+                }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') handleOpen();
                 }}
@@ -259,7 +276,7 @@ export function CaptureDialog({
           </Button>
           {!waiting && (
             <Button className='cursor-pointer' onClick={handleOpen} disabled={loadingAddress || createLink.isPending}>
-              {t('open')}
+              {opensHome ? t('openHome') : t('open')}
             </Button>
           )}
         </DialogFooter>

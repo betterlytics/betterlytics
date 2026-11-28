@@ -34,7 +34,7 @@ export const clickHeatmapRouter = createRouter({
 
   captureOrigin: analyticsProcedure.input(z.object({ url: z.string() })).query(async ({ ctx, input }) => {
     if (ctx.authContext.isDemo) return null;
-    return getCaptureOrigin(ctx.main, ctx.authContext.dashboardId, input.url);
+    return getCaptureOrigin(ctx.main, ctx.authContext.dashboardId, ctx.authContext.userId, input.url);
   }),
 
   anchors: analyticsProcedure
