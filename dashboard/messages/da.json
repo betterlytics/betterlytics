@@ -5204,9 +5204,11 @@
       "title": "Forbind en AI-agent",
       "description": "Spørg AI-agenter om dette dashboards statistik via Model Context Protocol (MCP).",
       "body": "Peg din agent mod server-URL'en, og log ind, når den beder om det, eller brug en personlig adgangstoken fra dine kontoindstillinger. Agenter læser kun det, du selv kan. <link>Opsætningsguides til hver klient</link>",
+      "tokenBody": "Opret en personlig adgangstoken i dine kontoindstillinger, og tilføj tokenen og server-URL'en til din agent. Agenter læser kun det, du selv kan. <link>Opsætningsguides til hver klient</link>",
       "manageTokens": "Administrer dine tokens",
       "endpointLabel": "Server-URL",
       "endpointHint": "Hvis din MCP-klient beder om en token, så send en personlig adgangstoken som bearer-token.",
+      "tokenEndpointHint": "Send din personlige adgangstoken som bearer-token.",
       "copyEndpoint": "Kopier server-URL",
       "endpointCopied": "Server-URL kopieret"
     },

@@ -5204,9 +5204,11 @@
       "title": "Collega un agente AI",
       "description": "Fai domande agli agenti AI sulle statistiche di questa dashboard tramite il Model Context Protocol (MCP).",
       "body": "Configura il tuo agente con l'URL del server e accedi quando lo chiede, oppure usa un token di accesso personale dalle impostazioni dell'account. Gli agenti leggono solo ciò che puoi leggere tu. <link>Guide di configurazione per ogni client</link>",
+      "tokenBody": "Crea un token di accesso personale nelle impostazioni dell'account, poi aggiungi il token e l'URL del server al tuo agente. Gli agenti leggono solo ciò che puoi leggere tu. <link>Guide di configurazione per ogni client</link>",
       "manageTokens": "Gestisci i tuoi token",
       "endpointLabel": "URL del server",
       "endpointHint": "Se il tuo client MCP chiede un token, invia un token di accesso personale come bearer token.",
+      "tokenEndpointHint": "Invia il tuo token di accesso personale come bearer token.",
       "copyEndpoint": "Copia URL del server",
       "endpointCopied": "URL del server copiato"
     },

@@ -5204,9 +5204,11 @@
       "title": "Connect an AI agent",
       "description": "Ask AI agents about this dashboard's analytics over the Model Context Protocol (MCP).",
       "body": "Point your agent at the server URL and sign in when it asks, or use a personal access token from your account settings. Agents read only what you can. <link>Setup guides for each client</link>",
+      "tokenBody": "Create a personal access token in your account settings, then add it and the server URL to your agent. Agents read only what you can. <link>Setup guides for each client</link>",
       "manageTokens": "Manage your tokens",
       "endpointLabel": "Server URL",
       "endpointHint": "If your MCP client asks for a token, send a personal access token as a bearer token.",
+      "tokenEndpointHint": "Send your personal access token as a bearer token.",
       "copyEndpoint": "Copy server URL",
       "endpointCopied": "Server URL copied"
     },

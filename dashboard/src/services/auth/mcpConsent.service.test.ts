@@ -170,14 +170,22 @@ describe('client trust', () => {
 });
 
 describe('client names', () => {
-  it('drops the emoji and check marks a client could pass for verified with, and is its host when nothing is left', async () => {
+  it('drops the emoji, check marks, invisible and bidi characters a client could spoof with, and is its host when nothing is left', async () => {
     const cases = [
       ['Claude ✅', 'Claude'],
       ['✔ Cursor', 'Cursor'],
       ['Claude ✔\u{FE0F}', 'Claude'],
       ['✅', 'claude-connect.app'],
+      ['Claude \u{1F1FA}\u{1F1F8}', 'Claude'],
+      ['Claude \u{1F3FD}', 'Claude'],
+      ['\u{200B}', 'claude-connect.app'],
+      ['\u{2060}', 'claude-connect.app'],
+      ['\u{00AD}', 'claude-connect.app'],
+      ['\u{E0043}\u{E006C}\u{E0061}\u{E0075}\u{E0064}\u{E0065}', 'claude-connect.app'],
+      ['Copilot™', 'Copilot™'],
       ['Acme Agent', 'Acme Agent'],
       ['クロード', 'クロード'],
+      ['克劳德', '克劳德'],
       ['Клод', 'Клод'],
     ] as const;
 
@@ -186,6 +194,18 @@ describe('client names', () => {
       expect(await getMcpSignInRequest(QUERY)).toMatchObject({ client: { name: shown } });
       expect(await getMcpConsentRequest('user-1', QUERY)).toMatchObject({ clientName: shown });
     }
+
+    // a right-to-left override would show this host as moc.claude.ai after the name
+    vi.mocked(findOauthClient).mockResolvedValue(
+      cimdClient('https://ia.edualc.com/client.json', 'Claude\u{202E}'),
+    );
+    expect(await getMcpSignInRequest(QUERY)).toMatchObject({
+      client: { name: 'Claude', trust: 'identified', identityHost: 'ia.edualc.com' },
+    });
+    expect(await getMcpConsentRequest('user-1', QUERY)).toMatchObject({
+      clientName: 'Claude',
+      identityHost: 'ia.edualc.com',
+    });
   });
 });
 

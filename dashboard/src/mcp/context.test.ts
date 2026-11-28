@@ -98,18 +98,6 @@ describe('listDashboards', () => {
     });
   });
 
-  it('returns an empty role when the token creator has left the dashboard', () => {
-    expect(
-      listDashboards({
-        credentialId: 'mcp-token:3',
-        dashboards: [{ ...SHOP, role: null }],
-        aiAccessDisabledDashboardIds: [],
-      }),
-    ).toEqual({
-      dashboards: [{ id: 'dash-shop', domain: 'shop.example.com', role: null }],
-    });
-  });
-
   it('leaves out dashboards whose AI access is off', () => {
     expect(listDashboards(blogOff)).toEqual({
       dashboards: [{ id: 'dash-shop', domain: 'shop.example.com', role: 'owner' }],

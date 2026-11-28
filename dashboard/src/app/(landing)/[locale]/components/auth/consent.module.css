@@ -182,6 +182,7 @@
     outline-offset: 2px;
   }
   .host {
+    unicode-bidi: isolate;
     vertical-align: middle;
     color: var(--color-muted);
     font-family: var(--font-mono);

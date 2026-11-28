@@ -50,7 +50,7 @@ export default function CreateMcpTokenDialog({
   const t = useTranslations('components.userSettings.aiAccess.tokens.createDialog');
   const tToast = useTranslations('components.userSettings.aiAccess.tokens.toast');
   const tDialog = useTranslations('components.userSettings.dialog');
-  const { PUBLIC_IS_CLOUD, PUBLIC_BASE_URL } = usePublicEnvironmentVariablesContext();
+  const { PUBLIC_BASE_URL } = usePublicEnvironmentVariablesContext();
   const id = useId();
   const [isPending, startTransition] = useTransition();
   const [name, setName] = useState('');
@@ -58,7 +58,7 @@ export default function CreateMcpTokenDialog({
   const [plainToken, setPlainToken] = useState<string | null>(null);
   const picker = useDashboardGrantPicker(dashboards, { allDashboards: false, dashboardIds: [] });
 
-  const endpointUrl = PUBLIC_IS_CLOUD ? null : `${PUBLIC_BASE_URL}/api/mcp`;
+  const endpointUrl = `${PUBLIC_BASE_URL}/api/mcp`;
   const canCreate = name.trim().length > 0 && picker.picked.size > 0;
 
   const handleCreate = () => {
@@ -99,23 +99,21 @@ export default function CreateMcpTokenDialog({
                 />
               </div>
 
-              {endpointUrl && (
-                <div className='space-y-1.5'>
-                  <Label className='text-muted-foreground'>{t('endpointLabel')}</Label>
-                  <div className='flex items-center gap-2'>
-                    <p className='bg-background min-w-0 flex-1 rounded-md border px-3 py-2 font-mono text-xs break-all select-all'>
-                      {endpointUrl}
-                    </p>
-                    <CopyButton
-                      text={endpointUrl}
-                      ariaLabel={t('copyEndpoint')}
-                      copiedLabel={t('endpointCopied')}
-                      className={COPY_BUTTON_CLASSES}
-                      iconClassName='size-4'
-                    />
-                  </div>
+              <div className='space-y-1.5'>
+                <Label className='text-muted-foreground'>{t('endpointLabel')}</Label>
+                <div className='flex items-center gap-2'>
+                  <p className='bg-background min-w-0 flex-1 rounded-md border px-3 py-2 font-mono text-xs break-all select-all'>
+                    {endpointUrl}
+                  </p>
+                  <CopyButton
+                    text={endpointUrl}
+                    ariaLabel={t('copyEndpoint')}
+                    copiedLabel={t('endpointCopied')}
+                    className={COPY_BUTTON_CLASSES}
+                    iconClassName='size-4'
+                  />
                 </div>
-              )}
+              </div>
 
               <p className='text-muted-foreground text-xs'>
                 {t.rich('endpointHint', {

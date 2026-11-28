@@ -9,6 +9,7 @@ import { CopyButton } from '@/components/CopyButton';
 import ExternalLink from '@/components/ExternalLink';
 import UserSettingsDialog from '@/components/userSettings/UserSettingsDialog';
 import { MCP_SETUP_DOCS_URL } from '@/constants/mcp';
+import { usePublicEnvironmentVariablesContext } from '@/contexts/PublicEnvironmentVariablesContextProvider';
 
 interface McpConnectInfoProps {
   endpointUrl: string;
@@ -16,6 +17,7 @@ interface McpConnectInfoProps {
 
 export function McpConnectInfo({ endpointUrl }: McpConnectInfoProps) {
   const t = useTranslations('mcp.connect');
+  const { MCP_OAUTH_ENABLED } = usePublicEnvironmentVariablesContext();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const docsLink = (chunks: React.ReactNode) => (
@@ -32,7 +34,9 @@ export function McpConnectInfo({ endpointUrl }: McpConnectInfoProps) {
   return (
     <div className='space-y-4'>
       <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-        <p className='text-muted-foreground text-sm'>{t.rich('body', { link: docsLink })}</p>
+        <p className='text-muted-foreground text-sm'>
+          {t.rich(MCP_OAUTH_ENABLED ? 'body' : 'tokenBody', { link: docsLink })}
+        </p>
         <Button variant='outline' className='shrink-0 cursor-pointer' onClick={() => setIsSettingsOpen(true)}>
           <KeyRound className='size-4' />
           {t('manageTokens')}
@@ -53,7 +57,9 @@ export function McpConnectInfo({ endpointUrl }: McpConnectInfoProps) {
             iconClassName='size-4'
           />
         </div>
-        <p className='text-muted-foreground text-xs'>{t('endpointHint')}</p>
+        <p className='text-muted-foreground text-xs'>
+          {t(MCP_OAUTH_ENABLED ? 'endpointHint' : 'tokenEndpointHint')}
+        </p>
       </div>
 
       <UserSettingsDialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen} initialTab='aiAccess' />

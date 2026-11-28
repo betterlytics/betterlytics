@@ -5204,9 +5204,11 @@
       "title": "Koble til en AI-agent",
       "description": "Spør AI-agenter om statistikken for dette dashbordet via Model Context Protocol (MCP).",
       "body": "Pek agenten din mot server-URL-en og logg inn når den ber om det, eller bruk en personlig tilgangsnøkkel fra kontoinnstillingene. Agenter leser bare det du selv har tilgang til. <link>Oppsettsguider for hver klient</link>",
+      "tokenBody": "Opprett en personlig tilgangsnøkkel i kontoinnstillingene, og legg til nøkkelen og server-URL-en i agenten din. Agenter leser bare det du selv har tilgang til. <link>Oppsettsguider for hver klient</link>",
       "manageTokens": "Administrer nøklene dine",
       "endpointLabel": "Server-URL",
       "endpointHint": "Hvis MCP-klienten din ber om en nøkkel, send en personlig tilgangsnøkkel som bearer-token.",
+      "tokenEndpointHint": "Send den personlige tilgangsnøkkelen din som bearer-token.",
       "copyEndpoint": "Kopier server-URL",
       "endpointCopied": "Server-URL kopiert"
     },

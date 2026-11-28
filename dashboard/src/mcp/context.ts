@@ -5,7 +5,7 @@ export type McpDashboard = {
   dashboardId: string;
   siteId: string;
   domain: string;
-  role: DashboardRole | null;
+  role: DashboardRole;
 };
 
 export type McpContext = {
