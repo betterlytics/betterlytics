@@ -79,7 +79,7 @@ describe('updateMemberRole', () => {
     prismaMock.userDashboard.findFirstOrThrow.mockResolvedValue({ id: 'ud-2' });
     prismaMock.userDashboard.update.mockResolvedValue({ ...memberRow, role: 'viewer' });
 
-    const member = await updateMemberRole('dash-1', 'user-2', 'viewer');
+    const member = await updateMemberRole('dash-1', 'user-2', 'viewer', { revokeHeatmapCaptureLinks: false });
 
     expect(prismaMock.userDashboard.findFirstOrThrow).toHaveBeenCalledWith({
       where: { userId: 'user-2', dashboardId: 'dash-1', deletedAt: null },
@@ -91,22 +91,22 @@ describe('updateMemberRole', () => {
     expect(member.role).toBe('viewer');
   });
 
-  it("revokes the member's heatmap capture links on a demotion to viewer", async () => {
+  it("revokes the member's heatmap capture links when asked to", async () => {
     prismaMock.userDashboard.findFirstOrThrow.mockResolvedValue({ id: 'ud-2' });
     prismaMock.userDashboard.update.mockResolvedValue({ ...memberRow, role: 'viewer' });
 
-    await updateMemberRole('dash-1', 'user-2', 'viewer');
+    await updateMemberRole('dash-1', 'user-2', 'viewer', { revokeHeatmapCaptureLinks: true });
 
     expect(prismaMock.heatmapCaptureLink.deleteMany).toHaveBeenCalledWith({
       where: { dashboardId: 'dash-1', createdById: 'user-2' },
     });
   });
 
-  it('keeps the capture links of a member who can still capture', async () => {
+  it('keeps the capture links otherwise', async () => {
     prismaMock.userDashboard.findFirstOrThrow.mockResolvedValue({ id: 'ud-2' });
     prismaMock.userDashboard.update.mockResolvedValue({ ...memberRow, role: 'admin' });
 
-    await updateMemberRole('dash-1', 'user-2', 'admin');
+    await updateMemberRole('dash-1', 'user-2', 'admin', { revokeHeatmapCaptureLinks: false });
 
     expect(prismaMock.heatmapCaptureLink.deleteMany).not.toHaveBeenCalled();
   });

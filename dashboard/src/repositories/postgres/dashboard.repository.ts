@@ -19,7 +19,6 @@ import { DEFAULT_DASHBOARD_SETTINGS } from '@/entities/dashboard/dashboardSettin
 import { DEFAULT_SITE_CONFIG_VALUES } from '@/entities/dashboard/siteConfig.entities';
 import { DashboardMember, DashboardMemberSchema } from '@/entities/dashboard/invitation.entities';
 import { DashboardMembership, DashboardMembershipSchema } from '@/entities/dashboard/mcpOAuth.entities';
-import { hasPermission } from '@/lib/permissions';
 import { DashboardRole, type Prisma } from '@prisma/client';
 
 export async function findDashboardById(dashboardId: string): Promise<Dashboard> {
@@ -516,6 +515,7 @@ export async function updateMemberRole(
   dashboardId: string,
   userId: string,
   role: DashboardRole,
+  options: { revokeHeatmapCaptureLinks: boolean },
 ): Promise<DashboardMember> {
   try {
     const member = await prisma.$transaction(async (tx) => {
@@ -537,8 +537,7 @@ export async function updateMemberRole(
           },
         },
       });
-      // Capture links made before the demotion stop working, as on removal
-      if (!hasPermission(role, 'canCaptureHeatmaps')) {
+      if (options.revokeHeatmapCaptureLinks) {
         await tx.heatmapCaptureLink.deleteMany({ where: { dashboardId, createdById: userId } });
       }
       return updated;

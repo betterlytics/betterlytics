@@ -19,7 +19,8 @@ export const HEATMAP_DEVICE_WINDOW_RANGES: Record<HeatmapDevice, { min: number; 
   mobile: { min: 1, max: 575 },
 };
 
-// A typical window height per device, for pages shown the way visitors saw them
+// A typical window height per device, which captureWindowFeatures opens a tablet or mobile capture
+// popup at; a desktop popup fills the editor's screen instead
 export const HEATMAP_DEVICE_VIEWPORT_HEIGHTS: Record<HeatmapDevice, number> = {
   desktop: 900,
   tablet: 1024,
@@ -48,10 +49,6 @@ export const HeatmapClickPointSchema = z.object({
 });
 
 export type HeatmapClickPoint = z.infer<typeof HeatmapClickPointSchema>;
-
-// Changes right after a snapshot are applied too: an in-app navigation snapshots the page
-// before the new route has rendered, and lazy content arrives just after load
-export const SNAPSHOT_SETTLE_MS = 3000;
 
 // Clicks grouped by element anchor, with the group's average page position, also as a share of
 // the page's height (relY), to tell look-alike elements on the background apart. Clicks on the

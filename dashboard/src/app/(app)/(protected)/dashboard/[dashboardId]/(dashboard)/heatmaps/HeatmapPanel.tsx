@@ -48,7 +48,7 @@ export function HeatmapPanel({
     // A capture finished in its own window shows up once the editor is back here
     { enabled: !isDemo, refetchOnWindowFocus: 'always' },
   );
-  // Only ever grows, so a background that failed never comes back and the order always ends
+  // Only ever grows, so a capture that failed is never loaded again and the prompt takes its place
   const [unusable, setUnusable] = useState<ReadonlySet<string>>(new Set());
   const [capturing, setCapturing] = useState(false);
   const markUnusable = (key: string) =>
@@ -59,7 +59,7 @@ export function HeatmapPanel({
   const capture = captures.find((item) => item.id === selectedCaptureId) ?? captures[0];
   // Public views have no captures (the query stays disabled)
   const capturesLoading = capturesQuery.isPending && !isDemo;
-  const useCapture = capture !== undefined && !unusable.has(`capture/${capture.id}`);
+  const useCapture = capture !== undefined && !unusable.has(capture.id);
 
   const openCapture = () => setCapturing(true);
   const captureButton = <CaptureButton onClick={openCapture} />;
@@ -97,7 +97,7 @@ export function HeatmapPanel({
         captures={captures}
         onSelectCapture={onSelectCapture}
         actions={captureButton}
-        onUnusable={() => markUnusable(`capture/${capture.id}`)}
+        onUnusable={() => markUnusable(capture.id)}
       />
     );
   } else if (siteHasClicks === false) {
@@ -149,64 +149,6 @@ export function HeatmapPanel({
 
 class SnapshotBusyError extends Error {}
 
-function useSnapshotEvents(queryKey: unknown[], href: string, onUnusable: () => void) {
-  const eventsQuery = useQuery({
-    queryKey,
-    queryFn: async () => {
-      const response = await fetch(href);
-      if (response.status === 429) throw new SnapshotBusyError();
-      if (!response.ok || !response.body) throw new Error(`Snapshot request failed with ${response.status}`);
-      const gzipped = response.headers.get('Content-Type') === 'application/gzip';
-      const body = gzipped ? response.body.pipeThrough(new DecompressionStream('gzip')) : response.body;
-      return (await new Response(body).json()) as eventWithTime[];
-    },
-    staleTime: Infinity,
-    // Too many loads at once (quick device switches) is retried; anything else falls back
-    retry: (failureCount, error) => error instanceof SnapshotBusyError && failureCount < 3,
-    retryDelay: 1000,
-  });
-
-  // An expired, deleted or unreadable snapshot falls back to the next background
-  useEffect(() => {
-    if (eventsQuery.isError) onUnusable();
-  }, [eventsQuery.isError, onUnusable]);
-
-  return eventsQuery.data;
-}
-
-type SnapshotBodyProps = {
-  url: string;
-  device: HeatmapDevice;
-  width: number;
-  events: eventWithTime[] | undefined;
-  info: ReactNode;
-  actions: ReactNode;
-  onUnusable: () => void;
-};
-
-function SnapshotBody({ url, device, width, events, info, actions, onUnusable }: SnapshotBodyProps) {
-  const { input, options } = useBAQueryParams();
-  const anchorsQuery = trpc.clickHeatmap.anchors.useQuery({ ...input, url, device, width }, options);
-
-  return (
-    <FrameContent info={info} actions={actions}>
-      {events && anchorsQuery.data ? (
-        <SnapshotHeatmapView
-          events={events}
-          device={device}
-          viewportWidth={width}
-          anchors={anchorsQuery.data}
-          onUnusable={onUnusable}
-        />
-      ) : !anchorsQuery.data && anchorsQuery.isError ? (
-        <HeatmapLoadError onRetry={() => void anchorsQuery.refetch()} retrying={anchorsQuery.isFetching} />
-      ) : (
-        <FrameSpinner />
-      )}
-    </FrameContent>
-  );
-}
-
 type CaptureHeatmapProps = {
   url: string;
   device: HeatmapDevice;
@@ -229,16 +171,34 @@ function CaptureHeatmap({
   const t = useTranslations('components.heatmaps');
   const dashboardId = useDashboardId();
   const details = useCaptureDetails();
+  const { input, options } = useBAQueryParams();
+  const width = capture.viewportWidth;
   const href = `/api/heatmap/captures/${encodeURIComponent(capture.id)}?${new URLSearchParams({ dashboardId })}`;
-  const events = useSnapshotEvents(['heatmap-capture', dashboardId, capture.id], href, onUnusable);
+  const eventsQuery = useQuery({
+    queryKey: ['heatmap-capture', dashboardId, capture.id],
+    queryFn: async () => {
+      const response = await fetch(href);
+      if (response.status === 429) throw new SnapshotBusyError();
+      if (!response.ok || !response.body) throw new Error(`Snapshot request failed with ${response.status}`);
+      const gzipped = response.headers.get('Content-Type') === 'application/gzip';
+      const body = gzipped ? response.body.pipeThrough(new DecompressionStream('gzip')) : response.body;
+      return (await new Response(body).json()) as eventWithTime[];
+    },
+    staleTime: Infinity,
+    // Too many loads at once (quick device switches) is retried; anything else falls back
+    retry: (failureCount, error) => error instanceof SnapshotBusyError && failureCount < 3,
+    retryDelay: 1000,
+  });
+  const anchorsQuery = trpc.clickHeatmap.anchors.useQuery({ ...input, url, device, width }, options);
   const { date } = details(capture);
 
+  // An expired, deleted or unreadable capture falls back to the prompt
+  useEffect(() => {
+    if (eventsQuery.isError) onUnusable();
+  }, [eventsQuery.isError, onUnusable]);
+
   return (
-    <SnapshotBody
-      url={url}
-      device={device}
-      width={capture.viewportWidth}
-      events={events}
+    <FrameContent
       info={
         <CaptureHistoryMenu
           captures={captures}
@@ -248,7 +208,20 @@ function CaptureHeatmap({
         />
       }
       actions={actions}
-      onUnusable={onUnusable}
-    />
+    >
+      {eventsQuery.data && anchorsQuery.data ? (
+        <SnapshotHeatmapView
+          events={eventsQuery.data}
+          device={device}
+          viewportWidth={width}
+          anchors={anchorsQuery.data}
+          onUnusable={onUnusable}
+        />
+      ) : !anchorsQuery.data && anchorsQuery.isError ? (
+        <HeatmapLoadError onRetry={() => void anchorsQuery.refetch()} retrying={anchorsQuery.isFetching} />
+      ) : (
+        <FrameSpinner />
+      )}
+    </FrameContent>
   );
 }

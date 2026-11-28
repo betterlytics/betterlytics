@@ -28,5 +28,6 @@ CREATE TABLE IF NOT EXISTS analytics.heatmap_captures (
     data String CODEC(ZSTD(3)),
     date Date DEFAULT today()
 ) ENGINE = MergeTree
+PARTITION BY toYYYYMM(date)
 ORDER BY (site_id, capture_id)
 TTL date + INTERVAL 2 MONTH DELETE;

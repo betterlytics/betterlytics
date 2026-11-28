@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventType, type eventWithTime } from '@rrweb/types';
-import { SNAPSHOT_SETTLE_MS, type HeatmapClickAnchor } from '@/entities/analytics/clickHeatmap.entities';
+import type { HeatmapClickAnchor } from '@/entities/analytics/clickHeatmap.entities';
 import { findInDocument, placeClicks, type Candidate, type ElementBox, type LocatedElement } from './placeClicks';
 import { snapshotEvents } from './snapshotEvents';
 
@@ -345,25 +345,15 @@ describe('snapshotEvents', () => {
   const T = 1_755_600_000_000;
   const event = (type: EventType, timestamp: number) => ({ type, timestamp, data: {} }) as unknown as eventWithTime;
 
-  it('starts at the snapshot and keeps the changes made shortly after it', () => {
+  it('starts at the Meta and keeps every event after the snapshot', () => {
     const events = [
       event(EventType.IncrementalSnapshot, T - 500),
       event(EventType.Meta, T),
       event(EventType.FullSnapshot, T),
-      event(EventType.IncrementalSnapshot, T + 1000),
-      event(EventType.IncrementalSnapshot, T + SNAPSHOT_SETTLE_MS + 1),
+      event(EventType.IncrementalSnapshot, T + 1),
+      event(EventType.IncrementalSnapshot, T + 60_000),
     ];
-    expect(snapshotEvents(events)?.map((e) => e.timestamp)).toEqual([T, T, T + 1000]);
-  });
-
-  it('stops at the next page', () => {
-    const events = [
-      event(EventType.Meta, T),
-      event(EventType.FullSnapshot, T),
-      event(EventType.Meta, T + 100),
-      event(EventType.FullSnapshot, T + 100),
-    ];
-    expect(snapshotEvents(events)).toHaveLength(2);
+    expect(snapshotEvents(events)?.map((e) => e.timestamp)).toEqual([T, T, T + 1, T + 60_000]);
   });
 
   it('refuses events without a full snapshot', () => {

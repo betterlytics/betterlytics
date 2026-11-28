@@ -77,8 +77,8 @@ export function SnapshotHeatmapView({
       frame.innerHTML = '';
     };
 
-    // Snapshots come from visitors' browsers and capture uploads, so one rrweb can't rebuild
-    // makes this background unusable instead of taking down the page
+    // A capture holds whatever DOM the captured page had, so one rrweb can't rebuild makes this
+    // background unusable instead of taking down the page
     let replayer: ReturnType<rrwebPlayer['getReplayer']>;
     try {
       player = new rrwebPlayer({
@@ -117,7 +117,7 @@ export function SnapshotHeatmapView({
       );
       const doc = replayer.iframe.contentDocument;
       if (cancelled || !doc?.documentElement) return;
-      // The player restores the visitor's scroll; the heatmap opens at the top of the page
+      // The player restores the scroll the capture was taken at; the heatmap opens at the top of the page
       doc.defaultView?.scrollTo(0, 0);
       setLayout(doc);
     })().catch((error) => {
@@ -163,7 +163,7 @@ function nextLayout() {
   return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 }
 
-// The frame is sized to the recorded window with its scrollbar, which the visitor's browser may
+// The frame is sized to the recorded window with its scrollbar, which the capturing browser may
 // have drawn narrower or not at all. Adding the viewer's own scrollbar on top lays the page out
 // at the width the clicks were recorded at. Scrollbars differ between the two browsers, so the
 // width is kept inside the device's range, where CSS breakpoints pick the device's layout.
