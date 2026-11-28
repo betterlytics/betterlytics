@@ -130,18 +130,21 @@
   }
 
   .badge {
+    --badge-size: max(16px, 0.75em);
     position: relative;
     display: inline-grid;
     align-self: center;
     place-items: center;
-    width: 16px;
-    height: 16px;
+    /* in a line of text, the drawn circle, which reaches 15 of the icon's 16 units, sits on the baseline */
+    vertical-align: calc(var(--badge-size) / -16);
+    width: var(--badge-size);
+    height: var(--badge-size);
     border-radius: 50%;
     outline: none;
   }
   .badge svg {
-    width: 16px;
-    height: 16px;
+    width: 100%;
+    height: 100%;
   }
   .badgeOk {
     color: var(--color-live);
@@ -177,6 +180,14 @@
   .badge:focus-visible {
     outline: 2px solid var(--color-volt-lift);
     outline-offset: 2px;
+  }
+  .host {
+    vertical-align: middle;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    letter-spacing: normal;
+    overflow-wrap: break-word;
   }
 
   .warn {

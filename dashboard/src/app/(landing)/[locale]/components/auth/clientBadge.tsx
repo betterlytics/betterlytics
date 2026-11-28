@@ -30,14 +30,14 @@ export function ConsentIcon({ name }: { name: keyof typeof ICONS }) {
 }
 
 /** Next to an MCP client's name wherever the connection is asked for; a client identified by its host shows that. */
-export function ClientBadge({ trust, className }: { trust: ClientTrust; className?: string }) {
+export function ClientBadge({ trust }: { trust: ClientTrust }) {
   const t = useTranslations('public.auth.consent.facts');
   if (trust === 'identified') return null;
   const verified = trust === 'verified';
   const label = verified ? t('verified') : t('unverified');
   return (
     <span
-      className={cn(styles.badge, verified ? styles.badgeOk : styles.badgeWarn, className)}
+      className={cn(styles.badge, verified ? styles.badgeOk : styles.badgeWarn)}
       role='img'
       tabIndex={0}
       aria-label={label}
@@ -54,11 +54,11 @@ export function ConnectTitle({ title, client }: { title: string; client: McpConn
   const host = client.identityHost !== client.name ? client.identityHost : null;
   return (
     <>
-      {title} <ClientBadge trust={client.trust} className='align-middle' />
+      {title} <ClientBadge trust={client.trust} />
       {host ? (
         <>
           {' '}
-          <span className='align-middle font-mono text-caption tracking-normal break-all text-muted'>{host}</span>
+          <span className={styles.host}>{host}</span>
         </>
       ) : null}
     </>
