@@ -154,7 +154,7 @@ Your proxy must serve Betterlytics over HTTPS at exactly `PUBLIC_URL`, because l
         ssl_certificate     /etc/letsencrypt/live/analytics.example.com/fullchain.pem;
         ssl_certificate_key /etc/letsencrypt/live/analytics.example.com/privkey.pem;
 
-        client_max_body_size 6m;
+        client_max_body_size 11m;
 
         location / {
             proxy_pass http://127.0.0.1:5566;
@@ -221,7 +221,7 @@ The in-app integration guide fills in your instance's address. The snippets else
 
 The [WordPress plugin](/wordpress/configuration#self-hosted-instances) has its own settings for the same two addresses.
 
-The session replay and Web Vitals scripts load from the same origin as `analytics.js`. If you serve `analytics.js` from somewhere else, for example a CDN in front of your instance, set `data-scripts-base-url` on the script tag to the origin they should load from.
+The session replay, heatmap and Web Vitals scripts load from the same origin as `analytics.js`. If you serve `analytics.js` from somewhere else, for example a CDN in front of your instance, set `data-scripts-base-url` on the script tag to the origin they should load from.
 
 ### Content Security Policy
 
@@ -232,7 +232,7 @@ script-src 'self' https://analytics.example.com;
 connect-src 'self' https://analytics.example.com;
 ```
 
-`script-src` covers `analytics.js` and the session replay and Web Vitals scripts. `connect-src` covers everything the tracker sends. If you set `data-scripts-base-url`, add that origin to `script-src` too.
+`script-src` covers `analytics.js` and the session replay, heatmap and Web Vitals scripts. `connect-src` covers everything the tracker sends. If you set `data-scripts-base-url`, add that origin to `script-src` too.
 
 ## Geolocation
 
@@ -282,7 +282,7 @@ Location data is only added to events recorded after geolocation is turned on, a
 
 Session Replay is enabled by default and stores recordings in ClickHouse alongside your analytics data. Nothing is recorded until you turn on replay in the tracking script for a website. See the [Session Replay integration guide](/integration/session-replay) for the script attributes, sampling, and masking options.
 
-Recordings are kept for 60 days by default. Set the `REPLAY_RETENTION_DAYS` variable in `.env` to keep them longer, or to `-1` to keep them indefinitely; this is independent of analytics retention. Set `SESSION_REPLAYS_ENABLED=false` to remove the feature from the instance. Apply either change with `docker compose up -d --wait`.
+Recordings are kept for 60 days by default. Set the `REPLAY_RETENTION_DAYS` variable in `.env` to keep them longer, or to `-1` to keep them indefinitely; this is independent of analytics retention. The same setting decides how long heatmap captures are kept, also with Session Replay turned off. Set `SESSION_REPLAYS_ENABLED=false` to remove the feature from the instance. Apply either change with `docker compose up -d --wait`.
 
 ### Storing Recordings in Your Own S3
 
@@ -302,7 +302,7 @@ S3_FORCE_PATH_STYLE=true
 The endpoint only needs to be reachable from the containers, never from visitors' browsers.
 
 <Callout type="warning">
-`REPLAY_RETENTION_DAYS` only applies to recordings stored in ClickHouse. With S3, expire the `site/` prefix with a lifecycle rule on your bucket.
+`REPLAY_RETENTION_DAYS` doesn't expire objects in S3. Add lifecycle rules on your bucket that expire the `site/` prefix (recordings) and the `heatmap-captures/` prefix (heatmap captures) after the same number of days.
 </Callout>
 
 ## Uptime Monitoring and Status Pages
@@ -484,7 +484,7 @@ All options are read from `.env` in the repository root. Database passwords, aut
 
 <EnvTable>
   <EnvVar name="SESSION_REPLAYS_ENABLED" default="true">Set to `false` to disable the feature</EnvVar>
-  <EnvVar name="REPLAY_RETENTION_DAYS" default="60">Days to keep recordings, `-1` for indefinitely. ClickHouse storage only</EnvVar>
+  <EnvVar name="REPLAY_RETENTION_DAYS" default="60">Days to keep recordings and heatmap captures, `-1` for indefinitely. In S3, expire them with bucket lifecycle rules</EnvVar>
   <EnvVar name="REPLAY_STORAGE" default={<>derived</>}>`clickhouse` or `s3`. Resolves to `s3` when `S3_ENABLED=true`</EnvVar>
   <EnvVar name={["S3_ENABLED", "S3_BUCKET", "S3_REGION", "S3_ENDPOINT", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_FORCE_PATH_STYLE"]}>Your own S3-compatible storage, see [Storing Recordings in Your Own S3](#storing-recordings-in-your-own-s3)</EnvVar>
   <EnvVar name="S3_SSE_ENABLED" default="false">Set to `true` to request server-side encryption (SSE-S3, AES256) for recordings uploaded to your bucket</EnvVar>

@@ -8213,6 +8213,10 @@ or you can use record.mirror to access the mirror instance during recording.`;
   if (window.__betterlytics_replay_initialized__) {
     return;
   }
+  // A heatmap capture records no visitor; capture.js loads this file only for rrweb
+  if (window.__betterlytics_capture__) {
+    return;
+  }
   var handoff = window.__betterlytics_replay_config__;
   if (!handoff || !handoff.siteId || !handoff.serverUrl || !handoff.script) {
     // A cached analytics.js older than the handoff still writes data-server-url onto its own tag before loading us
