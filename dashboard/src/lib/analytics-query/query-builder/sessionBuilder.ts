@@ -128,6 +128,10 @@ export function buildSessionsQuery(input: SessionQueryInput, siteId: string): Bu
   }
 
   const orderByKey = input.orderBy ?? metrics[0].key;
+  const requestedKeys: readonly string[] = [...input.metrics, ...(input.dimensions ?? [])];
+  if (!requestedKeys.includes(orderByKey)) {
+    throw new Error(`orderBy must be a requested metric or dimension: ${orderByKey}`);
+  }
   const orderByColumn = identifierSql(SortKeySchema.parse(orderByKey));
   const orderDirection = input.order === 'asc' ? safeSql`ASC` : safeSql`DESC`;
 

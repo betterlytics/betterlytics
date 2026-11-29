@@ -60,6 +60,10 @@ export function buildQuery(input: EventQueryInput, siteId: string): BuildResult 
   }
 
   const orderByKey = input.orderBy ?? input.metrics[0];
+  const requestedKeys: readonly string[] = [...input.metrics, ...(input.dimensions ?? [])];
+  if (!requestedKeys.includes(orderByKey)) {
+    throw new Error(`orderBy must be a requested metric or dimension: ${orderByKey}`);
+  }
   const orderByColumn = SQL.Unsafe(SortKeySchema.parse(orderByKey));
   const orderDirection = input.order === 'asc' ? safeSql`ASC` : safeSql`DESC`;
 

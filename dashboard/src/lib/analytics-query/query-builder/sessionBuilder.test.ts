@@ -275,4 +275,19 @@ describe('buildSessionsQuery', () => {
       ),
     ).toThrow();
   });
+
+  it.each(['bounce_rate', 'device_type'])('rejects the unrequested sort key %s', (orderBy) => {
+    expect(() => buildSessionsQuery(input({ dimensions: ['entry_page'], orderBy }), siteId)).toThrow(
+      `orderBy must be a requested metric or dimension: ${orderBy}`,
+    );
+  });
+
+  it('sorts by a requested metric other than the first', () => {
+    const result = buildSessionsQuery(
+      input({ metrics: ['sessions', 'bounce_rate'], orderBy: 'bounce_rate' }),
+      siteId,
+    );
+
+    expect(result.taggedSql).toContain('ORDER BY bounce_rate DESC');
+  });
 });

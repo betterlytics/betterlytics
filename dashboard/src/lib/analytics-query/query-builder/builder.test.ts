@@ -267,4 +267,51 @@ describe('buildQuery', () => {
 
     expect(result.taggedSql).toContain('ORDER BY date ASC');
   });
+
+  it.each(['pageviews', 'browser'])('rejects the unrequested aggregate sort key %s', (orderBy) => {
+    const input: EventQueryInput = {
+      metrics: ['visitors'],
+      dimensions: ['device_type'],
+      orderBy,
+      timeRange: '7d',
+      timezone: 'UTC',
+      order: 'desc',
+      limit: 100,
+    };
+
+    expect(() => buildQuery(input, siteId)).toThrow(`orderBy must be a requested metric or dimension: ${orderBy}`);
+  });
+
+  it('sorts by a requested metric other than the first', () => {
+    const input: EventQueryInput = {
+      metrics: ['visitors', 'pageviews'],
+      dimensions: ['device_type'],
+      orderBy: 'pageviews',
+      timeRange: '7d',
+      timezone: 'UTC',
+      order: 'asc',
+      limit: 100,
+    };
+
+    const result = buildQuery(input, siteId);
+
+    expect(result.taggedSql).toContain('ORDER BY pageviews ASC');
+  });
+
+  it('ignores an unrequested sort key in a time series', () => {
+    const input: EventQueryInput = {
+      metrics: ['visitors'],
+      granularity: 'day',
+      orderBy: 'pageviews',
+      timeRange: '7d',
+      timezone: 'UTC',
+      order: 'desc',
+      limit: 100,
+    };
+
+    const result = buildQuery(input, siteId);
+
+    expect(result.taggedSql).toContain('ORDER BY date ASC');
+    expect(result.taggedSql).not.toContain('ORDER BY pageviews');
+  });
 });
