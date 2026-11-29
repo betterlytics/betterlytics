@@ -1,5 +1,85 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v160ChangelogEntryNb: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.6.0',
+    releasedAt: '2026-11-29',
+    title: 'Varmekart for klikk og MCP-innlogging',
+    summary:
+      'Betterlytics har nå varmekart som viser hvor de besøkende klikker på hver side, og du kan koble til MCP-klienter som Claude og Cursor bare ved å logge inn. Denne utgivelsen gjør også MCP-nøkler om til personlige tilgangsnøkler som alle medlemmer kan opprette.',
+  },
+  sections: [
+    {
+      id: 'v160-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Varmekart er her. Se hvor de besøkende klikker på hver side, både på desktop, nettbrett og mobil.',
+            'Varmekartet vises oppå et opptak av siden, som du tar direkte fra dashbordet, og du kan bytte mellom tidligere opptak.',
+            'Du bestemmer selv om varmekart skal være slått på, og klikk knyttes ikke til enkeltbesøkende eller sesjoner.',
+            'Koble Claude, Cursor og andre MCP-klienter til Betterlytics bare ved å logge inn, og velg hvilke dashbord de skal ha tilgang til.',
+            'Administrer MCP-tilkoblingene dine under den nye MCP-fanen i brukerinnstillingene.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'MCP-nøkler er nå personlige tilgangsnøkler, og alle medlemmer, også de som bare har lesetilgang, kan opprette sine egne i brukerinnstillingene. En nøkkel kan bare se det samme som personen som opprettet den.',
+            'Du kan endre hvilke dashbord en nøkkel har tilgang til, uten å måtte lage en ny.',
+            'Eksisterende MCP-nøkler tilhører nå medlemmet som opprettet dem, og slutter å virke hvis vedkommende ikke lenger er medlem av dashbordet.',
+            'Eiere og administratorer kan slå av MCP-tilgang for et dashbord og se alle tilkoblinger og nøkler som har tilgang til det.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v160ChangelogModalNb: ChangelogEntryData = {
+  metadata: v160ChangelogEntryNb.metadata,
+  sections: [
+    {
+      id: 'v160-modal-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Varmekart er her. Se hvor de besøkende klikker på hver side, både på desktop, nettbrett og mobil.',
+            'Varmekartet vises oppå et opptak av siden, som du tar direkte fra dashbordet, og du kan bytte mellom tidligere opptak.',
+            'Du bestemmer selv om varmekart skal være slått på, og klikk knyttes ikke til enkeltbesøkende eller sesjoner.',
+            'Koble Claude, Cursor og andre MCP-klienter til Betterlytics bare ved å logge inn, og velg hvilke dashbord de skal ha tilgang til.',
+            'Administrer MCP-tilkoblingene dine under den nye MCP-fanen i brukerinnstillingene.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-modal-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'MCP-nøkler er nå personlige tilgangsnøkler, og alle medlemmer, også de som bare har lesetilgang, kan opprette sine egne i brukerinnstillingene. En nøkkel kan bare se det samme som personen som opprettet den.',
+            'Du kan endre hvilke dashbord en nøkkel har tilgang til, uten å måtte lage en ny.',
+            'Eksisterende MCP-nøkler tilhører nå medlemmet som opprettet dem, og slutter å virke hvis vedkommende ikke lenger er medlem av dashbordet.',
+            'Eiere og administratorer kan slå av MCP-tilgang for et dashbord og se alle tilkoblinger og nøkler som har tilgang til det.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const v154ChangelogEntryNb: ChangelogEntryData = {
   metadata: {
     version: 'v1.5.4',
@@ -986,9 +1066,10 @@ const v144ChangelogEntryNb: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalNb = v154ChangelogModalNb;
+export const latestChangelogModalNb = v160ChangelogModalNb;
 
 export const changelogEntriesNb: readonly ChangelogEntryData[] = [
+  v160ChangelogEntryNb,
   v154ChangelogEntryNb,
   v153ChangelogEntryNb,
   v152ChangelogEntryNb,
