@@ -1,51 +1,5 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
-const v160ChangelogEntryEn: ChangelogEntryData = {
-  metadata: {
-    version: 'v1.6.0',
-    releasedAt: '2026-12-01',
-    title: 'Heatmaps',
-    summary:
-      'See where visitors click on every page with the new Heatmaps page, split by desktop, tablet and mobile. Clicks are drawn over a capture of your page, which editors can take in a few clicks.',
-  },
-  sections: [
-    {
-      id: 'v160-new-features',
-      title: 'New Features',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Heatmaps show where visitors click on each page, with a separate heatmap for desktop, tablet and mobile. Turn them on with data-heatmaps="true" on the tracking script.',
-            'Editors can capture a page from the Heatmaps page to draw its clicks over an exact copy of it, with a capture history for each page and device.',
-            'Pages without a capture show a prompt to capture them.',
-          ],
-        },
-      ],
-    },
-  ],
-};
-
-const v160ChangelogModalEn: ChangelogEntryData = {
-  metadata: v160ChangelogEntryEn.metadata,
-  sections: [
-    {
-      id: 'v160-modal-new-features',
-      title: 'New Features',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Heatmaps show where visitors click, for each page and device.',
-            'Capture a page to see its clicks over an exact copy of it.',
-            'Without a capture, a page shows a prompt to capture it.',
-          ],
-        },
-      ],
-    },
-  ],
-};
-
 const v154ChangelogEntryEn: ChangelogEntryData = {
   metadata: {
     version: 'v1.5.4',
@@ -1026,10 +980,9 @@ const v144ChangelogEntryEn: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalEn = v160ChangelogModalEn;
+export const latestChangelogModalEn = v154ChangelogModalEn;
 
 export const changelogEntriesEn: readonly ChangelogEntryData[] = [
-  v160ChangelogEntryEn,
   v154ChangelogEntryEn,
   v153ChangelogEntryEn,
   v152ChangelogEntryEn,

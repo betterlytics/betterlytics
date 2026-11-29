@@ -1,51 +1,5 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
-const v160ChangelogEntryDa: ChangelogEntryData = {
-  metadata: {
-    version: 'v1.6.0',
-    releasedAt: '2026-12-01',
-    title: 'Heatmaps',
-    summary:
-      'Se, hvor de besøgende klikker på hver side, med den nye Heatmaps-side, opdelt på computer, tablet og mobil. Klikkene vises oven på en optagelse af siden, og redaktører kan optage en side med få klik.',
-  },
-  sections: [
-    {
-      id: 'v160-new-features',
-      title: 'Nye funktioner',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Heatmaps viser, hvor de besøgende klikker på hver side, med et separat heatmap for computer, tablet og mobil. Slå dem til med data-heatmaps="true" på sporingsscriptet.',
-            'Redaktører kan optage en side fra Heatmaps-siden og se klikkene oven på en præcis kopi af den, med en optagelseshistorik for hver side og enhed.',
-            'Sider uden en optagelse viser en opfordring til at optage dem.',
-          ],
-        },
-      ],
-    },
-  ],
-};
-
-const v160ChangelogModalDa: ChangelogEntryData = {
-  metadata: v160ChangelogEntryDa.metadata,
-  sections: [
-    {
-      id: 'v160-modal-new-features',
-      title: 'Nye funktioner',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Heatmaps viser, hvor de besøgende klikker, for hver side og enhed.',
-            'Optag en side for at se klikkene oven på en præcis kopi af den.',
-            'Uden en optagelse viser siden en opfordring til at optage den.',
-          ],
-        },
-      ],
-    },
-  ],
-};
-
 const v154ChangelogEntryDa: ChangelogEntryData = {
   metadata: {
     version: 'v1.5.4',
@@ -1028,10 +982,9 @@ const v144ChangelogEntryDa: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalDa = v160ChangelogModalDa;
+export const latestChangelogModalDa = v154ChangelogModalDa;
 
 export const changelogEntriesDa: readonly ChangelogEntryData[] = [
-  v160ChangelogEntryDa,
   v154ChangelogEntryDa,
   v153ChangelogEntryDa,
   v152ChangelogEntryDa,
