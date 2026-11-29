@@ -119,8 +119,6 @@ export const McpQueryInputSchema = McpQueryInputBaseSchema.refine(
   .refine(eventOrderByRefinement.check, eventOrderByRefinement)
   .refine(orderByDateRefinement.check, orderByDateRefinement);
 
-export type McpQueryInput = z.infer<typeof McpQueryInputSchema>;
-
 const McpSessionFiltersSchema = z
   .array(
     z.object({
@@ -170,5 +168,3 @@ export const McpQuerySessionsInputSchema = McpQuerySessionsInputBaseSchema.refin
   .refine(dateOrderRefinement.check, dateOrderRefinement)
   .refine(requestedOrderByRefinement.check, requestedOrderByRefinement)
   .refine(orderByDateRefinement.check, orderByDateRefinement);
-
-export type McpQuerySessionsInput = z.infer<typeof McpQuerySessionsInputSchema>;

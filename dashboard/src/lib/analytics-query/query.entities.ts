@@ -27,7 +27,6 @@ export const dateOrderRefinement = {
   message: 'startDate must be before or equal to endDate',
 };
 
-/** Zod transform that normalises an IANA time zone and rejects unknown ones. */
 export function timezoneTransform(tz: string, ctx: z.RefinementCtx) {
   const zone = normalizeTimezone(tz);
   if (!zone) {

@@ -16,7 +16,6 @@ type BuildResult = {
   taggedParams: Record<string, unknown>;
 };
 
-// Aggregate sort keys are registry keys, parsed before they are written into the SQL.
 const SortKeySchema = z.enum([...METRIC_KEYS, ...DIMENSION_KEYS]);
 const DimensionKeySchema = z.enum(DIMENSION_KEYS);
 
