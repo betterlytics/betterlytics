@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { emailSenderEnvIssue } from './email-sender';
 import { parseEnv } from './parse-env';
-import { sharedEmailEnvSchema, zStringBoolean } from './shared.env';
+import { sharedEmailEnvSchema, zReplayRetentionDays, zStringBoolean } from './shared.env';
 
 const workerOnlyEnvSchema = z.object({
   POSTGRES_URL: z.string().min(1),
@@ -10,6 +10,8 @@ const workerOnlyEnvSchema = z.object({
   WORKER_CLICKHOUSE_WRITE_PASSWORD: z.string().optional().default(''),
   WORKER_HEALTH_PORT: z.coerce.number().int().positive().optional().default(9090),
   ENABLE_MONITORING: zStringBoolean,
+  // The retention purge deletes expired heatmap capture rows
+  REPLAY_RETENTION_DAYS: zReplayRetentionDays,
   WORKER_OTEL_SERVICE_NAME: z.preprocess(
     (value) => (value === '' ? undefined : value),
     z.string().optional().default('worker'),
