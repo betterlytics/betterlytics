@@ -1,0 +1,83 @@
+# Betterlytics
+
+> Betterlytics is an open-source, privacy-first, cookieless web analytics platform — a GDPR-compliant alternative to Google Analytics that combines web analytics, error tracking, session replay, Core Web Vitals, and uptime monitoring with public status pages in one real-time dashboard. No cookies, no fingerprinting, no consent banner required.
+
+Betterlytics is available as an EU-hosted managed cloud service and as a self-hosted Docker deployment. Tracking uses a single lightweight (<2 KB) script, with SDKs for React and Next.js, and an MCP server that lets AI agents query analytics data directly. The dashboard is built with Next.js and TypeScript; event ingestion is powered by Rust and ClickHouse. Source code (AGPL-3.0): https://github.com/betterlytics/betterlytics
+
+## Getting started
+
+- [Introduction](https://betterlytics.io/docs): Overview of the platform — privacy-first analytics, error tracking, session replay, and uptime monitoring in one cookieless, GDPR-ready product
+- [Installation overview](https://betterlytics.io/docs/installation): How to get started, with a full cloud vs self-hosted feature comparison
+- [Cloud quick start](https://betterlytics.io/docs/installation/cloud-hosting): Create an account, install the tracking script, and see your first data within minutes
+- [Self-hosting](https://betterlytics.io/docs/installation/self-hosting): Deploy Betterlytics on your own server with Docker for full data ownership
+- [Troubleshooting](https://betterlytics.io/docs/troubleshooting): Fix tracking that isn't recording data — script verification, browser-level blocking, framework gotchas, CSP, and self-hosting issues
+- [FAQ](https://betterlytics.io/docs/faq): Common questions about privacy, integration, the free plan, performance, and data retention
+
+## Integrating the tracking script
+
+- [Integration overview](https://betterlytics.io/docs/integration): Everything the tracking script can do — pageviews out of the box, plus opt-in custom events, error tracking, session replay, Web Vitals, and outbound link tracking
+- [Custom events](https://betterlytics.io/docs/integration/custom-events): Track button clicks, form submissions, downloads, and other user interactions
+- [Global properties](https://betterlytics.io/docs/integration/global-properties): Attach persistent key-value metadata (plan, environment, app version) to all analytics events
+- [Dynamic URLs](https://betterlytics.io/docs/integration/dynamic-urls): Normalize user-specific IDs and route parameters for anonymization and consistent URL grouping
+- [Outbound links](https://betterlytics.io/docs/integration/outbound-links): Enable outbound link tracking in domain or full-URL mode, via script attribute or npm
+- [Web Vitals](https://betterlytics.io/docs/integration/web-vitals): Enable and configure Core Web Vitals collection
+- [Session replay](https://betterlytics.io/docs/integration/session-replay): Enable session replays — script attributes, sampling options, and privacy controls
+- [Error tracking](https://betterlytics.io/docs/integration/errors): Enable client-side JavaScript error tracking, linked to session replays
+- [Custom status page domain](https://betterlytics.io/docs/integration/custom-status-page-domain): Host your status page on your own domain with a single CNAME record and automatic SSL
+
+## Dashboard features
+
+- [Dashboard overview](https://betterlytics.io/docs/dashboard): The main dashboard — key metrics, interactive charts, and summary tables
+- [Referrers](https://betterlytics.io/docs/dashboard/referrers): Traffic sources — search engines, social media, referral sites, and direct visits
+- [Outbound links](https://betterlytics.io/docs/dashboard/outbound-links): Analyze where users click to leave your site
+- [Geography](https://betterlytics.io/docs/dashboard/geography): Interactive world map and city-level visitor analytics
+- [Devices](https://betterlytics.io/docs/dashboard/devices): Visitor devices, browsers, and operating systems
+- [Campaigns](https://betterlytics.io/docs/dashboard/campaigns): UTM-based marketing campaign performance
+- [User journey](https://betterlytics.io/docs/dashboard/user-journey): Visualize the most common paths visitors take through your site
+- [Funnels](https://betterlytics.io/docs/dashboard/funnels): Conversion-path analysis across multi-step flows
+- [Events](https://betterlytics.io/docs/dashboard/events): View and analyze your tracked custom events
+- [Session replay](https://betterlytics.io/docs/dashboard/session-replay): Watch real user sessions with timeline markers, skip-inactivity, and DOM inspection
+- [Web Vitals](https://betterlytics.io/docs/dashboard/web-vitals): Core Web Vitals broken down by page, device, country, and browser
+- [Error tracking](https://betterlytics.io/docs/dashboard/errors): Errors ranked by user impact, with stack traces and linked session replays
+- [Uptime monitoring](https://betterlytics.io/docs/dashboard/monitoring): Uptime, response time, and SSL certificate checks with automated alerts
+- [Status pages](https://betterlytics.io/docs/dashboard/status-pages): Public status pages showing uptime, current status, and incident history
+- [Notifications](https://betterlytics.io/docs/dashboard/integrations): Monitoring alerts via Discord, Slack, Microsoft Teams, Pushover, or any webhook
+- [Email reports](https://betterlytics.io/docs/dashboard/email-reports): Automated weekly and monthly analytics summaries by email
+- [MCP server](https://betterlytics.io/docs/dashboard/mcp): Connect AI agents to your analytics data via the Model Context Protocol
+- [Filtering](https://betterlytics.io/docs/dashboard/filtering): Segment any view of your data with filters
+- [Metrics glossary](https://betterlytics.io/docs/dashboard/metrics-glossary): How every metric is defined and calculated, from sessions to bounce rate
+
+## Plans and billing
+
+- [Pricing and billing overview](https://betterlytics.io/docs/pricing): Plans, billing, and usage — from free to enterprise
+- [Upgrading to a paid plan](https://betterlytics.io/docs/pricing/upgrading): Upgrade from the free plan to Growth or Professional
+- [Changing your plan](https://betterlytics.io/docs/pricing/changing-plans): Upgrade, downgrade, or switch tiers
+- [Managing your subscription](https://betterlytics.io/docs/pricing/managing-subscription): Invoices, payment methods, and billing history
+- [Cancelling your subscription](https://betterlytics.io/docs/pricing/cancellation): Cancellation, data retention, and reactivation
+
+## Product
+
+- [Home](https://betterlytics.io/): What Betterlytics is and why it exists
+- [Features](https://betterlytics.io/features): Full feature overview
+- [Pricing](https://betterlytics.io/pricing): Plans and pricing
+- [Changelog](https://betterlytics.io/changelog): Release notes and product updates
+- [About](https://betterlytics.io/about): The team and mission
+- [Contact](https://betterlytics.io/contact): How to reach us
+- [Service status](https://status.betterlytics.io): Live status of the Betterlytics cloud service
+- [GitHub](https://github.com/betterlytics/betterlytics): Source code, issues, and contributions
+
+## Comparisons
+
+- [Betterlytics vs Google Analytics](https://betterlytics.io/vs/google-analytics)
+- [Betterlytics vs Plausible](https://betterlytics.io/vs/plausible)
+- [Betterlytics vs Matomo](https://betterlytics.io/vs/matomo)
+- [Betterlytics vs PostHog](https://betterlytics.io/vs/posthog)
+- [Betterlytics vs Fathom Analytics](https://betterlytics.io/vs/fathom-analytics)
+- [Betterlytics vs Umami](https://betterlytics.io/vs/umami)
+
+## Optional
+
+- [Privacy policy](https://betterlytics.io/privacy): GDPR and cookieless data practices
+- [Terms of service](https://betterlytics.io/terms)
+- [Data Processing Agreement](https://betterlytics.io/dpa): DPA for GDPR compliance
+- [Subprocessors](https://betterlytics.io/subprocessors): Third-party subprocessors used by the cloud service
