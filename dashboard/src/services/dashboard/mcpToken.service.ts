@@ -40,7 +40,7 @@ function generateMcpToken(): string {
   return `btl_${randomBytes(16).toString('hex')}`;
 }
 
-function expiresAtFromLifetime(lifetime: McpTokenLifetime): Date | null {
+export function expiresAtFromLifetime(lifetime: McpTokenLifetime): Date | null {
   if (lifetime === 'never') return null;
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + MCP_TOKEN_LIFETIME_DAYS[lifetime]);

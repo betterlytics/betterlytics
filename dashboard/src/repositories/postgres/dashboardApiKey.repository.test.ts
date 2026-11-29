@@ -1,0 +1,102 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import {
+  createDashboardApiKey,
+  findDashboardApiKeys,
+  revokeDashboardApiKey,
+} from '@/repositories/postgres/dashboardApiKey.repository';
+
+const prismaMock = vi.hoisted(() => ({
+  dashboardApiKey: { create: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
+}));
+
+vi.mock('@/lib/postgres', () => ({ default: prismaMock }));
+
+const ROW = {
+  id: 'key-1',
+  name: 'Reports',
+  lastFour: 'a1b2',
+  createdAt: new Date('2026-11-01'),
+  lastUsedAt: null,
+  expiresAt: null,
+  creator: { name: 'Ada', email: 'ada@example.com', deletedAt: null },
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+describe('createDashboardApiKey', () => {
+  it('stores the hash and last four characters, never the key', async () => {
+    prismaMock.dashboardApiKey.create.mockResolvedValue(ROW);
+
+    await createDashboardApiKey(
+      { dashboardId: 'dash-1', name: ' Reports ', lastFour: 'a1b2', createdBy: 'user-1', expiresAt: null },
+      'hash-1',
+    );
+
+    expect(prismaMock.dashboardApiKey.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: {
+          dashboardId: 'dash-1',
+          name: 'Reports',
+          lastFour: 'a1b2',
+          createdBy: 'user-1',
+          expiresAt: null,
+          tokenHash: 'hash-1',
+        },
+      }),
+    );
+  });
+
+  it('refuses a name over 100 characters', async () => {
+    await expect(
+      createDashboardApiKey(
+        { dashboardId: 'dash-1', name: 'x'.repeat(101), lastFour: 'a1b2', createdBy: 'user-1', expiresAt: null },
+        'hash-1',
+      ),
+    ).rejects.toThrow();
+    expect(prismaMock.dashboardApiKey.create).not.toHaveBeenCalled();
+  });
+});
+
+describe('findDashboardApiKeys', () => {
+  it("lists the dashboard's unrevoked keys newest first without filtering on the creator", async () => {
+    prismaMock.dashboardApiKey.findMany.mockResolvedValue([]);
+
+    await findDashboardApiKeys('dash-1');
+
+    expect(prismaMock.dashboardApiKey.findMany).toHaveBeenCalledWith({
+      where: { dashboardId: 'dash-1', revokedAt: null },
+      orderBy: { createdAt: 'desc' },
+      select: expect.objectContaining({
+        creator: { select: { name: true, email: true, deletedAt: true } },
+      }),
+    });
+  });
+
+  it("returns a deleted creator's deletion time and a missing creator as null", async () => {
+    const deletedAt = new Date('2026-11-10');
+    prismaMock.dashboardApiKey.findMany.mockResolvedValue([
+      { ...ROW, creator: { name: null, email: 'deleted_user-1@deleted.invalid', deletedAt } },
+      { ...ROW, id: 'key-2', creator: null },
+    ]);
+
+    const keys = await findDashboardApiKeys('dash-1');
+
+    expect(keys[0]!.creator).toEqual({ name: null, email: 'deleted_user-1@deleted.invalid', deletedAt });
+    expect(keys[1]!.creator).toBeNull();
+    expect(keys[0]).not.toHaveProperty('tokenHash');
+  });
+});
+
+describe('revokeDashboardApiKey', () => {
+  it('only revokes a live key of that dashboard', async () => {
+    prismaMock.dashboardApiKey.updateMany.mockResolvedValue({ count: 0 });
+
+    expect(await revokeDashboardApiKey('key-1', 'dash-2')).toBe(0);
+    expect(prismaMock.dashboardApiKey.updateMany).toHaveBeenCalledWith({
+      where: { id: 'key-1', dashboardId: 'dash-2', revokedAt: null },
+      data: { revokedAt: expect.any(Date) },
+    });
+  });
+});
