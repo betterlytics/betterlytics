@@ -231,6 +231,12 @@ describe('buildSessionsQuery', () => {
     expect(result.taggedSql).not.toContain('WITH FILL');
   });
 
+  it('ignores the sort key in a time series', () => {
+    const result = buildSessionsQuery(input({ granularity: 'day', orderBy: 'date' }), siteId);
+
+    expect(result.taggedSql).toContain('ORDER BY date ASC');
+  });
+
   it('ignores duplicate metrics and dimensions', () => {
     const result = buildSessionsQuery(
       input({ metrics: ['sessions', 'sessions'], dimensions: ['os', 'os'] }),
