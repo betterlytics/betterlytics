@@ -44,7 +44,7 @@ export type QueryFilterInput = FilterInput<FilterColumn>;
 
 type QueryShape = {
   granularity?: QueryGranularity;
-  /** Checked against the registries by the builders; ignored by time series. */
+  /** Must be a requested metric or dimension, or the builders throw; ignored by time series. */
   orderBy?: string;
   order: 'asc' | 'desc';
   limit: number;
