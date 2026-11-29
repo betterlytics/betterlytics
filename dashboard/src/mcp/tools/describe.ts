@@ -114,7 +114,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
     orderBy: {
       validValues: ['date', ...METRIC_KEYS, ...DIMENSION_KEYS],
       description:
-        'Sort results by this field. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.',
+        'A requested metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.',
     },
     order: {
       validValues: ['asc', 'desc'],

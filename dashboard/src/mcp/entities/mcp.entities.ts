@@ -67,7 +67,7 @@ const McpQueryInputBaseSchema = McpDateRangeSchema.extend({
     })
     .optional()
     .describe(
-      'Metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.',
+      'Requested metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.',
     ),
   order: z.enum(['asc', 'desc']).optional().default('desc').describe('Sort direction. Defaults to desc.'),
   limit: z
