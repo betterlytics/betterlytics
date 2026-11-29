@@ -14,7 +14,7 @@ import {
   isSessionPageFilterColumn,
   type SessionQueryInput,
   type SessionPageFilter,
-} from '@/lib/analytics-query/query.entities';
+} from '@/entities/analytics/query.entities';
 import { z } from 'zod';
 
 type BuildResult = {

@@ -11,7 +11,7 @@ import {
   customDateRangeRefinement,
   dateOrderRefinement,
   timezoneTransform,
-} from '@/lib/analytics-query/query.entities';
+} from '@/entities/analytics/query.entities';
 
 const VALID_ORDER_BY = new Set<string>([...METRIC_KEYS, ...DIMENSION_KEYS, 'date']);
 

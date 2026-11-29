@@ -17,7 +17,7 @@ vi.mock('@/observability/clickhouse-concurrency', () => ({
 }));
 
 import { buildQuery } from '@/lib/analytics-query/query-builder/builder';
-import type { EventQueryInput } from '@/lib/analytics-query/query.entities';
+import type { EventQueryInput } from '@/entities/analytics/query.entities';
 
 describe('buildQuery', () => {
   const siteId = 'test-site-id';

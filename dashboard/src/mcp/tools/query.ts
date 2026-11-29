@@ -1,5 +1,5 @@
 import { McpQueryInputSchema } from '@/mcp/entities/mcp.entities';
-import { QueryResultSchema } from '@/lib/analytics-query/query.entities';
+import { QueryResultSchema } from '@/entities/analytics/query.entities';
 import { buildQuery } from '@/lib/analytics-query/query-builder/builder';
 import { clickhouse } from '@/lib/clickhouse';
 

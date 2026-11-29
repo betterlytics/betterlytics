@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { McpDateRangeSchema } from '@/mcp/entities/mcp.entities';
-import { customDateRangeRefinement, dateOrderRefinement } from '@/lib/analytics-query/query.entities';
+import { customDateRangeRefinement, dateOrderRefinement } from '@/entities/analytics/query.entities';
 import { FilterColumnSchema, FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
 import { resolveTimeRange } from '@/lib/analytics-query/resolveTimeRange';
 import { getFunnelPreviewData } from '@/services/analytics/funnels.service';

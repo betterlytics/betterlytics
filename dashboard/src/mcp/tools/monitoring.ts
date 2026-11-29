@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import moment from 'moment-timezone';
 import { McpDateRangeSchema } from '@/mcp/entities/mcp.entities';
-import { customDateRangeRefinement, dateOrderRefinement } from '@/lib/analytics-query/query.entities';
+import { customDateRangeRefinement, dateOrderRefinement } from '@/entities/analytics/query.entities';
 import { resolveTimeRange } from '@/lib/analytics-query/resolveTimeRange';
 import { floorUptime, round } from '@/mcp/utils/round';
 import {

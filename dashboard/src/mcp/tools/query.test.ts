@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { QueryResultSchema } from '@/lib/analytics-query/query.entities';
+import { QueryResultSchema } from '@/entities/analytics/query.entities';
 
 describe('QueryResultSchema', () => {
   it('accepts an array of row objects', () => {

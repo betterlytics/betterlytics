@@ -8,7 +8,7 @@ import {
   validateDimensionColumn,
 } from '@/lib/analytics-query/registry/dimensions';
 import { resolveTimeRange } from '@/lib/analytics-query/resolveTimeRange';
-import type { EventQueryInput } from '@/lib/analytics-query/query.entities';
+import type { EventQueryInput } from '@/entities/analytics/query.entities';
 import { GranularityRangeValues } from '@/utils/granularityRanges';
 
 type BuildResult = {

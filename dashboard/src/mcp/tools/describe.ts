@@ -5,7 +5,7 @@ import { SESSION_DIMENSIONS } from '@/lib/analytics-query/registry/sessionDimens
 import { FILTER_COLUMNS, FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
 import { getFilterColumnDescription } from '@/lib/analytics-query/registry/filterColumns';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
-import { QUERY_GRANULARITIES } from '@/lib/analytics-query/query.entities';
+import { QUERY_GRANULARITIES } from '@/entities/analytics/query.entities';
 import { DASHBOARD_ID_DESCRIPTION } from '@/mcp/context';
 
 type ToolInput = { name: string; type: string; required: boolean; description: string };
