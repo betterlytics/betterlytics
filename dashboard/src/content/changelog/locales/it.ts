@@ -1,5 +1,85 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v160ChangelogEntryIt: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.6.0',
+    releasedAt: '2026-11-29',
+    title: 'Heatmap dei clic e login MCP',
+    summary:
+      "Betterlytics ora include le heatmap, che mostrano dove cliccano i visitatori in ogni pagina, e i client MCP come Claude e Cursor possono collegarsi semplicemente effettuando l'accesso. Questa versione trasforma anche i token MCP in token di accesso personali, che qualsiasi membro può creare.",
+  },
+  sections: [
+    {
+      id: 'v160-new-features',
+      title: 'Nuove funzionalità',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Sono arrivate le heatmap. Scopri dove cliccano i visitatori in ogni pagina, su desktop, tablet e mobile.',
+            'Le heatmap vengono sovrapposte a una cattura della pagina che crei direttamente dalla dashboard, e puoi scegliere tra le catture precedenti.',
+            'Le heatmap si attivano solo se lo decidi tu e i clic non vengono collegati a singoli visitatori o sessioni.',
+            "Collega Claude, Cursor e altri client MCP a Betterlytics semplicemente effettuando l'accesso, e scegli quali dashboard possono consultare.",
+            'Gestisci le tue connessioni MCP dalla nuova scheda MCP nelle impostazioni utente.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            "I token MCP ora sono token di accesso personali e qualsiasi membro, anche chi ha accesso in sola lettura, può crearne uno dalle proprie impostazioni utente. Ogni token può leggere solo ciò che vede chi l'ha creato.",
+            'Puoi cambiare le dashboard a cui accede un token senza doverlo sostituire.',
+            'I token MCP esistenti ora appartengono al membro che li ha creati e smettono di funzionare se quel membro non fa più parte della dashboard.',
+            "Proprietari e amministratori possono disattivare l'accesso MCP per una dashboard e vedere tutte le connessioni e i token che vi hanno accesso.",
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v160ChangelogModalIt: ChangelogEntryData = {
+  metadata: v160ChangelogEntryIt.metadata,
+  sections: [
+    {
+      id: 'v160-modal-new-features',
+      title: 'Nuove funzionalità',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Sono arrivate le heatmap. Scopri dove cliccano i visitatori in ogni pagina, su desktop, tablet e mobile.',
+            'Le heatmap vengono sovrapposte a una cattura della pagina che crei direttamente dalla dashboard, e puoi scegliere tra le catture precedenti.',
+            'Le heatmap si attivano solo se lo decidi tu e i clic non vengono collegati a singoli visitatori o sessioni.',
+            "Collega Claude, Cursor e altri client MCP a Betterlytics semplicemente effettuando l'accesso, e scegli quali dashboard possono consultare.",
+            'Gestisci le tue connessioni MCP dalla nuova scheda MCP nelle impostazioni utente.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-modal-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            "I token MCP ora sono token di accesso personali e qualsiasi membro, anche chi ha accesso in sola lettura, può crearne uno dalle proprie impostazioni utente. Ogni token può leggere solo ciò che vede chi l'ha creato.",
+            'Puoi cambiare le dashboard a cui accede un token senza doverlo sostituire.',
+            'I token MCP esistenti ora appartengono al membro che li ha creati e smettono di funzionare se quel membro non fa più parte della dashboard.',
+            "Proprietari e amministratori possono disattivare l'accesso MCP per una dashboard e vedere tutte le connessioni e i token che vi hanno accesso.",
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const v154ChangelogEntryIt: ChangelogEntryData = {
   metadata: {
     version: 'v1.5.4',
@@ -988,9 +1068,10 @@ const v144ChangelogEntryIt: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalIt = v154ChangelogModalIt;
+export const latestChangelogModalIt = v160ChangelogModalIt;
 
 export const changelogEntriesIt: readonly ChangelogEntryData[] = [
+  v160ChangelogEntryIt,
   v154ChangelogEntryIt,
   v153ChangelogEntryIt,
   v152ChangelogEntryIt,

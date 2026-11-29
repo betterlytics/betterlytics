@@ -1,5 +1,85 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v160ChangelogEntryDa: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.6.0',
+    releasedAt: '2026-11-29',
+    title: 'Klik-heatmaps & MCP-login',
+    summary:
+      'Betterlytics har nu heatmaps, der viser, hvor de besøgende klikker på hver side, og du kan forbinde MCP-klienter som Claude og Cursor blot ved at logge ind. Denne udgivelse gør også MCP-tokens til personlige adgangstokens, som alle medlemmer kan oprette.',
+  },
+  sections: [
+    {
+      id: 'v160-new-features',
+      title: 'Nye funktioner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Heatmaps er her. Se, hvor de besøgende klikker på hver side, både på computer, tablet og mobil.',
+            'Heatmaps vises oven på en optagelse af siden, som du laver direkte fra dashboardet, og du kan skifte mellem tidligere optagelser.',
+            'Du bestemmer selv, om heatmaps skal slås til, og klikkene bliver ikke koblet til den enkelte besøgende eller session.',
+            'Forbind Claude, Cursor og andre MCP-klienter til Betterlytics blot ved at logge ind, og vælg, hvilke dashboards de skal have adgang til.',
+            'Du kan administrere dine MCP-forbindelser under den nye MCP-fane i brugerindstillingerne.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'MCP-tokens er nu personlige adgangstokens, som alle medlemmer selv kan oprette i deres brugerindstillinger, også dem, der kun har læseadgang. En token kan kun se det samme som den person, der har oprettet den.',
+            'Du kan ændre, hvilke dashboards en token har adgang til, uden at skulle lave en ny.',
+            'Eksisterende MCP-tokens tilhører nu det medlem, der har oprettet dem, og holder op med at virke, hvis vedkommende ikke længere er medlem af dashboardet.',
+            'Ejere og administratorer kan slå MCP-adgang fra for et dashboard og se alle forbindelser og tokens, der har adgang til det.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v160ChangelogModalDa: ChangelogEntryData = {
+  metadata: v160ChangelogEntryDa.metadata,
+  sections: [
+    {
+      id: 'v160-modal-new-features',
+      title: 'Nye funktioner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Heatmaps er her. Se, hvor de besøgende klikker på hver side, både på computer, tablet og mobil.',
+            'Heatmaps vises oven på en optagelse af siden, som du laver direkte fra dashboardet, og du kan skifte mellem tidligere optagelser.',
+            'Du bestemmer selv, om heatmaps skal slås til, og klikkene bliver ikke koblet til den enkelte besøgende eller session.',
+            'Forbind Claude, Cursor og andre MCP-klienter til Betterlytics blot ved at logge ind, og vælg, hvilke dashboards de skal have adgang til.',
+            'Du kan administrere dine MCP-forbindelser under den nye MCP-fane i brugerindstillingerne.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-modal-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'MCP-tokens er nu personlige adgangstokens, som alle medlemmer selv kan oprette i deres brugerindstillinger, også dem, der kun har læseadgang. En token kan kun se det samme som den person, der har oprettet den.',
+            'Du kan ændre, hvilke dashboards en token har adgang til, uden at skulle lave en ny.',
+            'Eksisterende MCP-tokens tilhører nu det medlem, der har oprettet dem, og holder op med at virke, hvis vedkommende ikke længere er medlem af dashboardet.',
+            'Ejere og administratorer kan slå MCP-adgang fra for et dashboard og se alle forbindelser og tokens, der har adgang til det.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const v154ChangelogEntryDa: ChangelogEntryData = {
   metadata: {
     version: 'v1.5.4',
@@ -982,9 +1062,10 @@ const v144ChangelogEntryDa: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalDa = v154ChangelogModalDa;
+export const latestChangelogModalDa = v160ChangelogModalDa;
 
 export const changelogEntriesDa: readonly ChangelogEntryData[] = [
+  v160ChangelogEntryDa,
   v154ChangelogEntryDa,
   v153ChangelogEntryDa,
   v152ChangelogEntryDa,

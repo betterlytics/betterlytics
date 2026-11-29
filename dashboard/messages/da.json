@@ -690,6 +690,8 @@
         },
         "title": "Velkommen tilbage",
         "lede": "Én konto til analyse, session replay, fejl og oppetid.",
+        "connectTitle": "Log ind for at forbinde {client}",
+        "connectLede": "Bagefter vælger du, hvilke dashboards {client} kan læse.",
         "forgotPassword": "Glemt din adgangskode?",
         "submit": "Log ind",
         "submitting": "Logger ind…",
@@ -752,7 +754,9 @@
           "selected": "<b>{selected}</b> af {total} valgt",
           "pickOne": "Vælg mindst ét dashboard",
           "noMatch": "Ingen dashboards matcher din søgning.",
-          "empty": "Du har ingen dashboards endnu. <link>Tilføj et site</link>"
+          "empty": "Du har ingen dashboards endnu. Forbind med Alle dashboards, også dem du tilføjer senere, eller <link>tilføj dit første site</link>, før du forbinder.",
+          "aiAccessOff": "AI-adgang slået fra af ejere eller administratorer",
+          "removedByAdmins": "Fjernet af ejere eller administratorer"
         },
         "roles": {
           "owner": "Ejer",
@@ -784,6 +788,7 @@
           "description": "Opret din konto på denne Betterlytics-instans."
         },
         "title": "Opret din konto",
+        "connectTitle": "Opret en konto for at forbinde {client}",
         "lede": "Gratis at komme i gang, intet kreditkort påkrævet.",
         "ledeSelfHosted": "Én konto til analyse, session replay, fejl og oppetid.",
         "ledeFirstUser": "Dette er den første konto på denne instans. Den bliver administrator for instansen.",
@@ -2602,28 +2607,27 @@
       },
       "setup": {
         "title": "Tilføj det til den klient, du *allerede* bruger",
-        "lede": "Opret en token i dine Betterlytics-indstillinger, indsæt ét kodestykke i din klient, og begynd at spørge. I VS Code er det ét klik.",
+        "lede": "Tilføj server-URL'en til din klient, og log ind, når den beder om det. I VS Code er det ét klik.",
         "label": "Din klient",
-        "other": "Alle remote MCP-klienter med en token virker også.",
+        "other": "Alle remote MCP-klienter virker også, med login eller en personlig adgangstoken.",
         "install": {
           "vs-code": "Installér i VS Code",
           "cursor": "Tilføj til Cursor"
         },
         "installNote": {
-          "vs-code": "Eller spring filen over. VS Code åbner og beder om din token.",
-          "cursor": "Eller spring filen over. Indsæt din token i opsætningsguiden, så klarer Cursor resten."
+          "vs-code": "Eller spring filen over. VS Code tilføjer serveren og beder dig logge ind.",
+          "cursor": "Eller spring filen over. Opsætningsguiden tilføjer den til Cursor med ét klik."
         },
         "clients": {
-          "claude": "Åbn Developer under Settings, klik på Edit Config, og tilføj dette.",
-          "claude-code": "Kør dette i din terminal.",
-          "cursor": "Tilføj dette til dit projekt.",
-          "vs-code": "Tilføj dette til dit projekt.",
-          "windsurf": "Tilføj dette til Windsurfs MCP-konfiguration.",
-          "antigravity": "Tilføj dette til Antigravitys MCP-konfiguration.",
-          "codex": "Tilføj dette til din Codex-konfiguration."
+          "claude": "Åbn Connectors under Settings, tilføj en custom connector med denne URL, og klik på Connect.",
+          "claude-code": "Kør dette i din terminal. Anden linje åbner login.",
+          "cursor": "Tilføj dette til dit projekt, og log ind fra Cursors MCP-indstillinger.",
+          "vs-code": "Tilføj dette til dit projekt. VS Code beder dig logge ind, når serveren starter.",
+          "windsurf": "Tilføj dette til Windsurfs MCP-konfiguration. Den åbner login, når den forbinder.",
+          "antigravity": "Tilføj dette til Antigravitys MCP-konfiguration. Den åbner login, når den forbinder.",
+          "codex": "Tilføj dette til din Codex-konfiguration, og kør derefter codex mcp login betterlytics."
         },
         "notes": {
-          "claude": "Kræver Node.js for at køre mcp-remote. På Windows skal du bruge konfigurationen fra opsætningsguiden.",
           "antigravity": "Til et enkelt workspace skal du i stedet tilføje det til .agents/mcp_config.json."
         },
         "copy": "Kopiér",
@@ -2637,11 +2641,11 @@
           },
           "scope": {
             "title": "Du bestemmer, hvad den ser",
-            "body": "Hver token dækker ét website, så din agent ser kun de websites, du vælger."
+            "body": "Når du logger ind, vælger du de dashboards, din agent kan læse."
           },
           "revoke": {
             "title": "Tilbagekald, når du vil",
-            "body": "Tilbagekald en token når som helst, så stopper adgangen med det samme. Eller giv den en udløbsdato."
+            "body": "Tilbagekald en forbindelse under Kontoindstillinger > MCP, så stopper adgangen med det samme."
           }
         }
       },
@@ -2661,11 +2665,11 @@
           },
           "clients": {
             "q": "Hvilke AI-klienter virker det med?",
-            "a": "Opsætningsguiden har en vejledning til Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity og Codex. Andre klienter virker også, hvis de kan oprette forbindelse til en remote MCP-server med en API-token."
+            "a": "Opsætningsguiden har en vejledning til Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity og Codex. Andre klienter virker også, hvis de kan oprette forbindelse til en remote MCP-server, med login eller en personlig adgangstoken."
           },
           "scope": {
             "q": "Hvad kan min agent se?",
-            "a": "Næsten alt på det website, du forbinder: trafik, sessioner, events, funnels, brugerrejser, globale egenskaber, fejl med stack traces og sessionsforløb, monitorer, hændelser og statussider."
+            "a": "Næsten alt på de dashboards, du vælger: trafik, sessioner, events, funnels, brugerrejser, globale egenskaber, fejl med stack traces og sessionsforløb, monitorer, hændelser og statussider."
           },
           "provider": {
             "q": "Bliver mine data sendt til AI-udbyderen?",
@@ -2673,11 +2677,11 @@
           },
           "sites": {
             "q": "Kan jeg forbinde mere end ét website?",
-            "a": "Ja. Hver token dækker ét website, så opret én til hvert website, og tilføj dem til din klient under hvert sit navn, fx betterlytics-shop og betterlytics-blog."
+            "a": "Ja. Når du logger ind, vælger du de dashboards, din agent kan læse, eller dem alle. Du kan ændre dem senere under Kontoindstillinger > MCP."
           },
           "revoke": {
             "q": "Hvordan fjerner jeg adgangen igen?",
-            "a": "Slet din token i Betterlytics, så mister din agent adgangen med det samme. Tokens kan også udløbe af sig selv efter 30, 90 eller 180 dage."
+            "a": "Tilbagekald forbindelsen eller slet din token under Kontoindstillinger > MCP, så mister din agent adgangen med det samme. Personlige adgangstokens kan også udløbe af sig selv efter 30, 90 eller 180 dage."
           },
           "schema": {
             "q": "Skal jeg vide, hvordan dataene er gemt?",
@@ -2894,6 +2898,7 @@
       "activeUsers": "{count, plural, =0 {aktive brugere} one {aktiv bruger} other {aktive brugere}}",
       "webVitals": "Web Vitals",
       "sessionReplay": "Sessionsafspilninger",
+      "heatmaps": "Heatmaps",
       "monitoring": "Overvågning",
       "statusPages": "Statussider",
       "categories": {
@@ -3984,6 +3989,67 @@
         "title": "Udgående links fordeling"
       }
     },
+    "heatmaps": {
+      "pagePicker": "Side",
+      "pageSearch": "Søg efter sider",
+      "pageSearchEmpty": "Ingen sider fundet.",
+      "pageNoData": "Ingen data for denne side i den valgte periode",
+      "deviceNoData": "Denne side har ingen data fra besøgende på {device, select, desktop {computer} tablet {tablet} other {mobil}} i den valgte periode",
+      "devices": {
+        "desktop": "Computer",
+        "tablet": "Tablet",
+        "mobile": "Mobil"
+      },
+      "empty": {
+        "title": "Ingen heatmap-klik endnu",
+        "description": "Tilføj <code>data-heatmaps=\"true\"</code> til dit sporingsscript for at se, hvor besøgende klikker på hver side, på computer, tablet og mobil.",
+        "setUp": "Opsæt heatmaps",
+        "noPages": "Ingen besøgte sider i denne periode",
+        "widenRange": "Prøv en længere periode.",
+        "noCaptureEditor": "Optag siden for at se dens heatmap",
+        "noCaptureViewer": "En redaktør kan optage siden for at vise dens heatmap"
+      },
+      "loadError": {
+        "title": "Heatmappet kunne ikke indlæses",
+        "retry": "Prøv igen"
+      },
+      "source": {
+        "capture": "Optaget {date}",
+        "none": "Ingen optagelse af denne side"
+      },
+      "capture": {
+        "captureButton": "Optag side",
+        "title": "Optag layoutet til {device}",
+        "learnMore": "Læs mere",
+        "pageLabel": "Side",
+        "pagePlaceholder": "https://...",
+        "wildcardHint": "Skriv værdien for *, eller start fra forsiden.",
+        "offDomainWarning": "Denne side ligger ikke på {domain}. Åbn kun sider, du stoler på.",
+        "hideText": "Slå privatlivsmaskering til",
+        "errors": {
+          "empty": "Angiv adressen på den side, der skal åbnes.",
+          "invalidUrl": "Angiv en fuld adresse, der starter med https:// eller http://.",
+          "originFailed": "Sidens adresse kunne ikke slås op. Angiv sidens fulde adresse."
+        },
+        "open": "Åbn side",
+        "openHome": "Åbn forsiden",
+        "cancel": "Annuller",
+        "close": "Luk",
+        "waiting": "Venter på optagelsen",
+        "waitingHint": "Tryk på Capture page i Betterlytics-panelet på siden.",
+        "troubleshooting": "Sker der ikke noget?",
+        "captured": "Optagelse gemt",
+        "popupBlocked": "Din browser blokerede optagelsesvinduet. Tillad pop op-vinduer for dette site, og prøv igen.",
+        "linkFailed": "Optagelsen kunne ikke startes. Prøv igen.",
+        "history": "{count, plural, one {# optagelse} other {# optagelser}}",
+        "deleteCapture": "Slet optagelse",
+        "deleteTitle": "Slet denne optagelse?",
+        "deleteDescription": "Optagelsen fjernes for alle medlemmer af dashboardet. Det kan ikke fortrydes.",
+        "delete": "Slet",
+        "deleted": "Optagelse slettet",
+        "deleteFailed": "Optagelsen kunne ikke slettes."
+      }
+    },
     "webVitals": {
       "metrics": {
         "CLS": "Cumulative Layout Shift",
@@ -4174,6 +4240,7 @@
       "tabs": {
         "account": "Konto",
         "preferences": "Præferencer",
+        "aiAccess": "MCP",
         "billing": "Fakturering"
       },
       "dialog": {
@@ -4375,6 +4442,128 @@
         },
         "toast": {
           "success": "Loggede ud af {count, plural, =0 {ingen andre enheder} =1 {1 anden enhed} other {# andre enheder}}."
+        }
+      },
+      "aiAccess": {
+        "title": "Forbundne agenter",
+        "description": "Agenter forbundet til din konto og de dashboards, hver af dem kan læse.",
+        "loadError": "Dine forbundne agenter kunne ikke indlæses.",
+        "empty": "Ingen agenter forbundet. <link>Læs opsætningsguiden</link>",
+        "columns": {
+          "agent": "Agent",
+          "dashboards": "Dashboards",
+          "lastUsed": "Sidst brugt"
+        },
+        "actions": "Handlinger for {name}",
+        "unverified": "Ikke verificeret",
+        "scopes": {
+          "readAnalytics": "Læse statistik"
+        },
+        "allDashboards": "Alle dashboards",
+        "allDashboardsExcept": "Alle undtagen {count, plural, one {# dashboard} other {# dashboards}}",
+        "removedDashboards": "Fjernet af ejere eller administratorer: {domains}",
+        "aiAccessOffDashboards": "AI-adgang slået fra: {domains}",
+        "details": {
+          "aiAccessOff": "AI-adgang slået fra",
+          "permissions": "Tilladelser",
+          "connected": "Forbundet",
+          "created": "Oprettet",
+          "expires": "Udløber",
+          "expired": "Udløbet",
+          "never": "Aldrig"
+        },
+        "noDashboards": "Ingen dashboards",
+        "moreDashboards": "+{count} mere",
+        "connected": "Forbundet {date}",
+        "neverUsed": "Aldrig brugt",
+        "editDashboards": "Redigér dashboards",
+        "revoke": "Tilbagekald",
+        "revokeDialog": {
+          "title": "Tilbagekald adgang for {name}?",
+          "description": "{name} mister adgangen med det samme og skal forbindes igen for at læse din statistik.",
+          "cancel": "Annullér",
+          "confirm": "Tilbagekald adgang"
+        },
+        "toast": {
+          "revoked": "Adgangen for {name} er tilbagekaldt.",
+          "dashboardsUpdated": "De dashboards, {name} kan læse, er opdateret."
+        },
+        "editDialog": {
+          "title": "Dashboards for {name}",
+          "description": "Gælder fra næste forespørgsel, uden at forbinde igen.",
+          "modeAll": "Alle dashboards",
+          "modeSelected": "Kun valgte",
+          "allHint": "Inkluderer dashboards, du tilføjer senere",
+          "search": "Søg i dashboards",
+          "selectAll": "Vælg alle",
+          "selected": "{selected} af {total} valgt",
+          "pickOne": "Vælg mindst ét dashboard",
+          "noMatch": "Ingen dashboards matcher din søgning.",
+          "empty": "Du har ingen dashboards endnu. <link>Tilføj et site</link>",
+          "cancel": "Annullér",
+          "save": "Gem",
+          "saving": "Gemmer...",
+          "aiAccessOff": "AI-adgang slået fra af ejere eller administratorer",
+          "removedByAdmins": "Fjernet af ejere eller administratorer"
+        },
+        "tokens": {
+          "title": "Personlige adgangstokens",
+          "description": "Tokens handler som dig på de dashboards, du vælger. Brug dem til scripts, CI og klienter, der ikke kan logge ind.",
+          "create": "Opret token",
+          "loadError": "Kunne ikke indlæse dine tokens.",
+          "empty": "Ingen tokens endnu. <link>Læs opsætningsguiden</link>",
+          "columns": {
+            "token": "Token",
+            "dashboards": "Dashboards",
+            "lastUsed": "Sidst brugt"
+          },
+          "actions": "Handlinger for {name}",
+          "created": "Oprettet {date}",
+          "neverUsed": "Aldrig brugt",
+          "expires": "Udløber {date}",
+          "expired": "Udløb {date}",
+          "neverExpires": "Udløber aldrig",
+          "editDashboards": "Rediger dashboards",
+          "editDescription": "Gælder fra tokenens næste forespørgsel. Selve tokenen ændres ikke.",
+          "delete": "Slet",
+          "deleteDialog": {
+            "title": "Slet {name}?",
+            "description": "{name} holder op med at virke med det samme. Scripts og agenter, der bruger den, mister adgang.",
+            "cancel": "Annuller",
+            "confirm": "Slet token"
+          },
+          "toast": {
+            "created": "{name} er oprettet.",
+            "deleted": "{name} er slettet."
+          },
+          "createDialog": {
+            "title": "Opret en personlig adgangstoken",
+            "description": "Vælg de dashboards, tokenen kan læse. Du kan ændre dem senere.",
+            "nameLabel": "Navn",
+            "namePlaceholder": "f.eks. Claude Desktop",
+            "dashboardsLabel": "Dashboards",
+            "expirationLabel": "Udløb",
+            "lifetime": {
+              "30d": "30 dage",
+              "90d": "90 dage",
+              "180d": "180 dage",
+              "never": "Intet udløb"
+            },
+            "actsAsYou": "Denne token handler som dig: den læser de valgte dashboards med din rolle på hvert af dem, så længe du er medlem. Del den ikke.",
+            "readOnly": "Kun læseadgang: den kan læse statistik, men ikke ændre noget.",
+            "cancel": "Annuller",
+            "create": "Opret token",
+            "creating": "Opretter...",
+            "createdTitle": "Kopier din token",
+            "createdNotice": "Kopier denne token nu. Du vil ikke kunne se den igen.",
+            "copyToken": "Kopier token",
+            "tokenCopied": "Token kopieret",
+            "endpointLabel": "Server-URL",
+            "endpointHint": "Peg din MCP-klient mod server-URL'en, og send tokenen som bearer-token. <link>Opsætningsguides til hver klient</link>",
+            "copyEndpoint": "Kopier server-URL",
+            "endpointCopied": "Server-URL kopieret",
+            "done": "Færdig"
+          }
         }
       },
       "danger": {
@@ -4631,6 +4820,18 @@
       "invitationExpired": "Denne invitation er udløbet",
       "invitationEmailMismatch": "Denne invitation blev sendt til en anden e-mailadresse",
       "invitationNotFound": "Invitation ikke fundet"
+    },
+    "mcpConnections": {
+      "notFound": "Denne forbindelse findes ikke længere.",
+      "unavailable": "AI-adgang er ikke tilgængelig.",
+      "dashboardUnavailable": "Et af de valgte dashboards er ikke længere tilgængeligt.",
+      "aiAccessDisabled": "AI-adgang til {domain} er slået fra af dets ejere eller administratorer."
+    },
+    "mcpTokens": {
+      "notFound": "Denne token findes ikke længere."
+    },
+    "heatmapCaptures": {
+      "storageNotConfigured": "Heatmap-optagelser kræver lagerplads: serveren er sat til at gemme replays i S3, men S3 er ikke konfigureret. Konfigurer S3, eller sæt REPLAY_STORAGE=clickhouse."
     }
   },
   "banners": {
@@ -5064,40 +5265,64 @@
     }
   },
   "mcp": {
-    "settings": {
-      "title": "API-tokens",
-      "description": "Opret tokens for at forbinde AI-agenter til dine analysedata via Model Context Protocol.",
-      "tokenNameLabel": "Token-navn",
-      "tokenNamePlaceholder": "f.eks. Claude Desktop",
-      "createButton": "Opret token",
-      "creating": "Opretter...",
-      "newTokenNotice": "Kopier denne token nu. Du vil ikke kunne se den igen.",
-      "created": "Oprettet {date}",
-      "lastUsed": "Sidst brugt {date}",
-      "expirationLabel": "Udløb",
-      "lifetime": {
-        "30d": "30 dage",
-        "90d": "90 dage",
-        "180d": "180 dage",
-        "never": "Uden udløb"
-      },
-      "expires": "Udløber {date}",
-      "expired": "Udløbet {date}",
-      "neverExpires": "Udløber aldrig",
+    "connect": {
+      "title": "Forbind en AI-agent",
+      "description": "Spørg AI-agenter om dette dashboards statistik via Model Context Protocol (MCP).",
+      "body": "Peg din agent mod server-URL'en, og log ind, når den beder om det, eller brug en personlig adgangstoken fra dine kontoindstillinger. Agenter læser kun det, du selv kan. <link>Opsætningsguides til hver klient</link>",
+      "tokenBody": "Opret en personlig adgangstoken i dine kontoindstillinger, og tilføj tokenen og server-URL'en til din agent. Agenter læser kun det, du selv kan. <link>Opsætningsguides til hver klient</link>",
+      "manageTokens": "Administrer dine tokens",
       "endpointLabel": "Server-URL",
-      "endpointHint": "Peg din MCP-klient mod denne URL, og send din token som bearer-token. <link>Opsætningsguides til hver klient</link>",
+      "endpointHint": "Hvis din MCP-klient beder om en token, så send en personlig adgangstoken som bearer-token.",
+      "tokenEndpointHint": "Send din personlige adgangstoken som bearer-token.",
       "copyEndpoint": "Kopier server-URL",
       "endpointCopied": "Server-URL kopieret"
     },
-    "toast": {
-      "created": "Token oprettet",
-      "createError": "Kunne ikke oprette token",
-      "deleted": "Token slettet",
-      "deleteError": "Kunne ikke slette token"
+    "aiAccess": {
+      "title": "Tillad adgang for AI-agenter",
+      "on": "Medlemmer kan forbinde agenter og tokens til dette dashboard.",
+      "off": "Slået fra: ingen agent eller token kan læse dette dashboard.",
+      "toast": {
+        "on": "AI-adgang slået til.",
+        "off": "AI-adgang slået fra.",
+        "error": "Kunne ikke opdatere AI-adgang."
+      },
+      "turnOffDialog": {
+        "title": "Slå AI-adgang fra?",
+        "description": "{connections, plural, one {# forbindelse} other {# forbindelser}} og {tokens, plural, one {# token} other {# tokens}} mister adgang til dette dashboard, indtil du slår det til igen. Intet bliver slettet.",
+        "cancel": "Annuller",
+        "confirm": "Slå fra",
+        "pending": "Slår fra..."
+      }
     },
-    "deleteDialog": {
-      "title": "Slet {name}",
-      "description": "Denne token vil blive permanent tilbagekaldt. Alle MCP-klienter, der bruger den, mister adgang øjeblikkeligt."
+    "access": {
+      "title": "Hvem har adgang",
+      "description": "Medlemmers agentforbindelser og tokens, der kan læse dette dashboard.",
+      "descriptionOff": "AI-adgang er slået fra, så ingen af disse kan læse dette dashboard, før den er slået til igen.",
+      "empty": "Ingen forbindelser eller tokens kan læse dette dashboard.",
+      "kind": {
+        "connection": "Forbindelse",
+        "token": "Token"
+      },
+      "member": "Af {name}",
+      "connected": "Forbundet {date}",
+      "created": "Oprettet {date}",
+      "lastUsed": "Sidst brugt {date}",
+      "neverUsed": "Aldrig brugt",
+      "expires": "Udløber {date}",
+      "expired": "Udløb {date}",
+      "neverExpires": "Udløber aldrig",
+      "remove": "Fjern fra dette dashboard"
+    },
+    "removeDialog": {
+      "title": "Fjern {name} fra dette dashboard?",
+      "connectionDescription": "{name} holder op med at læse dette dashboard fra næste forespørgsel. Den er stadig forbundet til medlemmets andre dashboards, og medlemmet kan tilføje dette igen i kontoindstillingerne.",
+      "tokenDescription": "{name} holder op med at læse dette dashboard fra næste forespørgsel. Den virker stadig på sine andre dashboards, og opretteren kan tilføje dette igen i kontoindstillingerne.",
+      "cancel": "Annuller",
+      "confirm": "Fjern"
+    },
+    "toast": {
+      "removed": "{name} er fjernet fra dette dashboard.",
+      "removeError": "Kunne ikke fjerne adgangen."
     }
   },
   "integrationsSettings": {

@@ -1,5 +1,85 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v160ChangelogEntryEn: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.6.0',
+    releasedAt: '2026-11-29',
+    title: 'Click Heatmaps & MCP Sign-In',
+    summary:
+      'Betterlytics now has heatmaps that show where visitors click on each page, and MCP clients like Claude and Cursor can connect just by signing in. This release also turns MCP tokens into personal access tokens that any member can create.',
+  },
+  sections: [
+    {
+      id: 'v160-new-features',
+      title: 'New Features',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Heatmaps are here. See where visitors click on each page, on desktop, tablet and mobile.',
+            'Heatmaps are drawn over a capture of the page that you take right from the dashboard, and you can switch between earlier captures.',
+            "Heatmaps are opt-in, and clicks aren't linked to individual visitors or sessions.",
+            'Connect Claude, Cursor and other MCP clients to Betterlytics just by signing in, and choose which dashboards they can read.',
+            'Manage your MCP connections from the new MCP tab in your user settings.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-improvements',
+      title: 'Improvements',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'MCP tokens are now personal access tokens, and any member, viewers included, can create one in their user settings. Each token only reads what its creator can see.',
+            'You can change which dashboards a token reads without replacing it.',
+            'Existing MCP tokens now belong to the member who created them, and stop working if that member has left the dashboard.',
+            'Owners and admins can turn off MCP access for a dashboard and see every connection and token that can read it.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v160ChangelogModalEn: ChangelogEntryData = {
+  metadata: v160ChangelogEntryEn.metadata,
+  sections: [
+    {
+      id: 'v160-modal-new-features',
+      title: 'New Features',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Heatmaps are here. See where visitors click on each page, on desktop, tablet and mobile.',
+            'Heatmaps are drawn over a capture of the page that you take right from the dashboard, and you can switch between earlier captures.',
+            "Heatmaps are opt-in, and clicks aren't linked to individual visitors or sessions.",
+            'Connect Claude, Cursor and other MCP clients to Betterlytics just by signing in, and choose which dashboards they can read.',
+            'Manage your MCP connections from the new MCP tab in your user settings.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-modal-improvements',
+      title: 'Improvements',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'MCP tokens are now personal access tokens, and any member, viewers included, can create one in their user settings. Each token only reads what its creator can see.',
+            'You can change which dashboards a token reads without replacing it.',
+            'Existing MCP tokens now belong to the member who created them, and stop working if that member has left the dashboard.',
+            'Owners and admins can turn off MCP access for a dashboard and see every connection and token that can read it.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const v154ChangelogEntryEn: ChangelogEntryData = {
   metadata: {
     version: 'v1.5.4',
@@ -980,9 +1060,10 @@ const v144ChangelogEntryEn: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalEn = v154ChangelogModalEn;
+export const latestChangelogModalEn = v160ChangelogModalEn;
 
 export const changelogEntriesEn: readonly ChangelogEntryData[] = [
+  v160ChangelogEntryEn,
   v154ChangelogEntryEn,
   v153ChangelogEntryEn,
   v152ChangelogEntryEn,
