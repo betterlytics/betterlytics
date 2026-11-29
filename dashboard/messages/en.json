@@ -2645,7 +2645,7 @@
           },
           "revoke": {
             "title": "Yours to revoke",
-            "body": "Revoke a connection under Settings > MCP and its access ends at once."
+            "body": "Revoke a connection under Account settings > MCP and its access ends at once."
           }
         }
       },
@@ -2677,11 +2677,11 @@
           },
           "sites": {
             "q": "Can I connect more than one site?",
-            "a": "Yes. When you sign in, you pick the dashboards your agent can read, or all of them. You can change them later under Settings > MCP."
+            "a": "Yes. When you sign in, you pick the dashboards your agent can read, or all of them. You can change them later under Account settings > MCP."
           },
           "revoke": {
             "q": "How do I take access away?",
-            "a": "Revoke the connection, or delete the token, under Settings > MCP and your agent loses access right away. Personal access tokens can also expire on their own after 30, 90 or 180 days."
+            "a": "Revoke the connection, or delete the token, under Account settings > MCP and your agent loses access right away. Personal access tokens can also expire on their own after 30, 90 or 180 days."
           },
           "schema": {
             "q": "Do I need to know how the data is stored?",

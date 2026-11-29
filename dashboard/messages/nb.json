@@ -2645,7 +2645,7 @@
           },
           "revoke": {
             "title": "Trekk tilbake når du vil",
-            "body": "Tilbakekall en tilkobling under Innstillinger > MCP, så stopper tilgangen med en gang."
+            "body": "Tilbakekall en tilkobling under Kontoinnstillinger > MCP, så stopper tilgangen med en gang."
           }
         }
       },
@@ -2677,11 +2677,11 @@
           },
           "sites": {
             "q": "Kan jeg koble til mer enn ett nettsted?",
-            "a": "Ja. Når du logger inn, velger du hvilke dashbord agenten din kan lese, eller alle. Du kan endre dem senere under Innstillinger > MCP."
+            "a": "Ja. Når du logger inn, velger du hvilke dashbord agenten din kan lese, eller alle. Du kan endre dem senere under Kontoinnstillinger > MCP."
           },
           "revoke": {
             "q": "Hvordan fjerner jeg tilgangen?",
-            "a": "Tilbakekall tilkoblingen eller slett tilgangsnøkkelen under Innstillinger > MCP, så mister agenten din tilgangen med en gang. Personlige tilgangsnøkler kan også utløpe av seg selv etter 30, 90 eller 180 dager."
+            "a": "Tilbakekall tilkoblingen eller slett tilgangsnøkkelen under Kontoinnstillinger > MCP, så mister agenten din tilgangen med en gang. Personlige tilgangsnøkler kan også utløpe av seg selv etter 30, 90 eller 180 dager."
           },
           "schema": {
             "q": "Må jeg vite hvordan dataene er lagret?",
