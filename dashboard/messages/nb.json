@@ -2919,8 +2919,47 @@
         "members": "Medlemmer",
         "reports": "E-postrapporter",
         "mcp": "MCP",
+        "api": "API",
         "integrations": "Integrasjoner",
         "dangerZone": "Faresone"
+      },
+      "apiKeys": {
+        "title": "API-nøkler",
+        "description": "Skrivebeskyttede nøkler som dashbordet eier. De fortsetter å virke når medlemmer forlater det.",
+        "create": "Opprett nøkkel",
+        "empty": "Ingen nøkler ennå.",
+        "noAccess": "Bare eiere og administratorer kan se og administrere nøkler.",
+        "creator": "Av {name}",
+        "deletedUser": "Slettet bruker",
+        "actions": "Handlinger for {name}",
+        "revoke": "Tilbakekall",
+        "revokeDialog": {
+          "title": "Tilbakekalle {name}?",
+          "description": "Alt som bruker denne nøkkelen, mister tilgang ved neste forespørsel. Dette kan ikke angres.",
+          "cancel": "Avbryt",
+          "confirm": "Tilbakekall"
+        },
+        "toast": {
+          "created": "{name} er opprettet.",
+          "createError": "Kunne ikke opprette nøkkelen.",
+          "revoked": "{name} er tilbakekalt.",
+          "revokeError": "Kunne ikke tilbakekalle nøkkelen."
+        },
+        "createDialog": {
+          "title": "Opprett en API-nøkkel",
+          "description": "Nøkkelen kan lese dashbordets analyser, men ikke endre noe.",
+          "nameLabel": "Navn",
+          "namePlaceholder": "f.eks. Ukentlig rapportskript",
+          "expirationLabel": "Utløp",
+          "cancel": "Avbryt",
+          "create": "Opprett nøkkel",
+          "creating": "Oppretter...",
+          "createdTitle": "Kopier nøkkelen din",
+          "createdNotice": "Kopier denne nøkkelen nå. Du får ikke se den igjen.",
+          "copyKey": "Kopier nøkkel",
+          "keyCopied": "Nøkkel kopiert",
+          "done": "Ferdig"
+        }
       }
     },
     "metrics": {
@@ -4832,6 +4871,9 @@
     },
     "heatmapCaptures": {
       "storageNotConfigured": "Heatmap-opptak trenger lagring: serveren er satt til å lagre replays i S3, men S3 er ikke konfigurert. Konfigurer S3, eller sett REPLAY_STORAGE=clickhouse."
+    },
+    "dashboardApiKeys": {
+      "notFound": "Denne nøkkelen finnes ikke lenger."
     }
   },
   "banners": {

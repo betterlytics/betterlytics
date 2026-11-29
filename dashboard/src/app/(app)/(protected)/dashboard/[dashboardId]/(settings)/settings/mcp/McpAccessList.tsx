@@ -186,7 +186,13 @@ export function McpAccessList({ dashboardId, connections, tokens }: McpAccessLis
   );
 }
 
-function TokenExpiry({ expiresAt, formatDate }: { expiresAt: Date | null; formatDate: (date: Date) => string }) {
+export function TokenExpiry({
+  expiresAt,
+  formatDate,
+}: {
+  expiresAt: Date | null;
+  formatDate: (date: Date) => string;
+}) {
   const t = useTranslations('mcp.access');
   if (expiresAt === null) return <span>{t('neverExpires')}</span>;
   if (expiresAt < new Date()) {

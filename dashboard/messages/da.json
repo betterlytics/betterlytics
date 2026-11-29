@@ -2919,8 +2919,47 @@
         "members": "Medlemmer",
         "reports": "E-mail-rapporter",
         "mcp": "MCP",
+        "api": "API",
         "integrations": "Integrationer",
         "dangerZone": "Farezone"
+      },
+      "apiKeys": {
+        "title": "API-nøgler",
+        "description": "Skrivebeskyttede nøgler, som dashboardet ejer. De virker stadig, når medlemmer forlader det.",
+        "create": "Opret nøgle",
+        "empty": "Ingen nøgler endnu.",
+        "noAccess": "Kun ejere og administratorer kan se og administrere nøgler.",
+        "creator": "Af {name}",
+        "deletedUser": "Slettet bruger",
+        "actions": "Handlinger for {name}",
+        "revoke": "Tilbagekald",
+        "revokeDialog": {
+          "title": "Tilbagekald {name}?",
+          "description": "Alt, der bruger denne nøgle, mister adgang ved næste anmodning. Det kan ikke fortrydes.",
+          "cancel": "Annuller",
+          "confirm": "Tilbagekald"
+        },
+        "toast": {
+          "created": "{name} er oprettet.",
+          "createError": "Nøglen kunne ikke oprettes.",
+          "revoked": "{name} er tilbagekaldt.",
+          "revokeError": "Nøglen kunne ikke tilbagekaldes."
+        },
+        "createDialog": {
+          "title": "Opret en API-nøgle",
+          "description": "Nøglen kan læse dashboardets analyser, men ikke ændre noget.",
+          "nameLabel": "Navn",
+          "namePlaceholder": "f.eks. Ugentligt rapportscript",
+          "expirationLabel": "Udløb",
+          "cancel": "Annuller",
+          "create": "Opret nøgle",
+          "creating": "Opretter...",
+          "createdTitle": "Kopier din nøgle",
+          "createdNotice": "Kopier nøglen nu. Du kan ikke se den igen.",
+          "copyKey": "Kopier nøgle",
+          "keyCopied": "Nøgle kopieret",
+          "done": "Færdig"
+        }
       }
     },
     "metrics": {
@@ -4832,6 +4871,9 @@
     },
     "heatmapCaptures": {
       "storageNotConfigured": "Heatmap-optagelser kræver lagerplads: serveren er sat til at gemme replays i S3, men S3 er ikke konfigureret. Konfigurer S3, eller sæt REPLAY_STORAGE=clickhouse."
+    },
+    "dashboardApiKeys": {
+      "notFound": "Denne nøgle findes ikke længere."
     }
   },
   "banners": {
