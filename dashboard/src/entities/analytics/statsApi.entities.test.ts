@@ -210,6 +210,8 @@ describe('the same query over REST and MCP', () => {
     expect(buildQuery(restEvents, 'site-1').taggedParams.limit).toBe(limit);
     expect(buildQuery(McpQueryInputSchema.parse(events), 'site-1').taggedParams.limit).toBe(limit);
     expect(buildSessionsQuery(restSessions, 'site-1').taggedParams.limit).toBe(limit);
-    expect(buildSessionsQuery(McpQuerySessionsInputSchema.parse(sessions), 'site-1').taggedParams.limit).toBe(limit);
+    expect(buildSessionsQuery(McpQuerySessionsInputSchema.parse(sessions), 'site-1').taggedParams.limit).toBe(
+      limit,
+    );
   });
 });
