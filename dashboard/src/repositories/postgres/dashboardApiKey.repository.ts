@@ -68,9 +68,16 @@ export async function findDashboardApiKeyByHash(tokenHash: string): Promise<Dash
   return DashboardApiKeyCredentialSchema.parse({ ...key, siteId: dashboard.siteId });
 }
 
+const LAST_USED_WRITE_INTERVAL_MS = 60_000;
+
+/** Records a use at most once a minute per key, so a busy key doesn't write on every request. */
 export async function touchDashboardApiKeyLastUsed(id: string): Promise<void> {
-  await prisma.dashboardApiKey.update({
-    where: { id },
-    data: { lastUsedAt: new Date() },
+  const now = new Date();
+  await prisma.dashboardApiKey.updateMany({
+    where: {
+      id,
+      OR: [{ lastUsedAt: null }, { lastUsedAt: { lt: new Date(now.getTime() - LAST_USED_WRITE_INTERVAL_MS) } }],
+    },
+    data: { lastUsedAt: now },
   });
 }

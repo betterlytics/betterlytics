@@ -12,7 +12,6 @@ const prismaMock = vi.hoisted(() => ({
     create: vi.fn(),
     findMany: vi.fn(),
     findFirst: vi.fn(),
-    update: vi.fn(),
     updateMany: vi.fn(),
   },
 }));
@@ -138,12 +137,17 @@ describe('findDashboardApiKeyByHash', () => {
 });
 
 describe('touchDashboardApiKeyLastUsed', () => {
-  it('records the time the key was used', async () => {
+  it('records the use in one write, only when the key was never used or not in the last minute', async () => {
+    prismaMock.dashboardApiKey.updateMany.mockResolvedValue({ count: 0 });
+
     await touchDashboardApiKeyLastUsed('key-1');
 
-    expect(prismaMock.dashboardApiKey.update).toHaveBeenCalledWith({
-      where: { id: 'key-1' },
-      data: { lastUsedAt: expect.any(Date) },
+    expect(prismaMock.dashboardApiKey.updateMany).toHaveBeenCalledTimes(1);
+    const { where, data } = prismaMock.dashboardApiKey.updateMany.mock.calls[0]![0];
+    expect(where).toEqual({
+      id: 'key-1',
+      OR: [{ lastUsedAt: null }, { lastUsedAt: { lt: expect.any(Date) } }],
     });
+    expect(data.lastUsedAt.getTime() - where.OR[1].lastUsedAt.lt.getTime()).toBe(60_000);
   });
 });
