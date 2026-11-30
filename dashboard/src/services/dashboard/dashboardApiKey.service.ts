@@ -10,7 +10,7 @@ import {
   revokeDashboardApiKey as revokeDashboardApiKeyRecord,
   touchDashboardApiKeyLastUsed,
 } from '@/repositories/postgres/dashboardApiKey.repository';
-import { expiresAtFromLifetime, hashToken } from '@/services/dashboard/mcpToken.service';
+import { expiresAtFromLifetime, hashToken } from '@/lib/access-tokens';
 import {
   DASHBOARD_API_KEY_PREFIX,
   type DashboardApiKey,

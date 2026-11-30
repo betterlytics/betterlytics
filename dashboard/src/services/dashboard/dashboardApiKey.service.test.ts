@@ -10,10 +10,6 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn(async () => (key: string) => key) }));
 vi.mock('@/repositories/postgres/dashboardApiKey.repository', () => mocks);
-vi.mock('@/repositories/postgres/mcpToken.repository', () => ({}));
-vi.mock('@/repositories/postgres/dashboard.repository', () => ({}));
-vi.mock('@/repositories/postgres/mcpGrant.repository', () => ({}));
-vi.mock('@/repositories/postgres/user.repository', () => ({}));
 
 import {
   createDashboardApiKey,
@@ -21,7 +17,7 @@ import {
   revokeDashboardApiKey,
   validateDashboardApiKey,
 } from '@/services/dashboard/dashboardApiKey.service';
-import { hashToken } from '@/services/dashboard/mcpToken.service';
+import { hashToken } from '@/lib/access-tokens';
 
 const CREATED = {
   id: 'key-1',

@@ -13,14 +13,13 @@ vi.mock('@/repositories/postgres/dashboardApiKey.repository', () => ({
   findDashboardApiKeyByHash: mocks.findDashboardApiKeyByHash,
   touchDashboardApiKeyLastUsed: mocks.touchDashboardApiKeyLastUsed,
 }));
-vi.mock('@/repositories/postgres/mcpToken.repository', () => ({}));
 vi.mock('@/services/analytics/query.service', () => ({
   queryEvents: mocks.queryEvents,
   querySessions: mocks.querySessions,
 }));
 
 import { GET, POST, DELETE } from '@/app/api/v1/query/route';
-import { hashToken } from '@/services/dashboard/mcpToken.service';
+import { hashToken } from '@/lib/access-tokens';
 import { checkMcpRateLimit } from '@/mcp/rate-limit';
 
 const LIMIT = 60;

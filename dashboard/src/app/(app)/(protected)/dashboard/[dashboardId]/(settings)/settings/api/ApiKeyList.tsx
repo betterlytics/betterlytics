@@ -12,10 +12,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { DestructiveActionDialog } from '@/components/dialogs';
+import { TokenExpiry } from '@/components/settings/TokenExpiry';
 import { revokeDashboardApiKeyAction } from '@/app/actions/dashboard/dashboardApiKey.action';
 import type { DashboardApiKey } from '@/entities/dashboard/dashboardApiKey.entities';
-import { formatLocalDateTime } from '@/utils/dateFormatters';
-import { TokenExpiry } from '@/app/(app)/(protected)/dashboard/[dashboardId]/(settings)/settings/mcp/McpAccessList';
+import { useFormattedDate } from '@/hooks/use-formatted-date';
 
 interface ApiKeyListProps {
   dashboardId: string;
@@ -24,8 +24,6 @@ interface ApiKeyListProps {
 
 export function ApiKeyList({ dashboardId, keys }: ApiKeyListProps) {
   const t = useTranslations('dashboard.settings.apiKeys');
-  const tAccess = useTranslations('mcp.access');
-  const locale = useLocale();
   const [isPending, startTransition] = useTransition();
   // kept after closing, so the dialog keeps its name while it fades out
   const [revoking, setRevoking] = useState<DashboardApiKey | null>(null);
@@ -44,9 +42,6 @@ export function ApiKeyList({ dashboardId, keys }: ApiKeyListProps) {
       }
     });
   };
-
-  const formatDate = (date: Date) =>
-    formatLocalDateTime(date, locale, { year: 'numeric', month: 'short', day: 'numeric' }) ?? '';
 
   if (keys.length === 0) {
     return <p className='text-muted-foreground px-1 py-2 text-sm'>{t('empty')}</p>;
@@ -68,15 +63,7 @@ export function ApiKeyList({ dashboardId, keys }: ApiKeyListProps) {
                   <code className='text-muted-foreground shrink-0 font-mono text-xs'>bla_…{key.lastFour}</code>
                 </div>
                 <p className='text-muted-foreground truncate text-xs'>{t('creator', { name: creator })}</p>
-                <p className='text-muted-foreground flex flex-wrap gap-x-3 text-xs'>
-                  <span>{tAccess('created', { date: formatDate(key.createdAt) })}</span>
-                  <span>
-                    {key.lastUsedAt
-                      ? tAccess('lastUsed', { date: formatDate(key.lastUsedAt) })
-                      : tAccess('neverUsed')}
-                  </span>
-                  <TokenExpiry expiresAt={key.expiresAt} formatDate={formatDate} />
-                </p>
+                <ApiKeyDates apiKey={key} />
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -118,5 +105,31 @@ export function ApiKeyList({ dashboardId, keys }: ApiKeyListProps) {
         isPending={isPending}
       />
     </>
+  );
+}
+
+const DATE_OPTIONS: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
+
+// Formats after mount, so a server in another time zone can't render a different day than the browser.
+// The line keeps its height until then.
+function ApiKeyDates({ apiKey }: { apiKey: DashboardApiKey }) {
+  const t = useTranslations('dashboard.settings.apiKeys');
+  const locale = useLocale();
+  const config = { locales: locale, options: DATE_OPTIONS };
+  const { formattedDate: created } = useFormattedDate(apiKey.createdAt, config);
+  const { formattedDate: lastUsed } = useFormattedDate(apiKey.lastUsedAt ?? undefined, config);
+  const { formattedDate: expires } = useFormattedDate(apiKey.expiresAt ?? undefined, config);
+  const formatted = created !== null && lastUsed !== null && expires !== null;
+
+  return (
+    <p className='text-muted-foreground flex min-h-4 flex-wrap gap-x-3 text-xs'>
+      {formatted && (
+        <>
+          <span>{t('created', { date: created })}</span>
+          <span>{apiKey.lastUsedAt ? t('lastUsed', { date: lastUsed }) : t('neverUsed')}</span>
+          <TokenExpiry expiresAt={apiKey.expiresAt} formattedDate={expires} t={t} />
+        </>
+      )}
+    </p>
   );
 }
