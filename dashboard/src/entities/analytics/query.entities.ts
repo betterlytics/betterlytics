@@ -1,12 +1,15 @@
 import { z } from 'zod';
-import type { FilterColumn, FilterOperator } from '@/entities/analytics/filter.entities';
+import { FILTER_OPERATORS, type FilterColumn, type FilterOperator } from '@/entities/analytics/filter.entities';
 import type { TimeRangeValue } from '@/utils/timeRanges';
 import type { GranularityRangeValues } from '@/utils/granularityRanges';
 import { isValidDayKey, normalizeTimezone } from '@/utils/timezone';
 import { METRIC_KEYS, type MetricKey } from '@/lib/analytics-query/registry/metrics';
 import { DIMENSION_KEYS, type DimensionKey } from '@/lib/analytics-query/registry/dimensions';
-import type { SessionMetricKey } from '@/lib/analytics-query/registry/sessionMetrics';
-import type { SessionDimensionKey } from '@/lib/analytics-query/registry/sessionDimensions';
+import { SESSION_METRIC_KEYS, type SessionMetricKey } from '@/lib/analytics-query/registry/sessionMetrics';
+import {
+  SESSION_DIMENSION_KEYS,
+  type SessionDimensionKey,
+} from '@/lib/analytics-query/registry/sessionDimensions';
 
 export const QUERY_GRANULARITIES = ['hour', 'day'] as const satisfies readonly GranularityRangeValues[];
 export type QueryGranularity = (typeof QUERY_GRANULARITIES)[number];
@@ -18,6 +21,28 @@ export const QUERY_TIME_SERIES_DEFAULT_LIMIT = 1_000;
 
 export const TIMEZONE_REQUIRED_MESSAGE =
   'timezone is required. Use an IANA time zone identifier such as "Europe/Berlin" or "UTC".';
+
+const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+// Fields of MCP query and query_sessions that the stats API takes too. MCP adds its descriptions.
+export const QueryStartDateSchema = z
+  .string()
+  .regex(DAY_KEY_PATTERN, 'startDate must be in YYYY-MM-DD format')
+  .optional();
+export const QueryEndDateSchema = z
+  .string()
+  .regex(DAY_KEY_PATTERN, 'endDate must be in YYYY-MM-DD format')
+  .optional();
+export const QueryOrderSchema = z.enum(['asc', 'desc']).optional().default('desc');
+export const QueryLimitSchema = z.number().int().min(1).max(QUERY_MAX_LIMIT).optional();
+
+export function queryMetricsSchema<Metric extends z.ZodTypeAny>(metric: Metric) {
+  return z.array(metric).min(1);
+}
+
+export function queryFilterSchema<Column extends z.ZodTypeAny>(column: Column) {
+  return z.object({ column, operator: z.enum(FILTER_OPERATORS), values: z.array(z.string()).min(1) });
+}
 
 type DateRangeFields = { timeRange: TimeRangeValue; startDate?: string; endDate?: string };
 
@@ -42,11 +67,16 @@ type OrderFields = {
   orderBy?: string;
 };
 
-export const EVENT_ORDER_BY_KEYS: ReadonlySet<string> = new Set<string>([
-  ...METRIC_KEYS,
-  ...DIMENSION_KEYS,
-  'date',
-]);
+export const EVENT_ORDER_BY_KEYS = ['date', ...METRIC_KEYS, ...DIMENSION_KEYS] as const;
+export const SESSION_ORDER_BY_KEYS = ['date', ...SESSION_METRIC_KEYS, ...SESSION_DIMENSION_KEYS] as const;
+
+export function isEventOrderByKey(key: string): boolean {
+  return (EVENT_ORDER_BY_KEYS as readonly string[]).includes(key);
+}
+
+export function orderByKeysMessage(keys: readonly string[]): string {
+  return `orderBy must be one of: ${keys.join(', ')}`;
+}
 
 // The builders throw on an aggregate sorted by anything else, so these keep a bad sort key a validation error.
 export const requestedOrderByRefinement = {
@@ -68,7 +98,7 @@ export const eventOrderByRefinement = {
   check: (data: OrderFields) =>
     data.granularity !== undefined ||
     data.orderBy === undefined ||
-    !EVENT_ORDER_BY_KEYS.has(data.orderBy) ||
+    !isEventOrderByKey(data.orderBy) ||
     requestedOrderByRefinement.check(data),
   message: requestedOrderByRefinement.message,
 };

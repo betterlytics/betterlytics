@@ -3,17 +3,25 @@ import { METRIC_KEYS } from '@/lib/analytics-query/registry/metrics';
 import { DIMENSION_KEYS } from '@/lib/analytics-query/registry/dimensions';
 import { SESSION_METRIC_KEYS } from '@/lib/analytics-query/registry/sessionMetrics';
 import { SESSION_DIMENSION_KEYS } from '@/lib/analytics-query/registry/sessionDimensions';
-import { FilterColumnSchema, FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
+import { FilterColumnSchema } from '@/entities/analytics/filter.entities';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import {
+  EVENT_ORDER_BY_KEYS,
   QUERY_GRANULARITIES,
-  QUERY_MAX_LIMIT,
+  QueryEndDateSchema,
+  QueryLimitSchema,
+  QueryOrderSchema,
+  QueryStartDateSchema,
+  SESSION_ORDER_BY_KEYS,
   SESSION_PAGE_FILTER_COLUMNS,
   TIMEZONE_REQUIRED_MESSAGE,
   customDateRangeRefinement,
   dateOrderRefinement,
   isSessionPageFilterColumn,
   orderByDateRefinement,
+  orderByKeysMessage,
+  queryFilterSchema,
+  queryMetricsSchema,
   requestedOrderByRefinement,
   timezoneTransform,
 } from '@/entities/analytics/query.entities';
@@ -50,7 +58,7 @@ function orderByKey<T extends KeyList>(keys: T) {
   return z.enum(keys, {
     errorMap: (issue, ctx) =>
       issue.code === z.ZodIssueCode.invalid_enum_value
-        ? { message: `orderBy must be one of: ${keys.join(', ')}` }
+        ? { message: orderByKeysMessage(keys) }
         : { message: ctx.defaultError },
   });
 }
@@ -79,43 +87,27 @@ const SessionFilterColumnSchema = z
   .pipe(z.union([z.enum(SESSION_PAGE_FILTER_COLUMNS), FilterColumnSchema]));
 
 function filtersOf<Column extends z.ZodTypeAny>(column: Column) {
-  return z
-    .array(
-      z
-        .object({
-          column,
-          operator: z.enum(FILTER_OPERATORS),
-          values: z.array(z.string()).min(1),
-        })
-        .strict(),
-    )
-    .optional();
+  return z.array(queryFilterSchema(column).strict()).optional();
 }
 
 const sharedFields = {
   timeRange: z.enum(TIME_RANGE_VALUES),
-  startDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'startDate must be in YYYY-MM-DD format')
-    .optional(),
-  endDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'endDate must be in YYYY-MM-DD format')
-    .optional(),
+  startDate: QueryStartDateSchema,
+  endDate: QueryEndDateSchema,
   timezone: z.string({ required_error: TIMEZONE_REQUIRED_MESSAGE }).transform(timezoneTransform),
   granularity: z.enum(QUERY_GRANULARITIES).optional(),
-  order: z.enum(['asc', 'desc']).optional().default('desc'),
-  limit: z.number().int().min(1).max(QUERY_MAX_LIMIT).optional(),
+  order: QueryOrderSchema,
+  limit: QueryLimitSchema,
 };
 
 const EventsQuerySchema = z
   .object({
     kind: z.literal('events'),
     ...sharedFields,
-    metrics: z.array(kindKey('events', 'metric', METRIC_KEYS, SESSION_METRIC_KEYS)).min(1),
+    metrics: queryMetricsSchema(kindKey('events', 'metric', METRIC_KEYS, SESSION_METRIC_KEYS)),
     dimensions: z.array(kindKey('events', 'dimension', DIMENSION_KEYS, SESSION_DIMENSION_KEYS)).optional(),
     filters: filtersOf(EventFilterColumnSchema),
-    orderBy: orderByKey(['date', ...METRIC_KEYS, ...DIMENSION_KEYS]).optional(),
+    orderBy: orderByKey(EVENT_ORDER_BY_KEYS).optional(),
   })
   .strict();
 
@@ -123,10 +115,10 @@ const SessionsQuerySchema = z
   .object({
     kind: z.literal('sessions'),
     ...sharedFields,
-    metrics: z.array(kindKey('sessions', 'metric', SESSION_METRIC_KEYS, METRIC_KEYS)).min(1),
+    metrics: queryMetricsSchema(kindKey('sessions', 'metric', SESSION_METRIC_KEYS, METRIC_KEYS)),
     dimensions: z.array(kindKey('sessions', 'dimension', SESSION_DIMENSION_KEYS, DIMENSION_KEYS)).optional(),
     filters: filtersOf(SessionFilterColumnSchema),
-    orderBy: orderByKey(['date', ...SESSION_METRIC_KEYS, ...SESSION_DIMENSION_KEYS]).optional(),
+    orderBy: orderByKey(SESSION_ORDER_BY_KEYS).optional(),
   })
   .strict();
 
