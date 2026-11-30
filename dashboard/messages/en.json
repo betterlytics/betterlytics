@@ -2926,6 +2926,14 @@
       "apiKeys": {
         "title": "API keys",
         "description": "Read-only keys owned by the dashboard. They keep working when members leave.",
+        "endpoint": {
+          "title": "Stats API",
+          "description": "Query this dashboard's analytics from your own scripts and tools.",
+          "label": "Endpoint URL",
+          "hint": "Send a key as a bearer token with each request. <link>Stats API docs</link>",
+          "copy": "Copy endpoint URL",
+          "copied": "Endpoint URL copied"
+        },
         "create": "Create key",
         "empty": "No keys yet.",
         "noAccess": "Only owners and admins can see and manage keys.",

@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CopyButton } from '@/components/CopyButton';
+import { StatsApiEndpoint } from './StatsApiEndpoint';
 import { createDashboardApiKeyAction } from '@/app/actions/dashboard/dashboardApiKey.action';
 import {
   DEFAULT_MCP_TOKEN_LIFETIME,
@@ -27,10 +28,11 @@ const MAX_KEY_NAME_LENGTH = 100;
 
 interface CreateApiKeyDialogProps {
   dashboardId: string;
+  endpointUrl: string;
   onClose: () => void;
 }
 
-export function CreateApiKeyDialog({ dashboardId, onClose }: CreateApiKeyDialogProps) {
+export function CreateApiKeyDialog({ dashboardId, endpointUrl, onClose }: CreateApiKeyDialogProps) {
   const t = useTranslations('dashboard.settings.apiKeys.createDialog');
   const tToast = useTranslations('dashboard.settings.apiKeys.toast');
   const tLifetime = useTranslations('components.userSettings.aiAccess.tokens.createDialog.lifetime');
@@ -77,6 +79,8 @@ export function CreateApiKeyDialog({ dashboardId, onClose }: CreateApiKeyDialogP
                 iconClassName='size-4'
               />
             </div>
+
+            <StatsApiEndpoint endpointUrl={endpointUrl} />
 
             <DialogFooter>
               <Button className='cursor-pointer' onClick={onClose}>
