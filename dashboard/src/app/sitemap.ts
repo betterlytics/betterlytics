@@ -67,6 +67,7 @@ const STATIC_PAGES: PageCfg[] = [
   { path: '/docs/dashboard/email-reports', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/dashboard/integrations', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/dashboard/mcp', changeFrequency: 'monthly', priority: 0.8, localized: false },
+  { path: '/docs/dashboard/stats-api', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/pricing', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/pricing/upgrading', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/pricing/changing-plans', changeFrequency: 'monthly', priority: 0.8, localized: false },
