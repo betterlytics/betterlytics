@@ -7,13 +7,12 @@ import { createMcpServer, dashboardToolNames } from '@/mcp/server';
 import { checkMcpRateLimit, rateLimitKeys } from '@/mcp/rate-limit';
 import { mcpRateLimitHitsTotal } from '@/mcp/metrics';
 import { DASHBOARD_API_KEY_PREFIX } from '@/entities/dashboard/dashboardApiKey.entities';
+import { BEARER_CREDENTIALS } from '@/lib/access-tokens';
 
 export const runtime = 'nodejs';
 
 const MCP_REALM = 'betterlytics-mcp';
 const PERSONAL_TOKEN_PREFIX = 'btl_';
-
-const BEARER_CREDENTIALS = /^bearer\s+(\S+)\s*$/i;
 
 /**
  * The `Bearer` scheme in any case, as HTTP and the MCP SDKs allow. A personal token may also come bare, since some

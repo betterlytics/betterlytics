@@ -6,12 +6,11 @@ import { validateDashboardApiKey } from '@/services/dashboard/dashboardApiKey.se
 import { queryEvents, querySessions } from '@/services/analytics/query.service';
 import { checkStatsApiRateLimit } from '@/lib/stats-api/rate-limit';
 import { statsApiRateLimitHitsTotal } from '@/lib/stats-api/metrics';
+import { BEARER_CREDENTIALS } from '@/lib/access-tokens';
 
 export const runtime = 'nodejs';
 
 const API_REALM = 'betterlytics-api';
-
-const BEARER_CREDENTIALS = /^bearer\s+(\S+)\s*$/i;
 
 type Issue = { path: string; message: string };
 
