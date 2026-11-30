@@ -117,8 +117,11 @@ describe('StatsApiQuerySchema', () => {
     expect(issues(body)).toEqual([expect.objectContaining({ path: ['orderBy'] })]);
   });
 
-  it('lets an event time series ignore a requested-or-not sort key, like MCP', () => {
-    expect(StatsApiQuerySchema.safeParse({ ...EVENTS, granularity: 'day', orderBy: 'pageviews' }).success).toBe(
+  it('rejects an unrequested sort key in an event time series, which MCP ignores', () => {
+    expect(issues({ ...EVENTS, granularity: 'day', orderBy: 'pageviews' })).toEqual([
+      { path: ['orderBy'], message: 'orderBy must be "date" or one of the requested metrics or dimensions' },
+    ]);
+    expect(StatsApiQuerySchema.safeParse({ ...EVENTS, granularity: 'day', orderBy: 'visitors' }).success).toBe(
       true,
     );
   });

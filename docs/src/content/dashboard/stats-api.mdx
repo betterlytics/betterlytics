@@ -208,7 +208,7 @@ Sessions are picked by when they started: a session that started before the rang
 
 With a `granularity`, each row has a `date` column: the start of its hour or day in the requested time zone, written as a UTC timestamp (`YYYY-MM-DD HH:mm:ss`). Time series are sorted by date, and a date missing from the results means zero.
 
-Without a granularity, rows are sorted by `orderBy` (the first metric by default) in `order`, and at most `limit` rows are returned. `orderBy` must be one of the requested metrics or dimensions. Session breakdowns leave out sessions with an empty value for a requested dimension, so they can add up to less than the totals.
+Without a granularity, rows are sorted by `orderBy` (the first metric by default) in `order`, and at most `limit` rows are returned. `orderBy` must be one of the requested metrics or dimensions, or `"date"` in a time series; anything else gets a `400`, with or without a granularity. Session breakdowns leave out sessions with an empty value for a requested dimension, so they can add up to less than the totals.
 
 ## Response
 

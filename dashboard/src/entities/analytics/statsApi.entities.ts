@@ -13,7 +13,6 @@ import {
   TIMEZONE_REQUIRED_MESSAGE,
   customDateRangeRefinement,
   dateOrderRefinement,
-  eventOrderByRefinement,
   isSessionPageFilterColumn,
   orderByDateRefinement,
   requestedOrderByRefinement,
@@ -140,12 +139,13 @@ export const StatsApiQuerySchema = z
         ? { message: `kind is required and must be one of: ${STATS_API_QUERY_KINDS.join(', ')}` }
         : { message: ctx.defaultError },
   })
-  // The same rules as MCP's query and query_sessions, pointed at the field they are about.
+  // MCP's query_sessions rules for both kinds, pointed at the field they are about. Unlike MCP query, an event time
+  // series also refuses an unrequested sort key instead of ignoring it.
   .superRefine((query, ctx) => {
     const rules = [
       { rule: customDateRangeRefinement, path: 'startDate' },
       { rule: dateOrderRefinement, path: 'startDate' },
-      { rule: query.kind === 'events' ? eventOrderByRefinement : requestedOrderByRefinement, path: 'orderBy' },
+      { rule: requestedOrderByRefinement, path: 'orderBy' },
       { rule: orderByDateRefinement, path: 'orderBy' },
     ];
     for (const { rule, path } of rules) {

@@ -281,6 +281,7 @@ describe('POST /api/v1/query validation', () => {
     ['an unknown sort key', { ...EVENTS, orderBy: 'nope' }],
     ['an unrequested sort key', { ...EVENTS, orderBy: 'pageviews' }],
     ['an unrequested sessions sort key', { ...SESSIONS, orderBy: 'bounce_rate' }],
+    ['an unrequested sort key in an events time series', { ...EVENTS, granularity: 'day', orderBy: 'pageviews' }],
     ['date on an aggregate', { ...SESSIONS, orderBy: 'date' }],
   ])('answers %s with 400, not a builder error', async (_label, query) => {
     const body = await rejected(query);
