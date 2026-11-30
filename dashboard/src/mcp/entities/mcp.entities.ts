@@ -6,14 +6,19 @@ import { SESSION_DIMENSION_KEYS } from '@/lib/analytics-query/registry/sessionDi
 import { FilterColumnSchema, FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import {
+  EVENT_ORDER_BY_KEYS,
+  QUERY_DEFAULT_LIMIT,
   QUERY_GRANULARITIES,
+  QUERY_MAX_LIMIT,
   SESSION_PAGE_FILTER_COLUMNS,
+  TIMEZONE_REQUIRED_MESSAGE,
   customDateRangeRefinement,
   dateOrderRefinement,
+  eventOrderByRefinement,
+  orderByDateRefinement,
+  requestedOrderByRefinement,
   timezoneTransform,
 } from '@/entities/analytics/query.entities';
-
-const VALID_ORDER_BY = new Set<string>([...METRIC_KEYS, ...DIMENSION_KEYS, 'date']);
 
 export const McpDateRangeSchema = z.object({
   timeRange: z
@@ -32,9 +37,7 @@ export const McpDateRangeSchema = z.object({
     .optional()
     .describe('End date in YYYY-MM-DD format (inclusive). Required when timeRange is "custom".'),
   timezone: z
-    .string({
-      required_error: 'timezone is required. Use an IANA time zone identifier such as "Europe/Berlin" or "UTC".',
-    })
+    .string({ required_error: TIMEZONE_REQUIRED_MESSAGE })
     .describe(
       'IANA time zone identifier, e.g. "Europe/Berlin", "America/New_York" or "UTC". Unknown time zones are rejected.',
     )
@@ -62,7 +65,7 @@ const McpQueryInputBaseSchema = McpDateRangeSchema.extend({
     .describe('Time-series granularity. Omit for aggregate totals.'),
   orderBy: z
     .string()
-    .refine((val) => VALID_ORDER_BY.has(val), {
+    .refine((val) => EVENT_ORDER_BY_KEYS.has(val), {
       message: `orderBy must be one of: date, ${[...METRIC_KEYS, ...DIMENSION_KEYS].join(', ')}`,
     })
     .optional()
@@ -74,42 +77,11 @@ const McpQueryInputBaseSchema = McpDateRangeSchema.extend({
     .number()
     .int()
     .min(1)
-    .max(10000)
+    .max(QUERY_MAX_LIMIT)
     .optional()
-    .default(100)
+    .default(QUERY_DEFAULT_LIMIT)
     .describe('Max rows to return. Defaults to 100.'),
 });
-
-type OrderFields = {
-  metrics: readonly string[];
-  dimensions?: readonly string[];
-  granularity?: string;
-  orderBy?: string;
-};
-
-const requestedOrderByRefinement = {
-  check: (data: OrderFields) =>
-    data.orderBy === undefined ||
-    data.orderBy === 'date' ||
-    data.metrics.includes(data.orderBy) ||
-    (data.dimensions ?? []).includes(data.orderBy),
-  message: 'orderBy must be "date" or one of the requested metrics or dimensions',
-};
-
-const orderByDateRefinement = {
-  check: (data: OrderFields) => data.orderBy !== 'date' || data.granularity !== undefined,
-  message: 'orderBy "date" needs a granularity; aggregate results have no date',
-};
-
-// Event time series ignore orderBy, and an unknown key already fails on the field itself.
-const eventOrderByRefinement = {
-  check: (data: OrderFields) =>
-    data.granularity !== undefined ||
-    data.orderBy === undefined ||
-    !VALID_ORDER_BY.has(data.orderBy) ||
-    requestedOrderByRefinement.check(data),
-  message: requestedOrderByRefinement.message,
-};
 
 export const McpQueryInputSchema = McpQueryInputBaseSchema.refine(
   customDateRangeRefinement.check,
@@ -155,9 +127,9 @@ const McpQuerySessionsInputBaseSchema = McpDateRangeSchema.extend({
     .number()
     .int()
     .min(1)
-    .max(10000)
+    .max(QUERY_MAX_LIMIT)
     .optional()
-    .default(100)
+    .default(QUERY_DEFAULT_LIMIT)
     .describe('Max rows to return. Defaults to 100.'),
 });
 

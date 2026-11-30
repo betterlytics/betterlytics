@@ -3,13 +3,19 @@ import type { FilterColumn, FilterOperator } from '@/entities/analytics/filter.e
 import type { TimeRangeValue } from '@/utils/timeRanges';
 import type { GranularityRangeValues } from '@/utils/granularityRanges';
 import { isValidDayKey, normalizeTimezone } from '@/utils/timezone';
-import type { MetricKey } from '@/lib/analytics-query/registry/metrics';
-import type { DimensionKey } from '@/lib/analytics-query/registry/dimensions';
+import { METRIC_KEYS, type MetricKey } from '@/lib/analytics-query/registry/metrics';
+import { DIMENSION_KEYS, type DimensionKey } from '@/lib/analytics-query/registry/dimensions';
 import type { SessionMetricKey } from '@/lib/analytics-query/registry/sessionMetrics';
 import type { SessionDimensionKey } from '@/lib/analytics-query/registry/sessionDimensions';
 
 export const QUERY_GRANULARITIES = ['hour', 'day'] as const satisfies readonly GranularityRangeValues[];
 export type QueryGranularity = (typeof QUERY_GRANULARITIES)[number];
+
+export const QUERY_MAX_LIMIT = 10_000;
+export const QUERY_DEFAULT_LIMIT = 100;
+
+export const TIMEZONE_REQUIRED_MESSAGE =
+  'timezone is required. Use an IANA time zone identifier such as "Europe/Berlin" or "UTC".';
 
 type DateRangeFields = { timeRange: TimeRangeValue; startDate?: string; endDate?: string };
 
@@ -25,6 +31,44 @@ export const customDateRangeRefinement = {
 export const dateOrderRefinement = {
   check: (data: DateRangeFields) => !(data.startDate && data.endDate) || data.startDate <= data.endDate,
   message: 'startDate must be before or equal to endDate',
+};
+
+type OrderFields = {
+  metrics: readonly string[];
+  dimensions?: readonly string[];
+  granularity?: string;
+  orderBy?: string;
+};
+
+export const EVENT_ORDER_BY_KEYS: ReadonlySet<string> = new Set<string>([
+  ...METRIC_KEYS,
+  ...DIMENSION_KEYS,
+  'date',
+]);
+
+// The builders throw on an aggregate sorted by anything else, so these keep a bad sort key a validation error.
+export const requestedOrderByRefinement = {
+  check: (data: OrderFields) =>
+    data.orderBy === undefined ||
+    data.orderBy === 'date' ||
+    data.metrics.includes(data.orderBy) ||
+    (data.dimensions ?? []).includes(data.orderBy),
+  message: 'orderBy must be "date" or one of the requested metrics or dimensions',
+};
+
+export const orderByDateRefinement = {
+  check: (data: OrderFields) => data.orderBy !== 'date' || data.granularity !== undefined,
+  message: 'orderBy "date" needs a granularity; aggregate results have no date',
+};
+
+// Event time series ignore orderBy, and an unknown key already fails on the field itself.
+export const eventOrderByRefinement = {
+  check: (data: OrderFields) =>
+    data.granularity !== undefined ||
+    data.orderBy === undefined ||
+    !EVENT_ORDER_BY_KEYS.has(data.orderBy) ||
+    requestedOrderByRefinement.check(data),
+  message: requestedOrderByRefinement.message,
 };
 
 export function timezoneTransform(tz: string, ctx: z.RefinementCtx) {
