@@ -313,6 +313,17 @@ describe('POST /api/v1/query failures', () => {
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: 'Query failed' });
   });
+
+  it('answers a failed key lookup with the same JSON 500, before querying', async () => {
+    mocks.findDashboardApiKeyByHash.mockRejectedValueOnce(new Error('Postgres is down'));
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+
+    const response = await post(EVENTS);
+
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: 'Query failed' });
+    expect(mocks.queryEvents).not.toHaveBeenCalled();
+  });
 });
 
 describe('other methods', () => {

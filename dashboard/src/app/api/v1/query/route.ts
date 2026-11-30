@@ -56,7 +56,11 @@ export async function POST(req: NextRequest) {
     return unauthorized('Only dashboard API keys work with the stats API', true);
   }
 
-  const result = await validateDashboardApiKey(key);
+  const result = await validateDashboardApiKey(key).catch((error: unknown) => {
+    console.error('Stats API key lookup failed:', { error });
+    return null;
+  });
+  if (!result) return errorResponse(500, 'Query failed');
   if (!result.valid) return unauthorized(result.reason, true);
 
   const { dashboardId, siteId } = result.key;
