@@ -12,6 +12,7 @@ import {
 } from '@/lib/analytics-query/registry/sessionDimensions';
 import {
   isSessionPageFilterColumn,
+  resolveQueryLimit,
   type SessionQueryInput,
   type SessionPageFilter,
 } from '@/entities/analytics/query.entities';
@@ -47,6 +48,7 @@ export function buildSessionsQuery(input: SessionQueryInput, siteId: string): Bu
   const timezone = input.timezone;
   const { startDateTime, endDateTime, granularity } = resolveTimeRange(input);
   const isTimeSeries = Boolean(input.granularity);
+  const limit = resolveQueryLimit(input);
 
   const metrics = [...new Set(input.metrics)].map((key) => {
     const metric = getSessionMetricByKey(key);
@@ -123,7 +125,7 @@ export function buildSessionsQuery(input: SessionQueryInput, siteId: string): Bu
       dimensionSelects,
       dimensionColumns,
       metricExpressions: metrics.map((m) => m.timeSeriesExpression ?? m.expression),
-      limit: input.limit,
+      limit,
     });
   }
 
@@ -140,7 +142,7 @@ export function buildSessionsQuery(input: SessionQueryInput, siteId: string): Bu
     FROM ${sessions}
     ${dimensionColumns.length > 0 ? safeSql`GROUP BY ${SQL.SEPARATOR(dimensionColumns)}` : safeSql``}
     ORDER BY ${orderByColumn} ${orderDirection}
-    LIMIT ${SQL.UInt32({ limit: input.limit })}
+    LIMIT ${SQL.UInt32({ limit })}
   `;
 
   return { taggedSql: query.taggedSql, taggedParams: query.taggedParams };

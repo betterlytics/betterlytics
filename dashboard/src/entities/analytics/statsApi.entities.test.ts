@@ -33,7 +33,7 @@ describe('StatsApiQuerySchema', () => {
       orderBy: 'pageviews',
     });
 
-    expect(result).toMatchObject({ kind: 'events', order: 'desc', limit: 100, orderBy: 'pageviews' });
+    expect(result).toMatchObject({ kind: 'events', order: 'desc', orderBy: 'pageviews' });
   });
 
   it('accepts a sessions query with entry and exit page filters', () => {
@@ -194,5 +194,22 @@ describe('the same query over REST and MCP', () => {
     expect(buildSessionsQuery(rest, 'site-1')).toEqual(
       buildSessionsQuery(McpQuerySessionsInputSchema.parse(args), 'site-1'),
     );
+  });
+
+  it.each([
+    ['an aggregate', {}, 100],
+    ['a time series', { granularity: 'day' }, 1000],
+    ['a time series with a limit', { granularity: 'day', limit: 30 }, 30],
+  ])('gives %s the same row limit', (_label, extra, limit) => {
+    const events = { ...CUSTOM, metrics: ['visitors'], ...extra };
+    const sessions = { ...CUSTOM, metrics: ['sessions'], ...extra };
+    const restEvents = StatsApiQuerySchema.parse({ kind: 'events', ...events });
+    const restSessions = StatsApiQuerySchema.parse({ kind: 'sessions', ...sessions });
+    if (restEvents.kind !== 'events' || restSessions.kind !== 'sessions') throw new Error('unexpected kind');
+
+    expect(buildQuery(restEvents, 'site-1').taggedParams.limit).toBe(limit);
+    expect(buildQuery(McpQueryInputSchema.parse(events), 'site-1').taggedParams.limit).toBe(limit);
+    expect(buildSessionsQuery(restSessions, 'site-1').taggedParams.limit).toBe(limit);
+    expect(buildSessionsQuery(McpQuerySessionsInputSchema.parse(sessions), 'site-1').taggedParams.limit).toBe(limit);
   });
 });

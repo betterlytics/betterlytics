@@ -6,7 +6,6 @@ import { SESSION_DIMENSION_KEYS } from '@/lib/analytics-query/registry/sessionDi
 import { FilterColumnSchema, FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import {
-  QUERY_DEFAULT_LIMIT,
   QUERY_GRANULARITIES,
   QUERY_MAX_LIMIT,
   SESSION_PAGE_FILTER_COLUMNS,
@@ -106,7 +105,7 @@ const sharedFields = {
   timezone: z.string({ required_error: TIMEZONE_REQUIRED_MESSAGE }).transform(timezoneTransform),
   granularity: z.enum(QUERY_GRANULARITIES).optional(),
   order: z.enum(['asc', 'desc']).optional().default('desc'),
-  limit: z.number().int().min(1).max(QUERY_MAX_LIMIT).optional().default(QUERY_DEFAULT_LIMIT),
+  limit: z.number().int().min(1).max(QUERY_MAX_LIMIT).optional(),
 };
 
 const EventsQuerySchema = z

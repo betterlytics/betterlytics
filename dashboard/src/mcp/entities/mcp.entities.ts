@@ -7,7 +7,6 @@ import { FilterColumnSchema, FILTER_OPERATORS } from '@/entities/analytics/filte
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import {
   EVENT_ORDER_BY_KEYS,
-  QUERY_DEFAULT_LIMIT,
   QUERY_GRANULARITIES,
   QUERY_MAX_LIMIT,
   SESSION_PAGE_FILTER_COLUMNS,
@@ -79,8 +78,7 @@ const McpQueryInputBaseSchema = McpDateRangeSchema.extend({
     .min(1)
     .max(QUERY_MAX_LIMIT)
     .optional()
-    .default(QUERY_DEFAULT_LIMIT)
-    .describe('Max rows to return. Defaults to 100.'),
+    .describe('Max rows to return. Defaults to 100, or 1000 with a granularity.'),
 });
 
 export const McpQueryInputSchema = McpQueryInputBaseSchema.refine(
@@ -129,8 +127,7 @@ const McpQuerySessionsInputBaseSchema = McpDateRangeSchema.extend({
     .min(1)
     .max(QUERY_MAX_LIMIT)
     .optional()
-    .default(QUERY_DEFAULT_LIMIT)
-    .describe('Max rows to return. Defaults to 100.'),
+    .describe('Max rows to return. Defaults to 100, or 1000 with a granularity.'),
 });
 
 export const McpQuerySessionsInputSchema = McpQuerySessionsInputBaseSchema.refine(

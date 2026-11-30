@@ -8,7 +8,7 @@ import {
   validateDimensionColumn,
 } from '@/lib/analytics-query/registry/dimensions';
 import { resolveTimeRange } from '@/lib/analytics-query/resolveTimeRange';
-import type { EventQueryInput } from '@/entities/analytics/query.entities';
+import { resolveQueryLimit, type EventQueryInput } from '@/entities/analytics/query.entities';
 import { GranularityRangeValues } from '@/utils/granularityRanges';
 
 type BuildResult = {
@@ -22,6 +22,7 @@ const DimensionKeySchema = z.enum(DIMENSION_KEYS);
 export function buildQuery(input: EventQueryInput, siteId: string): BuildResult {
   const timezone = input.timezone;
   const { startDateTime, endDateTime, granularity } = resolveTimeRange(input);
+  const limit = resolveQueryLimit(input);
 
   const metricExpressions = input.metrics.map((key) => {
     const metric = getMetricByKey(key);
@@ -54,7 +55,7 @@ export function buildQuery(input: EventQueryInput, siteId: string): BuildResult 
       dimensionSelects,
       dimensionColumns,
       filters,
-      limit: input.limit,
+      limit,
     });
   }
 
@@ -76,7 +77,7 @@ export function buildQuery(input: EventQueryInput, siteId: string): BuildResult 
     filters,
     orderByColumn,
     orderDirection,
-    limit: input.limit,
+    limit,
   });
 }
 

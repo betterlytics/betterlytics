@@ -13,6 +13,8 @@ export type QueryGranularity = (typeof QUERY_GRANULARITIES)[number];
 
 export const QUERY_MAX_LIMIT = 10_000;
 export const QUERY_DEFAULT_LIMIT = 100;
+/** A time series keeps its earliest rows when cut, so its default fits every bucket of a 366-day range. */
+export const QUERY_TIME_SERIES_DEFAULT_LIMIT = 1_000;
 
 export const TIMEZONE_REQUIRED_MESSAGE =
   'timezone is required. Use an IANA time zone identifier such as "Europe/Berlin" or "UTC".';
@@ -91,8 +93,13 @@ type QueryShape = {
   /** Must be a requested metric or dimension, or the builders throw; ignored by time series. */
   orderBy?: string;
   order: 'asc' | 'desc';
-  limit: number;
+  limit?: number;
 };
+
+/** The requested row limit, or the default for an aggregate or a time series. */
+export function resolveQueryLimit({ granularity, limit }: Pick<QueryShape, 'granularity' | 'limit'>): number {
+  return limit ?? (granularity ? QUERY_TIME_SERIES_DEFAULT_LIMIT : QUERY_DEFAULT_LIMIT);
+}
 
 export type EventQueryInput = QueryDateRange &
   QueryShape & {

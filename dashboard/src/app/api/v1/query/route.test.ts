@@ -64,7 +64,7 @@ describe('POST /api/v1/query', () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ kind: 'events', results: [{ visitors: 42 }] });
     expect(mocks.queryEvents).toHaveBeenCalledWith(
-      expect.objectContaining({ metrics: ['visitors'], dimensions: ['device_type'], limit: 100, order: 'desc' }),
+      expect.objectContaining({ metrics: ['visitors'], dimensions: ['device_type'], order: 'desc' }),
       key.siteId,
     );
     expect(mocks.querySessions).not.toHaveBeenCalled();

@@ -76,6 +76,14 @@ describe('buildQuery', () => {
     expect(result.taggedSql).toContain('uniq(visitor_id)');
   });
 
+  it('defaults to 100 rows for an aggregate and 1000 for a time series, below an explicit limit', () => {
+    const base: EventQueryInput = { metrics: ['visitors'], timeRange: '1y', timezone: 'UTC', order: 'desc' };
+
+    expect(buildQuery(base, siteId).taggedParams.limit).toBe(100);
+    expect(buildQuery({ ...base, granularity: 'day' }, siteId).taggedParams.limit).toBe(1000);
+    expect(buildQuery({ ...base, granularity: 'day', limit: 30 }, siteId).taggedParams.limit).toBe(30);
+  });
+
   it('includes filters in the query', () => {
     const input: EventQueryInput = {
       metrics: ['pageviews'],
