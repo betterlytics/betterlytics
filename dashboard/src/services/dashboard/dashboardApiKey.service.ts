@@ -8,7 +8,7 @@ import {
   findDashboardApiKeys,
   revokeDashboardApiKey as revokeDashboardApiKeyRecord,
 } from '@/repositories/postgres/dashboardApiKey.repository';
-import { expiresAtFromLifetime, hashToken } from '@/services/dashboard/mcpToken.service';
+import { expiresAtFromLifetime, hashToken } from '@/lib/access-tokens';
 import type { DashboardApiKey } from '@/entities/dashboard/dashboardApiKey.entities';
 import type { McpTokenLifetime } from '@/entities/dashboard/mcpToken.entities';
 
