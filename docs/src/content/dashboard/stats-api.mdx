@@ -80,7 +80,7 @@ curl https://betterlytics.io/api/v1/query \
 | `granularity` | No | `"hour"` or `"day"` for a time series. Omit for aggregate totals. |
 | `orderBy` | No | A requested metric or dimension to sort by, or `"date"` in a time series. Defaults to the first metric. |
 | `order` | No | `"asc"` or `"desc"`. Defaults to `"desc"`. |
-| `limit` | No | Maximum rows to return, 1 to 10000. Defaults to 100. |
+| `limit` | No | Maximum rows to return, 1 to 10000. Defaults to 100, or 1000 with a `granularity`. In a [time series](#time-series-ordering-and-limit) every date is a row, or every date and value with dimensions. |
 
 Any other field is rejected with a `400` that names it.
 
@@ -161,6 +161,8 @@ Each filter is an object with a `column`, an `operator` (`"="` or `"!="`) and `v
 ]
 ```
 
+A `*` in a value matches any run of characters: `"/blog/*"` matches every page under `/blog/`, and `"*google*"` every value that contains "google". Every other character matches literally, `%` and `_` included. A filter whose only value is `"*"` matches rows where the column has a value, and with `!=` the rows where it has none. These are the [wildcard rules of the dashboard's filters](/dashboard/filtering#filter-operators-and-matching).
+
 Both kinds accept these columns:
 
 | Column | Description |
@@ -206,9 +208,15 @@ Sessions are picked by when they started: a session that started before the rang
 
 ### Time Series, Ordering and Limit
 
-With a `granularity`, each row has a `date` column: the start of its hour or day in the requested time zone, written as a UTC timestamp (`YYYY-MM-DD HH:mm:ss`). Time series are sorted by date, and a date missing from the results means zero.
+With a `granularity`, each row has a `date` column: the start of its hour or day in the requested time zone, written as a UTC timestamp (`YYYY-MM-DD HH:mm:ss`). A time series is always sorted by date, oldest first; `orderBy` and `order` don't change that. Which dates come back depends on the query:
 
-Without a granularity, rows are sorted by `orderBy` (the first metric by default) in `order`, and at most `limit` rows are returned. `orderBy` must be one of the requested metrics or dimensions, or `"date"` in a time series; anything else gets a `400`, with or without a granularity. Session breakdowns leave out sessions with an empty value for a requested dimension, so they can add up to less than the totals.
+- Without dimensions, every hour or day of the range has a row, with zeros where nothing happened.
+- An events series with dimensions has a row for each date and value with events. A date where no value had events comes back as a single row with an empty dimension value and zeros.
+- A sessions series with dimensions has rows only for the dates and values with sessions, so a missing row means zero.
+
+In a time series `limit` counts rows: every date is a row, or every date and value with dimensions. It defaults to 1000, which fits every hour or day of a range without dimensions. A series that reaches the limit keeps its earliest rows, so with many dimension values it can end before the range does; raise `limit` or shorten the range.
+
+Without a granularity, rows are sorted by `orderBy` (the first metric by default) in `order`, and at most `limit` rows are returned, 100 by default. `orderBy` must be one of the requested metrics or dimensions, or `"date"` in a time series; anything else gets a `400`, with or without a granularity. Session breakdowns leave out sessions with an empty value for a requested dimension, so they can add up to less than the totals.
 
 ## Response
 
@@ -235,6 +243,7 @@ Errors are JSON with an `error` message:
 | `401` | The key is missing, unknown, revoked or expired, belongs to a deleted dashboard, or isn't a dashboard API key. |
 | `405` | The request isn't a `POST`. |
 | `429` | The dashboard is over its [rate limit](#limits). Wait the number of seconds in the `Retry-After` header. |
+| `500` | The request failed on our side, with `"error": "Query failed"`. Try again later. |
 
 ```json
 {
@@ -248,7 +257,7 @@ Errors are JSON with an `error` message:
 
 ## Limits
 
-Each dashboard can make 60 requests per minute. All keys of a dashboard share that allowance, so more keys don't add capacity, and it is counted apart from the MCP server's, so a script can't use up an agent's requests. Requests with an invalid key don't count. A request over the limit gets `429` with a `Retry-After` header in seconds.
+Each dashboard can make 60 requests per minute. All keys of a dashboard share that allowance, so more keys don't add capacity, and it is counted apart from the MCP server's, so a script can't use up an agent's requests. Every request with a valid key counts, including an invalid query that gets a `400`. Requests with an invalid key don't count, and neither do requests refused with `429`. A request over the limit gets `429` with a `Retry-After` header in seconds.
 
 ## Dashboard AI Access
 
