@@ -6,6 +6,7 @@ import { isMcpOAuthEnabled, MCP_RESOURCE_METADATA_URL } from '@/mcp/auth/oauth';
 import { createMcpServer, dashboardToolNames } from '@/mcp/server';
 import { checkMcpRateLimit, rateLimitKeys } from '@/mcp/rate-limit';
 import { mcpRateLimitHitsTotal } from '@/mcp/metrics';
+import { DASHBOARD_API_KEY_PREFIX } from '@/entities/dashboard/dashboardApiKey.entities';
 
 export const runtime = 'nodejs';
 
@@ -48,6 +49,11 @@ export async function POST(req: NextRequest) {
         ? 'Authorization header must use the Bearer scheme'
         : 'Missing Authorization header',
     );
+  }
+
+  if (token.startsWith(DASHBOARD_API_KEY_PREFIX)) {
+    const reason = 'Dashboard API keys work with the stats API at /api/v1/query, not MCP';
+    return unauthorized(reason, reason);
   }
 
   const result =
