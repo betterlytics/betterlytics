@@ -12,10 +12,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { DestructiveActionDialog } from '@/components/dialogs';
+import { TokenExpiry } from '@/components/settings/TokenExpiry';
 import { revokeDashboardApiKeyAction } from '@/app/actions/dashboard/dashboardApiKey.action';
 import type { DashboardApiKey } from '@/entities/dashboard/dashboardApiKey.entities';
 import { formatLocalDateTime } from '@/utils/dateFormatters';
-import { TokenExpiry } from '@/app/(app)/(protected)/dashboard/[dashboardId]/(settings)/settings/mcp/McpAccessList';
 
 interface ApiKeyListProps {
   dashboardId: string;
@@ -24,7 +24,6 @@ interface ApiKeyListProps {
 
 export function ApiKeyList({ dashboardId, keys }: ApiKeyListProps) {
   const t = useTranslations('dashboard.settings.apiKeys');
-  const tAccess = useTranslations('mcp.access');
   const locale = useLocale();
   const [isPending, startTransition] = useTransition();
   // kept after closing, so the dialog keeps its name while it fades out
@@ -69,13 +68,15 @@ export function ApiKeyList({ dashboardId, keys }: ApiKeyListProps) {
                 </div>
                 <p className='text-muted-foreground truncate text-xs'>{t('creator', { name: creator })}</p>
                 <p className='text-muted-foreground flex flex-wrap gap-x-3 text-xs'>
-                  <span>{tAccess('created', { date: formatDate(key.createdAt) })}</span>
+                  <span>{t('created', { date: formatDate(key.createdAt) })}</span>
                   <span>
-                    {key.lastUsedAt
-                      ? tAccess('lastUsed', { date: formatDate(key.lastUsedAt) })
-                      : tAccess('neverUsed')}
+                    {key.lastUsedAt ? t('lastUsed', { date: formatDate(key.lastUsedAt) }) : t('neverUsed')}
                   </span>
-                  <TokenExpiry expiresAt={key.expiresAt} formatDate={formatDate} />
+                  <TokenExpiry
+                    expiresAt={key.expiresAt}
+                    formattedDate={key.expiresAt ? formatDate(key.expiresAt) : ''}
+                    t={t}
+                  />
                 </p>
               </div>
               <DropdownMenu>

@@ -2931,6 +2931,12 @@
         "noAccess": "Solo proprietari e amministratori possono vedere e gestire le chiavi.",
         "creator": "Di {name}",
         "deletedUser": "Utente eliminato",
+        "created": "Creata il {date}",
+        "lastUsed": "Ultimo utilizzo {date}",
+        "neverUsed": "Mai utilizzata",
+        "expires": "Scade il {date}",
+        "expired": "Scaduta il {date}",
+        "neverExpires": "Non scade mai",
         "actions": "Azioni per {name}",
         "revoke": "Revoca",
         "revokeDialog": {

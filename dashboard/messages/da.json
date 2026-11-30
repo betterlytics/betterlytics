@@ -2931,6 +2931,12 @@
         "noAccess": "Kun ejere og administratorer kan se og administrere nøgler.",
         "creator": "Af {name}",
         "deletedUser": "Slettet bruger",
+        "created": "Oprettet {date}",
+        "lastUsed": "Sidst brugt {date}",
+        "neverUsed": "Aldrig brugt",
+        "expires": "Udløber {date}",
+        "expired": "Udløb {date}",
+        "neverExpires": "Udløber aldrig",
         "actions": "Handlinger for {name}",
         "revoke": "Tilbagekald",
         "revokeDialog": {

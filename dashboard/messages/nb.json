@@ -2931,6 +2931,12 @@
         "noAccess": "Bare eiere og administratorer kan se og administrere nøkler.",
         "creator": "Av {name}",
         "deletedUser": "Slettet bruker",
+        "created": "Opprettet {date}",
+        "lastUsed": "Sist brukt {date}",
+        "neverUsed": "Aldri brukt",
+        "expires": "Utløper {date}",
+        "expired": "Utløpt {date}",
+        "neverExpires": "Utløper aldri",
         "actions": "Handlinger for {name}",
         "revoke": "Tilbakekall",
         "revokeDialog": {

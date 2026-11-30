@@ -2931,6 +2931,12 @@
         "noAccess": "Only owners and admins can see and manage keys.",
         "creator": "By {name}",
         "deletedUser": "Deleted user",
+        "created": "Created {date}",
+        "lastUsed": "Last used {date}",
+        "neverUsed": "Never used",
+        "expires": "Expires {date}",
+        "expired": "Expired {date}",
+        "neverExpires": "Never expires",
         "actions": "Actions for {name}",
         "revoke": "Revoke",
         "revokeDialog": {
