@@ -18,12 +18,12 @@ describe('McpQueryInputSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('applies defaults for limit and order', () => {
+  it('applies the order default and leaves the limit default to the query builder', () => {
     const input = { metrics: ['visitors'], timeRange: '7d', timezone: 'UTC' };
     const result = McpQueryInputSchema.safeParse(input);
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.limit).toBe(100);
+      expect(result.data.limit).toBeUndefined();
       expect(result.data.order).toBe('desc');
     }
   });

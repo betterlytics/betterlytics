@@ -1,0 +1,331 @@
+---
+title: "Stats API"
+description: "Query your dashboard's analytics over HTTP with a dashboard API key."
+---
+
+import { Callout } from "nextra/components";
+
+# Stats API
+
+The Stats API lets your own scripts, internal dashboards and BI tools read a dashboard's analytics over plain HTTP. It has one endpoint, `POST /api/v1/query`, that runs the same queries as the `query` and `query_sessions` tools of the [MCP Server](/dashboard/mcp), so the numbers match what an agent sees.
+
+## Creating a Key
+
+Requests are authenticated with a dashboard API key. Owners and admins create keys under **Dashboard > Settings > API**:
+
+1. Click **Create key**
+2. Enter a name for the key (e.g. "Weekly report script")
+3. Choose an expiration: 30, 90, or 180 days (default 90), or no expiry
+4. Click **Create key**
+5. Copy the key immediately, it is only shown once
+
+Keys are read-only and belong to the dashboard, not to the member who created them. A key keeps working when its creator leaves the dashboard, or their account is disabled or deleted. Each key in the list shows who created it, when it was last used and when it expires. **Revoke** stops a key on its next request; a key's expiration can't be changed, so create a new key to extend access.
+
+The **API** page also shows the endpoint URL. On Betterlytics Cloud it is `https://betterlytics.io/api/v1/query`; a self-hosted instance shows its own URL there.
+
+## Authentication
+
+Send the key as a bearer token in the `Authorization` header:
+
+```bash
+Authorization: Bearer bla_...
+```
+
+Only dashboard API keys (`bla_...`) work here. Personal access tokens and agents connected to MCP get `401`, and an API key sent to the MCP server gets `401` too.
+
+<Callout type="warning">
+A key can read all of the dashboard's analytics. Use it from a server, a script or a scheduled job, and keep it out of browser code, public repositories and URLs. The endpoint doesn't allow cross-origin browser requests.
+</Callout>
+
+## Making a Request
+
+Send a JSON body with a `POST` request:
+
+```bash
+curl https://betterlytics.io/api/v1/query \
+  -H "Authorization: Bearer $BETTERLYTICS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "kind": "events",
+    "metrics": ["visitors", "pageviews"],
+    "dimensions": ["device_type"],
+    "timeRange": "28d",
+    "timezone": "Europe/Berlin"
+  }'
+```
+
+```json
+{
+  "kind": "events",
+  "results": [
+    { "device_type": "desktop", "visitors": 678, "pageviews": 2002 },
+    { "device_type": "mobile", "visitors": 443, "pageviews": 1322 },
+    { "device_type": "tablet", "visitors": 128, "pageviews": 384 }
+  ]
+}
+```
+
+## Request Body
+
+| Field | Required | Description |
+|---|---|---|
+| `kind` | Yes | `"events"` or `"sessions"`. Picks which [metrics](#event-metrics) and [dimensions](#event-dimensions) the query uses, since their names overlap. |
+| `metrics` | Yes | At least one metric of the chosen kind. |
+| `dimensions` | No | Dimensions of the chosen kind to group by. Omit for totals. |
+| `filters` | No | Filters to apply. See [Filters](#filters). |
+| `timeRange` | Yes | A [time range](#time-ranges) preset, or `"custom"` with `startDate` and `endDate`. |
+| `startDate` | With `"custom"` | First day of the range, `YYYY-MM-DD`. |
+| `endDate` | With `"custom"` | Last day of the range (inclusive), `YYYY-MM-DD`. |
+| `timezone` | Yes | IANA time zone, e.g. `"UTC"`, `"Europe/Berlin"` or `"America/New_York"`. Dates, ranges and buckets use it. Unknown time zones are rejected. |
+| `granularity` | No | `"hour"` or `"day"` for a time series. Omit for aggregate totals. |
+| `orderBy` | No | A requested metric or dimension to sort by, or `"date"` in a time series. Defaults to the first metric. |
+| `order` | No | `"asc"` or `"desc"`. Defaults to `"desc"`. |
+| `limit` | No | Maximum rows to return, 1 to 10000. Defaults to 100, or 1000 with a `granularity`. In a [time series](#time-series-ordering-and-limit) every date is a row, or every date and value with dimensions. |
+
+Any other field is rejected with a `400` that names it.
+
+### Event Metrics
+
+With `"kind": "events"`, the query counts events in the range.
+
+| Metric | Description |
+|---|---|
+| `visitors` | Unique visitors |
+| `sessions` | Unique sessions |
+| `pageviews` | Total page views |
+| `custom_events` | Custom event count |
+| `outbound_clicks` | Outbound link clicks |
+| `avg_scroll_depth` | Average scroll depth percentage: the per-session maximum scroll, averaged within each group. Group by `url` to match the dashboard's per-page value. |
+| `avg_time_on_page` | Average time spent in seconds: the per-session sum of active engagement time, averaged within each group. Group by `url` to match the dashboard's per-page value. |
+
+### Event Dimensions
+
+| Dimension | Description |
+|---|---|
+| `url` | Page URL |
+| `device_type` | Desktop, mobile, or tablet |
+| `country_code` | Two-letter ISO country code (e.g. US, DE, BR) |
+| `browser` | Browser name (e.g. Chrome, Firefox, Safari) |
+| `os` | Operating system (e.g. Windows, macOS, iOS) |
+| `custom_event_name` | Custom event name |
+| `referrer_source` | Traffic source type (e.g. search, social, ai, direct) |
+| `referrer_source_name` | Traffic source name (e.g. Google, Twitter, Reddit) |
+
+### Session Metrics
+
+With `"kind": "sessions"`, the query aggregates sessions instead of events. These are the engagement numbers of the Overview.
+
+| Metric | Unit | Description |
+|---|---|---|
+| `sessions` | count | Sessions that started in the range. |
+| `visitors` | count | Unique visitors with at least one selected session. In a time series each visitor counts only in the bucket of their first session, so the buckets add up to the total. |
+| `pageviews` | count | Every pageview of the selected sessions, including pageviews after the range end. |
+| `bounce_rate` | percent (0 to 100, one decimal) | Share of sessions with at most one pageview. |
+| `avg_visit_duration` | seconds (whole) | The total time of the selected sessions divided by the number of sessions with more than one pageview. 0 when every session bounced. |
+| `pages_per_session` | pageviews per session (one decimal) | Pageviews divided by sessions. |
+
+### Session Dimensions
+
+| Dimension | Description |
+|---|---|
+| `entry_page` | Landing page: URL path of the session's first pageview |
+| `exit_page` | URL path of the session's last pageview |
+| `device_type` | Desktop, mobile, or tablet |
+| `browser` | Browser name (e.g. Chrome, Firefox, Safari) |
+| `browser_version` | Browser major version (e.g. 120) |
+| `os` | Operating system (e.g. Windows, macOS, iOS) |
+| `os_version` | Operating system major version (e.g. 10) |
+| `country_code` | Two-letter ISO country code (e.g. US, DE, BR) |
+| `subdivision_code` | ISO 3166-2 subdivision (state/province) code |
+| `city` | City name |
+| `referrer_source` | Traffic source type of the session's first event (e.g. search, social, direct) |
+| `referrer_source_name` | Traffic source name of the session's first event (e.g. Google, Twitter, Reddit) |
+| `referrer_search_term` | Search term that brought the session's first event |
+| `referrer_url` | Full referrer URL of the session's first event |
+| `utm_source` | UTM source of the session's first event |
+| `utm_medium` | UTM medium of the session's first event |
+| `utm_campaign` | UTM campaign of the session's first event |
+| `utm_term` | UTM term of the session's first event |
+| `utm_content` | UTM content of the session's first event |
+
+A metric or dimension of the other kind gets a `400` that says which kind it belongs to, e.g. `bounce_rate is a sessions metric; use "kind": "sessions"`.
+
+### Filters
+
+Each filter is an object with a `column`, an `operator` (`"="` or `"!="`) and `values`, always an array of strings, even for a single value. With `=` a row matches when its value is any of the values, and with `!=` when it is none of them. Values are matched case-insensitively, and every filter must match.
+
+```json
+"filters": [
+  { "column": "device_type", "operator": "=", "values": ["mobile"] },
+  { "column": "country_code", "operator": "!=", "values": ["US", "CA"] }
+]
+```
+
+A `*` in a value matches any run of characters: `"/blog/*"` matches every page under `/blog/`, and `"*google*"` every value that contains "google". Every other character matches literally, `%` and `_` included. A filter whose only value is `"*"` matches rows where the column has a value, and with `!=` the rows where it has none. These are the [wildcard rules of the dashboard's filters](/dashboard/filtering#filter-operators-and-matching).
+
+Both kinds accept these columns:
+
+| Column | Description |
+|---|---|
+| `url` | Page URL path |
+| `domain` | Site domain |
+| `device_type` | Device type (desktop, mobile, tablet) |
+| `country_code` | Two-letter ISO country code |
+| `subdivision_code` | ISO 3166-2 subdivision (state/province) code |
+| `city` | City name |
+| `browser` | Browser name |
+| `browser_version` | Browser major version (e.g. 120) |
+| `os` | Operating system |
+| `os_version` | Operating system major version (e.g. 10) |
+| `referrer_source` | Traffic source type (e.g. search, social, ai, direct) |
+| `referrer_source_name` | Traffic source name (e.g. Google, Twitter) |
+| `referrer_search_term` | Search term used to reach the site |
+| `referrer_url` | Full referrer URL |
+| `utm_source` | UTM source parameter |
+| `utm_medium` | UTM medium parameter |
+| `utm_campaign` | UTM campaign parameter |
+| `utm_term` | UTM term parameter |
+| `utm_content` | UTM content parameter |
+| `event_type` | Event type (pageview, custom, outbound_link) |
+| `custom_event_name` | Name of custom event |
+| `outbound_link_url` | URL clicked when leaving the site via an outbound link |
+| `gp.<key>` | A [global property](/integration/global-properties), e.g. `gp.plan` |
+| `cep.<key>` | A custom event property, e.g. `cep.currency`. Combine it with a `custom_event_name` filter so both match the same event. |
+
+Sessions also accept `entry_page` and `exit_page`, the URL path where a session started or ended.
+
+In a sessions query, filters on device, browser, os, geography, referrer, `utm_*`, `entry_page` and `exit_page` match the session's own value; referrer and UTM values come from the session's first event. Filters on `url`, `event_type`, `custom_event_name`, `outbound_link_url` and `cep.<key>` match the session's events in the range: `=` keeps a session when any of its events matches, and `!=` drops the whole session when any of its events matches. Metrics still cover the whole session.
+
+### Time Ranges
+
+`timeRange` takes one of these presets: `realtime`, `today`, `yesterday`, `1h`, `24h`, `7d`, `28d`, `90d`, `mtd` (month to date), `last_month`, `ytd` (year to date) and `1y`. For any other range, send `"custom"` with `startDate` and `endDate`:
+
+```json
+{ "timeRange": "custom", "startDate": "2026-01-01", "endDate": "2026-01-31", "timezone": "UTC" }
+```
+
+Sessions are picked by when they started: a session that started before the range is left out, and one that started inside it counts in full.
+
+### Time Series, Ordering and Limit
+
+With a `granularity`, each row has a `date` column: the start of its hour or day in the requested time zone, written as a UTC timestamp (`YYYY-MM-DD HH:mm:ss`). A time series is always sorted by date, oldest first; `orderBy` and `order` don't change that. Which dates come back depends on the query:
+
+- Without dimensions, every hour or day of the range has a row, with zeros where nothing happened.
+- An events series with dimensions has a row for each date and value with events. A date where no value had events comes back as a single row with an empty dimension value and zeros.
+- A sessions series with dimensions has rows only for the dates and values with sessions, so a missing row means zero.
+
+In a time series `limit` counts rows: every date is a row, or every date and value with dimensions. It defaults to 1000, which fits every hour or day of a range without dimensions. A series that reaches the limit keeps its earliest rows, so with many dimension values it can end before the range does; raise `limit` or shorten the range.
+
+Without a granularity, rows are sorted by `orderBy` (the first metric by default) in `order`, and at most `limit` rows are returned, 100 by default. `orderBy` must be one of the requested metrics or dimensions, or `"date"` in a time series; anything else gets a `400`, with or without a granularity. Session breakdowns leave out sessions with an empty value for a requested dimension, so they can add up to less than the totals.
+
+## Response
+
+A successful request returns `200` with the query's kind and its rows:
+
+```json
+{
+  "kind": "sessions",
+  "results": [
+    { "entry_page": "/blog", "sessions": 130, "bounce_rate": 22.3, "avg_visit_duration": 420 }
+  ]
+}
+```
+
+Each row has a key for every requested dimension and metric, plus `date` in a time series. Values are numbers or strings, or `null` when there is no value.
+
+## Errors
+
+Errors are JSON with an `error` message:
+
+| Status | When |
+|---|---|
+| `400` | The body isn't valid JSON, or the query is invalid. `issues` lists each problem with its field. |
+| `401` | The key is missing, unknown, revoked or expired, belongs to a deleted dashboard, or isn't a dashboard API key. |
+| `405` | The request isn't a `POST`. |
+| `429` | The dashboard is over its [rate limit](#limits). Wait the number of seconds in the `Retry-After` header. |
+| `500` | The request failed on our side, with `"error": "Query failed"`. Try again later. |
+
+```json
+{
+  "error": "Invalid query",
+  "issues": [
+    { "path": "metrics.0", "message": "bounce_rate is a sessions metric; use \"kind\": \"sessions\"" },
+    { "path": "dashboardId", "message": "Unknown field \"dashboardId\"" }
+  ]
+}
+```
+
+## Limits
+
+Each dashboard can make 60 requests per minute. All keys of a dashboard share that allowance, so more keys don't add capacity, and it is counted apart from the MCP server's, so a script can't use up an agent's requests. Every request with a valid key counts, including an invalid query that gets a `400`. Requests with an invalid key don't count, and neither do requests refused with `429`. A request over the limit gets `429` with a `Retry-After` header in seconds.
+
+## Dashboard AI Access
+
+The **Allow AI agent access** switch on the dashboard's [MCP page](/dashboard/mcp#dashboard-ai-access) only affects MCP. API keys keep working while it is off; revoke a key to stop it.
+
+## Examples
+
+**Events by page.** The 10 most viewed pages this month:
+
+```bash
+curl https://betterlytics.io/api/v1/query \
+  -H "Authorization: Bearer $BETTERLYTICS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "kind": "events",
+    "metrics": ["pageviews", "visitors"],
+    "dimensions": ["url"],
+    "timeRange": "mtd",
+    "timezone": "Europe/Berlin",
+    "limit": 10
+  }'
+```
+
+**Sessions by landing page.** Bounce rate and visit duration of mobile visits, by where they started:
+
+```bash
+curl https://betterlytics.io/api/v1/query \
+  -H "Authorization: Bearer $BETTERLYTICS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "kind": "sessions",
+    "metrics": ["sessions", "bounce_rate", "avg_visit_duration"],
+    "dimensions": ["entry_page"],
+    "filters": [{ "column": "device_type", "operator": "=", "values": ["mobile"] }],
+    "timeRange": "28d",
+    "timezone": "Europe/Berlin",
+    "orderBy": "sessions",
+    "limit": 20
+  }'
+```
+
+**Time series.** Daily visitors for January:
+
+```bash
+curl https://betterlytics.io/api/v1/query \
+  -H "Authorization: Bearer $BETTERLYTICS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "kind": "events",
+    "metrics": ["visitors"],
+    "granularity": "day",
+    "timeRange": "custom",
+    "startDate": "2026-01-01",
+    "endDate": "2026-01-31",
+    "timezone": "Europe/Berlin"
+  }'
+```
+
+```json
+{
+  "kind": "events",
+  "results": [
+    { "date": "2025-12-31 23:00:00", "visitors": 39 },
+    { "date": "2026-01-01 23:00:00", "visitors": 34 }
+  ]
+}
+```
+
+---
+
+*Questions? Join our [Discord community](https://discord.gg/vwqSvPn6sP) for help!*

@@ -7,7 +7,12 @@ import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/tooltip/PermissionGate';
 import { CreateApiKeyDialog } from './CreateApiKeyDialog';
 
-export function CreateApiKeyButton({ dashboardId }: { dashboardId: string }) {
+interface CreateApiKeyButtonProps {
+  dashboardId: string;
+  endpointUrl: string;
+}
+
+export function CreateApiKeyButton({ dashboardId, endpointUrl }: CreateApiKeyButtonProps) {
   const t = useTranslations('dashboard.settings.apiKeys');
   const [isCreating, setIsCreating] = useState(false);
 
@@ -26,7 +31,13 @@ export function CreateApiKeyButton({ dashboardId }: { dashboardId: string }) {
           </Button>
         )}
       </PermissionGate>
-      {isCreating && <CreateApiKeyDialog dashboardId={dashboardId} onClose={() => setIsCreating(false)} />}
+      {isCreating && (
+        <CreateApiKeyDialog
+          dashboardId={dashboardId}
+          endpointUrl={endpointUrl}
+          onClose={() => setIsCreating(false)}
+        />
+      )}
     </>
   );
 }

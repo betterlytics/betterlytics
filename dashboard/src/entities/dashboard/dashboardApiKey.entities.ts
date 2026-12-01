@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { McpTokenNameSchema } from '@/entities/dashboard/mcpToken.entities';
 
+export const DASHBOARD_API_KEY_PREFIX = 'bla_';
+
 export const DashboardApiKeySchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -26,5 +28,14 @@ export const CreateDashboardApiKeySchema = z.object({
   expiresAt: z.date().nullable(),
 });
 
+/** What authenticates a stats API request: the key and the site of its dashboard. */
+export const DashboardApiKeyCredentialSchema = z.object({
+  id: z.string(),
+  dashboardId: z.string(),
+  siteId: z.string(),
+  expiresAt: z.date().nullable(),
+});
+
 export type DashboardApiKey = z.infer<typeof DashboardApiKeySchema>;
 export type CreateDashboardApiKeyData = z.infer<typeof CreateDashboardApiKeySchema>;
+export type DashboardApiKeyCredential = z.infer<typeof DashboardApiKeyCredentialSchema>;

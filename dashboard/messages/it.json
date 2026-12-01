@@ -2926,6 +2926,14 @@
       "apiKeys": {
         "title": "Chiavi API",
         "description": "Chiavi di sola lettura della dashboard. Continuano a funzionare quando i membri escono.",
+        "endpoint": {
+          "title": "API delle statistiche",
+          "description": "Interroga le statistiche di questa dashboard dai tuoi script e strumenti.",
+          "label": "URL dell'endpoint",
+          "hint": "Invia una chiave come bearer token in ogni richiesta. <link>Documentazione dell'API</link>",
+          "copy": "Copia URL dell'endpoint",
+          "copied": "URL dell'endpoint copiato"
+        },
         "create": "Crea chiave",
         "empty": "Ancora nessuna chiave.",
         "noAccess": "Solo proprietari e amministratori possono vedere e gestire le chiavi.",

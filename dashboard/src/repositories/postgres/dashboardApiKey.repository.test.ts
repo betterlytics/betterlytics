@@ -1,12 +1,19 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   createDashboardApiKey,
+  findDashboardApiKeyByHash,
   findDashboardApiKeys,
   revokeDashboardApiKey,
+  touchDashboardApiKeyLastUsed,
 } from '@/repositories/postgres/dashboardApiKey.repository';
 
 const prismaMock = vi.hoisted(() => ({
-  dashboardApiKey: { create: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
+  dashboardApiKey: {
+    create: vi.fn(),
+    findMany: vi.fn(),
+    findFirst: vi.fn(),
+    updateMany: vi.fn(),
+  },
 }));
 
 vi.mock('@/lib/postgres', () => ({ default: prismaMock }));
@@ -98,5 +105,49 @@ describe('revokeDashboardApiKey', () => {
       where: { id: 'key-1', dashboardId: 'dash-2', revokedAt: null },
       data: { revokedAt: expect.any(Date) },
     });
+  });
+});
+
+describe('findDashboardApiKeyByHash', () => {
+  it('refuses revoked keys and keys of deleted dashboards, but never filters on the creator', async () => {
+    prismaMock.dashboardApiKey.findFirst.mockResolvedValue(null);
+
+    expect(await findDashboardApiKeyByHash('hash-1')).toBeNull();
+    const { where, select } = prismaMock.dashboardApiKey.findFirst.mock.calls[0]![0];
+    expect(where).toEqual({ tokenHash: 'hash-1', revokedAt: null, dashboard: { deletedAt: null } });
+    expect(select).not.toHaveProperty('creator');
+  });
+
+  it("returns the key with its dashboard's site, expired or not", async () => {
+    const expiresAt = new Date('2026-01-01');
+    prismaMock.dashboardApiKey.findFirst.mockResolvedValue({
+      id: 'key-1',
+      dashboardId: 'dash-1',
+      expiresAt,
+      dashboard: { siteId: 'site-1' },
+    });
+
+    expect(await findDashboardApiKeyByHash('hash-1')).toEqual({
+      id: 'key-1',
+      dashboardId: 'dash-1',
+      siteId: 'site-1',
+      expiresAt,
+    });
+  });
+});
+
+describe('touchDashboardApiKeyLastUsed', () => {
+  it('records the use in one write, only when the key was never used or not in the last minute', async () => {
+    prismaMock.dashboardApiKey.updateMany.mockResolvedValue({ count: 0 });
+
+    await touchDashboardApiKeyLastUsed('key-1');
+
+    expect(prismaMock.dashboardApiKey.updateMany).toHaveBeenCalledTimes(1);
+    const { where, data } = prismaMock.dashboardApiKey.updateMany.mock.calls[0]![0];
+    expect(where).toEqual({
+      id: 'key-1',
+      OR: [{ lastUsedAt: null }, { lastUsedAt: { lt: expect.any(Date) } }],
+    });
+    expect(data.lastUsedAt.getTime() - where.OR[1].lastUsedAt.lt.getTime()).toBe(60_000);
   });
 });

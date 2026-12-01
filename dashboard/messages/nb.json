@@ -2926,6 +2926,14 @@
       "apiKeys": {
         "title": "API-nøkler",
         "description": "Skrivebeskyttede nøkler som dashbordet eier. De fortsetter å virke når medlemmer forlater det.",
+        "endpoint": {
+          "title": "Stats-API",
+          "description": "Hent dashbordets statistikk fra dine egne skript og verktøy.",
+          "label": "Endepunkt-URL",
+          "hint": "Send en nøkkel som bearer-token med hver forespørsel. <link>Dokumentasjon for Stats-API</link>",
+          "copy": "Kopier endepunkt-URL",
+          "copied": "Endepunkt-URL kopiert"
+        },
         "create": "Opprett nøkkel",
         "empty": "Ingen nøkler ennå.",
         "noAccess": "Bare eiere og administratorer kan se og administrere nøkler.",

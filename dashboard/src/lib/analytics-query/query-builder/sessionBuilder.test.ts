@@ -85,6 +85,14 @@ describe('buildSessionsQuery', () => {
     expect(result.taggedParams.limit).toBe(25);
   });
 
+  it('defaults to 100 rows for an aggregate and 1000 for a time series, below an explicit limit', () => {
+    expect(buildSessionsQuery(input({ limit: undefined }), siteId).taggedParams.limit).toBe(100);
+    expect(buildSessionsQuery(input({ limit: undefined, granularity: 'day' }), siteId).taggedParams.limit).toBe(
+      1000,
+    );
+    expect(buildSessionsQuery(input({ limit: 30, granularity: 'day' }), siteId).taggedParams.limit).toBe(30);
+  });
+
   it('reads custom dates as whole days in the requested timezone', () => {
     const result = buildSessionsQuery(
       input({

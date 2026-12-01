@@ -4,6 +4,8 @@ const mocks = vi.hoisted(() => ({
   createDashboardApiKey: vi.fn(),
   findDashboardApiKeys: vi.fn(),
   revokeDashboardApiKey: vi.fn(),
+  findDashboardApiKeyByHash: vi.fn(),
+  touchDashboardApiKeyLastUsed: vi.fn(async () => {}),
 }));
 
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn(async () => (key: string) => key) }));
@@ -13,6 +15,7 @@ import {
   createDashboardApiKey,
   listDashboardApiKeys,
   revokeDashboardApiKey,
+  validateDashboardApiKey,
 } from '@/services/dashboard/dashboardApiKey.service';
 import { hashToken } from '@/lib/access-tokens';
 
@@ -90,5 +93,31 @@ describe('revokeDashboardApiKey', () => {
     mocks.revokeDashboardApiKey.mockResolvedValue(0);
 
     await expect(revokeDashboardApiKey('dash-1', 'key-other')).rejects.toThrow('notFound');
+  });
+});
+
+describe('validateDashboardApiKey', () => {
+  const KEY = { id: 'key-1', dashboardId: 'dash-1', siteId: 'site-1', expiresAt: null };
+
+  it('finds the key by its hash and records its use', async () => {
+    mocks.findDashboardApiKeyByHash.mockResolvedValue(KEY);
+
+    expect(await validateDashboardApiKey('bla_secret')).toEqual({ valid: true, key: KEY });
+    expect(mocks.findDashboardApiKeyByHash).toHaveBeenCalledWith(hashToken('bla_secret'));
+    expect(mocks.touchDashboardApiKeyLastUsed).toHaveBeenCalledWith('key-1');
+  });
+
+  it('refuses a key the lookup does not find', async () => {
+    mocks.findDashboardApiKeyByHash.mockResolvedValue(null);
+
+    expect(await validateDashboardApiKey('bla_secret')).toEqual({ valid: false, reason: 'Invalid API key' });
+    expect(mocks.touchDashboardApiKeyLastUsed).not.toHaveBeenCalled();
+  });
+
+  it('refuses an expired key without recording its use', async () => {
+    mocks.findDashboardApiKeyByHash.mockResolvedValue({ ...KEY, expiresAt: new Date(Date.now() - 1000) });
+
+    expect(await validateDashboardApiKey('bla_secret')).toEqual({ valid: false, reason: 'API key has expired' });
+    expect(mocks.touchDashboardApiKeyLastUsed).not.toHaveBeenCalled();
   });
 });

@@ -3,6 +3,8 @@ import {
   CreateDashboardApiKeyData,
   CreateDashboardApiKeySchema,
   DashboardApiKey,
+  DashboardApiKeyCredential,
+  DashboardApiKeyCredentialSchema,
   DashboardApiKeySchema,
 } from '@/entities/dashboard/dashboardApiKey.entities';
 
@@ -48,4 +50,34 @@ export async function revokeDashboardApiKey(id: string, dashboardId: string): Pr
     data: { revokedAt: new Date() },
   });
   return count;
+}
+
+/**
+ * The unrevoked key with this hash on a dashboard that isn't deleted, expired or not. Its creator isn't checked: a key
+ * belongs to the dashboard and outlives its creator leaving it, being disabled or being deleted.
+ */
+export async function findDashboardApiKeyByHash(tokenHash: string): Promise<DashboardApiKeyCredential | null> {
+  const row = await prisma.dashboardApiKey.findFirst({
+    where: { tokenHash, revokedAt: null, dashboard: { deletedAt: null } },
+    select: { id: true, dashboardId: true, expiresAt: true, dashboard: { select: { siteId: true } } },
+  });
+
+  if (!row) return null;
+
+  const { dashboard, ...key } = row;
+  return DashboardApiKeyCredentialSchema.parse({ ...key, siteId: dashboard.siteId });
+}
+
+const LAST_USED_WRITE_INTERVAL_MS = 60_000;
+
+/** Records a use at most once a minute per key, so a busy key doesn't write on every request. */
+export async function touchDashboardApiKeyLastUsed(id: string): Promise<void> {
+  const now = new Date();
+  await prisma.dashboardApiKey.updateMany({
+    where: {
+      id,
+      OR: [{ lastUsedAt: null }, { lastUsedAt: { lt: new Date(now.getTime() - LAST_USED_WRITE_INTERVAL_MS) } }],
+    },
+    data: { lastUsedAt: now },
+  });
 }
