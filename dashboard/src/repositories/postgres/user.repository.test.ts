@@ -58,6 +58,10 @@ const prismaMock = vi.hoisted(() => {
     mcpToken: {
       updateMany: vi.fn(),
     },
+    dashboardApiKey: {
+      updateMany: vi.fn(),
+      deleteMany: vi.fn(),
+    },
     heatmapCaptureLink: {
       deleteMany: vi.fn(),
     },
@@ -258,6 +262,13 @@ describe('deleteUserAccount', () => {
     });
   });
 
+  it('leaves the dashboard API keys they created alone, since those belong to the dashboard', async () => {
+    await deleteUserAccount('user-1', deleteOwned);
+
+    expect(prismaMock.dashboardApiKey.updateMany).not.toHaveBeenCalled();
+    expect(prismaMock.dashboardApiKey.deleteMany).not.toHaveBeenCalled();
+  });
+
   it('scrubs their email from audit log entries they appear in', async () => {
     await deleteUserAccount('user-1', deleteOwned);
 
@@ -421,6 +432,15 @@ describe('setUserDisabledUnlessBlocked', () => {
       where: { value: 'user-1', identifier: { startsWith: 'reset-password:' } },
     });
     expect(prismaMock.heatmapCaptureLink.deleteMany).toHaveBeenCalledWith({ where: { createdById: 'user-1' } });
+  });
+
+  it('leaves the dashboard API keys they created alone', async () => {
+    prismaMock.user.findUnique.mockResolvedValue({ role: null, deletedAt: null, disabledAt: null });
+    mockCounts(1, 2);
+
+    expect(await setUserDisabledUnlessBlocked('user-1', true, { guard: true })).toBeNull();
+    expect(prismaMock.dashboardApiKey.updateMany).not.toHaveBeenCalled();
+    expect(prismaMock.dashboardApiKey.deleteMany).not.toHaveBeenCalled();
   });
 
   it('refuses to disable the last enabled admin', async () => {

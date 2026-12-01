@@ -25,7 +25,7 @@ describe('McpQuerySessionsInputSchema', () => {
     });
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.limit).toBe(100);
+      expect(result.data.limit).toBeUndefined();
       expect(result.data.order).toBe('desc');
     }
   });

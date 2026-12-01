@@ -185,7 +185,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
             name: 'limit',
             type: 'number',
             required: false,
-            description: 'Max rows to return (1-10000). Defaults to 100.',
+            description: 'Max rows to return (1-10000). Defaults to 100, or 1000 with a granularity.',
           },
         ],
       },
@@ -445,7 +445,7 @@ const QUERY_SESSIONS_TOOL: ToolDescription = {
       name: 'limit',
       type: 'number',
       required: false,
-      description: 'Max rows to return (1-10000). Defaults to 100.',
+      description: 'Max rows to return (1-10000). Defaults to 100, or 1000 with a granularity.',
     },
   ],
 };
