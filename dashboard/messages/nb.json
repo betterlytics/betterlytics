@@ -2844,6 +2844,9 @@
         }
       },
       "sslMonitoring": {
+      "mcpServer": {
+        "name": "MCP-server for AI-assistenter"
+      },
         "name": "Overvåking av SSL-sertifikat"
       },
       "checkInterval": {

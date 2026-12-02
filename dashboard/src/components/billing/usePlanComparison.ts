@@ -65,6 +65,7 @@ const FEATURE_CATEGORIES: FeatureCategory[] = [
       { key: 'errorTracking', value: true },
       { key: 'emailReports', value: (plan) => plan.capabilities.emailReports.emailReportsEnabled },
     ],
+      { key: 'mcpServer', value: true },
   },
   {
     key: 'observability',
