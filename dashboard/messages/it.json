@@ -963,6 +963,10 @@
           "title": "Fonti di Traffico",
           "description": "Scopri da dove provengono i visitatori, incluso organico, social, referral e campagne."
         },
+        "aiTraffic": {
+          "title": "Traffico AI",
+          "description": "Vedi le visite da ChatGPT, Claude, Gemini, Perplexity e altri assistenti AI come una fonte di traffico a sé."
+        },
         "location": {
           "title": "Localizzazione",
           "description": "Visualizza la distribuzione geografica dei visitatori per città, regione e paese."
@@ -977,7 +981,7 @@
         },
         "filtering": {
           "title": "Filtraggio",
-          "description": "Segmenta i dati per traffico, dispositivo, località e altri attributi rapidamente."
+          "description": "Segmenta qualsiasi report per fonte di traffico, dispositivo, località, proprietà degli eventi e altro ancora."
         },
         "realtimeData": {
           "title": "Dati in Tempo Reale",
@@ -985,7 +989,7 @@
         },
         "customEvents": {
           "title": "Eventi Personalizzati",
-          "description": "Traccia interazioni utente specifiche come click, invii form o download per misurare l'engagement."
+          "description": "Traccia interazioni come clic, invii di form o download, con proprietà che puoi usare per filtrare qualsiasi report."
         },
         "utmTracking": {
           "title": "Tracciamento UTM",
@@ -999,9 +1003,17 @@
           "title": "Proprietà Globali",
           "description": "Imposta proprietà persistenti una volta sola e allegale automaticamente a tutti gli eventi, come il piano utente, il ruolo o la versione dell'app."
         },
+        "botFiltering": {
+          "title": "Filtro Anti-Bot",
+          "description": "Crawler, scraper e referrer spam vengono filtrati prima di arrivare ai tuoi report. I bot che intercettiamo non contano mai negli eventi mensili."
+        },
         "sessionReplay": {
           "title": "Session Replay",
-          "description": "Riproduci le sessioni utente per vedere esattamente come i visitatori interagiscono con il tuo sito e scoprire problemi di usabilità."
+          "description": "Riproduci le visite reali per vedere come le persone usano il tuo sito e dove si bloccano. I rage click vengono segnalati, così trovi subito i visitatori frustrati."
+        },
+        "heatmaps": {
+          "title": "Heatmap",
+          "description": "Scopri dove cliccano i visitatori sulle tue pagine, con una heatmap separata per desktop, tablet e mobile. I clic non vengono mai collegati a un visitatore o a una sessione."
         },
         "errorTracking": {
           "title": "Monitoraggio errori",
@@ -1093,7 +1105,7 @@
         },
         "frameworkSdks": {
           "title": "SDK Framework",
-          "description": "Integra facilmente Betterlytics con framework come React, Angular, Next.js e altri."
+          "description": "Integra Betterlytics con React, Angular, Next.js e altri, oppure installa il plugin ufficiale per WordPress."
         },
         "selfHosting": {
           "title": "Self-Hosting",
@@ -1113,7 +1125,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Interroga i tuoi dati analytics da assistenti AI come Claude. MCP integrato per accedere in linguaggio naturale a metriche, funnel e percorsi utente."
+          "description": "Chiedi a Claude, Cursor o a un altro assistente AI del tuo traffico, dei funnel, degli errori e dell'uptime. Ti colleghi con un semplice accesso e scegli quali dashboard può leggere."
         },
         "emailSupport": {
           "title": "Supporto Email",

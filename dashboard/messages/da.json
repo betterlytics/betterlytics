@@ -963,6 +963,10 @@
           "title": "Trafikkilder",
           "description": "Find ud af hvor besøgende kommer fra, herunder organisk, social, referral og kampagner."
         },
+        "aiTraffic": {
+          "title": "AI-trafik",
+          "description": "Se besøg fra ChatGPT, Claude, Gemini, Perplexity og andre AI-assistenter som deres egen trafikkilde."
+        },
         "location": {
           "title": "Lokation",
           "description": "Se besøgendes geografiske fordeling efter by, region og land."
@@ -977,7 +981,7 @@
         },
         "filtering": {
           "title": "Filtrering",
-          "description": "Segmentér dine data efter trafik, enhed, lokation og andre attributter hurtigt."
+          "description": "Segmentér enhver rapport efter trafikkilde, enhed, lokation, egenskaber på dine events og meget mere."
         },
         "realtimeData": {
           "title": "Realtidsdata",
@@ -985,7 +989,7 @@
         },
         "customEvents": {
           "title": "Brugerdefinerede events",
-          "description": "Spor specifikke brugerinteraktioner som klik, formularindsendelser eller downloads for at måle engagement."
+          "description": "Spor interaktioner som klik, formularindsendelser eller downloads med egenskaber, som du kan filtrere enhver rapport efter."
         },
         "utmTracking": {
           "title": "UTM-sporing",
@@ -999,9 +1003,17 @@
           "title": "Globale egenskaber",
           "description": "Sæt vedvarende egenskaber én gang og vedhæft dem automatisk til alle events, f.eks. brugerplan, rolle eller app-version."
         },
+        "botFiltering": {
+          "title": "Bot-filtrering",
+          "description": "Crawlere, scrapere og referrer spam bliver filtreret fra, før de når dine rapporter. De bots, vi fanger, tæller aldrig med i dine månedlige events."
+        },
         "sessionReplay": {
           "title": "Session Replay",
-          "description": "Afspil brugersessioner for at se præcis hvordan besøgende interagerer med dit site og find usability-problemer."
+          "description": "Afspil rigtige besøg for at se, hvordan folk bruger dit site, og hvor de går i stå. Rage clicks bliver markeret, så frustrerede besøgende er nemme at finde."
+        },
+        "heatmaps": {
+          "title": "Heatmaps",
+          "description": "Se, hvor de besøgende klikker på dine sider, med et separat heatmap for desktop, tablet og mobil. Klik bliver aldrig koblet til en besøgende eller session."
         },
         "errorTracking": {
           "title": "Fejlsporing",
@@ -1093,7 +1105,7 @@
         },
         "frameworkSdks": {
           "title": "Framework SDK'er",
-          "description": "Integrer nemt Betterlytics med frameworks som React, Angular, Next.js og flere."
+          "description": "Integrer Betterlytics med React, Angular, Next.js og flere, eller installer det officielle WordPress-plugin."
         },
         "selfHosting": {
           "title": "Self-hosting",
@@ -1113,7 +1125,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Lad AI-assistenter som Claude arbejde med dine analysedata. Den indbyggede MCP giver adgang til metrics, funnels og brugerrejser, så du kan spørge på almindeligt dansk."
+          "description": "Spørg Claude, Cursor eller en anden AI-assistent om din trafik, dine funnels, fejl og oppetid. Forbind ved at logge ind, og vælg hvilke dashboards den må læse."
         },
         "emailSupport": {
           "title": "E-mail-support",
