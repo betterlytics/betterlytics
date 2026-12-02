@@ -2016,7 +2016,7 @@
           },
           "dedicated": {
             "q": "Hvornår er et dedikeret replay-værktøj det bedre valg?",
-            "a": "Betterlytics viser, hvad de besøgende gjorde, med hvert ord maskeret. Har du brug for heatmaps, konsol- og netværkslogs, læsbar tekst eller søgning efter bruger og event, er du bedre tjent med et dedikeret værktøj. Vores <link>sammenligning med PostHog</link> viser forskellene funktion for funktion."
+            "a": "Betterlytics viser, hvad de besøgende gjorde, med hvert ord maskeret. Har du brug for konsol- og netværkslogs, læsbar tekst eller søgning efter bruger og event, er du bedre tjent med et dedikeret værktøj. Vores <link>sammenligning med PostHog</link> viser forskellene funktion for funktion."
           }
         }
       },

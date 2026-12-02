@@ -2016,7 +2016,7 @@
           },
           "dedicated": {
             "q": "Når passer et dedikert verktøy for sesjonsavspilling bedre?",
-            "a": "Betterlytics viser hva de besøkende gjorde, med hvert ord maskert. Trenger du heatmaps, konsoll- og nettverkslogger, lesbar tekst eller søk etter bruker og hendelse, passer et dedikert verktøy bedre. <link>Sammenligningen vår med PostHog</link> viser forskjellene funksjon for funksjon."
+            "a": "Betterlytics viser hva de besøkende gjorde, med hvert ord maskert. Trenger du konsoll- og nettverkslogger, lesbar tekst eller søk etter bruker og hendelse, passer et dedikert verktøy bedre. <link>Sammenligningen vår med PostHog</link> viser forskjellene funksjon for funksjon."
           }
         }
       },

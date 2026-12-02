@@ -68,6 +68,7 @@ export const googleAnalytics: ComparisonLocaleContent = {
           { name: 'Campaign tracking (UTM)', betterlytics: true, competitor: true },
           { name: 'Udgående link tracking', betterlytics: true, competitor: true },
           { name: 'Session replay', betterlytics: true, competitor: false },
+          { name: 'Heatmaps', betterlytics: true, competitor: false },
           { name: 'Performance monitoring', betterlytics: true, competitor: false },
           { name: 'Uptime monitoring', betterlytics: true, competitor: false },
           { name: 'Offentlige statussider', betterlytics: true, competitor: false },

@@ -2016,7 +2016,7 @@
           },
           "dedicated": {
             "q": "Quando conviene uno strumento di replay dedicato?",
-            "a": "Betterlytics mostra cosa hanno fatto i visitatori, con ogni parola mascherata. Se ti servono heatmap, log della console e di rete, testo leggibile o la ricerca per utente ed evento, uno strumento dedicato fa più al caso tuo. Il nostro <link>confronto con PostHog</link> mostra le differenze funzionalità per funzionalità."
+            "a": "Betterlytics mostra cosa hanno fatto i visitatori, con ogni parola mascherata. Se ti servono log della console e di rete, testo leggibile o la ricerca per utente ed evento, uno strumento dedicato fa più al caso tuo. Il nostro <link>confronto con PostHog</link> mostra le differenze funzionalità per funzionalità."
           }
         }
       },
