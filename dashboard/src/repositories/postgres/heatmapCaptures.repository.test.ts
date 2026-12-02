@@ -4,6 +4,7 @@ import {
   deleteSurplusHeatmapCaptures,
   findHeatmapCaptureAddressSources,
   findHeatmapCaptureLocation,
+  findHeatmapCapturePaths,
   findHeatmapCaptures,
 } from '@/repositories/postgres/heatmapCaptures.repository';
 
@@ -12,6 +13,9 @@ const prismaMock = vi.hoisted(() => ({
     findMany: vi.fn(),
     findFirst: vi.fn(),
     deleteMany: vi.fn(),
+  },
+  heatmapCaptureLink: {
+    findMany: vi.fn(),
   },
   $executeRaw: vi.fn(),
 }));
@@ -106,6 +110,30 @@ describe('findHeatmapCaptures', () => {
 
     expect(prismaMock.heatmapCapture.findMany.mock.calls[0][0].where.createdAt).toBeUndefined();
     expect(captures).toHaveLength(20);
+  });
+});
+
+describe('findHeatmapCapturePaths', () => {
+  const now = new Date('2026-11-28T12:00:00Z');
+
+  it('counts each page once, from captures younger than the cutoff and live capture links', async () => {
+    prismaMock.heatmapCapture.findMany.mockResolvedValue([{ path: '/' }, { path: '/pricing' }]);
+    prismaMock.heatmapCaptureLink.findMany.mockResolvedValue([{ path: '/pricing' }, { path: '/blog/*' }]);
+
+    await expect(findHeatmapCapturePaths(DASHBOARD_ID, CUTOFF, now)).resolves.toEqual([
+      '/',
+      '/pricing',
+      '/blog/*',
+    ]);
+    expect(prismaMock.heatmapCapture.findMany.mock.calls[0][0].where).toEqual({
+      dashboardId: DASHBOARD_ID,
+      createdAt: { gt: CUTOFF },
+    });
+    expect(prismaMock.heatmapCaptureLink.findMany.mock.calls[0][0].where).toEqual({
+      dashboardId: DASHBOARD_ID,
+      usedAt: null,
+      expiresAt: { gt: now },
+    });
   });
 });
 

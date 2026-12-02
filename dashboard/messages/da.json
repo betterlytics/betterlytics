@@ -2732,6 +2732,7 @@
       "errorTracking": "Fejlsporing",
       "advancedChecks": "Avancerede uptime-tjek",
       "replaysPerMonth": "{count, plural, one {# session replay/måned} other {# session replays/måned}}",
+      "heatmapPages": "{count, plural, one {Heatmaps på # side pr. hjemmeside} other {Heatmaps på # sider pr. hjemmeside}}",
       "uptimeUnlimited": "Ubegrænset antal uptime-monitorer og statussider",
       "statusPagesPro": "White-label statussider",
       "emailReports": "Planlagte e-mailrapporter",
@@ -2815,6 +2816,13 @@
           "custom": "Tilpasset"
         }
       },
+      "heatmaps": {
+        "name": "Heatmap-sider pr. hjemmeside",
+        "values": {
+          "count": "{count, number}",
+          "unlimited": "Ubegrænsede"
+        }
+      },
       "funnels": {
         "name": "Tragter og konverteringer"
       },
@@ -2836,6 +2844,9 @@
       "emailReports": {
         "name": "E-mail-rapporter"
       },
+      "mcpServer": {
+        "name": "MCP-server til AI-assistenter"
+      },
       "uptimeMonitoring": {
         "name": "Oppetidsovervågning",
         "values": {
@@ -2844,9 +2855,6 @@
         }
       },
       "sslMonitoring": {
-      "mcpServer": {
-        "name": "MCP-server til AI-assistenter"
-      },
         "name": "SSL-certifikatovervågning"
       },
       "checkInterval": {
@@ -4063,6 +4071,14 @@
         "delete": "Slet",
         "deleted": "Optagelse slettet",
         "deleteFailed": "Optagelsen kunne ikke slettes."
+      },
+      "limit": {
+        "title": "{count, plural, one {Du har brugt din # heatmap-side} other {Du har brugt alle # heatmap-sider}}",
+        "description": "Din plan omfatter heatmaps på {count, plural, one {# side} other {# sider}}, og {plan} omfatter {planCount, number}. Du kan også slette optagelserne af en side, du ikke længere har brug for.",
+        "descriptionUnlimited": "Din plan omfatter heatmaps på {count, plural, one {# side} other {# sider}}, og {plan} har ingen grænse for sider. Du kan også slette optagelserne af en side, du ikke længere har brug for.",
+        "meter": "{used, number} af {count, plural, one {# side} other {# sider}}",
+        "used": "{used, number} af {count, plural, one {# side} other {# sider}} brugt",
+        "upgrade": "Opgrader til {plan}"
       }
     },
     "webVitals": {
@@ -4819,6 +4835,7 @@
       "customHeaders": "Brugerdefinerede request headers kræver {plan}-planen",
       "keywordValidation": "Nøgleordsvalidering kræver {plan}-planen",
       "statusPageLimit": "Du har nået din grænse for statussider. Opgrader til {plan} for at oprette flere statussider.",
+      "heatmapPageLimit": "Du har nået din grænse for heatmap-sider. Opgrader til {plan} for at optage flere sider.",
       "statusPageCustomDomain": "Eget domæne kræver {plan}-planen",
       "statusPageBranding": "Fjernelse af Betterlytics-branding kræver {plan}-planen",
       "limitReached": "Du har nået grænsen for din plan. Kontakt os, hvis du har brug for mere."

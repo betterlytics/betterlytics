@@ -2732,6 +2732,7 @@
       "errorTracking": "Feilsporing",
       "advancedChecks": "Avanserte oppetidssjekker",
       "replaysPerMonth": "{count, plural, one {# sesjonsopptak/måned} other {# sesjonsopptak/måned}}",
+      "heatmapPages": "{count, plural, one {Varmekart på # side per nettsted} other {Varmekart på # sider per nettsted}}",
       "uptimeUnlimited": "Ubegrenset antall oppetidsmonitorer og statussider",
       "statusPagesPro": "White-label statussider",
       "emailReports": "Planlagte e-postrapporter",
@@ -2815,6 +2816,13 @@
           "custom": "Tilpasset"
         }
       },
+      "heatmaps": {
+        "name": "Sider med varmekart per nettsted",
+        "values": {
+          "count": "{count, number}",
+          "unlimited": "Ubegrenset"
+        }
+      },
       "funnels": {
         "name": "Trakter og konverteringer"
       },
@@ -2836,6 +2844,9 @@
       "emailReports": {
         "name": "E-postrapporter"
       },
+      "mcpServer": {
+        "name": "MCP-server for AI-assistenter"
+      },
       "uptimeMonitoring": {
         "name": "Nedetidsovervåking",
         "values": {
@@ -2844,9 +2855,6 @@
         }
       },
       "sslMonitoring": {
-      "mcpServer": {
-        "name": "MCP-server for AI-assistenter"
-      },
         "name": "Overvåking av SSL-sertifikat"
       },
       "checkInterval": {
@@ -4063,6 +4071,14 @@
         "delete": "Slett",
         "deleted": "Opptak slettet",
         "deleteFailed": "Opptaket kunne ikke slettes."
+      },
+      "limit": {
+        "title": "{count, plural, one {Du har brukt din # side med varmekart} other {Du har brukt alle # sidene med varmekart}}",
+        "description": "Planen din inkluderer varmekart på {count, plural, one {# side} other {# sider}}, og {plan} inkluderer {planCount, number}. Du kan også slette opptakene av en side du ikke lenger trenger.",
+        "descriptionUnlimited": "Planen din inkluderer varmekart på {count, plural, one {# side} other {# sider}}, og {plan} har ingen grense for sider. Du kan også slette opptakene av en side du ikke lenger trenger.",
+        "meter": "{used, number} av {count, plural, one {# side} other {# sider}}",
+        "used": "{used, number} av {count, plural, one {# side} other {# sider}} brukt",
+        "upgrade": "Oppgrader til {plan}"
       }
     },
     "webVitals": {
@@ -4819,6 +4835,7 @@
       "customHeaders": "Tilpassede forespørselshoder krever {plan}-planen",
       "keywordValidation": "Nøkkelordvalidering krever {plan}-planen",
       "statusPageLimit": "Du har nådd grensen for statussider. Oppgrader til {plan} for å opprette flere statussider.",
+      "heatmapPageLimit": "Du har nådd grensen for sider med varmekart. Oppgrader til {plan} for å ta opp flere sider.",
       "statusPageCustomDomain": "Eget domene krever {plan}-planen",
       "statusPageBranding": "Å fjerne Betterlytics-merking krever {plan}-planen",
       "limitReached": "Du har nådd grensen for planen din. Kontakt oss hvis du trenger mer."

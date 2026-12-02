@@ -2732,6 +2732,7 @@
       "errorTracking": "Tracciamento errori",
       "advancedChecks": "Controlli uptime avanzati",
       "replaysPerMonth": "{count, plural, one {# session replay/mese} other {# session replay/mese}}",
+      "heatmapPages": "{count, plural, one {Heatmap su # pagina per sito} other {Heatmap su # pagine per sito}}",
       "uptimeUnlimited": "Monitor uptime e pagine di stato illimitati",
       "statusPagesPro": "Pagine di stato white-label",
       "emailReports": "Report email pianificati",
@@ -2815,6 +2816,13 @@
           "custom": "Personalizzato"
         }
       },
+      "heatmaps": {
+        "name": "Pagine con heatmap per sito",
+        "values": {
+          "count": "{count, number}",
+          "unlimited": "Illimitate"
+        }
+      },
       "funnels": {
         "name": "Funnel e conversioni"
       },
@@ -2836,6 +2844,9 @@
       "emailReports": {
         "name": "Report email"
       },
+      "mcpServer": {
+        "name": "Server MCP per assistenti AI"
+      },
       "uptimeMonitoring": {
         "name": "Monitoraggio uptime",
         "values": {
@@ -2844,9 +2855,6 @@
         }
       },
       "sslMonitoring": {
-      "mcpServer": {
-        "name": "Server MCP per assistenti AI"
-      },
         "name": "Monitoraggio certificati SSL"
       },
       "checkInterval": {
@@ -4063,6 +4071,14 @@
         "delete": "Elimina",
         "deleted": "Cattura eliminata",
         "deleteFailed": "Impossibile eliminare la cattura."
+      },
+      "limit": {
+        "title": "{count, plural, one {Hai usato la tua # pagina con heatmap} other {Hai usato tutte le # pagine con heatmap}}",
+        "description": "Il tuo piano include le heatmap su {count, plural, one {# pagina} other {# pagine}} e {plan} ne include {planCount, number}. Puoi anche eliminare le catture di una pagina che non ti serve più.",
+        "descriptionUnlimited": "Il tuo piano include le heatmap su {count, plural, one {# pagina} other {# pagine}} e {plan} non ha limiti di pagine. Puoi anche eliminare le catture di una pagina che non ti serve più.",
+        "meter": "{used, number} di {count, plural, one {# pagina} other {# pagine}}",
+        "used": "{used, number} di {count, plural, one {# pagina usata} other {# pagine usate}}",
+        "upgrade": "Passa a {plan}"
       }
     },
     "webVitals": {
@@ -4819,6 +4835,7 @@
       "customHeaders": "Header di richiesta personalizzati richiedono il piano {plan}",
       "keywordValidation": "La validazione delle parole chiave richiede il piano {plan}",
       "statusPageLimit": "Hai raggiunto il limite di pagine di stato. Esegui l'upgrade a {plan} per crearne altre.",
+      "heatmapPageLimit": "Hai raggiunto il limite di pagine con heatmap. Passa a {plan} per catturarne altre.",
       "statusPageCustomDomain": "I domini personalizzati richiedono il piano {plan}",
       "statusPageBranding": "La rimozione del branding Betterlytics richiede il piano {plan}",
       "limitReached": "Hai raggiunto il limite del tuo piano. Contattaci se ti serve di più."
