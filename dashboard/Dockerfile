@@ -1,4 +1,4 @@
-FROM node:24.22.1-bookworm-slim AS base
+FROM node:24.23.0-bookworm-slim AS base
 
 # Disable Next Telemetry
 ENV NEXT_TELEMETRY_DISABLED=1

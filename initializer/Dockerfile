@@ -1,4 +1,4 @@
-FROM node:24.22.1-bookworm-slim
+FROM node:24.23.0-bookworm-slim
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
