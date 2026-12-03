@@ -8,17 +8,23 @@ export const EVENT_STEPS = [
 /** Slider stop past the largest step, where volume is quoted rather than bought. */
 export const CUSTOM_VOLUME = 10_000_001;
 
+const MONTHS_CHARGED_PER_YEAR = 10;
+
 /**
  * Lookup keys carry the price list's version, so a price change adds bands under a new version and
  * moves the old keys to `legacyPrices`, where they keep billing existing subscriptions.
  */
-function monthlyBands(planId: PlanId, version: string, dollars: readonly number[]): PriceBand[] {
+function priceBands(planId: PlanId, version: string, dollars: readonly number[]): PriceBand[] {
   return EVENT_STEPS.map((events, index) => {
-    const cents = dollars[index] * 100;
+    const month = dollars[index] * 100;
+    const year = month * MONTHS_CHARGED_PER_YEAR;
     return {
       events,
-      prices: { month: { USD: cents, EUR: cents } },
-      lookupKeys: { month: `${planId}_${version}_${events}_month` },
+      prices: { month: { USD: month, EUR: month }, year: { USD: year, EUR: year } },
+      lookupKeys: {
+        month: `${planId}_${version}_${events}_month`,
+        year: `${planId}_${version}_${events}_year`,
+      },
     };
   });
 }
@@ -85,7 +91,7 @@ const plus: PlanDefinition = {
   selfServe: true,
   rank: 2,
   featured: true,
-  bands: monthlyBands('plus', '202611', [9, 14, 19, 29, 49, 69, 89, 129, 169]),
+  bands: priceBands('plus', '202611', [9, 14, 19, 29, 49, 69, 89, 129, 169]),
   // Growth's free 10k step stays with the grandfathered plan above
   legacyPrices: retiredMonthlyPrices('growth', EVENT_STEPS.slice(1)),
   capabilities: {
@@ -124,7 +130,7 @@ const business: PlanDefinition = {
   selfServe: true,
   rank: 3,
   featured: false,
-  bands: monthlyBands('business', '202611', [19, 24, 29, 44, 74, 104, 134, 194, 254]),
+  bands: priceBands('business', '202611', [19, 24, 29, 44, 74, 104, 134, 194, 254]),
   legacyPrices: retiredMonthlyPrices('professional', EVENT_STEPS),
   capabilities: {
     dashboards: { maxDashboards: 25, maxMembers: 25 },

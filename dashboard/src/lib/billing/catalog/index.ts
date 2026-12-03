@@ -104,10 +104,17 @@ export function recommendedPlanFor(events: number): PlanDefinition | null {
 
 /** A retired price is no longer sold, so it matches no paid card. */
 export function isCurrentOffer(
-  subscription: { planId: PlanId; eventLimit: number; pricePerMonth: number; currency: PlanCurrency },
+  subscription: {
+    planId: PlanId;
+    eventLimit: number;
+    price: number;
+    currency: PlanCurrency;
+    billingInterval: BillingInterval;
+  },
   plan: PlanDefinition,
   offer: PlanOffer,
   currency: PlanCurrency,
+  interval: BillingInterval,
 ): boolean {
   if (isFreePlan(plan)) return isFreePlan(PLANS[subscription.planId]);
   return (
@@ -115,7 +122,8 @@ export function isCurrentOffer(
     subscription.planId === plan.id &&
     subscription.eventLimit === offer.events &&
     subscription.currency === currency &&
-    subscription.pricePerMonth === offer.cents
+    subscription.billingInterval === interval &&
+    subscription.price === offer.cents
   );
 }
 
@@ -176,7 +184,8 @@ export function freeSubscriptionDefaults() {
   return {
     planId: plan.id,
     eventLimit: band.events,
-    pricePerMonth: 0,
+    price: 0,
+    billingInterval: 'month' as const,
     currency: 'USD' as const,
     status: 'active' as const,
     cancelAtPeriodEnd: false,

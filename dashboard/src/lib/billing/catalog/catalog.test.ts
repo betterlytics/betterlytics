@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { Currency } from '@prisma/client';
+import { BillingInterval as PrismaBillingInterval, Currency } from '@prisma/client';
 import {
+  BILLING_INTERVALS,
   EVENT_STEPS,
   PLAN_CURRENCIES,
   PLAN_IDS,
@@ -56,6 +57,10 @@ describe('catalog invariants', () => {
     expect([...PLAN_CURRENCIES].sort()).toEqual(Object.values(Currency).sort());
   });
 
+  it('bills in exactly the intervals the database accepts', () => {
+    expect([...BILLING_INTERVALS].sort()).toEqual(Object.values(PrismaBillingInterval).sort());
+  });
+
   it('uses every Stripe lookup key once across bands and retired prices', () => {
     const keys = ALL_PLANS.flatMap((plan) => [
       ...plan.bands.flatMap((band) => Object.values(band.lookupKeys)),
@@ -68,8 +73,10 @@ describe('catalog invariants', () => {
     for (const plan of listedPlans().filter((p) => p.selfServe && !isFreePlan(p))) {
       expect(plan.bands.map((band) => band.events)).toEqual([...EVENT_STEPS]);
       for (const currency of PLAN_CURRENCIES) {
-        const prices = EVENT_STEPS.map((events) => priceFor(plan, events, currency)!);
-        expect([...prices].sort((a, b) => a - b)).toEqual(prices);
+        for (const interval of BILLING_INTERVALS) {
+          const prices = EVENT_STEPS.map((events) => priceFor(plan, events, currency, interval)!);
+          expect([...prices].sort((a, b) => a - b)).toEqual(prices);
+        }
       }
     }
   });
@@ -78,7 +85,8 @@ describe('catalog invariants', () => {
     const defaults = freeSubscriptionDefaults();
     expect(defaults.planId).toBe(freePlan().id);
     expect(isFreeBand(freePlan(), defaults.eventLimit)).toBe(true);
-    expect(defaults.pricePerMonth).toBe(0);
+    expect(defaults.price).toBe(0);
+    expect(defaults.billingInterval).toBe('month');
   });
 
   it('ends the slider on a quoted volume past the largest step', () => {
@@ -106,11 +114,21 @@ describe('plans on sale', () => {
     });
   });
 
+  it.each(Object.entries(DOLLARS))('charges %s yearly at 10 months of the monthly price', (planId, dollars) => {
+    const plan = getPlan(planId as keyof typeof DOLLARS);
+    EVENT_STEPS.forEach((events, index) => {
+      expect(priceFor(plan, events, 'USD', 'year')).toBe(dollars[index] * 1000);
+      expect(priceFor(plan, events, 'EUR', 'year')).toBe(dollars[index] * 1000);
+      expect(bandFor(plan, events)?.lookupKeys.year).toBe(`${planId}_202611_${events}_year`);
+    });
+  });
+
   it('starts new accounts on Free at 10k events', () => {
     expect(freeSubscriptionDefaults()).toEqual({
       planId: 'free',
       eventLimit: 10_000,
-      pricePerMonth: 0,
+      price: 0,
+      billingInterval: 'month',
       currency: 'USD',
       status: 'active',
       cancelAtPeriodEnd: false,
@@ -229,6 +247,15 @@ describe('purchasing', () => {
     expect(purchasableLookupKey('plus', 12_345)).toBeNull();
   });
 
+  it('sells Plus and Business yearly, and nothing else', () => {
+    expect(purchasableLookupKey('plus', 10_000, 'year')).toBe('plus_202611_10000_year');
+    expect(purchasableLookupKey('business', 1_000_000, 'year')).toBe('business_202611_1000000_year');
+    expect(purchasableLookupKey('free', 10_000, 'year')).toBeNull();
+    expect(purchasableLookupKey('growth', 10_000, 'year')).toBeNull();
+    expect(purchasableLookupKey('enterprise', 10_000, 'year')).toBeNull();
+    expect(purchasableLookupKey('plus', 12_345, 'year')).toBeNull();
+  });
+
   it('resolves every lookup key a subscription can carry back to its plan and volume', () => {
     for (const plan of ALL_PLANS) {
       for (const band of plan.bands) {
@@ -251,8 +278,10 @@ describe('purchasing', () => {
     const retired = new Set(ALL_PLANS.flatMap((plan) => plan.legacyPrices.map((legacy) => legacy.lookupKey)));
     for (const plan of ALL_PLANS) {
       for (const events of EVENT_STEPS) {
-        const key = purchasableLookupKey(plan.id, events);
-        if (key) expect(retired.has(key)).toBe(false);
+        for (const interval of BILLING_INTERVALS) {
+          const key = purchasableLookupKey(plan.id, events, interval);
+          if (key) expect(retired.has(key)).toBe(false);
+        }
       }
     }
   });
@@ -275,6 +304,19 @@ describe('pricing card offers', () => {
       kind: 'paid',
       events: 10_000_000,
       cents: 16900,
+    });
+  });
+
+  it('prices a yearly card at the yearly amount', () => {
+    expect(offerFor(getPlan('plus'), 10_000, 'USD', 'year')).toEqual({
+      kind: 'paid',
+      events: 10_000,
+      cents: 9000,
+    });
+    expect(offerFor(getPlan('business'), 1_000_000, 'EUR', 'year')).toEqual({
+      kind: 'paid',
+      events: 1_000_000,
+      cents: 104000,
     });
   });
 
@@ -304,16 +346,22 @@ describe('plans that fit a slider volume', () => {
 });
 
 describe('current plan card', () => {
-  const card = (planId: 'free' | 'plus' | 'business' | 'enterprise', events: number, currency: 'USD' | 'EUR') => {
+  const card = (
+    planId: 'free' | 'plus' | 'business' | 'enterprise',
+    events: number,
+    currency: 'USD' | 'EUR',
+    interval: 'month' | 'year' = 'month',
+  ) => {
     const plan = getPlan(planId);
-    return [plan, offerFor(plan, events, currency), currency] as const;
+    return [plan, offerFor(plan, events, currency, interval), currency, interval] as const;
   };
 
   it('marks the card an account is on at today’s price', () => {
     const subscription = {
       planId: 'plus' as const,
       eventLimit: 50_000,
-      pricePerMonth: 1400,
+      price: 1400,
+      billingInterval: 'month' as const,
       currency: 'USD' as const,
     };
     expect(isCurrentOffer(subscription, ...card('plus', 50_000, 'USD'))).toBe(true);
@@ -321,19 +369,41 @@ describe('current plan card', () => {
     expect(isCurrentOffer(subscription, ...card('business', 50_000, 'USD'))).toBe(false);
   });
 
+  it('marks a card current only on the billing interval the account pays', () => {
+    const monthly = {
+      planId: 'plus' as const,
+      eventLimit: 50_000,
+      price: 1400,
+      billingInterval: 'month' as const,
+      currency: 'USD' as const,
+    };
+    const yearly = { ...monthly, price: 14000, billingInterval: 'year' as const };
+    expect(isCurrentOffer(monthly, ...card('plus', 50_000, 'USD', 'year'))).toBe(false);
+    expect(isCurrentOffer(yearly, ...card('plus', 50_000, 'USD', 'year'))).toBe(true);
+    expect(isCurrentOffer(yearly, ...card('plus', 50_000, 'USD'))).toBe(false);
+  });
+
   it('marks no paid card for a retired price, since it is no longer sold', () => {
     const exPro = {
       planId: 'business' as const,
       eventLimit: 10_000,
-      pricePerMonth: 600,
+      price: 600,
+      billingInterval: 'month' as const,
       currency: 'EUR' as const,
     };
     expect(isCurrentOffer(exPro, ...card('business', 10_000, 'EUR'))).toBe(false);
   });
 
   it('marks the Free card for both the new and the older free plan, and never Enterprise', () => {
-    const free = { planId: 'free' as const, eventLimit: 10_000, pricePerMonth: 0, currency: 'USD' as const };
+    const free = {
+      planId: 'free' as const,
+      eventLimit: 10_000,
+      price: 0,
+      billingInterval: 'month' as const,
+      currency: 'USD' as const,
+    };
     expect(isCurrentOffer(free, ...card('free', 500_000, 'USD'))).toBe(true);
+    expect(isCurrentOffer(free, ...card('free', 500_000, 'USD', 'year'))).toBe(true);
     expect(isCurrentOffer({ ...free, planId: 'growth' }, ...card('free', 10_000, 'USD'))).toBe(true);
     expect(isCurrentOffer({ ...free, planId: 'enterprise' }, ...card('enterprise', 10_000, 'USD'))).toBe(false);
   });

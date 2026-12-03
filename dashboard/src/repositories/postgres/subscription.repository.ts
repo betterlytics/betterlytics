@@ -6,6 +6,8 @@ import {
   SubscriptionWithOwnedSitesSchema,
   SubscriptionEndingSoonCandidate,
   SubscriptionEndingSoonCandidateSchema,
+  SubscriptionRenewingSoon,
+  SubscriptionRenewingSoonSchema,
   UpsertSubscriptionData,
   UpsertSubscriptionSchema,
   buildFreeSubscription,
@@ -40,6 +42,7 @@ export async function findActiveSubscriptionsWithOwnedSites(): Promise<Subscript
       userId: true,
       planId: true,
       eventLimit: true,
+      billingInterval: true,
       currentPeriodStart: true,
       currentPeriodEnd: true,
       paymentSubscriptionId: true,
@@ -64,6 +67,7 @@ export async function findActiveSubscriptionsWithOwnedSites(): Promise<Subscript
       userName: s.user.name,
       planId: s.planId,
       eventLimit: s.eventLimit,
+      billingInterval: s.billingInterval,
       currentPeriodStart: s.currentPeriodStart,
       currentPeriodEnd: s.currentPeriodEnd,
       paymentSubscriptionId: s.paymentSubscriptionId,
@@ -184,7 +188,7 @@ export async function findSubscriptionsEndingSoon(endingBefore: Date): Promise<S
       where: {
         cancelAtPeriodEnd: true,
         status: 'active',
-        pricePerMonth: { gt: 0 },
+        price: { gt: 0 },
         currentPeriodEnd: { lte: endingBefore, gte: new Date() },
         user: { deletedAt: null },
       },
@@ -210,6 +214,53 @@ export async function findSubscriptionsEndingSoon(endingBefore: Date): Promise<S
   } catch (error) {
     console.error('Failed to find subscriptions ending soon:', error);
     throw new Error('Failed to find subscriptions ending soon');
+  }
+}
+
+export async function findYearlySubscriptionsRenewingSoon(
+  from: Date,
+  until: Date,
+): Promise<SubscriptionRenewingSoon[]> {
+  try {
+    const subs = await prisma.subscription.findMany({
+      where: {
+        billingInterval: 'year',
+        status: 'active',
+        cancelAtPeriodEnd: false,
+        price: { gt: 0 },
+        currentPeriodEnd: { gte: from, lte: until },
+        user: { deletedAt: null },
+      },
+      select: {
+        userId: true,
+        planId: true,
+        price: true,
+        currency: true,
+        currentPeriodEnd: true,
+        discountPercentOff: true,
+        discountEndsAt: true,
+        user: { select: { email: true, name: true } },
+      },
+    });
+
+    return parseEachRow(
+      SubscriptionRenewingSoonSchema,
+      subs.map((s) => ({
+        userId: s.userId,
+        userEmail: s.user.email,
+        userName: s.user.name,
+        planId: s.planId,
+        price: s.price,
+        currency: s.currency,
+        currentPeriodEnd: s.currentPeriodEnd,
+        discountPercentOff: s.discountPercentOff,
+        discountEndsAt: s.discountEndsAt,
+      })),
+      'findYearlySubscriptionsRenewingSoon',
+    );
+  } catch (error) {
+    console.error('Failed to find yearly subscriptions renewing soon:', error);
+    throw new Error('Failed to find yearly subscriptions renewing soon');
   }
 }
 
