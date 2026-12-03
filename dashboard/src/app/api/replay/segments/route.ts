@@ -91,8 +91,8 @@ export async function GET(request: NextRequest) {
     createGzip({ flush: constants.Z_SYNC_FLUSH, ...buffering }),
     (error) => {
       if (!error) return release('ok');
-      // The browser cancelled: the user switched session or closed the tab. The pipeline's
-      // error for that differs between Node versions, so ask the request instead.
+      // The browser cancelled: the user switched session or closed the tab. Ask the request, because
+      // the error is whatever ended the pipeline first, and that is not always the cancel.
       if (request.signal.aborted) return release('aborted');
       console.error('[replay] stream failed mid-download:', error);
       release('error');

@@ -1,5 +1,5 @@
 import { Readable, Transform, pipeline } from 'node:stream';
-import { ReadableStream as NodeReadableStream } from 'node:stream/web';
+import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
 
 // The default is 16 KiB on Node 20 and 64 KiB on 24; pinned so buffering does not depend on the runtime
 export const STREAM_HIGH_WATER_MARK = 16 * 1024;
@@ -39,7 +39,5 @@ export function throughNodeTransform(
       onDone(error);
     },
   );
-  // Not Readable.toWeb: on Node 20 its default strategy buffers the whole source, and with an
-  // explicit strategy it throws ERR_INVALID_STATE when Next aborts a response mid-download
-  return NodeReadableStream.from<Uint8Array>(out) as unknown as ReadableStream<Uint8Array>;
+  return Readable.toWeb(out) as unknown as ReadableStream<Uint8Array>;
 }
