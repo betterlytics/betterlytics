@@ -1323,7 +1323,14 @@
           "tagline": "For side projects and personal sites."
         }
       },
-      "cta": "Get started"
+      "cta": "Get started",
+      "perYear": "/year",
+      "billingInterval": {
+        "label": "Billing period",
+        "month": "Monthly",
+        "year": "Yearly",
+        "yearlySaving": "2 months free"
+      }
     },
     "pricingPage": {
       "compareTitle": "Compare all features",
@@ -2753,6 +2760,15 @@
     },
     "labels": {
       "custom": "Custom"
+    },
+    "periodPerYear": "/year",
+    "billingInterval": {
+      "label": "Billing period",
+      "month": "Monthly",
+      "year": "Yearly",
+      "yearlySaving": "2 months free",
+      "lockedByDiscount": "You can switch between monthly and yearly billing after your discount ends on {date}.",
+      "lockedByDiscountForever": "Switching between monthly and yearly billing isn't available with your discount. Contact us to switch."
     }
   },
   "pricingComparison": {
@@ -3488,7 +3504,7 @@
           },
           "annualBilling": {
             "q": "Do you offer annual billing?",
-            "a": "Currently we offer monthly billing only. Annual billing with discounts is coming soon!"
+            "a": "Yes. Yearly billing costs 10 times the monthly price, so you get 2 months free. Choose Yearly above the plans when you upgrade. If you already pay monthly, pick the yearly version of your plan in the plan picker to switch."
           },
           "freeOption": {
             "q": "Is there a free option?",
@@ -3531,8 +3547,8 @@
         "title": "Confirm plan change",
         "description": "Review the prorated charges before confirming.",
         "resumeNote": "Your subscription is scheduled to cancel — confirming this change keeps it active and resumes billing.",
-        "summaryCharge": "You'll switch to {tier} ({events} events / month) right away. {amount} will be charged now for the remaining period, and {nextAmount}/month thereafter starting {date}.",
-        "summaryCredit": "You'll switch to {tier} ({events} events / month). {amount} credit for unused time will be applied to your next invoice of {nextAmount}/month on {date}.",
+        "summaryCharge": "You'll switch to {tier} ({events} events / month) right away. {amount} will be charged now for the remaining period, and {nextAmount}/{interval, select, year {year} other {month}} thereafter starting {date}.",
+        "summaryCredit": "You'll switch to {tier} ({events} events / month). {amount} credit for unused time will be applied to your next invoice of {nextAmount}/{interval, select, year {year} other {month}} on {date}.",
         "loading": "Calculating proration…",
         "error": "Could not calculate proration. Please try again.",
         "newPlanCharge": "New plan charge (prorated)",
@@ -3558,7 +3574,10 @@
           "unexpected": "Something went wrong. Please try again."
         },
         "discountUntil": "Your {percent}% discount carries over until {date}.",
-        "discountForever": "Your {percent}% discount carries over."
+        "discountForever": "Your {percent}% discount carries over.",
+        "summaryIntervalCharge": "You'll switch to {tier} ({events} events / month) with {interval, select, year {yearly} other {monthly}} billing right away. {amount} will be charged now, then {nextAmount}/{interval, select, year {year} other {month}} from {date}.",
+        "newPeriodCharge": "New billing period",
+        "discountApplied": "Discount"
       },
       "creditBalance": {
         "label": "Account credit",
@@ -3581,7 +3600,8 @@
         "cancel": "Cancel Subscription",
         "pastDueBannerTitle": "Payment Past Due",
         "pastDueBannerBody": "We couldn't process your last payment. Update your payment method to keep your subscription active.",
-        "updatePayment": "Update Payment Method"
+        "updatePayment": "Update Payment Method",
+        "yearlyPrice": "Yearly Price"
       },
       "planStatus": {
         "active": "Active",
@@ -4315,7 +4335,8 @@
           "endsOn": "Subscription ends on {date}",
           "upgrade": "Upgrade",
           "changePlan": "Change plan",
-          "pastDue": "Payment past due"
+          "pastDue": "Payment past due",
+          "pricePerYear": "{price} / year"
         },
         "usage": {
           "title": "Usage",
@@ -5984,8 +6005,8 @@
       "short": "{percent}% off Plus and Business",
       "action": "See plans"
     },
-    "then": "First {months} months, then {price}/month",
-    "untilThen": "Until {date}, then {price}/month",
+    "then": "First {months} months, then {price}/{interval, select, year {year} other {month}}",
+    "untilThen": "Until {date}, then {price}/{interval, select, year {year} other {month}}",
     "barTag": "Black Friday",
     "tag": "−{percent}%",
     "until": "until {date}"

@@ -29,7 +29,7 @@ export default function UserBillingSettings({ onCloseDialog }: UserBillingSettin
   const locale = useLocale();
   const { billingData, isLoading, error } = useBillingData();
   const { openPlanPicker } = useBillingFlow();
-  const { monthlyPrice, discountLabel } = useSubscriptionDiscount(billingData?.subscription);
+  const { price, discountLabel } = useSubscriptionDiscount(billingData?.subscription);
 
   const handleOpenPortal = async () => {
     const result = await createStripeCustomerPortalSession();
@@ -75,10 +75,10 @@ export default function UserBillingSettings({ onCloseDialog }: UserBillingSettin
   });
 
   const priceLabel =
-    monthlyPrice === 0
+    price === 0
       ? t('currentPlan.free')
-      : t('currentPlan.pricePerMonth', {
-          price: formatPrice(monthlyPrice, subscription.currency, locale),
+      : t(subscription.billingInterval === 'year' ? 'currentPlan.pricePerYear' : 'currentPlan.pricePerMonth', {
+          price: formatPrice(price, subscription.currency, locale),
         });
 
   let periodLabel: string;
