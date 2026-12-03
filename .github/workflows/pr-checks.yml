@@ -32,6 +32,8 @@ jobs:
               - 'backend/**'
             docs:
               - 'docs/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
             tracking-script:
               - 'static/analytics.js'
             translations:
