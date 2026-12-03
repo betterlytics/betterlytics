@@ -9,7 +9,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { PricingComponent } from '@/components/pricing/PricingComponent';
 import { useCheckoutPromo, usePromoLastDay } from '@/contexts/PromoProvider';
 import { FeatureComparisonSection } from '@/components/billing/FeatureComparisonSection';
-import { VOLUME_STOPS } from '@/lib/billing/catalog';
+import { VOLUME_STOPS, type BillingInterval } from '@/lib/billing/catalog';
 import type { SelectedPlan } from '@/types/pricing';
 import type { UserBillingData } from '@/entities/billing/billing.entities';
 
@@ -19,6 +19,7 @@ interface PlanPickerDialogProps {
   billingData: UserBillingData;
   onPlanSelected: (plan: SelectedPlan) => void;
   initialEventLimit?: number;
+  initialInterval?: BillingInterval;
   reason?: string;
 }
 
@@ -28,6 +29,7 @@ export function PlanPickerDialog({
   billingData,
   onPlanSelected,
   initialEventLimit,
+  initialInterval,
   reason,
 }: PlanPickerDialogProps) {
   const t = useTranslations('components.billing.planPicker');
@@ -80,6 +82,7 @@ export function PlanPickerDialog({
                 billingData.subscription.currencyLocked ? billingData.subscription.currency : undefined
               }
               initialRangeIndex={initialRangeIndex}
+              initialInterval={initialInterval ?? billingData.subscription.billingInterval}
               onPlanSelect={onPlanSelected}
               stickyControls
             />
