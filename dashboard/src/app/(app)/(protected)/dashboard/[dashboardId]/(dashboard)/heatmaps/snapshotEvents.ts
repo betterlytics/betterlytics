@@ -7,6 +7,11 @@ export function snapshotEvents(events: eventWithTime[]): eventWithTime[] | null 
   return events.slice(start);
 }
 
+/** The height of the window the page was captured in */
+export function windowHeight(events: eventWithTime[]): number {
+  return events.find((event) => event.type === EventType.Meta)!.data.height;
+}
+
 /**
  * The events in a window tall enough to fill the canvas when the page is scaled to its width. The
  * captured desktop window is only a thin strip on a phone.

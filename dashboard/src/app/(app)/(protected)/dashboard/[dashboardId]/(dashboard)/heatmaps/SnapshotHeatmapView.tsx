@@ -17,15 +17,16 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { drawHeat, maxCountOf } from './heatCanvas';
 import { useFrameLoading } from './HeatmapFrame';
 import { findInDocument, placeClicks } from './placeClicks';
-import { fillCanvasHeight, snapshotEvents } from './snapshotEvents';
+import { fillCanvasHeight, snapshotEvents, windowHeight } from './snapshotEvents';
 
 const FONTS_WAIT_MS = 1500;
 
 // The paused player would freeze CSS animations at their first frame, which hides anything that
 // fades in. A zero duration jumps entrances to their end state and stops loops, so clicks are
-// placed on the settled layout.
+// placed on the settled layout. A transition would keep a part at its old size for a while when
+// the window changes.
 const SETTLE_ANIMATIONS =
-  '*, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; }';
+  '*, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }';
 
 // Images still load after the layout width is fitted; a scrollbar appearing then would narrow it
 const RESERVE_SCROLLBAR = 'html { scrollbar-gutter: stable !important; }';
@@ -55,7 +56,7 @@ export function SnapshotHeatmapView({
   const frameRef = useRef<HTMLDivElement>(null);
   const size = useDebounce(useResizeObserver(containerRef), 200);
   const isMobile = useIsMobile();
-  const [layout, setLayout] = useState<Document | null>(null);
+  const [layout, setLayout] = useState<{ iframe: HTMLIFrameElement; capturedHeight: number } | null>(null);
   const callbacks = useRef({ onUnusable });
   callbacks.current = { onUnusable };
   useFrameLoading(layout === null);
@@ -121,7 +122,7 @@ export function SnapshotHeatmapView({
       if (cancelled || !doc?.documentElement) return;
       // The player restores the scroll the capture was taken at; the heatmap opens at the top of the page
       doc.defaultView?.scrollTo(0, 0);
-      setLayout(doc);
+      setLayout({ iframe: replayer.iframe, capturedHeight: windowHeight(slice) });
     })().catch((error) => {
       if (cancelled) return;
       console.error('[heatmaps] snapshot layout failed:', error);
@@ -136,9 +137,19 @@ export function SnapshotHeatmapView({
   }, [events, device, viewportWidth, size, isMobile]);
 
   useEffect(() => {
-    if (!layout?.documentElement) return;
-    const placed = placeClicks(anchors, findInDocument(layout), layout.documentElement.scrollHeight);
-    const drawn = drawHeatLayers(layout, placed);
+    const doc = layout?.iframe.contentDocument;
+    const view = doc?.defaultView;
+    if (!layout || !doc?.documentElement || !view) return;
+    const { iframe, capturedHeight } = layout;
+    const { scrollX, scrollY } = view;
+    // A phone's taller window pushes down what is below a screen-high part, so elements are found
+    // in the captured window and only located in the shown one. Nothing is painted in between.
+    iframe.style.height = `${capturedHeight}px`;
+    const placed = placeClicks(anchors, findInDocument(doc), doc.documentElement.scrollHeight, () => {
+      iframe.style.height = '';
+      view.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+    });
+    const drawn = drawHeatLayers(doc, placed);
     return () => drawn.forEach((layer) => layer.remove());
   }, [layout, anchors]);
 
