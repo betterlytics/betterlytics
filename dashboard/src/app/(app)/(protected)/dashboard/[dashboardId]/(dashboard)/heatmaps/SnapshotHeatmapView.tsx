@@ -11,12 +11,13 @@ import {
   type HeatmapClickPoint,
   type HeatmapDevice,
 } from '@/entities/analytics/clickHeatmap.entities';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useResizeObserver } from '@/hooks/use-resize-observer';
 import { useDebounce } from '@/hooks/useDebounce';
 import { drawHeat, maxCountOf } from './heatCanvas';
 import { useFrameLoading } from './HeatmapFrame';
 import { findInDocument, placeClicks } from './placeClicks';
-import { snapshotEvents } from './snapshotEvents';
+import { fillCanvasHeight, snapshotEvents } from './snapshotEvents';
 
 const FONTS_WAIT_MS = 1500;
 
@@ -53,6 +54,7 @@ export function SnapshotHeatmapView({
   const containerRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const size = useDebounce(useResizeObserver(containerRef), 200);
+  const isMobile = useIsMobile();
   const [layout, setLayout] = useState<Document | null>(null);
   const callbacks = useRef({ onUnusable });
   callbacks.current = { onUnusable };
@@ -84,7 +86,7 @@ export function SnapshotHeatmapView({
       player = new rrwebPlayer({
         target: frame,
         props: {
-          events: slice,
+          events: isMobile ? fillCanvasHeight(slice, viewportWidth, size) : slice,
           autoPlay: false,
           showController: false,
           width: size.width,
@@ -131,7 +133,7 @@ export function SnapshotHeatmapView({
       setLayout(null);
       destroy();
     };
-  }, [events, device, viewportWidth, size]);
+  }, [events, device, viewportWidth, size, isMobile]);
 
   useEffect(() => {
     if (!layout?.documentElement) return;

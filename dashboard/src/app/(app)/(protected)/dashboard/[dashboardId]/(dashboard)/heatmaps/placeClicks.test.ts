@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventType, type eventWithTime } from '@rrweb/types';
 import type { HeatmapClickAnchor } from '@/entities/analytics/clickHeatmap.entities';
 import { findInDocument, placeClicks, type Candidate, type ElementBox, type LocatedElement } from './placeClicks';
-import { snapshotEvents } from './snapshotEvents';
+import { fillCanvasHeight, snapshotEvents } from './snapshotEvents';
 
 const PAGE_HEIGHT = 4000;
 
@@ -359,5 +359,20 @@ describe('snapshotEvents', () => {
   it('refuses events without a full snapshot', () => {
     expect(snapshotEvents([event(EventType.Meta, T), event(EventType.IncrementalSnapshot, T)])).toBeNull();
     expect(snapshotEvents([event(EventType.IncrementalSnapshot, T)])).toBeNull();
+  });
+});
+
+describe('fillCanvasHeight', () => {
+  const canvas = { width: 340, height: 400 };
+  const meta = (width: number, height: number) =>
+    ({ type: EventType.Meta, timestamp: 0, data: { href: '', width, height } }) as eventWithTime;
+  const snapshot = { type: EventType.FullSnapshot, timestamp: 0, data: {} } as unknown as eventWithTime;
+
+  it('makes the window as tall as the canvas at the scale the width needs', () => {
+    expect(fillCanvasHeight([meta(1920, 953), snapshot], 1700, canvas)).toEqual([meta(1920, 2000), snapshot]);
+  });
+
+  it('never enlarges a page narrower than the canvas', () => {
+    expect(fillCanvasHeight([meta(320, 844), snapshot], 320, canvas)).toEqual([meta(320, 400), snapshot]);
   });
 });

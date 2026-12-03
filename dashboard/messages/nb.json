@@ -4007,6 +4007,7 @@
         "noPages": "Ingen besøkte sider i denne perioden",
         "widenRange": "Prøv en lengre periode.",
         "noCaptureEditor": "Ta opp siden for å se varmekartet",
+        "noCaptureEditorMobile": "Ta opp siden på en datamaskin for å se varmekartet",
         "noCaptureViewer": "En redaktør kan ta opp siden for å vise varmekartet"
       },
       "loadError": {

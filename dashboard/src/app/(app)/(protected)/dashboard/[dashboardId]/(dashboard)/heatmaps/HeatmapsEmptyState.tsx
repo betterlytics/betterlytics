@@ -5,6 +5,7 @@ import { Camera, ExternalLink as ExternalLinkIcon, MousePointerClick, TriangleAl
 import { Button } from '@/components/ui/button';
 import ExternalLink from '@/components/ExternalLink';
 import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { FrameMessage } from './HeatmapFrame';
 
 /** For sites that have never sent a heatmap click */
@@ -50,14 +51,16 @@ export function HeatmapLoadError({ onRetry, retrying }: { onRetry: () => void; r
 export function NoCaptureMessage({ onCapture }: { onCapture: () => void }) {
   const t = useTranslations('components.heatmaps');
   const { hasPermission } = useDashboardAuth();
+  const isMobile = useIsMobile();
   const canCapture = hasPermission('canCaptureHeatmaps');
+  const editorTitle = isMobile ? t('empty.noCaptureEditorMobile') : t('empty.noCaptureEditor');
 
   return (
     <FrameMessage
       icon={<Camera className='h-5 w-5' />}
-      title={canCapture ? t('empty.noCaptureEditor') : t('empty.noCaptureViewer')}
+      title={canCapture ? editorTitle : t('empty.noCaptureViewer')}
     >
-      {canCapture && (
+      {canCapture && !isMobile && (
         <Button size='sm' className='cursor-pointer' onClick={onCapture}>
           {t('capture.captureButton')}
         </Button>
