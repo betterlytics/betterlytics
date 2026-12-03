@@ -46,7 +46,10 @@ describe('activeDiscount', () => {
 
 describe('cardDiscountNote', () => {
   it('gives a promo its months, not the end of the sale', () => {
-    expect(cardDiscountNote(promoCardDiscount(BLACK_FRIDAY_2026))).toEqual({ key: 'then', months: 12 });
+    expect(cardDiscountNote(promoCardDiscount(BLACK_FRIDAY_2026.terms.month!))).toEqual({
+      key: 'then',
+      months: 12,
+    });
   });
 
   it("gives a subscriber's discount its end date", () => {
