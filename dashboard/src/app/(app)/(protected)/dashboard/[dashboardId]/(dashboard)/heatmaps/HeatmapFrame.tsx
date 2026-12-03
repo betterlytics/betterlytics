@@ -233,7 +233,7 @@ export function FrameLabel({ icon, label, tone = 'muted' }: FrameLabelProps) {
   return (
     <span
       className={cn(
-        'flex min-w-0 items-center gap-1.5 px-1.5',
+        'flex min-w-0 items-center gap-1.5 px-1.5 max-md:first:pl-2.5',
         tone === 'warning' ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground',
       )}
     >
