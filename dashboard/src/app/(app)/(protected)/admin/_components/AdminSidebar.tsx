@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { Bug, ChevronLeft, ScrollText, Users } from 'lucide-react';
 import {
   Sidebar,
-  SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
@@ -13,6 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { SidebarContent } from '@/components/ui-extended/sidebar';
 import { ADMIN_SECTIONS, type AdminEdition, type AdminSectionKey } from '@/entities/admin/adminAccess.entities';
 import { env } from '@/lib/env';
 import { AdminNavLink } from './AdminNavLink';
