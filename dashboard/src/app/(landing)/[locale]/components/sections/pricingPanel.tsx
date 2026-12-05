@@ -30,8 +30,9 @@ import styles from './pricingPanel.module.css';
 const CURRENCY = 'USD';
 const PRICE_FORMAT = { style: 'currency', currency: CURRENCY, maximumFractionDigits: 0 } as const;
 const PROMO_PRICE_FORMAT = { style: 'currency', currency: CURRENCY } as const;
-// tabular figures give the decimal point a digit's width
-const NARROW_DECIMAL = '[&::part(decimal)]:[font-variant-numeric:proportional-nums]';
+// tabular figures give the decimal and thousands separators a digit's width
+const NARROW_SEPARATORS =
+  '[&::part(decimal)]:[font-variant-numeric:proportional-nums] [&::part(group)]:[font-variant-numeric:proportional-nums]';
 
 function Check() {
   return (
@@ -168,7 +169,7 @@ function Plan({
           >
             {typeof price === 'number' ? (
               <NumberFlow
-                className={cn(FLUSH, NARROW_DECIMAL)}
+                className={cn(FLUSH, NARROW_SEPARATORS)}
                 value={price / 100}
                 locales={locale}
                 format={promo ? PROMO_PRICE_FORMAT : PRICE_FORMAT}
