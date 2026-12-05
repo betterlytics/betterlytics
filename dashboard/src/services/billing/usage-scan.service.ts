@@ -8,6 +8,7 @@ import {
 import { getDailyEventCountsForSites } from '@/repositories/clickhouse/usage.repository';
 import { type DailySiteUsage, type SubscriptionWithOwnedSites } from '@/entities/billing/billing.entities';
 import { toDateString } from '@/utils/dateFormatters';
+import { usageWindow } from '@/lib/billing/usage-window';
 
 export type UsageThresholdKind = 'exceeded' | 'approaching';
 
@@ -64,13 +65,13 @@ export function sumUsageForSubscription(
   sub: SubscriptionWithOwnedSites,
   bySite: Map<string, DailySiteUsage[]>,
 ): number {
-  const periodStartMs = startOfDay(sub.currentPeriodStart).getTime();
+  const windowStartMs = startOfDay(usageWindow(sub).start).getTime();
   let total = 0;
   for (const siteId of sub.siteIds) {
     const rows = bySite.get(siteId);
     if (!rows) continue;
     for (const row of rows) {
-      if (new Date(row.date).getTime() >= periodStartMs) total += row.total;
+      if (new Date(row.date).getTime() >= windowStartMs) total += row.total;
     }
   }
   return total;
@@ -82,10 +83,9 @@ export async function loadUsageForSubscriptions(
   if (subs.length === 0) return new Map();
 
   const allSiteIds = [...new Set(subs.flatMap((s) => s.siteIds))];
-  const earliestStart = subs.reduce(
-    (min, s) => (s.currentPeriodStart < min ? s.currentPeriodStart : min),
-    subs[0].currentPeriodStart,
-  );
+  const earliestStart = subs
+    .map((sub) => usageWindow(sub).start)
+    .reduce((min, start) => (start < min ? start : min));
 
   const rows = await getDailyEventCountsForSites(allSiteIds, toDateString(earliestStart));
   return indexUsageBySite(rows);

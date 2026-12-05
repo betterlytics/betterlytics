@@ -1,13 +1,20 @@
 import { z } from 'zod';
 import { Currency as PrismaCurrency } from '@prisma/client';
 import { addMonths, startOfDay } from 'date-fns';
-import { PLAN_IDS, currentPlanId, freeSubscriptionDefaults, selfHostedPlan } from '@/lib/billing/catalog';
+import {
+  BILLING_INTERVALS,
+  PLAN_IDS,
+  currentPlanId,
+  freeSubscriptionDefaults,
+  selfHostedPlan,
+} from '@/lib/billing/catalog';
 
 export const PlanIdSchema = z.preprocess(
   (id) => (typeof id === 'string' ? currentPlanId(id) : id),
   z.enum(PLAN_IDS),
 );
 export const CurrencySchema = z.nativeEnum(PrismaCurrency).default('USD');
+export const BillingIntervalSchema = z.enum(BILLING_INTERVALS);
 export const PaymentStatusSchema = z.enum(['paid', 'pending', 'failed', 'refunded', 'past-due']);
 
 export function buildFreeSubscription() {
@@ -29,7 +36,8 @@ export function buildSelfHostedBillingData(): UserBillingData {
     subscription: {
       planId: selfHostedPlan().id,
       eventLimit: 999_999_999,
-      pricePerMonth: 0,
+      price: 0,
+      billingInterval: 'month' as const,
       currency: PrismaCurrency.USD,
       currencyLocked: true,
       status: 'active' as const,
@@ -45,7 +53,7 @@ export function buildSelfHostedBillingData(): UserBillingData {
       isOverLimit: false,
       usagePercentage: 0,
       daysUntilReset: 365,
-      billingPeriod: {
+      usagePeriod: {
         start: now,
         end: periodEnd,
       },
@@ -58,7 +66,8 @@ export const SubscriptionSchema = z.object({
   userId: z.string(),
   planId: PlanIdSchema,
   eventLimit: z.number(),
-  pricePerMonth: z.number(),
+  price: z.number(),
+  billingInterval: BillingIntervalSchema,
   currency: CurrencySchema,
   currencyLocked: z.boolean(),
   currentPeriodStart: z.date(),
@@ -80,7 +89,8 @@ export const UpsertSubscriptionSchema = z.object({
   planId: PlanIdSchema,
   status: z.string(),
   eventLimit: z.number(),
-  pricePerMonth: z.number(),
+  price: z.number(),
+  billingInterval: BillingIntervalSchema,
   currency: CurrencySchema,
   currencyLocked: z.boolean().optional(),
   cancelAtPeriodEnd: z.boolean().default(false),
@@ -100,7 +110,7 @@ export const UsageDataSchema = z.object({
   isOverLimit: z.boolean(),
   usagePercentage: z.number(),
   daysUntilReset: z.number(),
-  billingPeriod: z.object({
+  usagePeriod: z.object({
     start: z.date(),
     end: z.date(),
   }),
@@ -162,6 +172,7 @@ export const SubscriptionWithOwnedSitesSchema = z.object({
   userName: z.string().nullable(),
   planId: PlanIdSchema,
   eventLimit: z.number(),
+  billingInterval: BillingIntervalSchema,
   currentPeriodStart: z.date(),
   currentPeriodEnd: z.date(),
   paymentSubscriptionId: z.string().nullable(),
@@ -176,20 +187,37 @@ export const SubscriptionEndingSoonCandidateSchema = z.object({
   currentPeriodEnd: z.date(),
 });
 
+export const SubscriptionRenewingSoonSchema = z.object({
+  userId: z.string(),
+  userEmail: z.string(),
+  userName: z.string().nullable(),
+  planId: PlanIdSchema,
+  price: z.number(),
+  currency: CurrencySchema,
+  currentPeriodEnd: z.date(),
+  discountPercentOff: z.number().nullable(),
+  discountEndsAt: z.date().nullable(),
+});
+
 export const SubscriptionChangePreviewLineSchema = z.object({
   description: z.string().nullable(),
   amount: z.number(),
   proration: z.boolean(),
+  newPeriod: z.boolean(),
 });
 
 export const SubscriptionChangePreviewSchema = z.object({
   amountDue: z.number(),
+  total: z.number(),
   currency: z.string(),
   nextRenewalAmount: z.number(),
   nextRenewalDate: z.date(),
   appliedBalance: z.number(),
+  discountAmount: z.number(),
   lines: z.array(SubscriptionChangePreviewLineSchema),
   discount: z.object({ percentOff: z.number(), endsAt: z.date().nullable() }).nullable(),
+  interval: BillingIntervalSchema,
+  changesInterval: z.boolean(),
 });
 
 export const InvoiceStatusSchema = z.enum(['draft', 'open', 'paid', 'uncollectible', 'void']);
@@ -209,7 +237,8 @@ export const UserBillingDataSchema = z.object({
   subscription: z.object({
     planId: PlanIdSchema,
     eventLimit: z.number(),
-    pricePerMonth: z.number(),
+    price: z.number(),
+    billingInterval: BillingIntervalSchema,
     currency: CurrencySchema,
     currencyLocked: z.boolean(),
     currentPeriodEnd: z.date(),
@@ -233,6 +262,7 @@ export type UsageBreakdownRow = z.infer<typeof UsageBreakdownRowSchema>;
 export type UsageBreakdown = z.infer<typeof UsageBreakdownSchema>;
 export type SubscriptionWithOwnedSites = z.infer<typeof SubscriptionWithOwnedSitesSchema>;
 export type SubscriptionEndingSoonCandidate = z.infer<typeof SubscriptionEndingSoonCandidateSchema>;
+export type SubscriptionRenewingSoon = z.infer<typeof SubscriptionRenewingSoonSchema>;
 export type PaymentStatus = z.infer<typeof PaymentStatusSchema>;
 export type UserBillingData = z.infer<typeof UserBillingDataSchema>;
 export type InvoiceStatus = z.infer<typeof InvoiceStatusSchema>;

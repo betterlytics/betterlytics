@@ -1323,7 +1323,14 @@
           "tagline": "Til sideprojekter og personlige websites."
         }
       },
-      "cta": "Kom i gang"
+      "cta": "Kom i gang",
+      "perYear": "/år",
+      "billingInterval": {
+        "label": "Faktureringsperiode",
+        "month": "Månedlig",
+        "year": "Årlig",
+        "yearlySaving": "2 måneder gratis"
+      }
     },
     "pricingPage": {
       "compareTitle": "Sammenlign alle funktioner",
@@ -2753,6 +2760,15 @@
     },
     "labels": {
       "custom": "Tilpasset"
+    },
+    "periodPerYear": "/år",
+    "billingInterval": {
+      "label": "Faktureringsperiode",
+      "month": "Månedlig",
+      "year": "Årlig",
+      "yearlySaving": "2 måneder gratis",
+      "lockedByDiscount": "Du kan skifte mellem månedlig og årlig fakturering, når din rabat udløber den {date}.",
+      "lockedByDiscountForever": "Du kan ikke skifte mellem månedlig og årlig fakturering med din rabat. Kontakt os, hvis du vil skifte."
     }
   },
   "pricingComparison": {
@@ -3488,7 +3504,7 @@
           },
           "annualBilling": {
             "q": "Tilbyder I årlig fakturering?",
-            "a": "Lige nu tilbyder vi kun månedlig fakturering. Årlig fakturering med rabat kommer snart!"
+            "a": "Ja. Årlig fakturering koster 10 gange månedsprisen, så du får 2 måneder gratis. Vælg Årlig over planerne, når du opgraderer. Betaler du allerede månedligt, skifter du ved at vælge den årlige version af din plan i planvælgeren."
           },
           "freeOption": {
             "q": "Er der en gratis mulighed?",
@@ -3531,8 +3547,8 @@
         "title": "Bekræft planændring",
         "description": "Gennemgå den forholdsmæssige beregning, før du bekræfter.",
         "resumeNote": "Dit abonnement er planlagt til at blive annulleret – bekræfter du denne ændring, forbliver det aktivt, og faktureringen genoptages.",
-        "summaryCharge": "Du skifter til {tier} ({events} events / måned) med det samme. {amount} opkræves nu for resten af perioden, og {nextAmount}/måned derefter fra {date}.",
-        "summaryCredit": "Du skifter til {tier} ({events} events / måned). {amount} kredit for ubrugt tid trækkes fra din næste faktura på {nextAmount}/måned den {date}.",
+        "summaryCharge": "Du skifter til {tier} ({events} events / måned) med det samme. {amount} opkræves nu for resten af perioden, og {nextAmount}/{interval, select, year {år} other {måned}} derefter fra {date}.",
+        "summaryCredit": "Du skifter til {tier} ({events} events / måned). {amount} kredit for ubrugt tid trækkes fra din næste faktura på {nextAmount}/{interval, select, year {år} other {måned}} den {date}.",
         "loading": "Beregner forholdsmæssig pris…",
         "error": "Kunne ikke beregne forholdsmæssig pris. Prøv igen.",
         "newPlanCharge": "Forholdsmæssig betaling for ny plan",
@@ -3558,7 +3574,10 @@
           "unexpected": "Noget gik galt. Prøv igen."
         },
         "discountUntil": "Din rabat på {percent} % fortsætter indtil {date}.",
-        "discountForever": "Din rabat på {percent} % fortsætter."
+        "discountForever": "Din rabat på {percent} % fortsætter.",
+        "summaryIntervalCharge": "Du skifter til {tier} ({events} events / måned) med {interval, select, year {årlig} other {månedlig}} fakturering med det samme. {amount} opkræves nu, og derefter {nextAmount}/{interval, select, year {år} other {måned}} fra {date}.",
+        "newPeriodCharge": "Ny faktureringsperiode",
+        "discountApplied": "Rabat"
       },
       "creditBalance": {
         "label": "Kontokredit",
@@ -3581,7 +3600,8 @@
         "cancel": "Annullér abonnement",
         "pastDueBannerTitle": "Betaling forfalden",
         "pastDueBannerBody": "Vi kunne ikke behandle din seneste betaling. Opdater din betalingsmetode for at beholde dit abonnement.",
-        "updatePayment": "Opdater betalingsmetode"
+        "updatePayment": "Opdater betalingsmetode",
+        "yearlyPrice": "Årlig pris"
       },
       "planStatus": {
         "active": "Aktiv",
@@ -4315,7 +4335,8 @@
           "endsOn": "Abonnement udløber den {date}",
           "upgrade": "Opgradér",
           "changePlan": "Skift plan",
-          "pastDue": "Betaling forfalden"
+          "pastDue": "Betaling forfalden",
+          "pricePerYear": "{price} / år"
         },
         "usage": {
           "title": "Forbrug",
@@ -5984,8 +6005,8 @@
       "short": "{percent} % rabat på Plus og Business",
       "action": "Se planer"
     },
-    "then": "De første {months} måneder, derefter {price}/måned",
-    "untilThen": "Indtil {date}, derefter {price}/måned",
+    "then": "De første {months} måneder, derefter {price}/{interval, select, year {år} other {måned}}",
+    "untilThen": "Indtil {date}, derefter {price}/{interval, select, year {år} other {måned}}",
     "barTag": "Black Friday",
     "tag": "−{percent} %",
     "until": "til og med {date}"

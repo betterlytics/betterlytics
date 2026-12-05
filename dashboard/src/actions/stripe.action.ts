@@ -15,7 +15,7 @@ import { LIVE_SUBSCRIPTION_STATUSES } from '@/lib/billing/subscription-status';
 import { handleCheckoutCompleted } from '@/services/system/webhookHandlers.service';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { purchasableLookupKey } from '@/lib/billing/catalog';
-import { livePromo } from '@/lib/billing/promo';
+import { livePromo, promoTerms } from '@/lib/billing/promo';
 import { z } from 'zod';
 
 async function getPriceByLookupKey(lookupKey: string): Promise<Stripe.Price> {
@@ -69,9 +69,15 @@ export const createStripeCheckoutSession = withUserAuth(
         throw new Error('Attempting to purchase with unverified email.');
       }
 
-      const lookupKey = purchasableLookupKey(validatedPlan.planId, validatedPlan.eventLimit);
+      const lookupKey = purchasableLookupKey(
+        validatedPlan.planId,
+        validatedPlan.eventLimit,
+        validatedPlan.interval,
+      );
       if (!lookupKey) {
-        throw new Error(`Plan ${validatedPlan.planId} at ${validatedPlan.eventLimit} events is not for sale`);
+        throw new Error(
+          `Plan ${validatedPlan.planId} at ${validatedPlan.eventLimit} events (${validatedPlan.interval}) is not for sale`,
+        );
       }
 
       const price = await getPriceByLookupKey(lookupKey);
@@ -91,7 +97,7 @@ export const createStripeCheckoutSession = withUserAuth(
         throw new UserException(`This plan is not available in ${effectiveCurrency}. Please contact support.`);
       }
 
-      const promo = livePromo(isFeatureEnabled('isCloud'));
+      const promo = promoTerms(livePromo(isFeatureEnabled('isCloud')), validatedPlan.interval);
 
       const checkoutSession = await stripe.checkout.sessions.create({
         ui_mode: 'embedded_page',
@@ -108,6 +114,7 @@ export const createStripeCheckoutSession = withUserAuth(
         metadata: {
           userId: user.id,
           lookupKey,
+          interval: validatedPlan.interval,
           requestedCurrency: validatedPlan.currency,
           effectiveCurrency,
           isInitialSubscription: 'true',
