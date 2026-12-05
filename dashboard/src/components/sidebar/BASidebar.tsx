@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import {
   Sidebar,
-  SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
@@ -28,6 +27,7 @@ import {
   SidebarMenuItem,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
+import { SidebarContent } from '@/components/ui-extended/sidebar';
 import { CollapsibleSidebarGroup } from './CollapsibleSidebarGroup';
 import { CollapseSidebarButton } from './CollapseSidebarButton';
 import SettingsButton from '../SettingsButton';

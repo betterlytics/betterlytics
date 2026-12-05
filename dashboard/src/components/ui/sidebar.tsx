@@ -9,7 +9,6 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -334,20 +333,17 @@ function SidebarSeparator({ className, ...props }: React.ComponentProps<typeof S
   );
 }
 
-function SidebarContent({ className, children, ...props }: React.ComponentProps<typeof ScrollArea>) {
+function SidebarContent({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <ScrollArea
+    <div
       data-slot='sidebar-content'
       data-sidebar='content'
       className={cn(
-        'min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]>div]:!block',
-        'group-data-[collapsible=icon]:[&>[data-slot=scroll-area-scrollbar]]:hidden group-data-[collapsible=icon]:[&>[data-slot=scroll-area-viewport]]:!overflow-hidden',
+        'flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden',
         className,
       )}
       {...props}
-    >
-      <div className='flex flex-col gap-2'>{children}</div>
-    </ScrollArea>
+    />
   );
 }
 
