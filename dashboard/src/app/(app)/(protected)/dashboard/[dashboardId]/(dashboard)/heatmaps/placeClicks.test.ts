@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventType, type eventWithTime } from '@rrweb/types';
 import type { HeatmapClickAnchor } from '@/entities/analytics/clickHeatmap.entities';
 import { findInDocument, placeClicks, type Candidate, type ElementBox, type LocatedElement } from './placeClicks';
-import { snapshotEvents } from './snapshotEvents';
+import { fillCanvasHeight, snapshotEvents } from './snapshotEvents';
 
 const PAGE_HEIGHT = 4000;
 
@@ -229,6 +229,30 @@ describe('placeClicks', () => {
       { x: 75, y: 306, count: 1 },
     ]);
   });
+
+  it('compares every click before the layout is switched, and draws it where its element is after', () => {
+    // A screen-high part above both links, which the switch makes 1300 px taller
+    let pushed = 0;
+    const tops: Record<string, number> = { 'a.first': 1000, 'a.second': 1400 };
+    const layers = placeClicks(
+      [
+        anchor('a.first', { x: 75, y: 1016, relY: 1016 / PAGE_HEIGHT }),
+        anchor('a.second', { x: 75, y: 1416, relY: 1416 / PAGE_HEIGHT }),
+      ],
+      (selector) => {
+        const box = () => ({ left: 20, top: tops[selector] + pushed, width: 110, height: 32 });
+        return [{ area: box(), locate: () => ({ host: null, ...box() }) }];
+      },
+      PAGE_HEIGHT,
+      () => {
+        pushed = 1300;
+      },
+    );
+    expect(layers.get(null)).toEqual([
+      { x: 75, y: 2316, count: 1 },
+      { x: 75, y: 2716, count: 1 },
+    ]);
+  });
 });
 
 describe('findInDocument', () => {
@@ -269,6 +293,15 @@ describe('findInDocument', () => {
     const [found] = page.find('span');
     expect(found.area).toEqual({ left: 35, top: 540, width: 10, height: 10 });
     expect(found.locate()).toEqual({ host: null, left: 35, top: 540, width: 10, height: 10 });
+  });
+
+  it('locates an element where it is by then, not where it was found', () => {
+    const page = fakePage();
+    const link = page.el('A', page.body, { selector: 'a', box: { left: 20, top: 1000, width: 100, height: 20 } });
+    const [found] = page.find('a');
+    link.box = { ...link.box, top: 2300 };
+    expect(found.area.top).toBe(1000);
+    expect(found.locate()).toMatchObject({ host: null, top: 2300 });
   });
 
   it('stands in for a sticky table header with the cell the element is in', () => {
@@ -359,5 +392,20 @@ describe('snapshotEvents', () => {
   it('refuses events without a full snapshot', () => {
     expect(snapshotEvents([event(EventType.Meta, T), event(EventType.IncrementalSnapshot, T)])).toBeNull();
     expect(snapshotEvents([event(EventType.IncrementalSnapshot, T)])).toBeNull();
+  });
+});
+
+describe('fillCanvasHeight', () => {
+  const canvas = { width: 340, height: 400 };
+  const meta = (width: number, height: number) =>
+    ({ type: EventType.Meta, timestamp: 0, data: { href: '', width, height } }) as eventWithTime;
+  const snapshot = { type: EventType.FullSnapshot, timestamp: 0, data: {} } as unknown as eventWithTime;
+
+  it('makes the window as tall as the canvas at the scale the width needs', () => {
+    expect(fillCanvasHeight([meta(1920, 953), snapshot], 1700, canvas)).toEqual([meta(1920, 2000), snapshot]);
+  });
+
+  it('never enlarges a page narrower than the canvas', () => {
+    expect(fillCanvasHeight([meta(320, 844), snapshot], 320, canvas)).toEqual([meta(320, 400), snapshot]);
   });
 });

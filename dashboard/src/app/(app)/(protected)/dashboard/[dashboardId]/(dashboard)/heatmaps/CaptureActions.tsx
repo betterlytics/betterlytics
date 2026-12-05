@@ -7,6 +7,7 @@ import { Camera, Check, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { trpc } from '@/trpc/client';
 import { useDashboardId } from '@/hooks/use-dashboard-id';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,14 +34,21 @@ type CaptureButtonProps = {
   onClick: () => void;
 };
 
-/** Shown to editors and above */
+/** Shown to editors and above. Disabled on a phone, which can't open a window at the device's width. */
 export function CaptureButton({ onClick }: CaptureButtonProps) {
   const t = useTranslations('components.heatmaps.capture');
   const { hasPermission } = useDashboardAuth();
+  const isMobile = useIsMobile();
   if (!hasPermission('canCaptureHeatmaps')) return null;
 
   return (
-    <Button size='sm' variant='ghost' className='h-7 cursor-pointer gap-1.5 px-2 text-xs' onClick={onClick}>
+    <Button
+      size='sm'
+      variant='ghost'
+      className='h-7 cursor-pointer gap-1.5 px-2 text-xs max-md:ml-auto'
+      disabled={isMobile}
+      onClick={onClick}
+    >
       <Camera className='size-3.5' />
       {t('captureButton')}
     </Button>
@@ -61,6 +69,7 @@ export function CaptureHistoryMenu({ captures, shownCaptureId, onSelect, trigger
   const { hasPermission } = useDashboardAuth();
   const utils = trpc.useUtils();
   const details = useCaptureDetails();
+  const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const canDelete = hasPermission('canCaptureHeatmaps');
@@ -86,7 +95,7 @@ export function CaptureHistoryMenu({ captures, shownCaptureId, onSelect, trigger
     <>
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-        <DropdownMenuContent align='end' className='w-72'>
+        <DropdownMenuContent align={isMobile ? 'start' : 'end'} className='w-72'>
           {captures.map((capture) => {
             const { dateTime } = details(capture);
             const shown = capture.id === shownCaptureId;
@@ -114,7 +123,7 @@ export function CaptureHistoryMenu({ captures, shownCaptureId, onSelect, trigger
                   <button
                     type='button'
                     aria-label={t('deleteCapture')}
-                    className='text-muted-foreground hover:text-destructive -mr-1 shrink-0 cursor-pointer self-center rounded-sm p-1 opacity-0 transition-opacity group-hover:opacity-100 group-data-[highlighted]:opacity-100'
+                    className='text-muted-foreground hover:text-destructive -mr-1 shrink-0 cursor-pointer self-center rounded-sm p-1 transition-opacity group-hover:opacity-100 group-data-[highlighted]:opacity-100 md:opacity-0'
                     onClick={(event) => {
                       event.stopPropagation();
                       confirmDelete(capture.id);
