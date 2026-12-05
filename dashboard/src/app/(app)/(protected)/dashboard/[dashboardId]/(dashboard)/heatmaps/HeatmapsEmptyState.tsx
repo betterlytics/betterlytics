@@ -3,10 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { Camera, ExternalLink as ExternalLinkIcon, MousePointerClick, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import ExternalLink from '@/components/ExternalLink';
+import { UpgradeButton } from '@/components/billing/UpgradeButton';
 import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
-import { useBillingFlow } from '@/contexts/BillingFlowProvider';
 import { useUpgrade } from '@/contexts/CapabilitiesProvider';
 import { isUnlimitedCount } from '@/lib/billing/capabilities';
 import type { HeatmapPageLimit } from './CaptureActions';
@@ -55,7 +54,6 @@ export function HeatmapLoadError({ onRetry, retrying }: { onRetry: () => void; r
 export function NoCaptureMessage({ onCapture, limit }: { onCapture: () => void; limit: HeatmapPageLimit }) {
   const t = useTranslations('components.heatmaps');
   const { hasPermission } = useDashboardAuth();
-  const { openPlanPicker } = useBillingFlow();
   const { plan } = useUpgrade((caps) => caps.heatmaps.maxPages > limit.maxPages);
   const canCapture = hasPermission('canCaptureHeatmaps');
 
@@ -76,21 +74,7 @@ export function NoCaptureMessage({ onCapture, limit }: { onCapture: () => void; 
         title={t('limit.title', { count: limit.maxPages })}
         description={description}
       >
-        <div className='flex w-48 flex-col items-center gap-1.5'>
-          <Progress
-            value={Math.min(100, (limit.used / limit.maxPages) * 100)}
-            color='currentColor'
-            className='bg-muted text-foreground/60 h-1.5'
-          />
-          <span className='text-muted-foreground text-xs tabular-nums'>
-            {t('limit.meter', { used: limit.used, count: limit.maxPages })}
-          </span>
-        </div>
-        {plan && (
-          <Button size='sm' className='cursor-pointer' onClick={() => openPlanPicker()}>
-            {t('limit.upgrade', { plan: plan.name })}
-          </Button>
-        )}
+        {plan && <UpgradeButton>{t('limit.upgrade', { plan: plan.name })}</UpgradeButton>}
       </FrameMessage>
     );
   }

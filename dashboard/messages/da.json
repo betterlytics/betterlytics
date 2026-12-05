@@ -4076,7 +4076,6 @@
         "title": "{count, plural, one {Du har brugt din # heatmap-side} other {Du har brugt alle # heatmap-sider}}",
         "description": "Din plan omfatter heatmaps på {count, plural, one {# side} other {# sider}}, og {plan} omfatter {planCount, number}. Du kan også slette optagelserne af en side, du ikke længere har brug for.",
         "descriptionUnlimited": "Din plan omfatter heatmaps på {count, plural, one {# side} other {# sider}}, og {plan} har ingen grænse for sider. Du kan også slette optagelserne af en side, du ikke længere har brug for.",
-        "meter": "{used, number} af {count, plural, one {# side} other {# sider}}",
         "used": "{used, number} af {count, plural, one {# side} other {# sider}} brugt",
         "upgrade": "Opgrader til {plan}"
       }

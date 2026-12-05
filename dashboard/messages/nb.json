@@ -4076,7 +4076,6 @@
         "title": "{count, plural, one {Du har brukt din # side med varmekart} other {Du har brukt alle # sidene med varmekart}}",
         "description": "Planen din inkluderer varmekart på {count, plural, one {# side} other {# sider}}, og {plan} inkluderer {planCount, number}. Du kan også slette opptakene av en side du ikke lenger trenger.",
         "descriptionUnlimited": "Planen din inkluderer varmekart på {count, plural, one {# side} other {# sider}}, og {plan} har ingen grense for sider. Du kan også slette opptakene av en side du ikke lenger trenger.",
-        "meter": "{used, number} av {count, plural, one {# side} other {# sider}}",
         "used": "{used, number} av {count, plural, one {# side} other {# sider}} brukt",
         "upgrade": "Oppgrader til {plan}"
       }

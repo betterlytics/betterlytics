@@ -4076,7 +4076,6 @@
         "title": "{count, plural, one {You've used your # heatmap page} other {You've used all # heatmap pages}}",
         "description": "Your plan includes heatmaps on {count, plural, one {# page} other {# pages}} and {plan} includes {planCount, number}. You can also delete the captures of a page you no longer need.",
         "descriptionUnlimited": "Your plan includes heatmaps on {count, plural, one {# page} other {# pages}} and {plan} has no page limit. You can also delete the captures of a page you no longer need.",
-        "meter": "{used, number} of {count, plural, one {# page} other {# pages}}",
         "used": "{used, number} of {count, plural, one {# page} other {# pages}} used",
         "upgrade": "Upgrade to {plan}"
       }

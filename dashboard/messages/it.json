@@ -4076,7 +4076,6 @@
         "title": "{count, plural, one {Hai usato la tua # pagina con heatmap} other {Hai usato tutte le # pagine con heatmap}}",
         "description": "Il tuo piano include le heatmap su {count, plural, one {# pagina} other {# pagine}} e {plan} ne include {planCount, number}. Puoi anche eliminare le catture di una pagina che non ti serve più.",
         "descriptionUnlimited": "Il tuo piano include le heatmap su {count, plural, one {# pagina} other {# pagine}} e {plan} non ha limiti di pagine. Puoi anche eliminare le catture di una pagina che non ti serve più.",
-        "meter": "{used, number} di {count, plural, one {# pagina} other {# pagine}}",
         "used": "{used, number} di {count, plural, one {# pagina usata} other {# pagine usate}}",
         "upgrade": "Passa a {plan}"
       }
