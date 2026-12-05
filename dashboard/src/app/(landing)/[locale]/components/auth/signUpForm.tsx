@@ -122,7 +122,7 @@ export function SignUpForm({
       language: locale,
     });
     if (!parsed.success) {
-      const field = parsed.error.errors[0]?.path[0];
+      const field = parsed.error.issues[0]?.path[0];
       if (field === 'password') fail(tFields('errors.weakPassword'), 'password');
       else if (field === 'email') fail(tFields('errors.invalidEmail'), 'email');
       else fail(t('errors.generic'));

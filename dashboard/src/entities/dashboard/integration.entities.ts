@@ -44,7 +44,7 @@ export const IntegrationSchema = z
     type: z.enum(INTEGRATION_TYPES),
     name: z.string().nullable(),
     enabled: z.boolean(),
-    config: z.record(z.unknown()),
+    config: z.record(z.string(), z.unknown()),
     createdAt: z.date(),
     updatedAt: z.date(),
   })
@@ -56,14 +56,14 @@ export const IntegrationCreateSchema = z
     type: z.enum(INTEGRATION_TYPES),
     name: z.string().nullable().optional(),
     enabled: z.boolean().optional(),
-    config: z.record(z.unknown()),
+    config: z.record(z.string(), z.unknown()),
   })
   .strict();
 
 export const IntegrationUpdateSchema = z.object({
   name: z.string().nullable().optional(),
   enabled: z.boolean().optional(),
-  config: z.record(z.unknown()).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type Integration = z.infer<typeof IntegrationSchema>;

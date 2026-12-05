@@ -68,14 +68,9 @@ type DashboardTool = {
   name: string;
   title: string;
   description: string;
-  inputSchema: z.ZodTypeAny;
+  inputSchema: z.ZodObject;
   execute: (params: unknown, dashboard: McpDashboard) => Promise<unknown>;
 };
-
-// The object fields of a tool's input schema, under any refinements on it.
-function objectShape(schema: z.ZodTypeAny): z.ZodRawShape {
-  return schema instanceof z.ZodEffects ? objectShape(schema.innerType()) : (schema as z.AnyZodObject).shape;
-}
 
 const ANALYTICS_TOOLS: DashboardTool[] = [
   {
@@ -237,7 +232,7 @@ export function createMcpServer(context: McpContext): McpServer {
       {
         title: tool.title,
         description: tool.description,
-        inputSchema: { ...objectShape(tool.inputSchema), dashboardId: DashboardIdInputSchema },
+        inputSchema: { ...tool.inputSchema.shape, dashboardId: DashboardIdInputSchema },
         annotations: READ_ONLY,
       },
       ({ dashboardId, ...params }: { dashboardId?: string }) =>
