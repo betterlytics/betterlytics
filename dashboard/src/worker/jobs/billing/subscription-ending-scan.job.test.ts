@@ -38,12 +38,12 @@ beforeEach(() => {
 });
 
 describe('runRenewalReminderScan', () => {
-  it('reminds each yearly subscription renewing within 7 days once per renewal', async () => {
+  it('reminds each yearly subscription renewing within 30 days once per renewal', async () => {
     vi.mocked(findYearlySubscriptionsRenewingSoon).mockResolvedValue([candidate()]);
 
     await runRenewalReminderScan(now);
 
-    expect(findYearlySubscriptionsRenewingSoon).toHaveBeenCalledWith(now, new Date('2027-06-15T10:00:00Z'));
+    expect(findYearlySubscriptionsRenewingSoon).toHaveBeenCalledWith(now, new Date('2027-07-08T10:00:00Z'));
     expect(enqueueEmail).toHaveBeenCalledTimes(1);
     expect(enqueueEmail).toHaveBeenCalledWith({
       type: 'subscription-renewal-reminder',

@@ -16,7 +16,8 @@ import { activeDiscount, applyPercentOff } from '@/lib/billing/discount';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOTICE_WINDOW_DAYS = 7;
-const RENEWAL_NOTICE_DAYS = 7;
+// California's auto-renewal law wants yearly renewals announced 15-45 days ahead
+const RENEWAL_NOTICE_DAYS = 30;
 const FREE_EVENT_LIMIT = freeSubscriptionDefaults().eventLimit;
 const FREE_RETENTION_DAYS = freePlan().capabilities.dataRetention.maxDataRetentionDays;
 
