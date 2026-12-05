@@ -11,10 +11,13 @@ import {
 } from '@/entities/analytics/heatmapCaptures.entities';
 import { env, replayStorage, s3Env } from '@/lib/env';
 import { UserException } from '@/lib/exceptions';
+import { getDashboardCapabilities } from '@/lib/billing/capabilityAccess';
+import { heatmapValidator } from '@/lib/billing/validators';
 import {
   createHeatmapCaptureLink,
   deleteHeatmapCaptureRow,
   findHeatmapCaptureLocation,
+  findHeatmapCapturePaths,
   findHeatmapCaptures,
 } from '@/repositories/postgres/heatmapCaptures.repository';
 import { captureSnapshotStoreFor } from '@/repositories/heatmapCaptureSnapshots.repository';
@@ -43,6 +46,10 @@ export async function createCaptureLink(ctx: AuthContext, input: CreateHeatmapCa
     throw new UserException(t('storageNotConfigured'));
   }
 
+  const caps = await getDashboardCapabilities(ctx.dashboardId);
+  const validator = await heatmapValidator(caps.heatmaps);
+  await validator.pageLimit(input.path, () => findCapturedPages(ctx)).validate();
+
   const token = `bhc_${ctx.siteId}.${randomBytes(32).toString('base64url')}`;
   const { expiresAt } = await createHeatmapCaptureLink(
     ctx.dashboardId,
@@ -51,6 +58,15 @@ export async function createCaptureLink(ctx: AuthContext, input: CreateHeatmapCa
     hashCaptureToken(token),
   );
   return { token, expiresAt };
+}
+
+function findCapturedPages(ctx: AuthContext): Promise<string[]> {
+  return findHeatmapCapturePaths(ctx.dashboardId, heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS));
+}
+
+export async function listCapturedPages(ctx: AuthContext): Promise<string[]> {
+  assertMemberContext(ctx);
+  return await findCapturedPages(ctx);
 }
 
 export async function listCaptures(ctx: AuthContext, filter: HeatmapCaptureFilter): Promise<HeatmapCapture[]> {

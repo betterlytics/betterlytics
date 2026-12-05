@@ -68,6 +68,7 @@ export const umami: ComparisonLocaleContent = {
           { name: 'Retention utenti', betterlytics: false, competitor: true },
           { name: 'Annotazioni', betterlytics: true, competitor: true },
           { name: 'Session replay', betterlytics: true, competitor: 'Da $200/mese' },
+          { name: 'Heatmap', betterlytics: true, competitor: 'Da $200/mese' },
           { name: 'Monitoraggio performance', betterlytics: true, competitor: true },
           { name: 'Monitoraggio uptime', betterlytics: true, competitor: false },
           { name: 'Pagine di stato pubbliche', betterlytics: true, competitor: false },
