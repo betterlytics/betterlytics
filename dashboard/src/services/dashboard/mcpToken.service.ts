@@ -1,8 +1,9 @@
 import 'server-only';
 
-import { createHash, randomBytes } from 'crypto';
+import { randomBytes } from 'crypto';
 import type { DashboardRole } from '@prisma/client';
 import { getTranslations } from 'next-intl/server';
+import { expiresAtFromLifetime, hashToken } from '@/lib/access-tokens';
 import { UserException } from '@/lib/exceptions';
 import {
   createMcpToken,
@@ -18,12 +19,7 @@ import {
   grantableDashboards,
   grantedDashboards,
 } from '@/services/auth/mcpAccess.service';
-import {
-  DashboardMcpToken,
-  MCP_TOKEN_LIFETIME_DAYS,
-  McpToken,
-  McpTokenLifetime,
-} from '@/entities/dashboard/mcpToken.entities';
+import { DashboardMcpToken, McpToken, McpTokenLifetime } from '@/entities/dashboard/mcpToken.entities';
 
 export type PersonalMcpToken = McpToken & {
   // the picked dashboards the creator is still a member of, including ones with AI access off
@@ -38,17 +34,6 @@ export type PersonalMcpTokensOverview = {
 
 function generateMcpToken(): string {
   return `btl_${randomBytes(16).toString('hex')}`;
-}
-
-function expiresAtFromLifetime(lifetime: McpTokenLifetime): Date | null {
-  if (lifetime === 'never') return null;
-  const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + MCP_TOKEN_LIFETIME_DAYS[lifetime]);
-  return expiresAt;
-}
-
-export function hashToken(token: string): string {
-  return createHash('sha256').update(token).digest('hex');
 }
 
 async function tokenNotFound(): Promise<UserException> {

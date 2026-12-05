@@ -325,6 +325,8 @@ describe('createMcpServer', () => {
         ...rangeRejections({ metrics: ['visitors'] }),
         { ...RANGE, metrics: [] },
         { ...RANGE, metrics: ['nope'] },
+        { ...RANGE, metrics: ['visitors'], orderBy: 'date' },
+        { ...RANGE, metrics: ['visitors'], orderBy: 'pageviews' },
       ],
     },
     {
