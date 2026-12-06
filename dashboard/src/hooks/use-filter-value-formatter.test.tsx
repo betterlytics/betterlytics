@@ -45,6 +45,7 @@ describe('useFilterValueFormatter', () => {
 
   it('shows a country value without a known name as is', () => {
     expect(format('country_code', 'Localhost')).toBe('Localhost');
+    expect(format('country_code', 'GBR')).toBe('GBR');
   });
 
   it('leaves other columns unchanged', () => {

@@ -16,6 +16,20 @@ describe('findCountryName', () => {
   it('returns undefined where getCountryName returns Unknown', () => {
     expect(findCountryName('Localhost', 'en')).toBeUndefined();
     expect(getCountryName('Localhost', 'en')).toBe('Unknown');
+    expect(findCountryName('', 'en')).toBeUndefined();
+    expect(getCountryName('', 'en')).toBe('Unknown');
+  });
+
+  it.each(['GBR', 'gbr', 'DNK', '826', '208', 'XX'])(
+    'returns no name for %s, which is not a known alpha-2 code',
+    (value) => {
+      expect(findCountryName(value, 'en')).toBeUndefined();
+      expect(getCountryName(value, 'en')).toBe('Unknown');
+    },
+  );
+
+  it('does not resolve an alpha-3 code', () => {
+    expect(resolveCountryCode('GBR', 'en')).toBeUndefined();
   });
 });
 

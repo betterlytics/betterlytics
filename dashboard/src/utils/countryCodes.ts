@@ -35,14 +35,15 @@ export function alpha3ToAlpha2Code(alpha3: string): string | undefined {
  * @returns The country name (e.g., 'Denmark') or 'Unknown' if not found
  */
 export function getCountryName(alpha2: string, locale: SupportedLanguages): string {
-  const name = countries.getName(alpha2.toUpperCase(), locale);
-  return name || 'Unknown';
+  return findCountryName(alpha2, locale) ?? 'Unknown';
 }
 
 /**
- * Like `getCountryName`, but returns undefined instead of 'Unknown' for values that are not a known country
+ * Like `getCountryName`, but returns undefined instead of 'Unknown' for values that are not a known alpha-2 code
  */
 export function findCountryName(alpha2: string, locale: SupportedLanguages): string | undefined {
+  // The library also names alpha-3 and numeric codes, such as 'GBR' and '826'
+  if (!/^[a-z]{2}$/i.test(alpha2)) return undefined;
   return countries.getName(alpha2.toUpperCase(), locale) || undefined;
 }
 
