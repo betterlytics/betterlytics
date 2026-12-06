@@ -955,9 +955,9 @@
           "title": "Visitatori",
           "description": "Monitora i visitatori unici e la crescita e il comportamento del pubblico."
         },
-        "bounceRate": {
-          "title": "Frequenza di Rimbalzo",
-          "description": "Identifica le pagine che trattengono i visitatori rispetto a quelle che causano uscite rapide per ottimizzare i contenuti."
+        "engagementRate": {
+          "title": "Tasso di coinvolgimento",
+          "description": "Scopri quali pagine e sorgenti spingono i visitatori a esplorare oltre la prima pagina, per ottimizzare i contenuti."
         },
         "trafficSources": {
           "title": "Fonti di Traffico",
@@ -2592,7 +2592,7 @@
           "describe": "Cosa puoi consultare in Betterlytics?",
           "list_dashboards": "Quali dei nostri siti riesci a vedere?",
           "query": "Quali pagine hanno ricevuto più visitatori da Hacker News questa settimana?",
-          "query_sessions": "Quali landing page hanno la frequenza di rimbalzo più alta questo mese?",
+          "query_sessions": "Quali landing page hanno il tasso di coinvolgimento più basso questo mese?",
           "user_journeys": "Dove vanno i visitatori dopo la pagina dei prezzi?",
           "funnel_preview": "Quante persone che iniziano a registrarsi arrivano davvero in fondo?",
           "list_funnels": "Quale passaggio del nostro funnel di onboarding perde più persone?",

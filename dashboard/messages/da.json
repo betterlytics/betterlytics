@@ -955,9 +955,9 @@
           "title": "Besøgende",
           "description": "Spor unikke besøgende og overvåg publikumsvækst og adfærd."
         },
-        "bounceRate": {
-          "title": "Afvisningsrate",
-          "description": "Identificer sider der fastholder besøgende versus sider der forårsager hurtige exits, så du kan optimere indhold."
+        "engagementRate": {
+          "title": "Engagementsrate",
+          "description": "Se hvilke sider og kilder der får besøgende til at udforske mere end den første side, så du kan optimere indhold."
         },
         "trafficSources": {
           "title": "Trafikkilder",
@@ -2592,7 +2592,7 @@
           "describe": "Hvad kan du slå op i Betterlytics?",
           "list_dashboards": "Hvilke af vores websites kan du se?",
           "query": "Hvilke sider fik flest besøgende fra Hacker News i denne uge?",
-          "query_sessions": "Hvilke landingssider har den højeste afvisningsrate i denne måned?",
+          "query_sessions": "Hvilke landingssider har den laveste engagementsrate i denne måned?",
           "user_journeys": "Hvor går de besøgende hen efter prissiden?",
           "funnel_preview": "Hvor mange af dem, der begynder at tilmelde sig, gennemfører faktisk?",
           "list_funnels": "Ved hvilket trin i vores onboarding-funnel falder flest fra?",

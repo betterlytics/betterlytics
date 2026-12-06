@@ -955,9 +955,9 @@
           "title": "Visitors",
           "description": "Track unique visitors and monitor overall audience growth and behavior."
         },
-        "bounceRate": {
-          "title": "Bounce Rate",
-          "description": "Identify pages that retain visitors versus those that cause quick exits, helping you optimize content."
+        "engagementRate": {
+          "title": "Engagement Rate",
+          "description": "See which pages and sources keep visitors exploring beyond the first page, helping you optimize content."
         },
         "trafficSources": {
           "title": "Traffic Sources",
@@ -2592,7 +2592,7 @@
           "describe": "What can you look up in Betterlytics?",
           "list_dashboards": "Which of our sites can you see?",
           "query": "Which pages got the most visitors from Hacker News this week?",
-          "query_sessions": "Which landing pages have the highest bounce rate this month?",
+          "query_sessions": "Which landing pages have the lowest engagement rate this month?",
           "user_journeys": "Where do visitors go after the pricing page?",
           "funnel_preview": "How many people who start signing up actually finish?",
           "list_funnels": "Which step of our onboarding funnel loses the most people?",
