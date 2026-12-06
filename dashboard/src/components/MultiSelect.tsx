@@ -80,8 +80,11 @@ interface MultiSelectProps {
   /** Highlight the first option when the list opens or changes. */
   selectFirstItem?: boolean;
 
-  /** Value of the row to highlight before the user moves the highlight, matching an option or the creatable row. */
-  preferredActiveValue?: string;
+  /**
+   * Value of the row to highlight before the user moves the highlight, matching an option or the creatable row.
+   * When no row matches it, or it is null, no row is highlighted, so Enter adds nothing.
+   */
+  preferredActiveValue?: string | null;
 
   /** Allow user to create option when there is no option matched. */
   creatable?: boolean;
@@ -179,13 +182,29 @@ const ROW_HEIGHT = 32;
 const MAX_LIST_HEIGHT = 300;
 const OVERSCAN_ROWS = 5;
 
-type ListRow =
+export type ListRow =
   | { type: 'heading'; key: string; label: string }
   | { type: 'option'; key: string; option: Option }
   | { type: 'create'; key: string; value: string };
 
 function isSelectableRow(row: ListRow) {
   return row.type === 'create' || (row.type === 'option' && !row.option.disable);
+}
+
+/** The row highlighted before the user moves the highlight, or -1 for none */
+export function getDefaultActiveIndex(
+  rows: ListRow[],
+  preferredActiveValue: string | null | undefined,
+  selectFirstItem: boolean,
+): number {
+  if (preferredActiveValue !== undefined) {
+    return rows.findIndex(
+      (row) =>
+        isSelectableRow(row) &&
+        (row.type === 'create' ? row.value : row.type === 'option' && row.option.value) === preferredActiveValue,
+    );
+  }
+  return selectFirstItem ? rows.findIndex(isSelectableRow) : -1;
 }
 
 type OptionRowProps = {
@@ -485,22 +504,15 @@ export const MultiSelect = ({
     return result;
   }, [selectables, showCreatable, effectiveInputValue]);
 
-  const preferredIndex = React.useMemo(() => {
-    if (preferredActiveValue === undefined) return -1;
-    return rows.findIndex(
-      (row) =>
-        isSelectableRow(row) &&
-        (row.type === 'create' ? row.value : row.type === 'option' && row.option.value) === preferredActiveValue,
-    );
-  }, [rows, preferredActiveValue]);
+  const defaultActiveIndex = React.useMemo(
+    () => getDefaultActiveIndex(rows, preferredActiveValue, selectFirstItem),
+    [rows, preferredActiveValue, selectFirstItem],
+  );
 
   const activeIndex = React.useMemo(() => {
     const index = rows.findIndex((row) => row.key === activeKey && isSelectableRow(row));
-    if (index !== -1) return index;
-    if (preferredIndex !== -1) return preferredIndex;
-    if (!selectFirstItem) return -1;
-    return rows.findIndex(isSelectableRow);
-  }, [rows, activeKey, selectFirstItem, preferredIndex]);
+    return index !== -1 ? index : defaultActiveIndex;
+  }, [rows, activeKey, defaultActiveIndex]);
 
   // Keeps a highlighted row visible, as rows outside the viewport are not rendered
   const scrollRowIntoView = (index: number) => {
@@ -523,9 +535,11 @@ export const MultiSelect = ({
 
   // Runs after the reset above, so a keystroke that keeps the same preferred row still brings it back into view
   useEffect(() => {
-    if (open && activeKey === null && preferredIndex !== -1) scrollRowIntoView(preferredIndex);
+    if (open && activeKey === null && preferredActiveValue !== undefined && defaultActiveIndex !== -1) {
+      scrollRowIntoView(defaultActiveIndex);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, preferredIndex, effectiveInputValue]);
+  }, [open, defaultActiveIndex, effectiveInputValue]);
 
   useEffect(() => {
     if (!open) {

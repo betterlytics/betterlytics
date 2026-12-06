@@ -9,9 +9,27 @@ import { FilterValueLabel } from '@/components/filters/FilterValueLabel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFilterValueFormatter } from '@/hooks/use-filter-value-formatter';
 import { findCountryCodes, resolveCountryCode } from '@/utils/countryCodes';
+import { type SupportedLanguages } from '@/constants/i18n';
 
 const MAX_VISIBLE_OPTIONS = 200;
 const SKELETON_ROW_WIDTHS = ['w-3/5', 'w-2/5', 'w-1/2', 'w-1/3'];
+
+/**
+ * The row Enter adds for text typed in the country filter, as MultiSelect's `preferredActiveValue`.
+ * Text that exactly names one country picks its listed row, or else the row adding the typed text, which is saved as
+ * the code. A name shared by several countries, such as "Congo", picks the first listed one, or no row.
+ * Any other text leaves the first row highlighted.
+ */
+export function getPreferredCountryValue(
+  text: string,
+  locale: SupportedLanguages,
+  listedValues: string[],
+): string | null | undefined {
+  const codes = findCountryCodes(text, locale);
+  if (codes.length === 0) return undefined;
+  if (codes.length === 1) return listedValues.includes(codes[0]) ? codes[0] : text;
+  return listedValues.find((value) => codes.includes(value)) ?? null;
+}
 
 type FilterValueSearchProps<TEntity> = {
   filter: QueryFilter & TEntity;
@@ -52,8 +70,10 @@ export function FilterValueSearch<TEntity>({
     [options, filter.values],
   );
 
+  const visibleOptions = useMemo(() => unselectedOptions.slice(0, MAX_VISIBLE_OPTIONS), [unselectedOptions]);
+
   const multiSelectOptions = useMemo(() => {
-    const searchOptions = unselectedOptions.slice(0, MAX_VISIBLE_OPTIONS).map((opt) => ({
+    const searchOptions = visibleOptions.map((opt) => ({
       label: formatLabel(opt),
       value: opt,
     }));
@@ -66,20 +86,10 @@ export function FilterValueSearch<TEntity>({
       }));
 
     return [...selectedNotInResults, ...searchOptions];
-  }, [unselectedOptions, options, filter.values, formatLength, filter.column, formatValue]);
+  }, [visibleOptions, options, filter.values, formatLength, filter.column, formatValue]);
 
-  // Text typed as an exact country code, name or alias stands for that country's code
-  const typedCountryCodes = filter.column === 'country_code' ? findCountryCodes(search, locale) : [];
-
-  // Highlights the typed country's row, or the creatable row when the country is not in the list.
-  // A name shared by several countries also highlights the creatable row, so Enter picks none of them.
   const preferredActiveValue =
-    typedCountryCodes.length === 0
-      ? undefined
-      : typedCountryCodes.length === 1 &&
-          unselectedOptions.slice(0, MAX_VISIBLE_OPTIONS).includes(typedCountryCodes[0])
-        ? typedCountryCodes[0]
-        : search;
+    filter.column === 'country_code' ? getPreferredCountryValue(search, locale, visibleOptions) : undefined;
 
   const handleChange = (selected: Option[]) => {
     const values = selected.map(({ value }) => {
