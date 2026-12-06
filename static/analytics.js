@@ -274,32 +274,29 @@
     return;
   }
 
-  // capture.js keeps a capture link for this tab until it expires, so a reload (a consent
-  // banner's, say) or going on to other pages continues the capture instead of tracking a visit.
+  // Only the address is checked: a visitor's page load reads no browser storage, so a reload or
+  // another page load ends a capture and is tracked like any other.
   // A link is only taken up outside frames, on pages tracked for the dashboard that made it, so
   // nobody can have a visitor capture another site's page into their own dashboard. A token is
-  // "bhc_<site id>.<secret>"; its stored hash covers the site id, so it can't be swapped.
+  // "bhc_<site id>.<secret>"; the server's hash of it covers the site id, so it can't be swapped.
   function isCaptureMode() {
-    var framed = window.top !== window;
-    var ownToken = "bhc_" + siteId + ".";
-    if (pageHash.indexOf("#bl-capture=") === 0) {
-      // The link holds a live token, so it leaves the address right away, taken up or not
-      try {
-        history.replaceState(
-          history.state,
-          "",
-          window.location.pathname + window.location.search,
-        );
-      } catch (e) {}
-      var token = new URLSearchParams(pageHash.slice(1)).get("bl-capture");
-      return !framed && !!token && token.indexOf(ownToken) === 0;
-    }
-    try {
-      var stored = JSON.parse(sessionStorage.getItem("betterlytics:capture"));
-      return !framed && stored.expires > Date.now() && stored.token.indexOf(ownToken) === 0;
-    } catch (e) {
+    if (pageHash.indexOf("#bl-capture=") !== 0) {
       return false;
     }
+    // The link holds a live token, so it leaves the address right away, taken up or not
+    try {
+      history.replaceState(
+        history.state,
+        "",
+        window.location.pathname + window.location.search,
+      );
+    } catch (e) {}
+    var token = new URLSearchParams(pageHash.slice(1)).get("bl-capture");
+    return (
+      window.top === window &&
+      !!token &&
+      token.indexOf("bhc_" + siteId + ".") === 0
+    );
   }
 
   function loadScript(src) {

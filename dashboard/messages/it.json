@@ -4023,16 +4023,16 @@
         "learnMore": "Scopri di più",
         "pageLabel": "Pagina",
         "pagePlaceholder": "https://...",
-        "wildcardHint": "Digita il valore di *, oppure parti dalla home page.",
         "offDomainWarning": "Questa pagina non è su {domain}. Apri solo siti di cui ti fidi.",
         "hideText": "Attiva il mascheramento della privacy",
         "errors": {
           "empty": "Inserisci l'indirizzo della pagina da aprire.",
           "invalidUrl": "Inserisci un indirizzo completo che inizia con https:// o http://.",
+          "wildcard": "Digita il valore di * nell'indirizzo.",
           "originFailed": "Impossibile trovare l'indirizzo del sito. Inserisci l'indirizzo completo della pagina."
         },
         "open": "Apri pagina",
-        "openHome": "Apri la home page",
+        "openAgain": "Apri di nuovo",
         "cancel": "Annulla",
         "close": "Chiudi",
         "waiting": "In attesa della cattura",

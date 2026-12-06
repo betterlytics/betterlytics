@@ -76,6 +76,8 @@ export function CaptureDialog({ onClose, pagePath, device, originQuery, onCaptur
   const [error, setError] = useState<CaptureAddressError | null>(null);
   // When the link was made: the history can be stale or hold another editor's newer capture
   const [waitingSince, setWaitingSince] = useState<number | null>(null);
+  // The address the window opened, capture link included, to open again while the link lasts
+  const [openedUrl, setOpenedUrl] = useState<string | null>(null);
 
   const focusAddress = (event: Event) => {
     const field = addressRef.current;
@@ -135,25 +137,37 @@ export function CaptureDialog({ onClose, pagePath, device, originQuery, onCaptur
     mutationFn: () => createHeatmapCaptureLinkAction(dashboardId, { path: pagePath, device }),
   });
 
-  // The window opens inside the click so pop-up blockers allow it; the link fills it in after
+  // Inside the click, so pop-up blockers allow it; the address is filled in after
+  const openWindow = (name: string) => {
+    const opened = window.open('', name, captureWindowFeatures(device, window.screen));
+    if (!opened) {
+      toast.error(t('popupBlocked'));
+      return null;
+    }
+    opened.opener = null;
+    return opened;
+  };
+
   const handleOpen = () => {
     if (loadingAddress || createLink.isPending || waitingSince !== null) return;
     if ('error' in target) {
       setError(target.error);
-      addressRef.current?.focus();
+      const field = addressRef.current;
+      if (field) {
+        field.focus();
+        if (target.error === 'wildcard') selectWildcard(field);
+      }
       return;
     }
     setError(null);
 
-    const opened = window.open('', `betterlytics-capture-${device}`, captureWindowFeatures(device, window.screen));
-    if (!opened) {
-      toast.error(t('popupBlocked'));
-      return;
-    }
-    opened.opener = null;
+    const opened = openWindow(`betterlytics-capture-${device}`);
+    if (!opened) return;
     createLink.mutate(undefined, {
       onSuccess: ({ token, expiresAt }) => {
-        opened.location.href = captureUrl(target.url, token, pagePath, hideText);
+        const url = captureUrl(target.url, token, pagePath, hideText);
+        opened.location.href = url;
+        setOpenedUrl(url);
         setWaitingSince(new Date(expiresAt).getTime() - HEATMAP_CAPTURE_LINK_TTL_MS);
       },
       onError: (mutationError) => {
@@ -163,14 +177,20 @@ export function CaptureDialog({ onClose, pagePath, device, originQuery, onCaptur
     });
   };
 
+  // A reload, such as a cookie banner's, ends the capture there and leaves the link unused. A
+  // window can't be navigated from here once the site is in it, so a new one opens.
+  const handleOpenAgain = () => {
+    if (!openedUrl) return;
+    const opened = openWindow('_blank');
+    if (opened) opened.location.href = openedUrl;
+  };
+
   const waiting = waitingSince !== null;
   const alert = error
     ? t(`errors.${error}`)
     : originQuery.isError && address.trim().startsWith('/')
       ? t('errors.originFailed')
       : null;
-  const opensHome = 'url' in target && target.home;
-  const note = alert ?? (opensHome ? t('wildcardHint') : null);
   // The page gets a live capture link, so a host off the domain could upload a made-up capture
   const domain = originQuery.data?.domain;
   const offDomain = domain && 'url' in target && !isUrlOnDomain(target.url, domain) ? domain : null;
@@ -215,7 +235,7 @@ export function CaptureDialog({ onClose, pagePath, device, originQuery, onCaptur
                 spellCheck={false}
                 autoComplete='off'
                 aria-invalid={alert ? true : undefined}
-                aria-describedby={note ? 'capture-address-note' : undefined}
+                aria-describedby={alert ? 'capture-address-note' : undefined}
                 className='font-mono text-sm'
                 onChange={(event) => {
                   setEditedAddress(event.target.value);
@@ -238,13 +258,9 @@ export function CaptureDialog({ onClose, pagePath, device, originQuery, onCaptur
                   if (event.key === 'Enter') handleOpen();
                 }}
               />
-              {note && (
-                <p
-                  id='capture-address-note'
-                  role={alert ? 'alert' : undefined}
-                  className={alert ? 'text-destructive text-xs' : 'text-muted-foreground text-xs'}
-                >
-                  {note}
+              {alert && (
+                <p id='capture-address-note' role='alert' className='text-destructive text-xs'>
+                  {alert}
                 </p>
               )}
               {offDomain && (
@@ -277,9 +293,13 @@ export function CaptureDialog({ onClose, pagePath, device, originQuery, onCaptur
           <Button variant='outline' className='cursor-pointer' onClick={onClose}>
             {waiting ? t('close') : t('cancel')}
           </Button>
-          {!waiting && (
+          {waiting ? (
+            <Button variant='outline' className='cursor-pointer' onClick={handleOpenAgain}>
+              {t('openAgain')}
+            </Button>
+          ) : (
             <Button className='cursor-pointer' onClick={handleOpen} disabled={loadingAddress || createLink.isPending}>
-              {opensHome ? t('openHome') : t('open')}
+              {t('open')}
             </Button>
           )}
         </DialogFooter>

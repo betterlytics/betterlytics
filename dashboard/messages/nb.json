@@ -4023,16 +4023,16 @@
         "learnMore": "Lær mer",
         "pageLabel": "Side",
         "pagePlaceholder": "https://...",
-        "wildcardHint": "Skriv inn verdien for *, eller start fra forsiden.",
         "offDomainWarning": "Denne siden er ikke på {domain}. Åpne bare nettsteder du stoler på.",
         "hideText": "Slå på personvernmaskering",
         "errors": {
           "empty": "Skriv inn adressen til siden som skal åpnes.",
           "invalidUrl": "Skriv inn en full adresse som starter med https:// eller http://.",
+          "wildcard": "Skriv inn verdien for * i adressen.",
           "originFailed": "Fant ikke adressen til nettstedet. Skriv inn hele adressen til siden."
         },
         "open": "Åpne siden",
-        "openHome": "Åpne forsiden",
+        "openAgain": "Åpne igjen",
         "cancel": "Avbryt",
         "close": "Lukk",
         "waiting": "Venter på opptaket",
