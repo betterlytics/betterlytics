@@ -2926,7 +2926,7 @@
     "metrics": {
       "uniqueVisitors": "Unikke besøgende",
       "totalPageviews": "Samlede sidevisninger",
-      "bounceRate": "Afvisningsprocent",
+      "engagementRate": "Engagementsrate",
       "avgVisitDuration": "Gns. besøgstid",
       "sessions": "Sessioner",
       "pagesPerSession": "Sider pr. session",
@@ -3668,7 +3668,7 @@
       "loading": "Indlæser kampagner...",
       "campaignRow": {
         "visitors": "{count, plural, one {# besøgende} other {# besøgende}}",
-        "bounceRate": "Afvisningsprocent",
+        "engagementRate": "Engagementsrate",
         "avgSessionDuration": "Gns. varighed",
         "pagesPerSession": "Sider pr. session",
         "campaignDetails": "Kampagnedetaljer"
@@ -3703,7 +3703,7 @@
         },
         "columns": {
           "visitors": "Besøgende",
-          "bounceRate": "Afvisningsprocent",
+          "engagementRate": "Engagementsrate",
           "avgSessionDuration": "Gns. sessionsvarighed",
           "pagesPerSession": "Sider / session"
         }
@@ -3905,7 +3905,7 @@
         "pagesPerSession": "Sider pr. session",
         "totalPageviews": "Samlede sidevisninger",
         "avgTimeOnPage": "Gns. tid på side",
-        "avgBounceRate": "Gns. afvisningsprocent"
+        "avgEngagementRate": "Gns. engagementsrate"
       },
       "table": {
         "path": "Sti",
@@ -3913,7 +3913,7 @@
         "sessions": "Sessioner",
         "pageviews": "Sidevisninger",
         "sessionPageviews": "Sidevisninger i sessioner",
-        "bounceRate": "Afvisningsprocent",
+        "engagementRate": "Engagementsrate",
         "avgTime": "Gns. tid",
         "avgSessionTime": "Gns. sessionstid",
         "entryRate": "Indgangsrate",
@@ -3947,7 +3947,7 @@
           "type": "Type",
           "visits": "Besøg",
           "percentage": "Procent",
-          "bounceRate": "Afvisningsprocent",
+          "engagementRate": "Engagementsrate",
           "avgVisitDuration": "Gns. besøgstid",
           "direct": "Direkte",
           "unknown": "Ukendt"
