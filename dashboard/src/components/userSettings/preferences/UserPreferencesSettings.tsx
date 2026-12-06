@@ -16,12 +16,14 @@ import { LanguageSelect } from '@/components/language/LanguageSelect';
 import ExternalLink from '@/components/ExternalLink';
 import UserThemeSelector from './UserThemeSelector';
 import { TimezoneSelect } from './TimezoneSelect';
+import { DefaultDateRangeSelect } from './DefaultDateRangeSelect';
 import { useResolvedTimezone } from '@/hooks/use-resolved-timezone';
 import { usePublicEnvironmentVariablesContext } from '@/contexts/PublicEnvironmentVariablesContextProvider';
 import { useUserSettings } from '@/contexts/UserSettingsProvider';
 import { useUserSettingsMutation } from '@/hooks/use-user-settings-mutation';
 import {
   updateUserAvatarAction,
+  updateUserDefaultDateRangeAction,
   updateUserLanguageAction,
   updateUserMarketingEmailsAction,
   updateUserThemeAction,
@@ -47,6 +49,7 @@ export default function UserPreferencesSettings() {
   const timezoneMutation = useUserSettingsMutation({ action: updateUserTimezoneAction });
   const { browserTimeZone } = useResolvedTimezone();
   const avatarMutation = useUserSettingsMutation({ action: updateUserAvatarAction });
+  const defaultDateRangeMutation = useUserSettingsMutation({ action: updateUserDefaultDateRangeAction });
   const marketingEmailsMutation = useUserSettingsMutation({ action: updateUserMarketingEmailsAction });
 
   return (
@@ -106,6 +109,20 @@ export default function UserPreferencesSettings() {
                 .
               </p>
             )
+          }
+        />
+      </UserSettingsSection>
+
+      <UserSettingsSection title={t('dashboards.title')}>
+        <SettingRow
+          label={<Label htmlFor='default-date-range'>{t('dashboards.defaultDateRange')}</Label>}
+          description={t('dashboards.defaultDateRangeDescription')}
+          action={
+            <DefaultDateRangeSelect
+              id='default-date-range'
+              value={settings.defaultDateRange}
+              onUpdate={(defaultDateRange) => defaultDateRangeMutation.mutate({ defaultDateRange })}
+            />
           }
         />
       </UserSettingsSection>
