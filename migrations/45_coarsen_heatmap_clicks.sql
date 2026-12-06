@@ -3,6 +3,9 @@
 -- to 100 px, offsets in 5% steps and the time rounded down to the hour. timestamp is in the sort and
 -- partition keys, which ALTER UPDATE can't change, so the rows are copied into a new table that takes
 -- the old one's place, and the old one is dropped with the exact rows.
+-- Clicks that arrive during the copy land in the old table and are dropped with it. An older backend
+-- still running after the swap writes exact rows, kept until retention removes them, so the backend
+-- should go live right after migrations.
 SET max_execution_time = 0;
 SET send_progress_in_http_headers = 1;
 SET http_headers_progress_interval_ms = 30000;

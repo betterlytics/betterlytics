@@ -329,8 +329,7 @@ fn validate_click(click: &RawClick, page_width: u32, document_height: u32) -> Re
 }
 
 /// The width devices are bucketed by. CSS breakpoints count the scrollbar, so it is the window
-/// width when one was sent (never below the layout width), else viewport_width, which current
-/// heatmap scripts send as their device's width and the oldest as the layout width.
+/// width when one was sent (never below the layout width), else viewport_width.
 pub(crate) fn bucket_width(viewport_width: u32, window_width: Option<u32>) -> u32 {
     window_width
         .filter(|w| (viewport_width..=MAX_VIEWPORT_WIDTH).contains(w))

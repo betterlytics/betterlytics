@@ -74,4 +74,13 @@ describe('getHeatmapClickAnchors', () => {
     const [, { params }] = query.mock.calls[0];
     expect(params.start_date).toBe('2026-01-01 14:00:00');
   });
+
+  it('puts clicks at the middle of the 16 px row they are stored at the top of', async () => {
+    await getHeatmapClickAnchors(siteQuery, '/pricing', 'desktop', 1440, 20000);
+
+    const [sql, { params }] = query.mock.calls[0];
+    expect(sql).toContain('round(avg(page_y)) + {half_row:UInt32} AS y');
+    expect(sql).toContain('avg((page_y + {half_row:UInt32}) / greatest(document_height, 1))');
+    expect(params.half_row).toBe(8);
+  });
 });
