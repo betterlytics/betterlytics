@@ -1,5 +1,7 @@
 //! Heatmap click ingestion: the collector sends one batch of clicks per page view,
-//! stored as one `analytics.heatmap_clicks` row per click.
+//! stored as one `analytics.heatmap_clicks` row per click. Every click is stored on a grid, x in
+//! 1% steps of the layout width on its device's width, y in 16 px rows, offsets in 5% steps and
+//! the time to the hour, so batches from older scripts are stored like the current one's.
 
 pub mod capture;
 mod selector;
@@ -12,7 +14,7 @@ use axum::{
     http::StatusCode,
 };
 use bytes::Bytes;
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, DurationRound, Utc};
 use serde::Deserialize;
 use tokio::sync::mpsc::{Sender, error::TrySendError};
 use tracing::warn;
@@ -36,6 +38,9 @@ const MAX_SCREEN_RESOLUTION_CHARS: usize = 32;
 pub(crate) const MAX_VIEWPORT_WIDTH: u32 = 16_384;
 pub(crate) const MAX_DOCUMENT_HEIGHT: u32 = 1_000_000;
 const MAX_CLICK_AGE_MS: f64 = 24.0 * 60.0 * 60.0 * 1000.0;
+const ROW_PX: u32 = 16;
+const PAGE_HEIGHT_STEP_PX: u32 = 100;
+const OFFSET_STEPS: f64 = 20.0;
 
 pub struct HeatmapCtx {
     pub processor: Arc<EventProcessor>,
@@ -48,11 +53,13 @@ pub struct HeatmapCtx {
 struct ClickBatch {
     site_id: String,
     url: String,
+    /// Sent by older scripts only; read by bot detection, never stored
     #[serde(default)]
     screen_resolution: String,
-    /// Layout width without the scrollbar, which click positions are measured against
+    /// Width click positions are measured against: the device's width from current scripts, the
+    /// layout width without the scrollbar from older ones
     viewport_width: u32,
-    /// Window width with the scrollbar, which the device is bucketed by
+    /// Window width with the scrollbar, which older scripts send to bucket the device by
     #[serde(default)]
     window_width: Option<u32>,
     /// Wider than the viewport on horizontally scrolled pages, where page_x runs past it
@@ -79,7 +86,8 @@ struct RawClick {
     /// Element is position: fixed or sticky
     #[serde(default)]
     fixed: bool,
-    /// How long before the batch was sent the click happened; avoids trusting the client clock
+    /// How long before the batch was sent the click happened, from older scripts; avoids trusting
+    /// the client clock
     #[serde(default)]
     ms_ago: f64,
 }
@@ -203,7 +211,9 @@ async fn store_clicks(
 
     let (_, path) = extract_domain_and_path_from_url(&batch.url);
     let device = device_from_viewport(bucket_width(batch.viewport_width, batch.window_width));
+    let width = device_width(device);
     let page_width = batch.page_width();
+    let document_height = grid_page_height(batch.document_height);
     let mut rows = Vec::with_capacity(batch.clicks.len());
     for click in &batch.clicks {
         if let Err(reason) = validate_click(click, page_width, batch.document_height) {
@@ -216,15 +226,15 @@ async fn store_clicks(
             site_id: batch.site_id.clone(),
             url: path.clone(),
             device: device.to_string(),
-            viewport_width: batch.viewport_width as u16,
-            document_height: batch.document_height,
-            page_x: click.page_x.round() as u32,
-            page_y: click.page_y.round() as u32,
+            viewport_width: width,
+            document_height,
+            page_x: grid_x(click.page_x, batch.viewport_width, width),
+            page_y: grid_y(click.page_y),
             selector: click.selector.clone(),
-            offset_x: click.offset_x as f32,
-            offset_y: click.offset_y as f32,
+            offset_x: grid_offset(click.offset_x),
+            offset_y: grid_offset(click.offset_y),
             is_fixed: click.fixed,
-            timestamp: click_timestamp(received_at, click.ms_ago),
+            timestamp: click_hour(received_at, click.ms_ago),
         });
     }
 
@@ -319,8 +329,8 @@ fn validate_click(click: &RawClick, page_width: u32, document_height: u32) -> Re
 }
 
 /// The width devices are bucketed by. CSS breakpoints count the scrollbar, so it is the window
-/// width when the script sent one (never below the layout width), else the layout width that
-/// older scripts send.
+/// width when one was sent (never below the layout width), else viewport_width, which current
+/// heatmap scripts send as their device's width and the oldest as the layout width.
 pub(crate) fn bucket_width(viewport_width: u32, window_width: Option<u32>) -> u32 {
     window_width
         .filter(|w| (viewport_width..=MAX_VIEWPORT_WIDTH).contains(w))
@@ -337,9 +347,41 @@ pub(crate) fn device_from_viewport(viewport_width: u32) -> &'static str {
     }
 }
 
-fn click_timestamp(received_at: DateTime<Utc>, ms_ago: f64) -> DateTime<Utc> {
+/// The width a device's clicks are stored against, which heatmap.js also sends in place of the
+/// visitor's widths. Each sits inside its device's range, so older backends bucket batches from
+/// current scripts alike, and 1% of each is a whole pixel.
+fn device_width(device: &str) -> u16 {
+    match device {
+        "mobile" => 400,
+        "tablet" => 800,
+        _ => 1600,
+    }
+}
+
+/// x as a share of the width it was measured against, in 1% steps of the device's width; past
+/// 100% on pages that scroll sideways
+fn grid_x(page_x: f64, measured_against: u32, width: u16) -> u32 {
+    let percent = (page_x * 100.0 / f64::from(measured_against)).round() as u32;
+    percent * u32::from(width / 100)
+}
+
+fn grid_y(page_y: f64) -> u32 {
+    (page_y / f64::from(ROW_PX)).floor() as u32 * ROW_PX
+}
+
+/// Rounded up, so a click's row never lies below the page
+fn grid_page_height(document_height: u32) -> u32 {
+    document_height.div_ceil(PAGE_HEIGHT_STEP_PX) * PAGE_HEIGHT_STEP_PX
+}
+
+fn grid_offset(offset: f64) -> f32 {
+    ((offset * OFFSET_STEPS).round() / OFFSET_STEPS) as f32
+}
+
+fn click_hour(received_at: DateTime<Utc>, ms_ago: f64) -> DateTime<Utc> {
     let ms_ago = if ms_ago.is_finite() { ms_ago.clamp(0.0, MAX_CLICK_AGE_MS) } else { 0.0 };
-    received_at - chrono::Duration::milliseconds(ms_ago as i64)
+    let clicked_at = received_at - chrono::Duration::milliseconds(ms_ago as i64);
+    clicked_at.duration_trunc(chrono::Duration::hours(1)).unwrap_or(clicked_at)
 }
 
 fn has_control_chars(input: &str) -> bool {
@@ -419,13 +461,14 @@ mod tests {
         }
     }
 
+    /// A batch as heatmap.js sends it now, already on the grid
     fn batch_body(clicks: usize) -> Vec<u8> {
         let clicks: Vec<_> = (0..clicks)
-            .map(|i| json!({"page_x": 10, "page_y": 20, "selector": format!("button#c{i}"), "offset_x": 0.5, "offset_y": 0.5}))
+            .map(|i| json!({"page_x": 160, "page_y": 32, "selector": format!("button#c{i}"), "offset_x": 0.5, "offset_y": 0.45}))
             .collect();
         serde_json::to_vec(&json!({
-            "site_id": SITE, "url": "https://example.com/pricing?q=1#top", "screen_resolution": "1920x1080",
-            "viewport_width": 1280, "document_height": 3000, "clicks": clicks,
+            "site_id": SITE, "url": "https://example.com/pricing?q=1#top",
+            "viewport_width": 1600, "document_height": 3000, "clicks": clicks,
         }))
         .unwrap()
     }
@@ -471,6 +514,43 @@ mod tests {
         assert_eq!(device_from_viewport(bucket_width(983, None)), "tablet");
         assert_eq!(bucket_width(983, Some(900)), 983);
         assert_eq!(bucket_width(983, Some(MAX_VIEWPORT_WIDTH + 1)), 983);
+    }
+
+    #[test]
+    fn device_widths_sit_inside_their_device_with_one_percent_a_whole_pixel() {
+        for device in ["mobile", "tablet", "desktop"] {
+            let width = device_width(device);
+            assert_eq!(device_from_viewport(u32::from(width)), device);
+            assert_eq!(width % 100, 0, "{device}");
+        }
+    }
+
+    #[test]
+    fn positions_are_stored_on_the_grid() {
+        assert_eq!(grid_x(640.0, 1280, 1600), 800);
+        assert_eq!(grid_x(647.0, 1280, 1600), 816);
+        assert_eq!(grid_x(0.0, 1280, 1600), 0);
+        assert_eq!(grid_x(1280.0, 1280, 1600), 1600);
+        assert_eq!(grid_x(2560.0, 1280, 1600), 3200);
+        assert_eq!(grid_x(195.0, 390, 400), 200);
+        assert_eq!(grid_x(384.0, 768, 800), 400);
+        assert_eq!(grid_x(116.0, 400, 400), 116);
+
+        assert_eq!(grid_y(0.0), 0);
+        assert_eq!(grid_y(15.0), 0);
+        assert_eq!(grid_y(1237.0), 1232);
+        assert_eq!(grid_y(1232.0), 1232);
+
+        assert_eq!(grid_page_height(1), 100);
+        assert_eq!(grid_page_height(3000), 3000);
+        assert_eq!(grid_page_height(3001), 3100);
+        assert_eq!(grid_page_height(MAX_DOCUMENT_HEIGHT), MAX_DOCUMENT_HEIGHT);
+
+        assert_eq!(grid_offset(0.4321), 0.45);
+        assert_eq!(grid_offset(0.024), 0.0);
+        assert_eq!(grid_offset(0.025), 0.05);
+        assert_eq!(grid_offset(0.15), 0.15);
+        assert_eq!(grid_offset(1.0), 1.0);
     }
 
     #[test]
@@ -555,29 +635,32 @@ mod tests {
     }
 
     #[test]
-    fn click_time_is_receive_time_minus_age_capped() {
-        let received = DateTime::from_timestamp_millis(1_755_600_000_000).unwrap();
-        let ms = chrono::Duration::milliseconds;
-        assert_eq!(click_timestamp(received, 1500.0), received - ms(1500));
-        assert_eq!(click_timestamp(received, -50.0), received);
-        assert_eq!(click_timestamp(received, f64::INFINITY), received);
-        assert_eq!(click_timestamp(received, 1e15), received - ms(24 * 60 * 60 * 1000));
+    fn click_times_are_rounded_down_to_the_hour() {
+        let at = |time: &str| DateTime::parse_from_rfc3339(time).unwrap().with_timezone(&Utc);
+        let received = at("2026-12-06T14:00:30.250Z");
+        assert_eq!(click_hour(received, 0.0), at("2026-12-06T14:00:00Z"));
+        assert_eq!(click_hour(received, 31_000.0), at("2026-12-06T13:00:00Z"));
+        assert_eq!(click_hour(received, -50.0), at("2026-12-06T14:00:00Z"));
+        assert_eq!(click_hour(received, f64::INFINITY), at("2026-12-06T14:00:00Z"));
+        assert_eq!(click_hour(received, 1e15), at("2026-12-05T14:00:00Z"));
     }
 
     #[test]
     fn batch_contract_parses_from_collector_json() {
-        let json = r##"{"site_id":"abc","url":"https://example.com/a?q=1#top","screen_resolution":"1920x1080",
-            "viewport_width":1280,"document_height":3000,
-            "clicks":[{"page_x":100,"page_y":200.5,"selector":"#buy","offset_x":0.25,"offset_y":0.75,"fixed":true,"ms_ago":1234}]}"##;
+        let json = r##"{"site_id":"abc","url":"https://example.com/a?q=1#top","viewport_width":1600,"document_height":3100,
+            "clicks":[{"page_x":800,"page_y":1232,"selector":"#buy","offset_x":0.25,"offset_y":0.75,"fixed":true}]}"##;
         let b: ClickBatch = serde_json::from_str(json).unwrap();
-        assert_eq!((b.viewport_width, b.document_width, b.document_height, b.clicks.len()), (1280, None, 3000, 1));
+        assert_eq!(
+            (b.screen_resolution.as_str(), b.viewport_width, b.window_width, b.document_width, b.document_height),
+            ("", 1600, None, None, 3100)
+        );
         let c = &b.clicks[0];
         assert!(c.fixed);
-        assert_eq!((c.page_x, c.page_y, c.ms_ago), (100.0, 200.5, 1234.0));
+        assert_eq!((c.page_x, c.page_y, c.ms_ago), (800.0, 1232.0, 0.0));
 
-        let wide = json.replace(r#""document_height""#, r#""document_width":2400,"document_height""#);
+        let wide = json.replace(r#""document_height""#, r#""document_width":3200,"document_height""#);
         let b: ClickBatch = serde_json::from_str(&wide).unwrap();
-        assert_eq!(b.document_width, Some(2400));
+        assert_eq!(b.document_width, Some(3200));
     }
 
     #[tokio::test]
@@ -589,26 +672,88 @@ mod tests {
         assert_eq!(selectors, ["button#c0", "button#c1"]);
         for row in &rows {
             assert_eq!((row.url.as_str(), row.device.as_str()), ("/pricing", "desktop"));
-            assert_eq!((row.page_x, row.page_y), (10, 20));
-            assert_eq!((row.viewport_width, row.document_height), (1280, 3000));
         }
+    }
+
+    #[tokio::test]
+    async fn current_script_batches_are_stored_as_sent_with_the_time_to_the_hour() {
+        let mut h = Harness::new().await;
+        let ip = "81.4.106.10";
+        for (width, device) in [(400u16, "mobile"), (800, "tablet"), (1600, "desktop")] {
+            let page_x = u32::from(width / 100) * 37;
+            let body = json!({
+                "site_id": SITE, "url": "https://example.com/pricing", "viewport_width": width, "document_height": 3100,
+                "clicks": [{"page_x": page_x, "page_y": 1232, "selector": "button#buy", "offset_x": 0.45, "offset_y": 0.05, "fixed": true}],
+            });
+            assert_eq!(h.send(ip, UA, CH_UA, &serde_json::to_vec(&body).unwrap()).await, Ok(()));
+            let rows = h.stored();
+            let r = &rows[0];
+            assert_eq!((rows.len(), r.device.as_str(), r.viewport_width, r.document_height), (1, device, width, 3100));
+            assert_eq!((r.page_x, r.page_y, r.offset_x, r.offset_y, r.is_fixed), (page_x, 1232, 0.45, 0.05, true));
+            assert_eq!(r.timestamp.timestamp() % 3600, 0);
+        }
+
+        let mut wide: serde_json::Value = serde_json::from_slice(&batch_body(1)).unwrap();
+        wide["document_width"] = json!(3200);
+        wide["clicks"][0]["page_x"] = json!(3200);
+        assert_eq!(h.send(ip, UA, CH_UA, &serde_json::to_vec(&wide).unwrap()).await, Ok(()));
+        assert_eq!(h.stored()[0].page_x, 3200);
+    }
+
+    #[tokio::test]
+    async fn older_script_batches_are_stored_on_the_grid() {
+        let mut h = Harness::new().await;
+        let body = json!({
+            "site_id": SITE, "url": "https://example.com/pricing", "screen_resolution": "1920x1080",
+            "viewport_width": 1265, "window_width": 1280, "document_width": 2530, "document_height": 3001,
+            "clicks": [
+                {"page_x": 633, "page_y": 1237, "selector": "button#buy", "offset_x": 0.4321, "offset_y": 0.9876, "fixed": true, "ms_ago": 1500},
+                {"page_x": 2530, "page_y": 15, "selector": "html", "offset_x": 0.0, "offset_y": 0.0, "ms_ago": 0},
+            ],
+        });
+        assert_eq!(h.send("81.4.107.10", UA, CH_UA, &serde_json::to_vec(&body).unwrap()).await, Ok(()));
+        let rows = h.stored();
+        let stored: Vec<_> = rows
+            .iter()
+            .map(|r| (r.viewport_width, r.document_height, r.page_x, r.page_y, r.offset_x, r.offset_y))
+            .collect();
+        assert_eq!(stored, [(1600, 3100, 800, 1232, 0.45, 1.0), (1600, 3100, 3200, 0, 0.0, 0.0)]);
+        assert!(rows.iter().all(|r| r.device == "desktop" && r.timestamp.timestamp() % 3600 == 0));
     }
 
     #[tokio::test]
     async fn the_device_follows_the_window_width_and_positions_the_layout_width() {
         let mut h = Harness::new().await;
         let ip = "81.4.104.10";
-        let body = |extra: &str| {
-            String::from_utf8(batch_body(1))
-                .unwrap()
-                .replace(r#""viewport_width":1280"#, &format!(r#""viewport_width":983{extra}"#))
+        let body = |window_width: Option<u32>| {
+            let mut batch = json!({
+                "site_id": SITE, "url": "https://example.com/pricing", "screen_resolution": "1920x1080",
+                "viewport_width": 983, "document_height": 3000,
+                "clicks": [{"page_x": 492, "page_y": 20, "selector": "button#buy", "offset_x": 0.5, "offset_y": 0.5}],
+            });
+            if let Some(width) = window_width {
+                batch["window_width"] = json!(width);
+            }
+            serde_json::to_vec(&batch).unwrap()
         };
 
-        assert_eq!(h.send(ip, UA, CH_UA, body(r#","window_width":1000"#).as_bytes()).await, Ok(()));
-        assert_eq!(h.send(ip, UA, CH_UA, body("").as_bytes()).await, Ok(()));
+        assert_eq!(h.send(ip, UA, CH_UA, &body(Some(1000))).await, Ok(()));
+        assert_eq!(h.send(ip, UA, CH_UA, &body(None)).await, Ok(()));
         let rows = h.stored();
-        let stored: Vec<_> = rows.iter().map(|r| (r.device.as_str(), r.viewport_width)).collect();
-        assert_eq!(stored, [("desktop", 983), ("tablet", 983)]);
+        let stored: Vec<_> = rows.iter().map(|r| (r.device.as_str(), r.viewport_width, r.page_x)).collect();
+        assert_eq!(stored, [("desktop", 1600, 800), ("tablet", 800, 400)]);
+    }
+
+    #[tokio::test]
+    async fn bot_detection_needs_no_screen_and_still_checks_one_from_older_scripts() {
+        let mut h = Harness::new().await;
+        let ip = "81.4.108.10";
+        let mut headless_size: serde_json::Value = serde_json::from_slice(&batch_body(1)).unwrap();
+        headless_size["screen_resolution"] = json!("800x600");
+        let headless_size = serde_json::to_vec(&headless_size).unwrap();
+        assert_eq!(h.send(ip, UA, "", &headless_size).await, Err(StatusCode::FORBIDDEN));
+        assert_eq!(h.send(ip, UA, "", &batch_body(1)).await, Ok(()));
+        assert_eq!(h.stored().len(), 1);
     }
 
     #[tokio::test]

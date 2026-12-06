@@ -6,25 +6,28 @@ vi.mock('@/lib/clickhouse', () => ({
   clickhouse: { query },
 }));
 
-import { getHeatmapPages } from './clickHeatmap.repository';
+import { getHeatmapClickAnchors, getHeatmapPages } from './clickHeatmap.repository';
 import type { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
 
 const siteQuery = {
   siteId: 'test-site',
-  startDateTime: '2026-01-01 00:00:00',
+  startDate: new Date('2026-01-01T14:17:05Z'),
+  endDate: new Date('2026-01-31T23:59:59Z'),
+  startDateTime: '2026-01-01 14:17:05',
   endDateTime: '2026-01-31 23:59:59',
 } as BASiteQuery;
 
+function respondWith(rows: unknown[]) {
+  query.mockReset();
+  query.mockReturnValue({ toPromise: () => Promise.resolve(rows) });
+}
+
 describe('getHeatmapPages', () => {
   beforeEach(() => {
-    query.mockReset();
-    query.mockReturnValue({
-      toPromise: () =>
-        Promise.resolve([
-          { url: '/pricing', devices: ['desktop', 'mobile'] },
-          { url: '/blog', devices: [] },
-        ]),
-    });
+    respondWith([
+      { url: '/pricing', devices: ['desktop', 'mobile'] },
+      { url: '/blog', devices: [] },
+    ]);
   });
 
   it('lists pages visited in the period with the devices they have clicks from', async () => {
@@ -38,10 +41,37 @@ describe('getHeatmapPages', () => {
     expect(sql).toContain('analytics.heatmap_clicks');
     expect(params).toMatchObject({
       site_id: 'test-site',
-      start_date: '2026-01-01 00:00:00',
+      start_date: '2026-01-01 14:17:05',
       end_date: '2026-01-31 23:59:59',
       devices: ['desktop', 'tablet', 'mobile'],
       limit: 5000,
     });
+  });
+
+  it('takes clicks from the start of the hour the period starts in, as they are stored to the hour', async () => {
+    await getHeatmapPages(siteQuery, 5000);
+
+    const [sql, { params }] = query.mock.calls[0];
+    expect(sql).toContain('timestamp BETWEEN {clicks_from:DateTime} AND {end_date:DateTime}');
+    expect(params.clicks_from).toBe('2026-01-01 14:00:00');
+  });
+});
+
+describe('getHeatmapClickAnchors', () => {
+  beforeEach(() => respondWith([]));
+
+  it('takes clicks from the start of the hour the period starts in', async () => {
+    await getHeatmapClickAnchors(siteQuery, '/pricing', 'desktop', 1440, 20000);
+
+    const [, { params }] = query.mock.calls[0];
+    expect(params).toMatchObject({ start_date: '2026-01-01 14:00:00', end_date: '2026-01-31 23:59:59' });
+  });
+
+  it('keeps a start that is already on the hour', async () => {
+    const onTheHour = { ...siteQuery, startDate: new Date('2026-01-01T14:00:00Z') };
+    await getHeatmapClickAnchors(onTheHour, '/pricing', 'desktop', 1440, 20000);
+
+    const [, { params }] = query.mock.calls[0];
+    expect(params.start_date).toBe('2026-01-01 14:00:00');
   });
 });

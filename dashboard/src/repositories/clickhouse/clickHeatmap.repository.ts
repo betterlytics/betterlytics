@@ -1,5 +1,6 @@
 import { clickhouse } from '@/lib/clickhouse';
 import { safeSql } from '@/lib/safe-sql';
+import { toDateTimeString } from '@/utils/dateFormatters';
 import { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
 import {
   HEATMAP_DEVICES,
@@ -12,6 +13,14 @@ import {
 } from '@/entities/analytics/clickHeatmap.entities';
 
 const MAX_POINTS = 20000;
+
+const HOUR_MS = 60 * 60 * 1000;
+
+// Clicks are stored with their time rounded down to the hour, so a period starting inside an hour
+// takes that hour's clicks
+function clicksFrom(startDate: Date) {
+  return toDateTimeString(new Date(Math.floor(startDate.getTime() / HOUR_MS) * HOUR_MS));
+}
 
 export async function hasHeatmapClicks(siteId: string): Promise<boolean> {
   const query = safeSql`
@@ -31,7 +40,7 @@ export async function hasHeatmapClicks(siteId: string): Promise<boolean> {
 // Pages visited in the period, most visited first, with the devices each has heatmap clicks from.
 // Clicks don't need a pageview, so pages with clicks but no pageview in the period are listed too.
 export async function getHeatmapPages(siteQuery: BASiteQuery, limit: number): Promise<HeatmapPageRow[]> {
-  const { siteId, startDateTime, endDateTime } = siteQuery;
+  const { siteId, startDate, startDateTime, endDateTime } = siteQuery;
 
   const query = safeSql`
     SELECT url, groupUniqArrayIf(device, device != '') AS devices
@@ -47,7 +56,7 @@ export async function getHeatmapPages(siteQuery: BASiteQuery, limit: number): Pr
       FROM analytics.heatmap_clicks
       WHERE site_id = {site_id:String}
         AND device IN {devices:Array(String)}
-        AND timestamp BETWEEN {start_date:DateTime} AND {end_date:DateTime}
+        AND timestamp BETWEEN {clicks_from:DateTime} AND {end_date:DateTime}
       GROUP BY url, device
     )
     GROUP BY url
@@ -62,6 +71,7 @@ export async function getHeatmapPages(siteQuery: BASiteQuery, limit: number): Pr
         site_id: siteId,
         devices: HEATMAP_DEVICES,
         start_date: startDateTime,
+        clicks_from: clicksFrom(startDate),
         end_date: endDateTime,
         limit,
       },
@@ -82,7 +92,7 @@ export async function getHeatmapClickAnchors(
   width: number,
   maxHeight: number,
 ): Promise<HeatmapClickAnchor[]> {
-  const { siteId, startDateTime, endDateTime } = siteQuery;
+  const { siteId, startDate, endDateTime } = siteQuery;
 
   const query = safeSql`
     SELECT
@@ -129,7 +139,7 @@ export async function getHeatmapClickAnchors(
         width,
         cell: HEATMAP_POINT_CELL_PX,
         max_height: maxHeight,
-        start_date: startDateTime,
+        start_date: clicksFrom(startDate),
         end_date: endDateTime,
         limit: MAX_POINTS,
       },

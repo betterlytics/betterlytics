@@ -30,6 +30,11 @@
   var MAX_PAGE_HEIGHT = 1000000;
   // Pending clicks are sent within 30 seconds, so a crashed or killed tab loses little
   var MAX_PENDING_MS = 30 * 1000;
+  // Positions leave the browser on a grid: x in 1% steps of the layout width, y in 16 px rows,
+  // the page height in 100 px steps and the spot inside the element in 5% steps
+  var ROW_PX = 16;
+  var PAGE_HEIGHT_STEP_PX = 100;
+  var OFFSET_STEPS = 20;
 
   // React useId output (":r1:", "«r1»", "_r_1_") changes between page loads, also inside
   // library ids such as Radix's "radix-_r_v_-trigger-exit"
@@ -166,9 +171,18 @@
     return Math.min(MAX_PAGE_WIDTH, inner);
   }
 
+  // Sent in place of the visitor's widths, with x as a share of it. Each sits inside the backend's
+  // range for its device, so older backends bucket it alike, and 1% of each is a whole pixel. The
+  // backend stores the same widths (backend/src/heatmap/mod.rs).
+  function deviceWidth(windowWidth) {
+    if (windowWidth <= 575) return 400;
+    if (windowWidth <= 991) return 800;
+    return 1600;
+  }
+
   function fraction(offset, size) {
     if (!(size > 0)) return 0.5;
-    return Math.round(Math.min(1, Math.max(0, offset / size)) * 10000) / 10000;
+    return Math.round(Math.min(1, Math.max(0, offset / size)) * OFFSET_STEPS) / OFFSET_STEPS;
   }
 
   function flush() {
@@ -177,7 +191,6 @@
     var b = batch;
     batch = null;
     if (!b || b.clicks.length === 0) return;
-    var now = Date.now();
     fetch(endpoint, {
       method: "POST",
       keepalive: true,
@@ -186,22 +199,11 @@
       body: JSON.stringify({
         site_id: config.siteId,
         url: b.url,
-        screen_resolution: b.screenResolution,
-        viewport_width: b.viewportWidth,
-        window_width: b.windowWidth,
-        document_width: b.documentWidth,
-        document_height: b.documentHeight,
-        clicks: b.clicks.map(function (c) {
-          return {
-            page_x: c.page_x,
-            page_y: c.page_y,
-            selector: c.selector,
-            offset_x: c.offset_x,
-            offset_y: c.offset_y,
-            fixed: c.fixed,
-            ms_ago: Math.max(0, now - c.at),
-          };
-        }),
+        viewport_width: b.width,
+        // Only when clicks landed past the layout width, which the backend drops without it
+        document_width: b.pageWidth > b.width ? b.pageWidth : undefined,
+        document_height: Math.ceil(b.documentHeight / PAGE_HEIGHT_STEP_PX) * PAGE_HEIGHT_STEP_PX,
+        clicks: b.clicks,
       }),
     }).catch(function () {});
   }
@@ -215,9 +217,9 @@
     if (!target || !target.getBoundingClientRect) return;
 
     var root = document.documentElement;
-    var viewportWidth = root.clientWidth || window.innerWidth || 0;
-    if (viewportWidth < 1 || viewportWidth > MAX_PAGE_WIDTH) return;
-    var windowWidth = windowWidthFor(viewportWidth);
+    var layoutWidth = root.clientWidth || window.innerWidth || 0;
+    if (layoutWidth < 1 || layoutWidth > MAX_PAGE_WIDTH) return;
+    var width = deviceWidth(windowWidthFor(layoutWidth));
 
     // Measured from the document's top left corner. On RTL pages horizontal overflow
     // extends left of the root box, so it is added back.
@@ -228,7 +230,8 @@
         : 0;
     var pageX = Math.round(event.clientX - origin.left + rtlOverflow);
     var pageY = Math.round(event.clientY - origin.top);
-    if (pageX < 0 || pageY < 0 || pageX > MAX_PAGE_WIDTH || pageY > MAX_PAGE_HEIGHT) {
+    var x = Math.round((pageX * 100) / layoutWidth) * (width / 100);
+    if (pageX < 0 || pageY < 0 || x > MAX_PAGE_WIDTH || pageY > MAX_PAGE_HEIGHT) {
       return;
     }
 
@@ -236,41 +239,30 @@
     if (!selector) return;
     var rect = target.getBoundingClientRect();
     var click = {
-      page_x: pageX,
-      page_y: pageY,
+      page_x: x,
+      page_y: Math.floor(pageY / ROW_PX) * ROW_PX,
       selector: selector,
       offset_x: fraction(event.clientX - rect.left, rect.width),
       offset_y: fraction(event.clientY - rect.top, rect.height),
       fixed: isFixed(target),
-      at: Date.now(),
     };
 
     var page = currentPage();
-    if (
-      batch &&
-      (batch.url !== page ||
-        batch.viewportWidth !== viewportWidth ||
-        batch.windowWidth !== windowWidth)
-    ) {
+    if (batch && (batch.url !== page || batch.width !== width)) {
       flush();
     }
     if (!batch) {
       batch = {
         url: page,
-        screenResolution: window.screen.width + "x" + window.screen.height,
-        viewportWidth: viewportWidth,
-        windowWidth: windowWidth,
-        documentWidth: 1,
+        width: width,
+        pageWidth: width,
         documentHeight: 1,
         clicks: [],
         bytes: 0,
       };
       pendingTimer = setTimeout(flush, MAX_PENDING_MS);
     }
-    batch.documentWidth = Math.min(
-      MAX_PAGE_WIDTH,
-      Math.max(batch.documentWidth, root.scrollWidth, pageX),
-    );
+    batch.pageWidth = Math.max(batch.pageWidth, x);
     batch.documentHeight = Math.min(
       MAX_PAGE_HEIGHT,
       Math.max(batch.documentHeight, config.documentHeight(), pageY),
