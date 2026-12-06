@@ -23,7 +23,7 @@ function toAggregates(visitors: RawVisitors, pageviews: RawPageviews, range: Raw
     uniqueVisitors: visitors.reduce((sum, row) => sum + row.unique_visitors, 0),
     pageviews: pageviews.reduce((sum, row) => sum + row.views, 0),
     sessions: range.sessions,
-    bounceRate: Math.round(range.bounce_rate),
+    engagementRate: Math.round(range.engagement_rate),
     avgVisitDuration: Math.round(range.avg_visit_duration),
     pagesPerSession: Number(range.pages_per_session.toFixed(1)),
   };
@@ -74,7 +74,7 @@ export const overviewRouter = createRouter({
         'sessions',
         'pagesPerSession',
         'avgVisitDuration',
-        'bounceRate',
+        'engagementRate',
       ] as const,
     });
 
@@ -89,7 +89,7 @@ export const overviewRouter = createRouter({
       visitorsChartData: toSparklineSeries({ ...seriesBase, data: visitorsData, dataKey: 'unique_visitors' }),
       pageviewsChartData: toSparklineSeries({ ...seriesBase, data: pageviewsData, dataKey: 'views' }),
       sessionsChartData: toSparklineSeries({ ...sessionSeriesBase, dataKey: 'sessions' }),
-      bounceRateChartData: toSparklineSeries({ ...sessionSeriesBase, dataKey: 'bounce_rate' }),
+      engagementRateChartData: toSparklineSeries({ ...sessionSeriesBase, dataKey: 'engagement_rate' }),
       avgVisitDurationChartData: toSparklineSeries({ ...sessionSeriesBase, dataKey: 'avg_visit_duration' }),
       pagesPerSessionChartData: toSparklineSeries({ ...sessionSeriesBase, dataKey: 'pages_per_session' }),
       visitorsAreaChart: toAreaChart({
@@ -106,7 +106,7 @@ export const overviewRouter = createRouter({
       }),
       sessionMetrics: {
         sessions: toAreaChart({ ...sessionAreaChartBase, dataKey: 'sessions' }),
-        bounceRate: toAreaChart({ ...sessionAreaChartBase, dataKey: 'bounce_rate' }),
+        engagementRate: toAreaChart({ ...sessionAreaChartBase, dataKey: 'engagement_rate' }),
         avgVisitDuration: toAreaChart({ ...sessionAreaChartBase, dataKey: 'avg_visit_duration' }),
         pagesPerSession: toAreaChart({ ...sessionAreaChartBase, dataKey: 'pages_per_session' }),
       },

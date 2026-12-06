@@ -31,7 +31,7 @@ export const ReferrerTableRowSchema = z.object({
   source_name: z.string(),
   source_url: z.string(),
   visits: z.number().int().min(0),
-  bounce_rate: z.number().min(0),
+  engagement_rate: z.number().min(0),
   avg_visit_duration: z.number().min(0),
 });
 

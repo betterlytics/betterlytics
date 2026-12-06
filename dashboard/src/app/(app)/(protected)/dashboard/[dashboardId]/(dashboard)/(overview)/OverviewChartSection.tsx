@@ -13,7 +13,7 @@ import { useChartAnnotations } from '@/hooks/useChartAnnotations';
 import { useAnnotationsVisibility } from '@/hooks/use-annotations-visibility';
 import { BARouterOutputs } from '@/trpc/client';
 
-type ActiveMetric = 'visitors' | 'sessions' | 'pageviews' | 'bounceRate' | 'avgDuration' | 'pagesPerSession';
+type ActiveMetric = 'visitors' | 'sessions' | 'pageviews' | 'engagementRate' | 'avgDuration' | 'pagesPerSession';
 
 interface MetricConfig {
   title: string;
@@ -61,9 +61,9 @@ export default function OverviewChartSection({
         valueField: 'views',
         color: 'var(--chart-1)',
       },
-      bounceRate: {
-        title: t('metrics.bounceRate'),
-        valueField: 'bounce_rate',
+      engagementRate: {
+        title: t('metrics.engagementRate'),
+        valueField: 'engagement_rate',
         color: 'var(--chart-1)',
         formatValue: formatPercentage,
       },
@@ -107,12 +107,12 @@ export default function OverviewChartSection({
           incomplete: sessionMetricsData.pagesPerSession.incomplete,
           incompleteStart: sessionMetricsData.pagesPerSession.incompleteStart,
         };
-      case 'bounceRate':
+      case 'engagementRate':
         return {
-          chartData: sessionMetricsData.bounceRate.data,
-          comparisonMap: sessionMetricsData.bounceRate.comparisonMap,
-          incomplete: sessionMetricsData.bounceRate.incomplete,
-          incompleteStart: sessionMetricsData.bounceRate.incompleteStart,
+          chartData: sessionMetricsData.engagementRate.data,
+          comparisonMap: sessionMetricsData.engagementRate.comparisonMap,
+          incomplete: sessionMetricsData.engagementRate.incomplete,
+          incompleteStart: sessionMetricsData.engagementRate.incompleteStart,
         };
       case 'avgDuration':
         return {

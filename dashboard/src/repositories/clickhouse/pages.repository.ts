@@ -18,6 +18,7 @@ import { BAQuery } from '@/lib/ba-query';
 import { safeSql, SQL } from '@/lib/safe-sql';
 import { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
 import { BASessionQuery } from '@/lib/ba-session-query';
+import { SessionMetricSql } from '@/lib/session-metrics-sql';
 
 export async function getTotalPageViews(siteQuery: BASiteQuery): Promise<TotalPageViewsRow[]> {
   const { siteId, queryFilters, granularity, timezone, startDateTime, endDateTime } = siteQuery;
@@ -96,32 +97,39 @@ export async function getPageMetrics(siteQuery: BASiteQuery): Promise<PageAnalyt
   const { siteId, queryFilters, startDateTime, endDateTime } = siteQuery;
   const filters = BAQuery.getFilterQuery(queryFilters);
 
+  const sessionPageviews = BASessionQuery.getSessionPageviewCountSubQuery(siteId, startDateTime, endDateTime);
+
   const query = safeSql`
     WITH
-      session_pv AS (
-        SELECT session_id, count() AS pv_count
+      page_pv AS (
+        SELECT
+          url                 AS path,
+          uniq(session_id)    AS visitors,
+          count()             AS pageviews
         FROM analytics.events
         WHERE site_id = {site_id:String}
           AND event_type = 'pageview'
           AND session_created_at BETWEEN {start:DateTime} AND {end:DateTime}
           AND timestamp >= {start:DateTime}
           AND ${SQL.AND(filters)}
-        GROUP BY session_id
+        GROUP BY url
       ),
-      page_pv AS (
-        SELECT
-          ev.url                                       AS path,
-          uniq(ev.session_id)                          AS visitors,
-          count()                                      AS pageviews,
-          uniqIf(ev.session_id, sp.pv_count = 1)       AS bounce_sessions
-        FROM analytics.events ev
-        ANY LEFT JOIN session_pv sp USING (session_id)
-        WHERE ev.site_id = {site_id:String}
-          AND ev.event_type = 'pageview'
-          AND ev.session_created_at BETWEEN {start:DateTime} AND {end:DateTime}
-          AND ev.timestamp >= {start:DateTime}
+      page_sessions AS (
+        SELECT DISTINCT url AS path, session_id
+        FROM analytics.events
+        WHERE site_id = {site_id:String}
+          AND event_type = 'pageview'
+          AND session_created_at BETWEEN {start:DateTime} AND {end:DateTime}
+          AND timestamp >= {start:DateTime}
           AND ${SQL.AND(filters)}
-        GROUP BY ev.url
+      ),
+      page_engagement AS (
+        SELECT
+          path,
+          round(${SessionMetricSql.engagementRate}, 2) AS engagement_rate
+        FROM page_sessions
+        ANY LEFT JOIN ${sessionPageviews} AS sp USING (session_id)
+        GROUP BY path
       ),
       page_eng AS (
         SELECT
@@ -145,13 +153,14 @@ export async function getPageMetrics(siteQuery: BASiteQuery): Promise<PageAnalyt
         GROUP BY url
       )
     SELECT
-      pv.path,
-      pv.visitors,
-      pv.pageviews,
-      if(pv.visitors > 0, round(pv.bounce_sessions / pv.visitors * 100, 2), 0) AS bounceRate,
+      pv.path                                                                  AS path,
+      pv.visitors                                                              AS visitors,
+      pv.pageviews                                                             AS pageviews,
+      pe.engagement_rate                                                       AS engagementRate,
       coalesce(eng.avg_time, 0)                                                AS avgTime,
       coalesce(eng.avg_scroll, 0)                                              AS avgScrollDepth
     FROM page_pv pv
+    LEFT JOIN page_engagement pe USING (path)
     LEFT JOIN page_eng eng USING (path)
     ORDER BY pv.visitors DESC, pv.pageviews DESC
     LIMIT 100
@@ -174,7 +183,7 @@ export async function getPageMetrics(siteQuery: BASiteQuery): Promise<PageAnalyt
       title: row.path,
       visitors: Number(row.visitors),
       pageviews: Number(row.pageviews),
-      bounceRate: row.bounceRate,
+      engagementRate: Number(row.engagementRate),
       avgTime: row.avgTime,
       avgScrollDepth: row.avgScrollDepth,
     }),
@@ -325,7 +334,7 @@ export async function getEntryPageAnalytics(siteQuery: BASiteQuery, limit = 100)
         SELECT
           entry_page              AS path,
           count()                 AS visitors,
-          countIf(pageview_count = 1) AS bounce_sessions,
+          round(${SessionMetricSql.engagementRate}, 2) AS engagement_rate,
           sum(pageview_count)     AS pageviews,
           avg(dateDiff('second', session_start, session_end)) AS avg_session_time
         FROM filtered_sessions
@@ -336,7 +345,7 @@ export async function getEntryPageAnalytics(siteQuery: BASiteQuery, limit = 100)
       ea.path                                                                  AS path,
       ea.visitors                                                              AS visitors,
       ea.pageviews                                                             AS pageviews,
-      if(ea.visitors > 0, round(ea.bounce_sessions / ea.visitors * 100, 2), 0) AS bounceRate,
+      ea.engagement_rate                                                       AS engagementRate,
       ea.avg_session_time                                                      AS avgTime,
       if(ts.n > 0, round(ea.visitors / ts.n * 100, 2), 0)                      AS entryRate,
       NULL                                                                     AS avgScrollDepth
@@ -364,7 +373,7 @@ export async function getEntryPageAnalytics(siteQuery: BASiteQuery, limit = 100)
       title: row.path,
       visitors: Number(row.visitors),
       pageviews: Number(row.pageviews),
-      bounceRate: row.bounceRate,
+      engagementRate: Number(row.engagementRate),
       avgTime: row.avgTime,
       entryRate: Number(row.entryRate ?? 0),
       avgScrollDepth: row.avgScrollDepth,
@@ -402,7 +411,6 @@ export async function getExitPageAnalytics(siteQuery: BASiteQuery, limit = 100):
       ea.path                                                                  AS path,
       ea.visitors                                                              AS visitors,
       ea.pageviews                                                             AS pageviews,
-      0                                                                        AS bounceRate,
       ea.avg_session_time                                                      AS avgTime,
       if(ts.n > 0, round(ea.visitors / ts.n * 100, 2), 0)                      AS exitRate,
       NULL                                                                     AS avgScrollDepth
@@ -430,7 +438,7 @@ export async function getExitPageAnalytics(siteQuery: BASiteQuery, limit = 100):
       title: row.path,
       visitors: Number(row.visitors),
       pageviews: Number(row.pageviews),
-      bounceRate: row.bounceRate,
+      engagementRate: null,
       avgTime: row.avgTime,
       exitRate: Number(row.exitRate ?? 0),
       avgScrollDepth: row.avgScrollDepth,

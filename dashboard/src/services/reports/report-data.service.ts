@@ -15,7 +15,7 @@ export interface ReportMetrics {
   pageViewChange: number | null;
   sessions: number;
   sessionChange: number | null;
-  bounceRate: number;
+  engagementRate: number;
   avgVisitDuration: number;
 }
 
@@ -167,7 +167,7 @@ async function getReportDataForPeriod(
     pageViewChange: calculatePercentChange(currentPageViews, comparisonPageViews),
     sessions: currentSessionMetrics.sessions,
     sessionChange: calculatePercentChange(currentSessionMetrics.sessions, comparisonSessionMetrics.sessions),
-    bounceRate: Math.round(currentSessionMetrics.bounce_rate),
+    engagementRate: Math.round(currentSessionMetrics.engagement_rate),
     avgVisitDuration: Math.round(currentSessionMetrics.avg_visit_duration),
   };
 

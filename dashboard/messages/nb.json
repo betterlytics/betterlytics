@@ -2926,7 +2926,7 @@
     "metrics": {
       "uniqueVisitors": "Unike besøkende",
       "totalPageviews": "Totale sidevisninger",
-      "bounceRate": "Fluktfrekvens",
+      "engagementRate": "Engasjementsfrekvens",
       "avgVisitDuration": "Gj.sn. besøksvarighet",
       "sessions": "Sesjoner",
       "pagesPerSession": "Sider per sesjon",
@@ -3668,7 +3668,7 @@
       "loading": "Laster inn kampanjer...",
       "campaignRow": {
         "visitors": "{count, plural, one {# besøkende} other {# besøkende}}",
-        "bounceRate": "Fluktfrekvens",
+        "engagementRate": "Engasjementsfrekvens",
         "avgSessionDuration": "Gj.sn. varighet",
         "pagesPerSession": "Sider per sesjon",
         "campaignDetails": "Kampanjedetaljer"
@@ -3703,7 +3703,7 @@
         },
         "columns": {
           "visitors": "Besøkende",
-          "bounceRate": "Fluktfrekvens",
+          "engagementRate": "Engasjementsfrekvens",
           "avgSessionDuration": "Gj.sn. sesjonsvarighet",
           "pagesPerSession": "Sider / sesjon"
         }
@@ -3905,7 +3905,7 @@
         "pagesPerSession": "Sider per sesjon",
         "totalPageviews": "Totale sidevisninger",
         "avgTimeOnPage": "Gj.sn. tid på side",
-        "avgBounceRate": "Gj.sn. fluktfrekvens"
+        "avgEngagementRate": "Gj.sn. engasjementsfrekvens"
       },
       "table": {
         "path": "Sti",
@@ -3913,7 +3913,7 @@
         "sessions": "Sesjoner",
         "pageviews": "Sidevisninger",
         "sessionPageviews": "Sidevisninger i økter",
-        "bounceRate": "Fluktfrekvens",
+        "engagementRate": "Engasjementsfrekvens",
         "avgTime": "Gj.sn. tid",
         "avgSessionTime": "Gj.sn. økttid",
         "entryRate": "Inngangsfrekvens",
@@ -3947,7 +3947,7 @@
           "type": "Kategori",
           "visits": "Besøk",
           "percentage": "Prosent",
-          "bounceRate": "Fluktfrekvens",
+          "engagementRate": "Engasjementsfrekvens",
           "avgVisitDuration": "Gj.sn. besøkstid",
           "direct": "Direkte",
           "unknown": "Ukjent"

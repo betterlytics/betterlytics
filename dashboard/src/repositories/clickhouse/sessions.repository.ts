@@ -36,7 +36,7 @@ export async function getSessionMetrics(siteQuery: BASiteQuery): Promise<DailySe
         ${granularityFunc('session_created_at')} AS date,
         ${SessionMetricSql.sessions} AS sessions,
         round(${SessionMetricSql.avgVisitDuration}) AS avg_visit_duration,
-        ${SessionMetricSql.bounceRate} AS bounce_rate,
+        ${SessionMetricSql.engagementRate} AS engagement_rate,
         round(${SessionMetricSql.pagesPerSession}, 1) AS pages_per_session
       FROM ${sessionSubQuery}
       GROUP BY date
@@ -67,7 +67,7 @@ export async function getSessionRangeMetrics(siteQuery: BASiteQuery): Promise<Ra
     SELECT
       ${SessionMetricSql.sessions} AS sessions,
       round(${SessionMetricSql.avgVisitDuration}) AS avg_visit_duration,
-      ${SessionMetricSql.bounceRate} AS bounce_rate,
+      ${SessionMetricSql.engagementRate} AS engagement_rate,
       round(${SessionMetricSql.pagesPerSession}, 1) AS pages_per_session
     FROM ${sessionSubQuery}
     LIMIT 1

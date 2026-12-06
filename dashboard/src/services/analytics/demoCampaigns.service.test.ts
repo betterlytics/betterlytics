@@ -125,7 +125,7 @@ describe('demoCampaignDataSource', () => {
   it('keeps every row internally consistent', async () => {
     const rows = await demoCampaignDataSource.getCampaignUTMBreakdownData(siteQueryFor('7d', 'day'), 'source');
     for (const row of rows) {
-      expect(row.bounced_sessions).toBeLessThanOrEqual(row.total_sessions);
+      expect(row.engaged_sessions).toBeLessThanOrEqual(row.total_sessions);
       expect(row.total_sessions).toBeGreaterThanOrEqual(row.total_visitors);
       expect(row.total_pageviews).toBeGreaterThanOrEqual(row.total_sessions);
     }

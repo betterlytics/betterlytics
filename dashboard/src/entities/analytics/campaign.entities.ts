@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const RawMetricFields = {
   total_visitors: z.number().int().nonnegative(),
-  bounced_sessions: z.number().int().nonnegative(),
+  engaged_sessions: z.number().int().nonnegative(),
   total_sessions: z.number().int().nonnegative(),
   total_pageviews: z.number().int().nonnegative(),
   sum_session_duration_seconds: z.number().int().nonnegative(),
@@ -10,7 +10,7 @@ const RawMetricFields = {
 
 const MetricFields = {
   visitors: z.number().int().nonnegative(),
-  bounceRate: z.number().nonnegative(),
+  engagementRate: z.number().nonnegative(),
   avgSessionDuration: z.number().nonnegative(),
   pagesPerSession: z.number().nonnegative(),
 };

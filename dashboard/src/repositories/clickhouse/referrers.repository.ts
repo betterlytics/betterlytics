@@ -12,6 +12,8 @@ import { clickhouse } from '@/lib/clickhouse';
 import { BAQuery } from '@/lib/ba-query';
 import { safeSql, SQL } from '@/lib/safe-sql';
 import { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
+import { BASessionQuery } from '@/lib/ba-session-query';
+import { SessionMetricSql } from '@/lib/session-metrics-sql';
 
 /**
  * Get the distribution of referrers by source type using unique sessions
@@ -96,12 +98,15 @@ export async function getReferrerTrafficTrendBySource(
 
 /**
  * Get detailed referrer data for the table display
- * Including visits, bounce rate, and visit duration by referrer source
+ * Including visits, engagement rate, and visit duration by referrer source
  */
 export async function getReferrerTableData(siteQuery: BASiteQuery, limit: number = 100): Promise<any[]> {
   const { siteId, queryFilters, startDateTime, endDateTime } = siteQuery;
   const filters = BAQuery.getFilterQuery(queryFilters);
   const { sample } = await BAQuery.getSampling(siteQuery.siteId, startDateTime, endDateTime);
+  // Later pageviews in a session carry an internal referrer and drop out of session_data,
+  // so engagement reads the session's total pageviews instead of page_count.
+  const sessionPageviews = BASessionQuery.getSessionPageviewCountSubQuery(siteId, startDateTime, endDateTime);
 
   const query = safeSql`
     WITH session_data AS (
@@ -128,15 +133,13 @@ export async function getReferrerTableData(siteQuery: BASiteQuery, limit: number
       source_name,
       source_url,
       count() * any(_sample_factor) as visits,
-      if(count() > 0,
-        round((count() - countIf(page_count > 1)) / count() * 100, 1),
-        0
-      ) as bounce_rate,
+      round(${SessionMetricSql.engagementRate}, 1) as engagement_rate,
       if(countIf(page_count > 1) > 0,
         avgIf(duration_seconds, page_count > 1),
         0
       ) as avg_visit_duration
     FROM session_data
+    ANY LEFT JOIN ${sessionPageviews} AS sp USING (session_id)
     GROUP BY source_type, source_name, source_url
     ORDER BY visits DESC
     LIMIT {limit:UInt32}

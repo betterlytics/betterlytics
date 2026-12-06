@@ -19,7 +19,7 @@ const isReferralQuery = (query: BASiteQuery) =>
 const metrics = (sessions: number, avgVisitDuration: number) => ({
   sessions,
   avg_visit_duration: avgVisitDuration,
-  bounce_rate: 0,
+  engagement_rate: 0,
   pages_per_session: 1,
 });
 

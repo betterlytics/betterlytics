@@ -7,7 +7,7 @@ export type DemoCampaign = {
   /** Share of the 7-day visitors that arrived in the last 24 hours */
   last24hShare: number;
   sessionsPerVisitor: number;
-  bounceRate: number;
+  engagementRate: number;
   pagesPerSession: number;
   avgSessionSeconds: number;
   sources: Weighted[];
@@ -29,7 +29,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     visitors: 250,
     last24hShare: 0.16,
     sessionsPerVisitor: 1.08,
-    bounceRate: 0.52,
+    engagementRate: 0.48,
     pagesPerSession: 1.9,
     avgSessionSeconds: 71,
     sources: [
@@ -82,7 +82,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     visitors: 175,
     last24hShare: 0.09,
     sessionsPerVisitor: 1.21,
-    bounceRate: 0.34,
+    engagementRate: 0.66,
     pagesPerSession: 2.8,
     avgSessionSeconds: 148,
     sources: [['newsletter', 1]],
@@ -131,7 +131,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     visitors: 140,
     last24hShare: 0.15,
     sessionsPerVisitor: 1.16,
-    bounceRate: 0.41,
+    engagementRate: 0.59,
     pagesPerSession: 2.6,
     avgSessionSeconds: 186,
     sources: [
@@ -182,7 +182,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     visitors: 110,
     last24hShare: 0.11,
     sessionsPerVisitor: 1.05,
-    bounceRate: 0.47,
+    engagementRate: 0.53,
     pagesPerSession: 2.2,
     avgSessionSeconds: 97,
     sources: [
@@ -237,7 +237,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     visitors: 90,
     last24hShare: 0.18,
     sessionsPerVisitor: 1.27,
-    bounceRate: 0.29,
+    engagementRate: 0.71,
     pagesPerSession: 3.1,
     avgSessionSeconds: 164,
     sources: [
@@ -290,7 +290,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     visitors: 70,
     last24hShare: 0.21,
     sessionsPerVisitor: 1.12,
-    bounceRate: 0.38,
+    engagementRate: 0.62,
     pagesPerSession: 2.4,
     avgSessionSeconds: 132,
     sources: [
@@ -345,7 +345,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     visitors: 55,
     last24hShare: 0.15,
     sessionsPerVisitor: 1.06,
-    bounceRate: 0.57,
+    engagementRate: 0.43,
     pagesPerSession: 1.7,
     avgSessionSeconds: 58,
     sources: [['google', 1]],
@@ -391,7 +391,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     visitors: 40,
     last24hShare: 0.13,
     sessionsPerVisitor: 1.1,
-    bounceRate: 0.44,
+    engagementRate: 0.56,
     pagesPerSession: 2.1,
     avgSessionSeconds: 109,
     sources: [

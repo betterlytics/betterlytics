@@ -86,9 +86,9 @@ export async function getPagesSummaryWithChartsForSite(siteQuery: BASiteQuery): 
       (r) => r.visitCount,
     );
 
-  const avgBounceRate = weightedAverage(
+  const avgEngagementRate = weightedAverage(
     sessionMetricsData,
-    (r) => r.bounce_rate,
+    (r) => r.engagement_rate,
     (r) => r.sessions,
   );
 
@@ -108,19 +108,19 @@ export async function getPagesSummaryWithChartsForSite(siteQuery: BASiteQuery): 
     value: Math.round(row.avgTime),
   }));
 
-  const bounceRateChartData = sessionMetricsData.map((row) => ({
+  const engagementRateChartData = sessionMetricsData.map((row) => ({
     date: row.date,
-    value: Math.round(row.bounce_rate),
+    value: Math.round(row.engagement_rate),
   }));
 
   return PagesSummaryWithChartsSchema.parse({
     totalPageviews,
     avgTimeOnPage: Math.round(avgTimeOnPage),
-    avgBounceRate: Math.round(avgBounceRate),
+    avgEngagementRate: Math.round(avgEngagementRate),
     pagesPerSession: Number(avgPagesPerSession.toFixed(1)),
     pagesPerSessionChartData,
     avgTimeChartData,
-    bounceRateChartData,
+    engagementRateChartData,
     pageviewsChartData,
   });
 }

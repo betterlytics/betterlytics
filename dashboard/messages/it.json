@@ -2926,7 +2926,7 @@
     "metrics": {
       "uniqueVisitors": "Visitatori unici",
       "totalPageviews": "Visualizzazioni totali",
-      "bounceRate": "Frequenza di rimbalzo",
+      "engagementRate": "Tasso di coinvolgimento",
       "avgVisitDuration": "Durata media visita",
       "sessions": "Sessioni",
       "pagesPerSession": "Pagine per sessione",
@@ -3668,7 +3668,7 @@
       "loading": "Caricamento delle campagne...",
       "campaignRow": {
         "visitors": "{count, plural, one {# visitatore} other {# visitatori}}",
-        "bounceRate": "Frequenza di rimbalzo",
+        "engagementRate": "Tasso di coinvolgimento",
         "avgSessionDuration": "Durata media",
         "pagesPerSession": "Pagine per sessione",
         "campaignDetails": "Dettagli campagna"
@@ -3703,7 +3703,7 @@
         },
         "columns": {
           "visitors": "Visitatori",
-          "bounceRate": "Frequenza di rimbalzo",
+          "engagementRate": "Tasso di coinvolgimento",
           "avgSessionDuration": "Durata media sessione",
           "pagesPerSession": "Pagine per sessione"
         }
@@ -3905,7 +3905,7 @@
         "pagesPerSession": "Pagine per sessione",
         "totalPageviews": "Visualizzazioni totali",
         "avgTimeOnPage": "Tempo medio sulla pagina",
-        "avgBounceRate": "Frequenza di rimbalzo media"
+        "avgEngagementRate": "Tasso di coinvolgimento medio"
       },
       "table": {
         "path": "Percorso",
@@ -3913,7 +3913,7 @@
         "sessions": "Sessioni",
         "pageviews": "Visualizzazioni",
         "sessionPageviews": "Visualizzazioni sessione",
-        "bounceRate": "Frequenza di rimbalzo",
+        "engagementRate": "Tasso di coinvolgimento",
         "avgTime": "Tempo medio",
         "avgSessionTime": "Tempo medio sessione",
         "entryRate": "Tasso di ingresso",
@@ -3947,7 +3947,7 @@
           "type": "Tipo",
           "visits": "Visite",
           "percentage": "Percentuale",
-          "bounceRate": "Frequenza di rimbalzo",
+          "engagementRate": "Tasso di coinvolgimento",
           "avgVisitDuration": "Durata media visita",
           "direct": "Diretto",
           "unknown": "Sconosciuto"

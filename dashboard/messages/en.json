@@ -2926,7 +2926,7 @@
     "metrics": {
       "uniqueVisitors": "Unique Visitors",
       "totalPageviews": "Total Pageviews",
-      "bounceRate": "Bounce Rate",
+      "engagementRate": "Engagement Rate",
       "avgVisitDuration": "Avg. Visit Duration",
       "sessions": "Sessions",
       "pagesPerSession": "Pages per Session",
@@ -3668,7 +3668,7 @@
       "loading": "Loading campaigns...",
       "campaignRow": {
         "visitors": "{count, plural, one {# visitor} other {# visitors}}",
-        "bounceRate": "Bounce Rate",
+        "engagementRate": "Engagement Rate",
         "avgSessionDuration": "Avg. Duration",
         "pagesPerSession": "Pages / Session",
         "campaignDetails": "Campaign Details"
@@ -3703,7 +3703,7 @@
         },
         "columns": {
           "visitors": "Visitors",
-          "bounceRate": "Bounce Rate",
+          "engagementRate": "Engagement Rate",
           "avgSessionDuration": "Avg. Session Duration",
           "pagesPerSession": "Pages / Session"
         }
@@ -3905,7 +3905,7 @@
         "pagesPerSession": "Pages per Session",
         "totalPageviews": "Total Pageviews",
         "avgTimeOnPage": "Avg. Time on Page",
-        "avgBounceRate": "Avg. Bounce Rate"
+        "avgEngagementRate": "Avg. Engagement Rate"
       },
       "table": {
         "path": "Path",
@@ -3913,7 +3913,7 @@
         "sessions": "Sessions",
         "pageviews": "Pageviews",
         "sessionPageviews": "Session Pageviews",
-        "bounceRate": "Bounce Rate",
+        "engagementRate": "Engagement Rate",
         "avgTime": "Avg. Time",
         "avgSessionTime": "Avg. Session Time",
         "entryRate": "Entry Rate",
@@ -3947,7 +3947,7 @@
           "type": "Type",
           "visits": "Visits",
           "percentage": "Percentage",
-          "bounceRate": "Bounce Rate",
+          "engagementRate": "Engagement Rate",
           "avgVisitDuration": "Avg. Visit Duration",
           "direct": "Direct",
           "unknown": "Unknown"

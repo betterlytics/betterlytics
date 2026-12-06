@@ -15,6 +15,10 @@ import { safeSql, SQL } from '@/lib/safe-sql';
 import { BAQuery } from '@/lib/ba-query';
 import { z } from 'zod';
 import { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
+import { BASessionQuery } from '@/lib/ba-session-query';
+import { isEngagedSession } from '@/lib/session-metrics-sql';
+
+const engagedSessions = safeSql`COUNT(DISTINCT IF(${isEngagedSession(safeSql`st.pageview_count`)}, s.session_id, NULL))`;
 
 const UTM_DIMENSION_ALIASES = {
   utm_campaign: 'utm_campaign_name',
@@ -35,12 +39,13 @@ async function getCampaignBreakdownByUTMDimension(
 ): Promise<unknown[]> {
   const dimensionAlias = UTM_DIMENSION_ALIASES[utmDimension];
   const campaignFilter = campaignName ? safeSql`AND utm_campaign = ${SQL.String({ campaignName })}` : safeSql``;
+  const sessionPageviews = BASessionQuery.getSessionPageviewCountSubQuery(siteId, startDate, endDate);
 
   const query = safeSql`
     SELECT
       s.${SQL.Unsafe(utmDimension)} AS ${SQL.Unsafe(dimensionAlias)},
       COUNT(DISTINCT s.visitor_id) AS total_visitors,
-      COUNT(DISTINCT IF(s.session_pageviews = 1, s.session_id, NULL)) AS bounced_sessions,
+      ${engagedSessions} AS engaged_sessions,
       COUNT(DISTINCT s.session_id) AS total_sessions,
       SUM(s.session_pageviews) AS total_pageviews,
       SUM(s.session_duration_seconds) AS sum_session_duration_seconds
@@ -60,6 +65,7 @@ async function getCampaignBreakdownByUTMDimension(
         ${campaignFilter}
       GROUP BY visitor_id, session_id, ${SQL.Unsafe(utmDimension)}
     ) s
+    ANY LEFT JOIN ${sessionPageviews} AS st ON st.session_id = s.session_id
     GROUP BY s.${SQL.Unsafe(utmDimension)}
     ORDER BY total_visitors DESC
   `;
@@ -140,11 +146,12 @@ export async function getCampaignPerformancePageData(
   offset: number,
 ): Promise<RawCampaignData[]> {
   const { siteId, startDateTime, endDateTime } = siteQuery;
+  const sessionPageviews = BASessionQuery.getSessionPageviewCountSubQuery(siteId, startDateTime, endDateTime);
   const query = safeSql`
     SELECT
       s.utm_campaign AS utm_campaign_name,
       COUNT(DISTINCT s.visitor_id) AS total_visitors,
-      COUNT(DISTINCT IF(s.session_pageviews = 1, s.session_id, NULL)) AS bounced_sessions,
+      ${engagedSessions} AS engaged_sessions,
       COUNT(DISTINCT s.session_id) AS total_sessions,
       SUM(s.session_pageviews) AS total_pageviews,
       SUM(s.session_duration_seconds) AS sum_session_duration_seconds
@@ -162,6 +169,7 @@ export async function getCampaignPerformancePageData(
         AND utm_campaign != ''
       GROUP BY visitor_id, session_id, utm_campaign
     ) s
+    ANY LEFT JOIN ${sessionPageviews} AS st ON st.session_id = s.session_id
     GROUP BY s.utm_campaign
     ORDER BY total_visitors DESC, total_sessions DESC, s.utm_campaign ASC
     LIMIT {limit:UInt32} OFFSET {offset:UInt32}
@@ -211,13 +219,14 @@ export async function getCampaignLandingPagePerformanceData(
 ): Promise<RawCampaignLandingPagePerformanceItem[]> {
   const { siteId, startDateTime, endDateTime } = siteQuery;
   const campaignFilter = campaignName ? safeSql`AND e.utm_campaign = ${SQL.String({ campaignName })}` : safeSql``;
+  const sessionPageviews = BASessionQuery.getSessionPageviewCountSubQuery(siteId, startDateTime, endDateTime);
 
   const query = safeSql`
     SELECT
         s.utm_campaign AS utm_campaign_name,
         s.landing_page_url,
         COUNT(DISTINCT s.visitor_id) AS total_visitors,
-        COUNT(DISTINCT IF(s.session_total_pageviews = 1, s.session_id, NULL)) AS bounced_sessions,
+        ${engagedSessions} AS engaged_sessions,
         COUNT(DISTINCT s.session_id) AS total_sessions,
         SUM(s.session_total_pageviews) AS total_pageviews,
         SUM(s.session_total_duration_seconds) AS sum_session_duration_seconds
@@ -237,6 +246,7 @@ export async function getCampaignLandingPagePerformanceData(
           AND e.utm_campaign != ''
           ${campaignFilter}
     ) s
+    ANY LEFT JOIN ${sessionPageviews} AS st ON st.session_id = s.session_id
     WHERE s.rn = 1
     GROUP BY s.utm_campaign, s.landing_page_url
     ORDER BY s.utm_campaign ASC, total_visitors DESC

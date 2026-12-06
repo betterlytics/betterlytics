@@ -237,3 +237,34 @@ describe('getSessionTableSubQuery literal metacharacters', () => {
     expect(cep.taggedSql).not.toContain('JSONHas');
   });
 });
+
+describe('getSessionPageviewCountSubQuery', () => {
+  const { taggedSql, taggedParams } = BASessionQuery.getSessionPageviewCountSubQuery(SITE_ID, START, END);
+  const sql = taggedSql.replace(/\s+/g, ' ').trim();
+
+  it('sums pageview_count per session_id over analytics.sessions', () => {
+    expect(sql).toMatch(
+      /^\( SELECT session_id, sum\(pageview_count\) AS pageview_count FROM analytics\.sessions WHERE /,
+    );
+    expect(sql).toMatch(/ GROUP BY session_id \)$/);
+  });
+
+  it('filters only by site and the date range', () => {
+    const where = sql.slice(sql.indexOf(' WHERE '), sql.indexOf(' GROUP BY '));
+
+    expect(where).toBe(
+      ' WHERE site_id = {siteId:String} AND session_created_at BETWEEN {startDate:DateTime} AND {endDate:DateTime}',
+    );
+    expect(taggedParams).toEqual({ siteId: SITE_ID, startDate: START, endDate: END });
+  });
+
+  it('leaves out query filters, so a filtered row still sees every pageview of its sessions', () => {
+    const filtered = buildSubQuery([
+      makeFilter('url', '=', ['/pricing']),
+      makeFilter('utm_source', '=', ['google']),
+    ]);
+
+    expect(filtered.taggedSql).toContain('session_id IN');
+    expect(sql).not.toMatch(/session_id (NOT )?IN|ILIKE|arrayExists|all_props/);
+  });
+});

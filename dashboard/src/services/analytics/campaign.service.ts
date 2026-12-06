@@ -39,25 +39,26 @@ function getCampaignDataSource(authContext: AuthContext) {
 
 interface RawMetricsData {
   total_sessions: number;
-  bounced_sessions: number;
+  engaged_sessions: number;
   sum_session_duration_seconds: number;
   total_pageviews: number;
 }
 
 interface CalculatedMetrics {
-  bounceRate: number;
+  engagementRate: number;
   avgSessionDuration: number;
   pagesPerSession: number;
 }
 
 function calculateCommonCampaignMetrics(rawData: RawMetricsData): CalculatedMetrics {
-  const bounceRate = rawData.total_sessions > 0 ? (rawData.bounced_sessions / rawData.total_sessions) * 100 : 0;
+  const engagementRate =
+    rawData.total_sessions > 0 ? (rawData.engaged_sessions / rawData.total_sessions) * 100 : 0;
   const avgSessionDurationSeconds =
     rawData.total_sessions > 0 ? rawData.sum_session_duration_seconds / rawData.total_sessions : 0;
   const pagesPerSession = rawData.total_sessions > 0 ? rawData.total_pageviews / rawData.total_sessions : 0;
 
   return {
-    bounceRate: parseFloat(bounceRate.toFixed(1)),
+    engagementRate: parseFloat(engagementRate.toFixed(1)),
     avgSessionDuration: parseFloat(avgSessionDurationSeconds.toFixed(1)),
     pagesPerSession: parseFloat(pagesPerSession.toFixed(1)),
   };

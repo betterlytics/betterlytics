@@ -138,8 +138,8 @@ function CampaignListEntry({ campaign, isExpanded, onToggle }: CampaignListEntry
         <CampaignHeaderTitle name={campaign.name} sessionsLabel={visitorsLabel} />
 
         <CampaignMetric
-          label={t('bounceRate')}
-          value={formatPercentage(campaign.bounceRate, locale)}
+          label={t('engagementRate')}
+          value={formatPercentage(campaign.engagementRate, locale)}
           className='flex'
         />
         <CampaignMetric
@@ -164,7 +164,7 @@ function CampaignListEntry({ campaign, isExpanded, onToggle }: CampaignListEntry
         campaignName={campaign.name}
         summary={{
           visitors: campaign.visitors,
-          bounceRate: campaign.bounceRate,
+          engagementRate: campaign.engagementRate,
           avgSessionDuration: campaign.avgSessionDuration,
           pagesPerSession: campaign.pagesPerSession,
         }}
@@ -227,7 +227,7 @@ type CampaignInlineUTMSectionProps = {
   campaignName: string;
   summary: {
     visitors: number;
-    bounceRate: number;
+    engagementRate: number;
     avgSessionDuration: number;
     pagesPerSession: number;
   };
@@ -259,10 +259,10 @@ function CampaignInlineUTMSection({ details, campaignName, summary }: CampaignIn
             <div className='grid grid-cols-2 gap-x-4 gap-y-3 px-2'>
               <div className='space-y-0.5'>
                 <p className='text-muted-foreground text-[10px] font-medium tracking-wide uppercase'>
-                  {tRow('bounceRate')}
+                  {tRow('engagementRate')}
                 </p>
                 <p className='text-foreground text-sm font-semibold tabular-nums'>
-                  {formatPercentage(summary.bounceRate, locale)}
+                  {formatPercentage(summary.engagementRate, locale)}
                 </p>
               </div>
               <div className='space-y-0.5'>
@@ -295,7 +295,7 @@ type CampaignExpandedRowProps = {
   campaignName: string;
   summary: {
     visitors: number;
-    bounceRate: number;
+    engagementRate: number;
     avgSessionDuration: number;
     pagesPerSession: number;
   };

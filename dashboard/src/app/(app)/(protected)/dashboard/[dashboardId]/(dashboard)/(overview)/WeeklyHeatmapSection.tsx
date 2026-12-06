@@ -22,7 +22,7 @@ const metricOptions = [
   { value: 'pageviews', labelKey: 'pageviews' },
   { value: 'unique_visitors', labelKey: 'uniqueVisitors' },
   { value: 'sessions', labelKey: 'sessions' },
-  { value: 'bounce_rate', labelKey: 'bounceRate' },
+  { value: 'engagement_rate', labelKey: 'engagementRate' },
   { value: 'pages_per_session', labelKey: 'pagesPerSession' },
   { value: 'session_duration', labelKey: 'sessionDuration' },
 ] as const;
@@ -31,7 +31,7 @@ function formatHeatmapMetricValue(metric: HeatmapMetric, value: number, locale: 
   switch (metric) {
     case 'session_duration':
       return formatDuration(Math.round(value), locale);
-    case 'bounce_rate':
+    case 'engagement_rate':
       return formatPercentage(value, locale);
     default:
       return formatNumber(value, locale);
@@ -51,7 +51,7 @@ export default function WeeklyHeatmapSection() {
       pageviews: t('metrics.totalPageviews'),
       unique_visitors: t('metrics.uniqueVisitors'),
       sessions: t('metrics.sessions'),
-      bounce_rate: t('metrics.bounceRate'),
+      engagement_rate: t('metrics.engagementRate'),
       pages_per_session: t('metrics.pagesPerSession'),
       session_duration: t('metrics.sessionDuration'),
     }),

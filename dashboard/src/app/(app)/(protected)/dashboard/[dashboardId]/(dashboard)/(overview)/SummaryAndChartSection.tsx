@@ -11,7 +11,7 @@ import { useBAQueryParams } from '@/trpc/hooks';
 import { trpc } from '@/trpc/client';
 import InlineMetricsHeaderSkeleton from '@/components/skeleton/InlineMetricsHeaderSkeleton';
 
-type ActiveMetric = 'visitors' | 'sessions' | 'pageviews' | 'bounceRate' | 'avgDuration' | 'pagesPerSession';
+type ActiveMetric = 'visitors' | 'sessions' | 'pageviews' | 'engagementRate' | 'avgDuration' | 'pagesPerSession';
 
 const METRIC_KEYS = [
   'uniqueVisitors',
@@ -19,7 +19,7 @@ const METRIC_KEYS = [
   'sessions',
   'pagesPerSession',
   'avgVisitDuration',
-  'bounceRate',
+  'engagementRate',
 ] as const;
 
 export default function SummaryAndChartSection() {
@@ -93,14 +93,14 @@ export default function SummaryAndChartSection() {
             onClick: () => handleMetricChange('avgDuration'),
           },
           {
-            title: t('bounceRate'),
-            value: formatPercentage(summaryData.bounceRate ?? 0, locale),
-            rawChartData: summaryData.bounceRateChartData,
-            valueField: 'bounce_rate',
-            comparePercentage: summaryData.compareValues.bounceRate,
+            title: t('engagementRate'),
+            value: formatPercentage(summaryData.engagementRate ?? 0, locale),
+            rawChartData: summaryData.engagementRateChartData,
+            valueField: 'engagement_rate',
+            comparePercentage: summaryData.compareValues.engagementRate,
             chartColor: 'var(--chart-1)',
-            isActive: activeMetric === 'bounceRate',
-            onClick: () => handleMetricChange('bounceRate'),
+            isActive: activeMetric === 'engagementRate',
+            onClick: () => handleMetricChange('engagementRate'),
           },
         ];
 

@@ -16,7 +16,7 @@ export const weeklyHeatmapRouter = createRouter({
   heatmapAll: analyticsProcedure.query(async ({ ctx }) => {
     const { main } = ctx;
     const metrics: HeatmapMetric[] = [
-      'unique_visitors', 'pageviews', 'sessions', 'bounce_rate', 'pages_per_session', 'session_duration',
+      'unique_visitors', 'pageviews', 'sessions', 'engagement_rate', 'pages_per_session', 'session_duration',
     ];
     const results = await Promise.all(metrics.map((metric) => getWeeklyHeatmapForSite(main, metric)));
     return metrics.map((metric, i) => [metric, toWeeklyHeatmapMatrix(results[i].data)] as const);

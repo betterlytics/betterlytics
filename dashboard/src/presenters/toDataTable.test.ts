@@ -7,7 +7,7 @@ const row = (source_type: string, source_name: string, source_url: string, visit
   source_name,
   source_url,
   visits,
-  bounce_rate: 0,
+  engagement_rate: 0,
   avg_visit_duration: 0,
 });
 

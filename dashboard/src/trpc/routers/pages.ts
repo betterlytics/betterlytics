@@ -47,14 +47,14 @@ export const pagesRouter = createRouter({
     ]);
     const compareValues = toPartialPercentageCompare({
       data, compare: compareData,
-      keys: ['pagesPerSession', 'totalPageviews', 'avgTimeOnPage', 'avgBounceRate'] as const,
+      keys: ['pagesPerSession', 'totalPageviews', 'avgTimeOnPage', 'avgEngagementRate'] as const,
     });
     const dateRange = { start: main.startDate, end: main.endDate };
     return {
       ...data,
       pagesPerSessionChartData: toSparklineSeries({ data: data.pagesPerSessionChartData, granularity: main.granularity, dataKey: 'value', dateRange }),
       avgTimeChartData: toSparklineSeries({ data: data.avgTimeChartData, granularity: main.granularity, dataKey: 'value', dateRange }),
-      bounceRateChartData: toSparklineSeries({ data: data.bounceRateChartData, granularity: main.granularity, dataKey: 'value', dateRange }),
+      engagementRateChartData: toSparklineSeries({ data: data.engagementRateChartData, granularity: main.granularity, dataKey: 'value', dateRange }),
       pageviewsChartData: toSparklineSeries({ data: data.pageviewsChartData, granularity: main.granularity, dataKey: 'views', dateRange }),
       compareValues,
     };
