@@ -28,7 +28,7 @@ Most teams piece together how their website is doing from four or five tools: on
 
 | Category                   | Features                                                                                                                 |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| **Core Analytics**         | Page views, visitors, bounce rate, traffic sources, geographic insights, device analytics, real-time data, custom events |
+| **Core Analytics**         | Page views, visitors, engagement rate, traffic sources, geographic insights, device analytics, real-time data, custom events |
 | **Advanced Analytics**     | Session replay, user journeys, funnels, time period comparisons, annotations, outbound link tracking                     |
 | **Performance Monitoring** | Core Web Vitals (LCP, INP, CLS, TTFB), uptime monitoring, SSL certificate monitoring, public status pages with custom domain support |
 | **Error Tracking**         | Client-side errors captured and grouped automatically, with stack traces and links to the session replay |

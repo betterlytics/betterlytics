@@ -27,7 +27,7 @@ import {
   Headphones,
   FileCheck,
   Eye,
-  TrendingDown,
+  ChartLine,
   ArrowRightLeft,
   Globe,
   Smartphone,
@@ -59,7 +59,7 @@ const CATEGORIES = [
     features: [
       { id: 'pageViews', icon: Eye },
       { id: 'visitors', icon: Users },
-      { id: 'bounceRate', icon: TrendingDown },
+      { id: 'engagementRate', icon: ChartLine },
       { id: 'trafficSources', icon: ArrowRightLeft },
       { id: 'location', icon: Globe },
       { id: 'devices', icon: Smartphone },
