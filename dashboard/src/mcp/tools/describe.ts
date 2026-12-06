@@ -388,7 +388,7 @@ const QUERY_SESSIONS_DESCRIPTION: QuerySessionsDescription = {
 const QUERY_SESSIONS_TOOL: ToolDescription = {
   name: 'query_sessions',
   description:
-    'Query aggregate session analytics (bounce rate, visit duration, pages per session, landing and exit pages). See the querySessions field of this schema for metrics, dimensions and semantics.',
+    'Query aggregate session analytics (engagement rate, bounce rate, visit duration, pages per session, landing and exit pages). See the querySessions field of this schema for metrics, dimensions and semantics.',
   inputs: [
     {
       name: 'metrics',

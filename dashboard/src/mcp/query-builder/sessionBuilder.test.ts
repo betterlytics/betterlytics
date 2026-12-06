@@ -21,11 +21,16 @@ describe('buildSessionsQuery', () => {
 
   it('uses the Overview session metric formulas with MCP rounding', () => {
     const result = buildSessionsQuery(
-      input({ metrics: ['pageviews', 'bounce_rate', 'avg_visit_duration', 'pages_per_session'] }),
+      input({
+        metrics: ['pageviews', 'engagement_rate', 'bounce_rate', 'avg_visit_duration', 'pages_per_session'],
+      }),
       siteId,
     );
 
     expect(result.taggedSql).toContain('sum(pageview_count) AS pageviews');
+    expect(result.taggedSql).toContain(
+      'round(if(count() > 0, 100 * countIf(pageview_count > 1) / count(), 0), 1) AS engagement_rate',
+    );
     expect(result.taggedSql).toContain(
       'round(if(count() > 0, 100 * (count() - countIf(pageview_count > 1)) / count(), 0), 1) AS bounce_rate',
     );
@@ -70,6 +75,12 @@ describe('buildSessionsQuery', () => {
   it('defaults orderBy to the first metric and honours an explicit dimension sort', () => {
     const byMetric = buildSessionsQuery(input({ metrics: ['bounce_rate', 'sessions'] }), siteId);
     expect(byMetric.taggedSql).toContain('ORDER BY bounce_rate DESC');
+
+    const byEngagement = buildSessionsQuery(
+      input({ metrics: ['sessions', 'engagement_rate'], orderBy: 'engagement_rate', order: 'asc' }),
+      siteId,
+    );
+    expect(byEngagement.taggedSql).toContain('ORDER BY engagement_rate ASC');
 
     const byDimension = buildSessionsQuery(
       input({ dimensions: ['utm_campaign'], orderBy: 'utm_campaign', order: 'asc' }),
