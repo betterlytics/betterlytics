@@ -521,10 +521,11 @@ export const MultiSelect = ({
     viewportRef.current?.scrollTo({ top: 0 });
   }, [effectiveInputValue]);
 
+  // Runs after the reset above, so a keystroke that keeps the same preferred row still brings it back into view
   useEffect(() => {
     if (open && activeKey === null && preferredIndex !== -1) scrollRowIntoView(preferredIndex);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, preferredIndex]);
+  }, [open, preferredIndex, effectiveInputValue]);
 
   useEffect(() => {
     if (!open) {
