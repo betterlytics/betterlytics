@@ -67,6 +67,13 @@
   // The page is scrolled through first, so lazy content loads and anything that opens on
   // scroll can be closed by the editor before capturing
   function prepare() {
+    // A router that takes the panel's link without a page load leaves the capture link in the
+    // address, and analytics.js doesn't run again to take it out
+    if (window.location.hash.indexOf("#bl-capture=") === 0) {
+      try {
+        history.replaceState(history.state, "", window.location.pathname + window.location.search);
+      } catch (e) {}
+    }
     phase = "preparing";
     preparedPath = window.location.pathname;
     panel.show("working", "Loading the whole page...");
