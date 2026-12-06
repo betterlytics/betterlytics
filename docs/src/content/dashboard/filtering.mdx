@@ -98,11 +98,11 @@ Global property filters select **entire sessions**. A session is included if the
 
 **Example:** A visitor spends 10 minutes on your site while logged out, then logs in and browses for 1 more minute. Filtering for `logged_in = true` includes this session in full, so the session duration counts as 11 minutes, not 1.
 
-This is intentional. Session-based metrics (unique visitors, session duration, bounce rate) describe the session as a whole. Slicing a session in half would produce misleading averages.
+This is intentional. Session-based metrics (unique visitors, session duration, engagement rate) describe the session as a whole. Slicing a session in half would produce misleading averages.
 
 **Practical implications:**
 - A session where a user upgrades mid-visit will appear under **both** `plan = free` and `plan = pro`.
-- Session duration and bounce rate always reflect the complete session, not just the portion where the property matched.
+- Session duration and engagement rate always reflect the complete session, not just the portion where the property matched.
 - Use global property filters to isolate a **cohort of sessions**, then interpret all metrics in that context.
 
 ### Custom Event Filters

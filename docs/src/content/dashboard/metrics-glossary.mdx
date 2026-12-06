@@ -1,6 +1,6 @@
 ---
 title: "Metrics Glossary"
-description: "Understand how all metrics in Betterlytics are calculated and defined, from sessions and unique visitors to bounce rates and conversion metrics."
+description: "Understand how all metrics in Betterlytics are calculated and defined, from sessions and unique visitors to engagement rate and conversion metrics."
 ---
 
 import { Callout } from "nextra/components";
@@ -38,13 +38,16 @@ This guide explains how all metrics in your Betterlytics dashboard are calculate
 
 ## Engagement Metrics
 
-### Bounce Rate
-**Definition:** The percentage of sessions where visitors viewed only one page before leaving.
+### Engagement Rate
+**Definition:** The percentage of sessions where visitors viewed more than one page.
 
 **How it's calculated:**
 ```
-(Sessions with only 1 page view / Total sessions) × 100
+(Sessions with 2 or more pageviews / Total sessions) × 100
 ```
+- Pageviews are counted over the whole session, so a visitor who opens a second page at any point counts as engaged
+- Custom events don't count: a session with one pageview and several custom events is not engaged
+- On the Pages, Referrers and Campaigns tables, a session is engaged when it viewed more than one page in total, not only within that row
 
 ### Average Time on Page
 **Definition:** The average amount of active time visitors spend viewing a specific page.
@@ -205,7 +208,7 @@ Higher values indicate bigger potential impact if you improve that row’s perfo
 **Best Practices for Metric Interpretation:**
 
 1. **Look at trends:** Compare week-over-week or month-over-month changes rather than single-day numbers
-2. **Consider context:** Bounce rates and session duration vary greatly by industry and page purpose
+2. **Consider context:** Engagement rate and session duration vary greatly by industry and page purpose, so a single-page answer or a contact page can do its job with a low engagement rate
 3. **Segment your audience:** Use filters to understand different user groups (mobile vs desktop, different traffic sources)
 4. **Set benchmarks:** Track your own historical performance rather than comparing to generic industry averages
 5. **Focus on business goals:** Track custom events that align with your actual business objectives
@@ -225,15 +228,11 @@ Higher values indicate bigger potential impact if you improve that row’s perfo
 ### Why don't my numbers match other analytics tools?
 Different tools define metrics differently. For example, some tools count sessions differently or use different bot filtering. Focus on trends within Betterlytics rather than comparing absolute numbers across platforms.
 
-### What's a "good" bounce rate?
-It depends on your page type:
-- **Landing pages:** 70-90% can be normal
-- **Blog posts:** 70-85% is typical
-- **Service pages:** 10-30% suggests good engagement
-- **Contact pages:** 70-90% is expected (people get info and leave)
+### What's a "good" engagement rate?
+It depends on your page type. A blog post or contact page often answers the visitor's question on its own, while a product or service page should lead to the next page. Rather than aiming for a generic number, compare each page against your own history and look for changes after you update content or navigation.
 
 ### How can I improve my metrics?
-- **Reduce bounce rate:** Improve page speed, match content to visitor intent, add clear navigation
+- **Raise engagement rate:** Improve page speed, match content to visitor intent, add clear navigation and links to the next step
 - **Increase pages per session:** Add related content suggestions, improve internal linking
 - **Boost engagement:** Create compelling calls-to-action, add interactive elements
 
