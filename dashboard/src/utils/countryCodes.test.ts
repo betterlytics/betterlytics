@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { findCountryName, getCountryName, getCountrySearchTerms, resolveCountryCode } from './countryCodes';
+import {
+  findCountryCodes,
+  findCountryName,
+  getCountryName,
+  getCountrySearchTerms,
+  resolveCountryCode,
+} from './countryCodes';
 
 describe('findCountryName', () => {
   it('returns the localized name of a known code', () => {
@@ -29,6 +35,21 @@ describe('getCountrySearchTerms', () => {
 
   it('falls back to the raw value for unknown values', () => {
     expect(getCountrySearchTerms('Localhost', 'en')).toEqual(['localhost']);
+  });
+});
+
+describe('findCountryCodes', () => {
+  it('returns the one country an exact text matches', () => {
+    expect(findCountryCodes('Danmark', 'da')).toEqual(['DK']);
+  });
+
+  it('returns every country a shared name matches', () => {
+    expect(findCountryCodes('Congo', 'en').sort()).toEqual(['CD', 'CG']);
+    expect(findCountryCodes('congo', 'da').sort()).toEqual(['CD', 'CG']);
+  });
+
+  it('returns nothing for text that is not an exact match', () => {
+    expect(findCountryCodes('denm', 'en')).toEqual([]);
   });
 });
 

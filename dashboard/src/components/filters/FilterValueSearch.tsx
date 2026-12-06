@@ -8,7 +8,7 @@ import { formatString } from '@/utils/formatters';
 import { FilterValueLabel } from '@/components/filters/FilterValueLabel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFilterValueFormatter } from '@/hooks/use-filter-value-formatter';
-import { resolveCountryCode } from '@/utils/countryCodes';
+import { findCountryCodes, resolveCountryCode } from '@/utils/countryCodes';
 
 const MAX_VISIBLE_OPTIONS = 200;
 const SKELETON_ROW_WIDTHS = ['w-3/5', 'w-2/5', 'w-1/2', 'w-1/3'];
@@ -69,14 +69,16 @@ export function FilterValueSearch<TEntity>({
   }, [unselectedOptions, options, filter.values, formatLength, filter.column, formatValue]);
 
   // Text typed as an exact country code, name or alias stands for that country's code
-  const typedCountryCode = filter.column === 'country_code' ? resolveCountryCode(search, locale) : undefined;
+  const typedCountryCodes = filter.column === 'country_code' ? findCountryCodes(search, locale) : [];
 
-  // Highlights the typed country's row, or the creatable row when the country is not in the list
+  // Highlights the typed country's row, or the creatable row when the country is not in the list.
+  // A name shared by several countries also highlights the creatable row, so Enter picks none of them.
   const preferredActiveValue =
-    typedCountryCode === undefined
+    typedCountryCodes.length === 0
       ? undefined
-      : unselectedOptions.slice(0, MAX_VISIBLE_OPTIONS).includes(typedCountryCode)
-        ? typedCountryCode
+      : typedCountryCodes.length === 1 &&
+          unselectedOptions.slice(0, MAX_VISIBLE_OPTIONS).includes(typedCountryCodes[0])
+        ? typedCountryCodes[0]
         : search;
 
   const handleChange = (selected: Option[]) => {

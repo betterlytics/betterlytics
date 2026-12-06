@@ -80,10 +80,10 @@ export function getCountrySearchTerms(alpha2: string, locale: SupportedLanguages
 const codesByTextByLocale = new Map<SupportedLanguages, Map<string, Set<string>>>();
 
 /**
- * Resolves text that exactly equals a country's code, name (in the locale or English) or alias to its alpha-2 code.
- * Text shared by more than one country, such as "Congo", resolves to undefined.
+ * The alpha-2 codes of every country whose code, name (in the locale or English) or alias exactly equals the text.
+ * Most texts match one country or none; a shared name such as "Congo" matches more.
  */
-export function resolveCountryCode(text: string, locale: SupportedLanguages): string | undefined {
+export function findCountryCodes(text: string, locale: SupportedLanguages): string[] {
   let codesByText = codesByTextByLocale.get(locale);
   if (!codesByText) {
     const index = new Map<string, Set<string>>();
@@ -95,6 +95,14 @@ export function resolveCountryCode(text: string, locale: SupportedLanguages): st
     codesByText = index;
     codesByTextByLocale.set(locale, codesByText);
   }
-  const codes = codesByText.get(normalizeCountryText(text));
-  return codes?.size === 1 ? [...codes][0] : undefined;
+  return [...(codesByText.get(normalizeCountryText(text)) ?? [])];
+}
+
+/**
+ * Resolves text that exactly equals a country's code, name (in the locale or English) or alias to its alpha-2 code.
+ * Text shared by more than one country, such as "Congo", resolves to undefined.
+ */
+export function resolveCountryCode(text: string, locale: SupportedLanguages): string | undefined {
+  const codes = findCountryCodes(text, locale);
+  return codes.length === 1 ? codes[0] : undefined;
 }
