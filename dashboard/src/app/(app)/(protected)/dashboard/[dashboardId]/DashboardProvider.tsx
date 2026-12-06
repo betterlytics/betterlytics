@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { TimeRangeContextProvider } from '@/contexts/TimeRangeContextProvider';
 import { QueryFiltersContextProvider } from '@/contexts/QueryFiltersContextProvider';
@@ -14,8 +14,11 @@ import { getDashboardSettingsAction } from '@/app/actions/dashboard/dashboardSet
 import { type DashboardSettings } from '@/entities/dashboard/dashboardSettings.entities';
 import { useSavedFilters } from '@/hooks/use-saved-filters';
 import { CapabilitiesProvider } from '@/contexts/CapabilitiesProvider';
-import { BAFilterSearchParams } from '@/utils/filterSearchParams';
+import { BAFilterSearchParams, DEFAULT_INTERVAL } from '@/utils/filterSearchParams';
 import { useResolvedTimezone } from '@/hooks/use-resolved-timezone';
+import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
+import { useOptionalUserSettings } from '@/contexts/UserSettingsProvider';
+import type { TimeRangePresetValue } from '@/utils/timeRanges';
 
 type DashboardProviderProps = {
   children: React.ReactNode;
@@ -27,7 +30,16 @@ export function DashboardProvider({ children, initialSettings }: DashboardProvid
   const searchParams = useSearchParams();
   useDismissFilterToastOnUnmount();
   const { timeZone } = useResolvedTimezone();
-  const initialFilters = useMemo(() => BAFilterSearchParams.parseFromSearchParams(searchParams, timeZone), []);
+  const { isDemo } = useDashboardAuth();
+  const userSettings = useOptionalUserSettings();
+  // Share links always open on the global default; a changed preference applies to the next dashboard opened
+  const [defaultInterval] = useState<TimeRangePresetValue>(() =>
+    isDemo ? DEFAULT_INTERVAL : (userSettings?.defaultDateRange ?? DEFAULT_INTERVAL),
+  );
+  const initialFilters = useMemo(
+    () => BAFilterSearchParams.parseFromSearchParams(searchParams, timeZone, defaultInterval),
+    [],
+  );
 
   const { data: settings } = useQuery({
     queryKey: ['dashboard-settings', dashboardId],
@@ -44,7 +56,7 @@ export function DashboardProvider({ children, initialSettings }: DashboardProvid
               initialNumberOfSteps={initialFilters.userJourney.numberOfSteps}
               initialNumberOfJourneys={initialFilters.userJourney.numberOfJourneys}
             >
-              <SyncURLFilters />
+              <SyncURLFilters defaultInterval={defaultInterval} />
 
               <PrefetchSavedFilters />
               {children}
@@ -56,8 +68,8 @@ export function DashboardProvider({ children, initialSettings }: DashboardProvid
   );
 }
 
-function SyncURLFilters() {
-  useSyncURLFilters();
+function SyncURLFilters({ defaultInterval }: { defaultInterval: TimeRangePresetValue }) {
+  useSyncURLFilters(defaultInterval);
   return undefined;
 }
 
