@@ -4,9 +4,13 @@ import { Theme, AvatarMode } from '@prisma/client';
 import { SUPPORTED_LANGUAGES } from '@/constants/i18n';
 import { env } from '@/lib/env';
 import { normalizeTimezone } from '@/utils/timezone';
+import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 
 // null means auto-detect from the browser
 const TimezoneSettingSchema = z.string().transform(normalizeTimezone).pipe(z.string()).nullable();
+
+// null means the global default range
+const DefaultDateRangeSettingSchema = z.enum(TIME_RANGE_VALUES).exclude(['custom']).nullable();
 
 export const UserSettingsSchema = z
   .object({
@@ -18,6 +22,8 @@ export const UserSettingsSchema = z
     // A stored zone this server rejects reads as Auto-detect instead of failing the page
     timezone: TimezoneSettingSchema.catch(null),
     avatar: z.nativeEnum(AvatarMode),
+    // A stored range that is no longer a preset reads as the global default
+    defaultDateRange: DefaultDateRangeSettingSchema.catch(null),
 
     emailNotifications: z.boolean(),
     marketingEmails: z.boolean(),
@@ -34,6 +40,7 @@ export const UserSettingsCreateSchema = z
     avatar: z.nativeEnum(AvatarMode),
     language: z.enum(SUPPORTED_LANGUAGES).default('en'),
     timezone: TimezoneSettingSchema.default(null),
+    defaultDateRange: DefaultDateRangeSettingSchema.default(null),
     emailNotifications: z.boolean(),
     marketingEmails: z.boolean(),
   })
@@ -47,7 +54,7 @@ export const UserSettingsUpdateSchema = UserSettingsSchema
     emailNotifications: true,
     marketingEmails: true,
   })
-  .extend({ timezone: TimezoneSettingSchema })
+  .extend({ timezone: TimezoneSettingSchema, defaultDateRange: DefaultDateRangeSettingSchema })
   .partial();
 
 // Default user settings matching database defaults
@@ -56,6 +63,7 @@ export const DEFAULT_USER_SETTINGS: Omit<UserSettings, 'id' | 'userId' | 'create
   language: env.NEXT_PUBLIC_DEFAULT_LANGUAGE,
   timezone: null,
   avatar: AvatarMode.default,
+  defaultDateRange: null,
   emailNotifications: true,
   marketingEmails: false,
 };
