@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: S
   return generateSEO(await buildSEOConfig(SEO_CONFIGS.dpa), { locale });
 }
 
-const UPDATED_AT = new Date('2025-01-12');
+const UPDATED_AT = new Date('2026-12-06');
 
 export default async function DPAPage() {
   if (!env.IS_CLOUD) {
@@ -116,6 +116,7 @@ export default async function DPAPage() {
                 <li>{t('processingDetails.pdLi1')}</li>
                 <li>{t('processingDetails.pdLi2')}</li>
                 <li>{t('processingDetails.pdLi3')}</li>
+                <li>{t('processingDetails.pdHeatmapClicks')}</li>
                 <li>{t('processingDetails.pdLi4')}</li>
               </ul>
 
