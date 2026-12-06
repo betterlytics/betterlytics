@@ -35,8 +35,19 @@ describe('useFilterValueFormatter', () => {
     expect(format('referrer_source', 'newsletter')).toBe('Newsletter');
   });
 
+  it.each([
+    ['DK', 'en', 'Denmark'],
+    ['DK', 'da', 'Danmark'],
+    ['GB', 'en', 'United Kingdom'],
+  ] as const)('shows country %s in %s as the country name', (value, locale, expected) => {
+    expect(format('country_code', value, locale)).toBe(expected);
+  });
+
+  it('shows a country value without a known name as is', () => {
+    expect(format('country_code', 'Localhost')).toBe('Localhost');
+  });
+
   it('leaves other columns unchanged', () => {
     expect(format('referrer_source_name', 'search')).toBe('search');
-    expect(format('country_code', 'DK')).toBe('DK');
   });
 });

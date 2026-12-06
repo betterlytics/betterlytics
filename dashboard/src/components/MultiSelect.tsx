@@ -80,6 +80,9 @@ interface MultiSelectProps {
   /** Highlight the first option when the list opens or changes. */
   selectFirstItem?: boolean;
 
+  /** Value of the row to highlight before the user moves the highlight, matching an option or the creatable row. */
+  preferredActiveValue?: string;
+
   /** Allow user to create option when there is no option matched. */
   creatable?: boolean;
 
@@ -279,6 +282,7 @@ export const MultiSelect = ({
   className,
   badgeClassName,
   selectFirstItem = true,
+  preferredActiveValue,
   creatable = false,
   triggerSearchOnFocus = false,
   rootClassName,
@@ -481,11 +485,34 @@ export const MultiSelect = ({
     return result;
   }, [selectables, showCreatable, effectiveInputValue]);
 
+  const preferredIndex = React.useMemo(() => {
+    if (preferredActiveValue === undefined) return -1;
+    return rows.findIndex(
+      (row) =>
+        isSelectableRow(row) &&
+        (row.type === 'create' ? row.value : row.type === 'option' && row.option.value) === preferredActiveValue,
+    );
+  }, [rows, preferredActiveValue]);
+
   const activeIndex = React.useMemo(() => {
     const index = rows.findIndex((row) => row.key === activeKey && isSelectableRow(row));
-    if (index !== -1 || !selectFirstItem) return index;
+    if (index !== -1) return index;
+    if (preferredIndex !== -1) return preferredIndex;
+    if (!selectFirstItem) return -1;
     return rows.findIndex(isSelectableRow);
-  }, [rows, activeKey, selectFirstItem]);
+  }, [rows, activeKey, selectFirstItem, preferredIndex]);
+
+  // Keeps a highlighted row visible, as rows outside the viewport are not rendered
+  const scrollRowIntoView = (index: number) => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const rowTop = index * ROW_HEIGHT;
+    if (rowTop < viewport.scrollTop) {
+      viewport.scrollTop = rowTop;
+    } else if (rowTop + ROW_HEIGHT > viewport.scrollTop + viewport.clientHeight) {
+      viewport.scrollTop = rowTop + ROW_HEIGHT - viewport.clientHeight;
+    }
+  };
 
   // Typing changes what matches, so start again from the top of the list
   useEffect(() => {
@@ -493,6 +520,11 @@ export const MultiSelect = ({
     setScrollTop(0);
     viewportRef.current?.scrollTo({ top: 0 });
   }, [effectiveInputValue]);
+
+  useEffect(() => {
+    if (open && activeKey === null && preferredIndex !== -1) scrollRowIntoView(preferredIndex);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, preferredIndex]);
 
   useEffect(() => {
     if (!open) {
@@ -532,15 +564,7 @@ export const MultiSelect = ({
     if (index < 0 || index >= rows.length) return;
 
     setActiveKey(rows[index].key);
-
-    const viewport = viewportRef.current;
-    if (!viewport) return;
-    const rowTop = index * ROW_HEIGHT;
-    if (rowTop < viewport.scrollTop) {
-      viewport.scrollTop = rowTop;
-    } else if (rowTop + ROW_HEIGHT > viewport.scrollTop + viewport.clientHeight) {
-      viewport.scrollTop = rowTop + ROW_HEIGHT - viewport.clientHeight;
-    }
+    scrollRowIntoView(index);
   };
 
   const handleListKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
