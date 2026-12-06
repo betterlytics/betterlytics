@@ -4,7 +4,7 @@ export const HeatmapMetricSchema = z.enum([
   'pageviews',
   'unique_visitors',
   'sessions',
-  'bounce_rate',
+  'engagement_rate',
   'pages_per_session',
   'session_duration',
 ]);

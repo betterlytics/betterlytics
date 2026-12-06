@@ -195,8 +195,8 @@ export function WeeklyReportEmail(rawData: EmailReportData) {
           <tbody>
             <tr className='block sm:table-row'>
               <td className='block w-full pb-1 sm:table-cell sm:w-1/2 sm:pr-3 sm:pb-0 sm:align-top'>
-                <span className='text-sm text-slate-500'>Bounce Rate:</span>
-                <span className='ml-2 font-semibold text-slate-800'>{reportData.metrics.bounceRate}%</span>
+                <span className='text-sm text-slate-500'>Engagement Rate:</span>
+                <span className='ml-2 font-semibold text-slate-800'>{reportData.metrics.engagementRate}%</span>
               </td>
               <td className='block w-full sm:table-cell sm:w-1/2 sm:pl-3 sm:align-top'>
                 <span className='text-sm text-slate-500'>Avg. Visit Duration:</span>
@@ -262,7 +262,7 @@ WeeklyReportEmail.PreviewProps = {
       pageViewChange: -5,
       sessions: 987,
       sessionChange: 8,
-      bounceRate: 42,
+      engagementRate: 58,
       avgVisitDuration: 185,
     },
     topPages: [

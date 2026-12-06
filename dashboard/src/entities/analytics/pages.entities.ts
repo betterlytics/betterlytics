@@ -69,7 +69,7 @@ export const PageviewsChartDataPointSchema = z.object({
 export const PagesSummaryWithChartsSchema = z.object({
   totalPageviews: z.number(),
   avgTimeOnPage: z.number(),
-  avgBounceRate: z.number(),
+  avgEngagementRate: z.number(),
   pagesPerSession: z.number(),
   pagesPerSessionChartData: z.array(
     z.object({
@@ -83,7 +83,7 @@ export const PagesSummaryWithChartsSchema = z.object({
       value: z.number(),
     }),
   ),
-  bounceRateChartData: z.array(
+  engagementRateChartData: z.array(
     z.object({
       date: z.string(),
       value: z.number(),

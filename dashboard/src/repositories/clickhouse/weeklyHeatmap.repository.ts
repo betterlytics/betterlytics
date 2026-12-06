@@ -8,6 +8,7 @@ import { BAQuery } from '@/lib/ba-query';
 import { BASessionQuery } from '@/lib/ba-session-query';
 import { safeSql, SQL } from '@/lib/safe-sql';
 import { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
+import { SessionMetricSql } from '@/lib/session-metrics-sql';
 
 function parseHeatmapRows(rows: any[]): WeeklyHeatmapRow[] {
   return rows.map((row) =>
@@ -21,7 +22,7 @@ function parseHeatmapRows(rows: any[]): WeeklyHeatmapRow[] {
 
 async function getSessionAggregateHeatmap(
   siteQuery: BASiteQuery,
-  metric: 'bounce_rate' | 'pages_per_session' | 'session_duration',
+  metric: 'engagement_rate' | 'pages_per_session' | 'session_duration',
 ): Promise<WeeklyHeatmapRow[]> {
   const { siteId, queryFilters, startDateTime, endDateTime } = siteQuery;
   const timezone = siteQuery.timezone ?? 'UTC';
@@ -37,8 +38,8 @@ async function getSessionAggregateHeatmap(
   const tz = SQL.String({ tz: timezone });
 
   const valueExpr =
-    metric === 'bounce_rate'
-      ? safeSql`if(count() > 0, round((count() - countIf(pageview_count > 1)) / count() * 100, 1), 0)`
+    metric === 'engagement_rate'
+      ? safeSql`round(${SessionMetricSql.engagementRate}, 1)`
       : metric === 'pages_per_session'
         ? safeSql`if(count() > 0, round(avg(pageview_count), 1), 0)`
         : safeSql`if(countIf(pageview_count > 1) > 0, round(avgIf(dateDiff('second', session_start, session_end), pageview_count > 1), 0), 0)`;
@@ -142,7 +143,7 @@ export async function getWeeklyHeatmap(
   metric: HeatmapMetric,
 ): Promise<WeeklyHeatmapRow[]> {
   switch (metric) {
-    case 'bounce_rate':
+    case 'engagement_rate':
     case 'pages_per_session':
     case 'session_duration':
       return getSessionAggregateHeatmap(siteQuery, metric);
