@@ -1,7 +1,15 @@
-import { safeSql } from './safe-sql';
+import { safeSql, type SQLTaggedExpression } from './safe-sql';
+
+/**
+ * The engaged-session rule: more than one pageview in the session. Pass the session's total
+ * pageview column when it comes from a join, e.g. `st.pageview_count`.
+ */
+export function isEngagedSession(pageviewCount: SQLTaggedExpression = safeSql`pageview_count`) {
+  return safeSql`${pageviewCount} > 1`;
+}
 
 const sessions = safeSql`count()`;
-const sessionsWithMultiplePageViews = safeSql`countIf(pageview_count > 1)`;
+const sessionsWithMultiplePageViews = safeSql`countIf(${isEngagedSession()})`;
 const pageviews = safeSql`sum(pageview_count)`;
 const totalDuration = safeSql`sum(dateDiff('second', session_start, session_end))`;
 
