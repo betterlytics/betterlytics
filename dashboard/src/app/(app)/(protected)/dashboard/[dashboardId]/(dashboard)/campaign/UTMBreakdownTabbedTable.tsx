@@ -25,7 +25,7 @@ type UTMBreakdownTabbedTableProps = {
 
 interface BaseUTMBreakdownItem {
   visitors: number;
-  bounceRate: number;
+  engagementRate: number;
   avgSessionDuration: number;
   pagesPerSession: number;
   [key: string]: string | number;
@@ -55,9 +55,9 @@ export default function UTMBreakdownTabbedTable({
           cell: ({ row }) => <div>{row.getValue<number>('visitors').toLocaleString(locale)}</div>,
         },
         {
-          accessorKey: 'bounceRate',
-          header: t('columns.bounceRate'),
-          cell: ({ row }) => <div>{formatPercentage(row.getValue<number>('bounceRate'), locale)}</div>,
+          accessorKey: 'engagementRate',
+          header: t('columns.engagementRate'),
+          cell: ({ row }) => <div>{formatPercentage(row.getValue<number>('engagementRate'), locale)}</div>,
         },
         {
           accessorKey: 'avgSessionDuration',

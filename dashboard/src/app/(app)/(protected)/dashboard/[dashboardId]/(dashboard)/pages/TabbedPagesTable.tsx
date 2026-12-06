@@ -51,12 +51,12 @@ export default function TabbedPagesTable({
     ({
       pageviewsLabel,
       avgTimeLabel,
-      showBounceRate,
+      showEngagementRate,
       showScrollDepth,
     }: {
       pageviewsLabel: string;
       avgTimeLabel: string;
-      showBounceRate: boolean;
+      showEngagementRate: boolean;
       showScrollDepth: boolean;
     }): ColumnDef<PageAnalyticsData[number]>[] => {
       const columns: ColumnDef<PageAnalyticsData[number]>[] = [
@@ -93,14 +93,19 @@ export default function TabbedPagesTable({
         },
       ];
 
-      if (showBounceRate) {
+      if (showEngagementRate) {
         columns.push({
-          accessorKey: 'bounceRate',
-          header: t('bounceRate'),
+          accessorKey: 'engagementRate',
+          header: t('engagementRate'),
           cell: ({ row }) => (
-            <TableCompareCell row={row.original} dataKey='bounceRate' formatter={formatPercentage} allowNullish />
+            <TableCompareCell
+              row={row.original}
+              dataKey='engagementRate'
+              formatter={formatPercentage}
+              allowNullish
+            />
           ),
-          accessorFn: (row) => row.current.bounceRate,
+          accessorFn: (row) => row.current.engagementRate,
         });
       }
 
@@ -176,7 +181,7 @@ export default function TabbedPagesTable({
       getBaseColumns({
         pageviewsLabel: t('pageviews'),
         avgTimeLabel: t('avgTime'),
-        showBounceRate: true,
+        showEngagementRate: true,
         showScrollDepth: true,
       }),
     [getBaseColumns, t],
@@ -186,7 +191,7 @@ export default function TabbedPagesTable({
     const base = getBaseColumns({
       pageviewsLabel: t('sessionPageviews'),
       avgTimeLabel: t('avgSessionTime'),
-      showBounceRate: true,
+      showEngagementRate: true,
       showScrollDepth: false,
     });
     const specific = getTabSpecificColumns();
@@ -197,7 +202,7 @@ export default function TabbedPagesTable({
     const base = getBaseColumns({
       pageviewsLabel: t('sessionPageviews'),
       avgTimeLabel: t('avgSessionTime'),
-      showBounceRate: false,
+      showEngagementRate: false,
       showScrollDepth: false,
     });
     const specific = getTabSpecificColumns();

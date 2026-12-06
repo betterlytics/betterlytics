@@ -10,9 +10,9 @@ import { formatDuration } from '@/utils/dateFormatters';
 import { formatNumber, formatPercentage } from '@/utils/formatters';
 
 const MOCK_CAMPAIGNS = [
-  { name: 'summer_sale_2024', visitors: 3847, bounceRate: 32, durationSeconds: 134 },
-  { name: 'product_launch', visitors: 2156, bounceRate: 28, durationSeconds: 185 },
-  { name: 'newsletter_promo', visitors: 1423, bounceRate: 41, durationSeconds: 108 },
+  { name: 'summer_sale_2024', visitors: 3847, engagementRate: 68, durationSeconds: 134 },
+  { name: 'product_launch', visitors: 2156, engagementRate: 72, durationSeconds: 185 },
+  { name: 'newsletter_promo', visitors: 1423, engagementRate: 59, durationSeconds: 108 },
 ];
 
 function SkeletonCampaignRow({
@@ -57,7 +57,7 @@ function SkeletonCampaignRow({
         <div className='hidden items-center gap-6 sm:flex'>
           <div className='text-center'>
             <div className='text-muted-foreground/40 text-[10px] font-medium tracking-wider uppercase'>
-              {t('bounceRate')}
+              {t('engagementRate')}
             </div>
             <div
               className={cn(
@@ -65,7 +65,7 @@ function SkeletonCampaignRow({
                 isMain ? 'text-foreground/70' : 'text-foreground/40',
               )}
             >
-              {formatPercentage(campaign.bounceRate, locale)}
+              {formatPercentage(campaign.engagementRate, locale)}
             </div>
           </div>
 

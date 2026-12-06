@@ -77,7 +77,7 @@ function toRawMetrics(campaign: DemoCampaign, visitors: number, quality: number)
   return {
     total_visitors: visitors,
     total_sessions: sessions,
-    bounced_sessions: Math.round(sessions * Math.min(0.95, campaign.bounceRate * quality)),
+    engaged_sessions: Math.round(sessions * Math.max(0.05, 1 - (1 - campaign.engagementRate) * quality)),
     total_pageviews: Math.max(sessions, Math.round((sessions * campaign.pagesPerSession) / quality)),
     sum_session_duration_seconds: Math.round((sessions * campaign.avgSessionSeconds) / quality),
   };

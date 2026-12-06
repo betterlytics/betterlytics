@@ -133,6 +133,20 @@ function getSessionTableSubQuery(
   `;
 }
 
+/**
+ * Each session's total pageviews, for tables whose rows only see part of a session's events
+ * (one page, the first referrer, UTM-tagged pageviews). Join on session_id to judge engagement
+ * by the whole session, the same as the Overview.
+ */
+function getSessionPageviewCountSubQuery(siteId: string, startDate: DateTimeString, endDate: DateTimeString) {
+  return safeSql`
+    ( SELECT session_id, sum(pageview_count) AS pageview_count
+      FROM analytics.sessions
+      WHERE site_id = ${SQL.String({ siteId })} AND session_created_at BETWEEN ${SQL.DateTime({ startDate })} AND ${SQL.DateTime({ endDate })}
+      GROUP BY session_id )
+  `;
+}
+
 type TransformedFilter = z.infer<typeof TransformQueryFilterSchema>;
 type StandardFilter = TransformedFilter & { col: TableFilterColumn };
 type GpFilter = TransformedFilter & { gpKey: string };
@@ -434,4 +448,5 @@ function getSessionStartRange(
 export const BASessionQuery = {
   getSessionStartRange,
   getSessionTableSubQuery,
+  getSessionPageviewCountSubQuery,
 };

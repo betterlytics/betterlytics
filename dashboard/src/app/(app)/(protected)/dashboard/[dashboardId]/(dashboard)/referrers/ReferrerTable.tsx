@@ -130,12 +130,12 @@ export default function ReferrerTable({ data = [], loading = false }: ReferrerTa
       enableSorting: true,
     },
     {
-      accessorKey: 'bounce_rate',
-      header: t('columns.bounceRate'),
+      accessorKey: 'engagement_rate',
+      header: t('columns.engagementRate'),
       cell: ({ row }) => (
-        <TableCompareCell row={row.original} dataKey='bounce_rate' formatter={formatPercentage} />
+        <TableCompareCell row={row.original} dataKey='engagement_rate' formatter={formatPercentage} />
       ),
-      accessorFn: (row) => row.current.bounce_rate,
+      accessorFn: (row) => row.current.engagement_rate,
     },
     {
       accessorKey: 'avg_visit_duration',
