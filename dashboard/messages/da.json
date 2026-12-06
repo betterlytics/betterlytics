@@ -3765,7 +3765,7 @@
         "url": "URL",
         "domain": "Hostname",
         "device_type": "Enhedstype",
-        "country_code": "Landekode",
+        "country_code": "Land",
         "subdivision_code": "Region",
         "city": "By",
         "browser": "Browser",
