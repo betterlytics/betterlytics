@@ -16,6 +16,9 @@ import { BAQuery } from '@/lib/ba-query';
 import { z } from 'zod';
 import { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
 import { BASessionQuery } from '@/lib/ba-session-query';
+import { isEngagedSession } from '@/lib/session-metrics-sql';
+
+const engagedSessions = safeSql`COUNT(DISTINCT IF(${isEngagedSession(safeSql`st.pageview_count`)}, s.session_id, NULL))`;
 
 const UTM_DIMENSION_ALIASES = {
   utm_campaign: 'utm_campaign_name',
@@ -42,7 +45,7 @@ async function getCampaignBreakdownByUTMDimension(
     SELECT
       s.${SQL.Unsafe(utmDimension)} AS ${SQL.Unsafe(dimensionAlias)},
       COUNT(DISTINCT s.visitor_id) AS total_visitors,
-      COUNT(DISTINCT IF(st.pageview_count > 1, s.session_id, NULL)) AS engaged_sessions,
+      ${engagedSessions} AS engaged_sessions,
       COUNT(DISTINCT s.session_id) AS total_sessions,
       SUM(s.session_pageviews) AS total_pageviews,
       SUM(s.session_duration_seconds) AS sum_session_duration_seconds
@@ -148,7 +151,7 @@ export async function getCampaignPerformancePageData(
     SELECT
       s.utm_campaign AS utm_campaign_name,
       COUNT(DISTINCT s.visitor_id) AS total_visitors,
-      COUNT(DISTINCT IF(st.pageview_count > 1, s.session_id, NULL)) AS engaged_sessions,
+      ${engagedSessions} AS engaged_sessions,
       COUNT(DISTINCT s.session_id) AS total_sessions,
       SUM(s.session_pageviews) AS total_pageviews,
       SUM(s.session_duration_seconds) AS sum_session_duration_seconds
@@ -223,7 +226,7 @@ export async function getCampaignLandingPagePerformanceData(
         s.utm_campaign AS utm_campaign_name,
         s.landing_page_url,
         COUNT(DISTINCT s.visitor_id) AS total_visitors,
-        COUNT(DISTINCT IF(st.pageview_count > 1, s.session_id, NULL)) AS engaged_sessions,
+        ${engagedSessions} AS engaged_sessions,
         COUNT(DISTINCT s.session_id) AS total_sessions,
         SUM(s.session_total_pageviews) AS total_pageviews,
         SUM(s.session_total_duration_seconds) AS sum_session_duration_seconds
