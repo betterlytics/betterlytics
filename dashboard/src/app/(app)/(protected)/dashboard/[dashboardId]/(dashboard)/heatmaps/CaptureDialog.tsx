@@ -116,6 +116,7 @@ export function CaptureDialog({ onClose, pagePath, device, originQuery, onCaptur
     if (!arrived) return;
     toast.success(t('captured'));
     void utils.clickHeatmap.captureOrigin.invalidate();
+    void utils.heatmapCaptures.capturedPages.invalidate();
     onCaptured(arrived.id);
     onClose();
   }, [arrived, onCaptured, onClose, t, utils]);
@@ -155,6 +156,7 @@ export function CaptureDialog({ onClose, pagePath, device, originQuery, onCaptur
       onSuccess: ({ token, expiresAt }) => {
         opened.location.href = captureUrl(target.url, token, pagePath, hideText);
         setWaitingSince(new Date(expiresAt).getTime() - HEATMAP_CAPTURE_LINK_TTL_MS);
+        void utils.heatmapCaptures.capturedPages.invalidate();
       },
       onError: (mutationError) => {
         opened.close();

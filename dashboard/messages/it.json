@@ -963,6 +963,10 @@
           "title": "Fonti di Traffico",
           "description": "Scopri da dove provengono i visitatori, incluso organico, social, referral e campagne."
         },
+        "aiTraffic": {
+          "title": "Traffico AI",
+          "description": "Vedi le visite da ChatGPT, Claude, Gemini, Perplexity e altri assistenti AI come una fonte di traffico a sé."
+        },
         "location": {
           "title": "Localizzazione",
           "description": "Visualizza la distribuzione geografica dei visitatori per città, regione e paese."
@@ -977,7 +981,7 @@
         },
         "filtering": {
           "title": "Filtraggio",
-          "description": "Segmenta i dati per traffico, dispositivo, località e altri attributi rapidamente."
+          "description": "Segmenta qualsiasi report per fonte di traffico, dispositivo, località, proprietà degli eventi e altro ancora."
         },
         "realtimeData": {
           "title": "Dati in Tempo Reale",
@@ -985,7 +989,7 @@
         },
         "customEvents": {
           "title": "Eventi Personalizzati",
-          "description": "Traccia interazioni utente specifiche come click, invii form o download per misurare l'engagement."
+          "description": "Traccia interazioni come clic, invii di form o download, con proprietà che puoi usare per filtrare qualsiasi report."
         },
         "utmTracking": {
           "title": "Tracciamento UTM",
@@ -999,9 +1003,17 @@
           "title": "Proprietà Globali",
           "description": "Imposta proprietà persistenti una volta sola e allegale automaticamente a tutti gli eventi, come il piano utente, il ruolo o la versione dell'app."
         },
+        "botFiltering": {
+          "title": "Filtro Anti-Bot",
+          "description": "Crawler, scraper e referrer spam vengono filtrati prima di arrivare ai tuoi report. I bot che intercettiamo non contano mai negli eventi mensili."
+        },
         "sessionReplay": {
           "title": "Session Replay",
-          "description": "Riproduci le sessioni utente per vedere esattamente come i visitatori interagiscono con il tuo sito e scoprire problemi di usabilità."
+          "description": "Riproduci le visite reali per vedere come le persone usano il tuo sito e dove si bloccano. I rage click vengono segnalati, così trovi subito i visitatori frustrati."
+        },
+        "heatmaps": {
+          "title": "Heatmap",
+          "description": "Scopri dove cliccano i visitatori sulle tue pagine, con una heatmap separata per desktop, tablet e mobile. I clic non vengono mai collegati a un visitatore o a una sessione."
         },
         "errorTracking": {
           "title": "Monitoraggio errori",
@@ -1093,7 +1105,7 @@
         },
         "frameworkSdks": {
           "title": "SDK Framework",
-          "description": "Integra facilmente Betterlytics con framework come React, Angular, Next.js e altri."
+          "description": "Integra Betterlytics con React, Angular, Next.js e altri, oppure installa il plugin ufficiale per WordPress."
         },
         "selfHosting": {
           "title": "Self-Hosting",
@@ -1113,7 +1125,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Interroga i tuoi dati analytics da assistenti AI come Claude. MCP integrato per accedere in linguaggio naturale a metriche, funnel e percorsi utente."
+          "description": "Chiedi a Claude, Cursor o a un altro assistente AI del tuo traffico, dei funnel, degli errori e dell'uptime. Ti colleghi con un semplice accesso e scegli quali dashboard può leggere."
         },
         "emailSupport": {
           "title": "Supporto Email",
@@ -2004,7 +2016,7 @@
           },
           "dedicated": {
             "q": "Quando conviene uno strumento di replay dedicato?",
-            "a": "Betterlytics mostra cosa hanno fatto i visitatori, con ogni parola mascherata. Se ti servono heatmap, log della console e di rete, testo leggibile o la ricerca per utente ed evento, uno strumento dedicato fa più al caso tuo. Il nostro <link>confronto con PostHog</link> mostra le differenze funzionalità per funzionalità."
+            "a": "Betterlytics mostra cosa hanno fatto i visitatori, con ogni parola mascherata. Se ti servono log della console e di rete, testo leggibile o la ricerca per utente ed evento, uno strumento dedicato fa più al caso tuo. Il nostro <link>confronto con PostHog</link> mostra le differenze funzionalità per funzionalità."
           }
         }
       },
@@ -2720,6 +2732,7 @@
       "errorTracking": "Tracciamento errori",
       "advancedChecks": "Controlli uptime avanzati",
       "replaysPerMonth": "{count, plural, one {# session replay/mese} other {# session replay/mese}}",
+      "heatmapPages": "{count, plural, one {Heatmap su # pagina per sito} other {Heatmap su # pagine per sito}}",
       "uptimeUnlimited": "Monitor uptime e pagine di stato illimitati",
       "statusPagesPro": "Pagine di stato white-label",
       "emailReports": "Report email pianificati",
@@ -2803,6 +2816,13 @@
           "custom": "Personalizzato"
         }
       },
+      "heatmaps": {
+        "name": "Pagine con heatmap per sito",
+        "values": {
+          "count": "{count, number}",
+          "unlimited": "Illimitate"
+        }
+      },
       "funnels": {
         "name": "Funnel e conversioni"
       },
@@ -2823,6 +2843,9 @@
       },
       "emailReports": {
         "name": "Report email"
+      },
+      "mcpServer": {
+        "name": "Server MCP per assistenti AI"
       },
       "uptimeMonitoring": {
         "name": "Monitoraggio uptime",
@@ -4048,6 +4071,13 @@
         "delete": "Elimina",
         "deleted": "Cattura eliminata",
         "deleteFailed": "Impossibile eliminare la cattura."
+      },
+      "limit": {
+        "title": "{count, plural, one {Hai usato la tua # pagina con heatmap} other {Hai usato tutte le # pagine con heatmap}}",
+        "description": "Il tuo piano include le heatmap su {count, plural, one {# pagina} other {# pagine}} e {plan} ne include {planCount, number}. Puoi anche eliminare le catture di una pagina che non ti serve più.",
+        "descriptionUnlimited": "Il tuo piano include le heatmap su {count, plural, one {# pagina} other {# pagine}} e {plan} non ha limiti di pagine. Puoi anche eliminare le catture di una pagina che non ti serve più.",
+        "used": "{used, number} di {count, plural, one {# pagina usata} other {# pagine usate}}",
+        "upgrade": "Passa a {plan}"
       }
     },
     "webVitals": {
@@ -4804,6 +4834,7 @@
       "customHeaders": "Header di richiesta personalizzati richiedono il piano {plan}",
       "keywordValidation": "La validazione delle parole chiave richiede il piano {plan}",
       "statusPageLimit": "Hai raggiunto il limite di pagine di stato. Esegui l'upgrade a {plan} per crearne altre.",
+      "heatmapPageLimit": "Hai raggiunto il limite di pagine con heatmap. Passa a {plan} per catturarne altre.",
       "statusPageCustomDomain": "I domini personalizzati richiedono il piano {plan}",
       "statusPageBranding": "La rimozione del branding Betterlytics richiede il piano {plan}",
       "limitReached": "Hai raggiunto il limite del tuo piano. Contattaci se ti serve di più."
