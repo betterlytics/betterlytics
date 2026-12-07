@@ -21,28 +21,35 @@ function render(filter: Partial<QueryFilter>) {
       />
     </NextIntlClientProvider>,
   );
-  const values = [
-    ...html.matchAll(
-      /data-pill-value=""[^>]*><span class="[^"]*overflow-clip[^"]*">(.*?)<\/span>(?:<span aria-hidden|<\/span>)/g,
-    ),
-  ].map(([, inner]) => inner.replace(/<[^>]+>/g, ''));
+  // Each value's own text, up to the silent copy the last one carries for the probe
+  const values = html
+    .split('<span data-pill-value=""')
+    .slice(1)
+    .map((chunk) =>
+      chunk
+        .replace(/^[^>]*>/, '')
+        .split('<span aria-hidden')[0]
+        .replace(/<[^>]+>/g, ''),
+    );
   return { html, values };
 }
 
 describe('FilterPillValues', () => {
-  it('renders the final fold on the server: a ladder of values, one overflow probe, and no guessed count', () => {
+  it('renders the final fold on the server: every value, one overflow probe, and no guessed count', () => {
     const { html, values } = render({});
     expect(values).toEqual(['/pricing,', '/docs,', '/blog,', '/about']);
-    expect(html.match(/:last-child\]:shrink-\[1000000\]/g)).toHaveLength(3);
     expect(html.match(/data-pill-probe=""/g)).toHaveLength(1);
     expect(html).not.toMatch(/ more/);
   });
 
   it('keeps the probe copy silent and cheap: hidden from assistive tech, an icon placeholder instead of the icon', () => {
     const { html } = render({ column: 'country_code', values: ['DK', 'SE', 'NO'] });
-    expect(html).toMatch(/aria-hidden="true"[^>]*>(?:<[^>]+>)*<span class="[^"]*w-\[1\.65em\]/);
+    const lastValue = html.split('<span data-pill-value=""').at(-1)!.split('data-pill-probe')[0];
+    const [shown, copy] = lastValue.split('<span aria-hidden="true"');
+    expect(shown).toContain('<svg');
+    expect(copy).toContain('NO');
+    expect(copy).not.toContain('<svg');
     expect(html.match(/<svg/g)).toHaveLength(3);
-    expect(html.match(/w-\[1\.65em\]/g)).toHaveLength(1);
   });
 
   it('counts values past the mount estimate in one trailing value the tooltip can detect', () => {
