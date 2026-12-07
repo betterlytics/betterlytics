@@ -380,12 +380,12 @@
                     {
                       "type": "string",
                       "pattern": "^gp\\..+$",
-                      "description": "Global property: <key>"
+                      "description": "Global property: `<key>`"
                     },
                     {
                       "type": "string",
                       "pattern": "^cep\\..+$",
-                      "description": "Custom event property: <key>"
+                      "description": "Custom event property: `<key>`"
                     }
                   ]
                 },
@@ -651,12 +651,12 @@
                     {
                       "type": "string",
                       "pattern": "^gp\\..+$",
-                      "description": "Global property: <key>"
+                      "description": "Global property: `<key>`"
                     },
                     {
                       "type": "string",
                       "pattern": "^cep\\..+$",
-                      "description": "Custom event property: <key>"
+                      "description": "Custom event property: `<key>`"
                     }
                   ]
                 },

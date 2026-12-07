@@ -79,6 +79,9 @@ function orderByKey<T extends KeyList>(keys: T) {
   });
 }
 
+// A code span, so Markdown renderers such as the reference page keep the angle brackets.
+const PROPERTY_KEY_PLACEHOLDER = '`<key>`';
+
 /**
  * The column fields accept any string before checking it, so the reference would only show a string. This lists
  * the fixed columns and the property column forms instead.
@@ -95,7 +98,7 @@ function filterColumnMeta(fixedColumns: readonly KeyDescription[]) {
         ...PROPERTY_SOURCE_LIST.map(({ prefix }) => ({
           type: 'string' as const,
           pattern: `^${prefix.replace('.', '\\.')}.+$`,
-          description: getFilterColumnDescription(`${prefix}<key>` as FilterColumn),
+          description: getFilterColumnDescription(`${prefix}${PROPERTY_KEY_PLACEHOLDER}` as FilterColumn),
         })),
       ],
     },
