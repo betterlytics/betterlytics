@@ -36,11 +36,11 @@ export const QueryEndDateSchema = z
 export const QueryOrderSchema = z.enum(['asc', 'desc']).optional().default('desc');
 export const QueryLimitSchema = z.number().int().min(1).max(QUERY_MAX_LIMIT).optional();
 
-export function queryMetricsSchema<Metric extends z.ZodTypeAny>(metric: Metric) {
+export function queryMetricsSchema<Metric extends z.ZodType>(metric: Metric) {
   return z.array(metric).min(1);
 }
 
-export function queryFilterSchema<Column extends z.ZodTypeAny>(column: Column) {
+export function queryFilterSchema<Column extends z.ZodType>(column: Column) {
   return z.object({ column, operator: z.enum(FILTER_OPERATORS), values: z.array(z.string()).min(1) });
 }
 
@@ -48,16 +48,18 @@ type DateRangeFields = { timeRange: TimeRangeValue; startDate?: string; endDate?
 
 export type QueryDateRange = DateRangeFields & { timezone: string };
 
+// These rules are passed to .refine() as its params. They carry `error`, not `message`: Zod 4 deletes
+// `message` from the params object it is given, which would empty it for every other schema sharing the rule.
 export const customDateRangeRefinement = {
   check: (data: DateRangeFields) =>
     data.timeRange !== 'custom' ||
     (!!data.startDate && !!data.endDate && isValidDayKey(data.startDate) && isValidDayKey(data.endDate)),
-  message: 'startDate and endDate are required when timeRange is "custom", and must be real calendar dates',
+  error: 'startDate and endDate are required when timeRange is "custom", and must be real calendar dates',
 };
 
 export const dateOrderRefinement = {
   check: (data: DateRangeFields) => !(data.startDate && data.endDate) || data.startDate <= data.endDate,
-  message: 'startDate must be before or equal to endDate',
+  error: 'startDate must be before or equal to endDate',
 };
 
 type OrderFields = {
@@ -85,12 +87,12 @@ export const requestedOrderByRefinement = {
     data.orderBy === 'date' ||
     data.metrics.includes(data.orderBy) ||
     (data.dimensions ?? []).includes(data.orderBy),
-  message: 'orderBy must be "date" or one of the requested metrics or dimensions',
+  error: 'orderBy must be "date" or one of the requested metrics or dimensions',
 };
 
 export const orderByDateRefinement = {
   check: (data: OrderFields) => data.orderBy !== 'date' || data.granularity !== undefined,
-  message: 'orderBy "date" needs a granularity; aggregate results have no date',
+  error: 'orderBy "date" needs a granularity; aggregate results have no date',
 };
 
 // Event time series ignore orderBy, and an unknown key already fails on the field itself.
@@ -100,14 +102,14 @@ export const eventOrderByRefinement = {
     data.orderBy === undefined ||
     !isEventOrderByKey(data.orderBy) ||
     requestedOrderByRefinement.check(data),
-  message: requestedOrderByRefinement.message,
+  error: requestedOrderByRefinement.error,
 };
 
 export function timezoneTransform(tz: string, ctx: z.RefinementCtx) {
   const zone = normalizeTimezone(tz);
   if (!zone) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       message: `Unknown timezone ${JSON.stringify(tz)}. Use an IANA time zone identifier such as "Europe/Berlin".`,
     });
     return z.NEVER;

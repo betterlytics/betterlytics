@@ -43,23 +43,19 @@ function kindKey<T extends KeyList>(
 ) {
   const other = OTHER_KIND[kind];
   return z.enum(keys, {
-    errorMap: (issue, ctx) => {
-      if (issue.code !== z.ZodIssueCode.invalid_enum_value) return { message: ctx.defaultError };
-      const received = String(issue.received);
-      if (otherKeys.includes(received)) {
-        return { message: `${received} is ${ARTICLE[other]} ${other} ${noun}; use "kind": "${other}"` };
+    error: ({ input }) => {
+      if (typeof input !== 'string') return undefined;
+      if (otherKeys.includes(input)) {
+        return `${input} is ${ARTICLE[other]} ${other} ${noun}; use "kind": "${other}"`;
       }
-      return { message: `Unknown ${noun} "${received}". Use one of: ${keys.join(', ')}` };
+      return `Unknown ${noun} "${input}". Use one of: ${keys.join(', ')}`;
     },
   });
 }
 
 function orderByKey<T extends KeyList>(keys: T) {
   return z.enum(keys, {
-    errorMap: (issue, ctx) =>
-      issue.code === z.ZodIssueCode.invalid_enum_value
-        ? { message: orderByKeysMessage(keys) }
-        : { message: ctx.defaultError },
+    error: ({ input }) => (typeof input === 'string' ? orderByKeysMessage(keys) : undefined),
   });
 }
 
@@ -68,7 +64,7 @@ const EventFilterColumnSchema = z
   .superRefine((column, ctx) => {
     if (FilterColumnSchema.safeParse(column).success) return;
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       message: isSessionPageFilterColumn(column)
         ? `${column} is a sessions filter column; use "kind": "sessions"`
         : `Unknown filter column "${column}"`,
@@ -78,15 +74,13 @@ const EventFilterColumnSchema = z
 
 const SessionFilterColumnSchema = z
   .string()
-  .refine(
-    (column) => isSessionPageFilterColumn(column) || FilterColumnSchema.safeParse(column).success,
-    (column) => ({
-      message: `Unknown filter column "${column}"`,
-    }),
-  )
+  .superRefine((column, ctx) => {
+    if (isSessionPageFilterColumn(column) || FilterColumnSchema.safeParse(column).success) return;
+    ctx.addIssue({ code: 'custom', message: `Unknown filter column "${column}"` });
+  })
   .pipe(z.union([z.enum(SESSION_PAGE_FILTER_COLUMNS), FilterColumnSchema]));
 
-function filtersOf<Column extends z.ZodTypeAny>(column: Column) {
+function filtersOf<Column extends z.ZodType>(column: Column) {
   return z.array(queryFilterSchema(column).strict()).optional();
 }
 
@@ -94,7 +88,9 @@ const sharedFields = {
   timeRange: z.enum(TIME_RANGE_VALUES),
   startDate: QueryStartDateSchema,
   endDate: QueryEndDateSchema,
-  timezone: z.string({ required_error: TIMEZONE_REQUIRED_MESSAGE }).transform(timezoneTransform),
+  timezone: z
+    .string({ error: (issue) => (issue.input === undefined ? TIMEZONE_REQUIRED_MESSAGE : undefined) })
+    .transform(timezoneTransform),
   granularity: z.enum(QUERY_GRANULARITIES).optional(),
   order: QueryOrderSchema,
   limit: QueryLimitSchema,
@@ -125,10 +121,11 @@ const SessionsQuerySchema = z
 /** The body of `POST /api/v1/query`: MCP's query or query_sessions input, picked by a required kind. */
 export const StatsApiQuerySchema = z
   .discriminatedUnion('kind', [EventsQuerySchema, SessionsQuerySchema], {
-    errorMap: (issue, ctx) =>
-      issue.code === z.ZodIssueCode.invalid_union_discriminator
-        ? { message: `kind is required and must be one of: ${STATS_API_QUERY_KINDS.join(', ')}` }
-        : { message: ctx.defaultError },
+    // also called for a body that is not an object, which keeps Zod's own message
+    error: (issue) =>
+      issue.code === 'invalid_union'
+        ? `kind is required and must be one of: ${STATS_API_QUERY_KINDS.join(', ')}`
+        : undefined,
   })
   // MCP's query_sessions rules for both kinds, pointed at the field they are about. Unlike MCP query, an event time
   // series also refuses an unrequested sort key instead of ignoring it.
@@ -140,7 +137,7 @@ export const StatsApiQuerySchema = z
       { rule: orderByDateRefinement, path: 'orderBy' },
     ];
     for (const { rule, path } of rules) {
-      if (!rule.check(query)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: rule.message, path: [path] });
+      if (!rule.check(query)) ctx.addIssue({ code: 'custom', message: rule.error, path: [path] });
     }
   });
 

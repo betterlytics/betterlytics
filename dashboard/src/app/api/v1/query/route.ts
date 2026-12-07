@@ -33,7 +33,7 @@ function badRequest(error: string, issues?: Issue[]) {
 function toIssues(error: z.ZodError): Issue[] {
   return error.issues.flatMap((issue) => {
     // one entry per unknown field, at its own path
-    if (issue.code === z.ZodIssueCode.unrecognized_keys) {
+    if (issue.code === 'unrecognized_keys') {
       return issue.keys.map((key) => ({
         path: [...issue.path, key].join('.'),
         message: `Unknown field "${key}"`,

@@ -70,8 +70,8 @@ describe('StatsApiQuerySchema', () => {
       }),
     ).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ path: [], message: expect.stringContaining("'dashboardId'") }),
-        expect.objectContaining({ path: ['filters', 0], message: expect.stringContaining("'x'") }),
+        expect.objectContaining({ path: [], message: expect.stringContaining('"dashboardId"') }),
+        expect.objectContaining({ path: ['filters', 0], message: expect.stringContaining('"x"') }),
       ]),
     );
   });
@@ -144,6 +144,59 @@ describe('StatsApiQuerySchema', () => {
     ['reversed dates', { timeRange: 'custom', startDate: '2026-03-01', endDate: '2026-02-01' }],
   ])('rejects %s', (_label, range) => {
     expect(issues({ ...EVENTS, ...range })).toEqual([expect.objectContaining({ path: ['startDate'] })]);
+  });
+
+  it.each([
+    [
+      'an unknown sort key',
+      { ...EVENTS, orderBy: 'nope' },
+      ['orderBy'],
+      expect.stringMatching(/^orderBy must be one of: date, visitors, /),
+    ],
+    [
+      'an unrequested sort key',
+      { ...SESSIONS, orderBy: 'bounce_rate' },
+      ['orderBy'],
+      'orderBy must be "date" or one of the requested metrics or dimensions',
+    ],
+    [
+      'date on an aggregate',
+      { ...EVENTS, orderBy: 'date' },
+      ['orderBy'],
+      'orderBy "date" needs a granularity; aggregate results have no date',
+    ],
+    [
+      'a custom range without dates',
+      { ...EVENTS, timeRange: 'custom' },
+      ['startDate'],
+      'startDate and endDate are required when timeRange is "custom", and must be real calendar dates',
+    ],
+    [
+      'reversed dates',
+      { ...EVENTS, timeRange: 'custom', startDate: '2026-03-01', endDate: '2026-02-01' },
+      ['startDate'],
+      'startDate must be before or equal to endDate',
+    ],
+    [
+      'an unknown timezone',
+      { ...EVENTS, timezone: 'Not/AZone' },
+      ['timezone'],
+      'Unknown timezone "Not/AZone". Use an IANA time zone identifier such as "Europe/Berlin".',
+    ],
+    [
+      'an unknown events filter column',
+      { ...EVENTS, filters: [{ column: 'nope', operator: '=', values: ['x'] }] },
+      ['filters', 0, 'column'],
+      'Unknown filter column "nope"',
+    ],
+    [
+      'an unknown dimension',
+      { ...SESSIONS, dimensions: ['nope'] },
+      ['dimensions', 0],
+      expect.stringMatching(/^Unknown dimension "nope"\. Use one of: /),
+    ],
+  ])('states the rule that %s breaks', (_label, body, path, message) => {
+    expect(issues(body)).toEqual([{ path, message }]);
   });
 
   it.each([
