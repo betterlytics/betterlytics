@@ -9,7 +9,6 @@ type FilterBandOverflowOptions = {
   rowRef: RefObject<HTMLElement | null>;
   // The fade and "+N more" label over the end of row one, present only while pills overflow
   coverRef: RefObject<HTMLElement | null>;
-  // Any value that changes exactly when the pills do
   pillsKey: unknown;
   count: number;
   open: boolean;

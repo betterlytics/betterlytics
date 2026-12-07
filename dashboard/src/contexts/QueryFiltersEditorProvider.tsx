@@ -10,7 +10,6 @@ export type QueryFiltersEditorTarget = {
   part: QueryFilterPart;
 };
 
-// What the editor focuses on open: a part of an existing filter, or a new empty row
 export type QueryFiltersEditorFocus = QueryFiltersEditorTarget | { newFilter: true };
 
 type QueryFiltersEditorState = {
@@ -20,7 +19,6 @@ type QueryFiltersEditorState = {
 
 type QueryFiltersEditorContextValue = QueryFiltersEditorState & {
   setIsOpen: Dispatch<boolean>;
-  // Whether the editor's draft has reached the filter cap
   draftFull: boolean;
   setDraftFull: Dispatch<boolean>;
   openEditor: Dispatch<QueryFiltersEditorFocus>;

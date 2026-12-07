@@ -12,7 +12,6 @@ import { FilterPill } from '@/components/filters/FilterPill';
 import { useNotifyFiltersUpdated } from '@/components/filters/filtersUpdatedToast';
 
 type ActiveQueryFiltersProps = {
-  // 'band' is the pinned one-row version under the topbar
   variant?: 'row' | 'band';
 };
 
@@ -76,7 +75,6 @@ export function ActiveQueryFilters({ variant = 'row' }: ActiveQueryFiltersProps)
             data-band-editor=''
             icon={<PlusIcon />}
             aria-label={t('selector.addFilter')}
-            // Disabled like the editor's own Add filter button, on the draft it would add to
             disabled={draftFull}
             tooltip={
               draftFull ? t('selector.maxFiltersReached', { max: MAX_FILTER_ROWS }) : t('selector.addFilter')

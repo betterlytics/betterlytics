@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 
 type BandState = 'collapsed' | 'expanded' | 'collapsing';
 
-// Whether the filter band shows all its rows, with the height slide between and what dismisses it
 export function useFilterBandDisclosure(bandRef: RefObject<HTMLElement | null>) {
   const heightRef = useRef<number | null>(null);
   const [state, setState] = useState<BandState>('collapsed');

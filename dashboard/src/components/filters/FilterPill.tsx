@@ -24,7 +24,6 @@ const pillBackground = cn(
 type FilterPillProps = {
   filter: QueryFilter;
   variant: 'row' | 'band';
-  // Added after the list first rendered, so it plays its entrance
   isNew: boolean;
   onRemove: MouseEventHandler<HTMLElement>;
 };

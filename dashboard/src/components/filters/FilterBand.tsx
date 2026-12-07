@@ -16,7 +16,6 @@ type FilterBandProps = {
   onClearAll: MouseEventHandler<HTMLElement>;
   editorOpen: boolean;
   onToggleEditor: () => void;
-  // Kept on row one, ahead of the toggle
   action?: ReactNode;
 };
 
@@ -53,7 +52,6 @@ export function FilterBand({
   });
   const toggleable = hidden > 0;
 
-  // Anywhere but a live control toggles the band
   const handleBandClick = (event: MouseEvent<HTMLElement>) => {
     if (!toggleable) return;
     if (event.target instanceof Element && event.target.closest('button, [data-band-control]')) return;
@@ -135,7 +133,11 @@ export function FilterBand({
       </div>
       <div className='ml-0.75 flex shrink-0 flex-col items-end justify-between gap-1 self-stretch [--ring:var(--primary-foreground)]'>
         <div className='flex items-center'>
-          {action}
+          {action && (
+            <span data-band-control='' className='flex'>
+              {action}
+            </span>
+          )}
           {toggleable ? (
             <button
               type='button'
@@ -171,7 +173,6 @@ type BandEditorButtonProps = {
   onToggle: () => void;
 };
 
-// Opens the filter editor and carries the filter count, which rolls and pings when it changes
 function BandEditorButton({ count, open, onToggle }: BandEditorButtonProps) {
   const t = useTranslations('components.filters');
   const locale = useLocale();

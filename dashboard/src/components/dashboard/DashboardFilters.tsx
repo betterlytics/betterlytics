@@ -13,7 +13,6 @@ interface DashboardFiltersProps {
   showComparison?: boolean;
   children?: ReactNode;
   showQueryFilters?: boolean;
-  // Whether the filters follow the page as a band once they scroll out of view
   pinnable?: boolean;
 }
 

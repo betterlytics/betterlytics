@@ -2,11 +2,11 @@
 import { type ComponentProps, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui-extended/tooltip';
+import { DisabledTooltip } from '@/components/tooltip/DisabledTooltip';
 import { cn } from '@/lib/utils';
 
 type FilterBandButtonProps = Omit<ComponentProps<typeof Button>, 'children'> & {
   icon: ReactNode;
-  // Without one the button relies on its own title
   tooltip?: string;
 };
 
@@ -28,18 +28,22 @@ export function FilterBandButton({ icon, tooltip, className, ...props }: FilterB
 
   if (!tooltip) return button;
 
-  // A disabled button fires no pointer events, so a wrapper carries the tooltip
-  const trigger = props.disabled ? (
-    <span data-band-control='' className='flex shrink-0 cursor-not-allowed'>
-      {button}
-    </span>
-  ) : (
-    button
-  );
+  if (props.disabled) {
+    return (
+      <DisabledTooltip
+        disabled
+        message={tooltip}
+        wrapperClassName='flex shrink-0 cursor-not-allowed'
+        contentClassName='border-border bg-popover/95 text-popover-foreground rounded-lg border p-2.5 shadow-xl backdrop-blur-sm'
+      >
+        {() => button}
+      </DisabledTooltip>
+    );
+  }
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{trigger}</TooltipTrigger>
+      <TooltipTrigger asChild>{button}</TooltipTrigger>
       <TooltipContent>{tooltip}</TooltipContent>
     </Tooltip>
   );

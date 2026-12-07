@@ -108,7 +108,6 @@ export default function QueryFiltersSelector({ anchor, ...props }: QueryFiltersS
     if (!e.defaultPrevented) interactedOutsideRef.current = true;
   }, []);
 
-  // Closing returns focus to the pill section that opened the editor, else the control that did, else the band
   const handleCloseAutoFocus = useCallback(
     (e: Event) => {
       if (interactedOutsideRef.current) return;
@@ -176,7 +175,6 @@ export default function QueryFiltersSelector({ anchor, ...props }: QueryFiltersS
           onAnimationEnd={handleContentAnimationEnd}
           onOpenAutoFocus={handleOpenAutoFocus}
           onCloseAutoFocus={handleCloseAutoFocus}
-          onInteractOutside={handleInteractOutside}
         >
           <DialogHeader>
             <DialogTitle>{t('selector.title')}</DialogTitle>
