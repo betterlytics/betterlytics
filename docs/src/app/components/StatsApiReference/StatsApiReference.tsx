@@ -4,13 +4,9 @@ import dynamic from "next/dynamic";
 import { useMemo } from "react";
 import { useTheme } from "nextra-theme-docs";
 import { getAssetPath } from "@/lib/constants";
-import "@scalar/api-reference-react/style.css";
 
 // Scalar renders in the browser only.
-const ApiReferenceReact = dynamic(
-  () => import("@scalar/api-reference-react").then((mod) => mod.ApiReferenceReact),
-  { ssr: false },
-);
+const ApiReferenceReact = dynamic(() => import("./ScalarApiReference"), { ssr: false });
 
 // Blend into the docs page instead of painting Scalar's own backgrounds and accent.
 const CUSTOM_CSS = `
