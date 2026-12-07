@@ -12,26 +12,39 @@ vi.mock('@/repositories/postgres/heatmapCaptures.repository', () => ({
   createHeatmapCaptureLink: vi.fn(),
   deleteHeatmapCaptureRow: vi.fn(),
   findHeatmapCaptureLocation: vi.fn(),
+  findHeatmapCapturePaths: vi.fn(),
   findHeatmapCaptures: vi.fn(),
 }));
 vi.mock('@/repositories/heatmapCaptureSnapshots.repository', () => ({ captureSnapshotStoreFor: vi.fn() }));
+vi.mock('@/lib/billing/capabilityAccess', () => ({
+  getDashboardCapabilities: vi.fn(),
+  requireCapability: (allowed: boolean, message: string) => {
+    if (!allowed) throw new Error(message);
+  },
+}));
 
 import {
   createHeatmapCaptureLink,
   deleteHeatmapCaptureRow,
   findHeatmapCaptureLocation,
+  findHeatmapCapturePaths,
   findHeatmapCaptures,
 } from '@/repositories/postgres/heatmapCaptures.repository';
 import { captureSnapshotStoreFor } from '@/repositories/heatmapCaptureSnapshots.repository';
+import { getDashboardCapabilities } from '@/lib/billing/capabilityAccess';
+import { getPlan } from '@/lib/billing/catalog';
 import {
   createCaptureLink,
   deleteCapture,
   HeatmapCapturesForbiddenError,
+  listCapturedPages,
   listCaptures,
   openCaptureSnapshot,
 } from '@/services/analytics/heatmapCaptures.service';
 
 const createLinkRow = vi.mocked(createHeatmapCaptureLink);
+const capturedPaths = vi.mocked(findHeatmapCapturePaths);
+const dashboardCapabilities = vi.mocked(getDashboardCapabilities);
 
 const ctx: AuthContext = {
   dashboardId: 'dash-1',
@@ -45,6 +58,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockEnv.REPLAY_RETENTION_DAYS = 60;
   createLinkRow.mockResolvedValue({ expiresAt: new Date('2030-01-01T00:15:00Z') });
+  capturedPaths.mockResolvedValue([]);
+  dashboardCapabilities.mockResolvedValue(getPlan('free').capabilities);
 });
 
 afterEach(() => {
@@ -72,6 +87,49 @@ describe('createCaptureLink', () => {
       HeatmapCapturesForbiddenError,
     );
     expect(createLinkRow).not.toHaveBeenCalled();
+  });
+
+  it("refuses a new page once the owner's plan has no heatmap pages left", async () => {
+    capturedPaths.mockResolvedValue(['/', '/pricing', '/signup']);
+
+    await expect(createCaptureLink(ctx, { path: '/blog', device: 'mobile' })).rejects.toThrow(
+      'capabilities.heatmapPageLimit',
+    );
+    expect(dashboardCapabilities).toHaveBeenCalledWith('dash-1');
+    expect(createLinkRow).not.toHaveBeenCalled();
+  });
+
+  it('captures a page that already counts again, also at the limit', async () => {
+    capturedPaths.mockResolvedValue(['/', '/pricing', '/signup']);
+
+    await createCaptureLink(ctx, { path: '/pricing', device: 'mobile' });
+
+    expect(createLinkRow).toHaveBeenCalledOnce();
+  });
+
+  it('captures any page on a plan without a page limit', async () => {
+    dashboardCapabilities.mockResolvedValue(getPlan('enterprise').capabilities);
+    capturedPaths.mockResolvedValue(Array.from({ length: 500 }, (_, index) => `/page-${index}`));
+
+    await createCaptureLink(ctx, { path: '/blog', device: 'desktop' });
+
+    expect(createLinkRow).toHaveBeenCalledOnce();
+  });
+});
+
+describe('listCapturedPages', () => {
+  it('counts pages with a capture younger than REPLAY_RETENTION_DAYS', async () => {
+    vi.useFakeTimers({ now: new Date('2026-11-28T12:00:00Z'), toFake: ['Date'] });
+    capturedPaths.mockResolvedValue(['/pricing']);
+
+    await expect(listCapturedPages(ctx)).resolves.toEqual(['/pricing']);
+    expect(capturedPaths).toHaveBeenCalledWith('dash-1', new Date('2026-09-29T12:00:00Z'));
+  });
+
+  it('refuses a public demo view', async () => {
+    const demoCtx: AuthContext = { ...ctx, userId: 'demo', role: 'viewer', isDemo: true };
+
+    await expect(listCapturedPages(demoCtx)).rejects.toThrow(HeatmapCapturesForbiddenError);
   });
 });
 

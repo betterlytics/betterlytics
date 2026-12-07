@@ -50,11 +50,7 @@ export const RegisterUserSchema = z.object({
     .toLowerCase(),
   password: PasswordSchema,
   // Cloud only; self-host instances are not bound by our terms
-  acceptedTerms: z
-    .literal(true, {
-      errorMap: () => ({ message: 'onboarding.account.termsOfServiceRequired' }),
-    })
-    .optional(),
+  acceptedTerms: z.literal(true, { error: 'onboarding.account.termsOfServiceRequired' }).optional(),
   language: z.preprocess(
     (val) => (SUPPORTED_LANGUAGES.includes(val as SupportedLanguages) ? val : 'en'),
     z.enum(SUPPORTED_LANGUAGES).default('en'),

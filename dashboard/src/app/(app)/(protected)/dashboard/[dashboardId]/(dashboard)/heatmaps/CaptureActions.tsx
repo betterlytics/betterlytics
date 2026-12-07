@@ -3,12 +3,14 @@
 import { useState, type ReactNode } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
-import { Camera, Check, Trash2 } from 'lucide-react';
+import { Camera, Check, Lock, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { trpc } from '@/trpc/client';
 import { useDashboardId } from '@/hooks/use-dashboard-id';
 import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
+import { useCapabilities } from '@/contexts/CapabilitiesProvider';
 import { Button } from '@/components/ui/button';
+import { isUnlimitedCount } from '@/lib/billing/capabilities';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,20 +31,63 @@ export function useCaptureDetails() {
   });
 }
 
+export type HeatmapPageLimit = {
+  used: number;
+  maxPages: number;
+  isNewPage: boolean;
+  atLimit: boolean;
+  pending: boolean;
+};
+
+export function useHeatmapPageLimit(path: string): HeatmapPageLimit {
+  const dashboardId = useDashboardId();
+  const { isDemo, hasPermission } = useDashboardAuth();
+  const { caps, isLoading } = useCapabilities();
+  const { maxPages } = caps.heatmaps;
+  const enabled = !isLoading && !isUnlimitedCount(maxPages) && !isDemo && hasPermission('canCaptureHeatmaps');
+  const pagesQuery = trpc.heatmapCaptures.capturedPages.useQuery({ dashboardId }, { enabled });
+  const pages = enabled ? pagesQuery.data : undefined;
+  const isNewPage = pages !== undefined && !pages.includes(path);
+  const used = pages?.length ?? 0;
+
+  return {
+    used,
+    maxPages,
+    isNewPage,
+    atLimit: isNewPage && used >= maxPages,
+    pending: isLoading || (enabled && pagesQuery.isPending),
+  };
+}
+
 type CaptureButtonProps = {
   onClick: () => void;
+  limit: HeatmapPageLimit;
 };
 
 /** Shown to editors and above */
-export function CaptureButton({ onClick }: CaptureButtonProps) {
-  const t = useTranslations('components.heatmaps.capture');
+export function CaptureButton({ onClick, limit }: CaptureButtonProps) {
+  const t = useTranslations('components.heatmaps');
   const { hasPermission } = useDashboardAuth();
-  if (!hasPermission('canCaptureHeatmaps')) return null;
+  if (!hasPermission('canCaptureHeatmaps') || limit.pending) return null;
+
+  if (limit.atLimit) {
+    return (
+      <span className='text-muted-foreground flex items-center gap-1.5 px-2 text-xs tabular-nums'>
+        <Lock className='size-3' />
+        {t('limit.used', { used: limit.used, count: limit.maxPages })}
+      </span>
+    );
+  }
 
   return (
     <Button size='sm' variant='ghost' className='h-7 cursor-pointer gap-1.5 px-2 text-xs' onClick={onClick}>
       <Camera className='size-3.5' />
-      {t('captureButton')}
+      {t('capture.captureButton')}
+      {limit.isNewPage && (
+        <span className='opacity-70'>
+          ({limit.used}/{limit.maxPages})
+        </span>
+      )}
     </Button>
   );
 }
@@ -71,6 +116,7 @@ export function CaptureHistoryMenu({ captures, shownCaptureId, onSelect, trigger
       toast.success(t('deleted'));
       setDeletingId(null);
       void utils.heatmapCaptures.list.invalidate();
+      void utils.heatmapCaptures.capturedPages.invalidate();
       void utils.clickHeatmap.captureOrigin.invalidate();
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : t('deleteFailed')),

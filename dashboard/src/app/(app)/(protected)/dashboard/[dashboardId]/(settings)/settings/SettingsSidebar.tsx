@@ -2,7 +2,6 @@ import { Database, Shield, AlertTriangle, Users, ChevronLeft, Mail, Webhook, Key
 import { MCPIcon } from '@/components/icons';
 import {
   Sidebar,
-  SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
@@ -12,6 +11,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { SidebarContent } from '@/components/ui-extended/sidebar';
 import { Suspense, type ReactElement } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { FilterPreservingLink } from '@/components/ui/FilterPreservingLink';

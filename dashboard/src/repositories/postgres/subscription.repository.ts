@@ -14,11 +14,7 @@ import { addMonths, startOfDay } from 'date-fns';
 import type { z } from 'zod';
 
 /** Batch reads skip a malformed row instead of failing every account's scan. */
-function parseEachRow<T>(
-  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
-  rows: { userId: string }[],
-  context: string,
-): T[] {
+function parseEachRow<T>(schema: z.ZodType<T, unknown>, rows: { userId: string }[], context: string): T[] {
   return rows.flatMap((row) => {
     const parsed = schema.safeParse(row);
     if (parsed.success) return [parsed.data];

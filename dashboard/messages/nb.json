@@ -963,6 +963,10 @@
           "title": "Trafikkilder",
           "description": "Oppdag hvor besøkende kommer fra, inkludert organisk, sosiale medier, henvisninger og kampanjer."
         },
+        "aiTraffic": {
+          "title": "AI-trafikk",
+          "description": "Se besøk fra ChatGPT, Claude, Gemini, Perplexity og andre AI-assistenter som en egen trafikkilde."
+        },
         "location": {
           "title": "Lokasjon",
           "description": "Se fordeling av besøkende etter by, region og land for geografisk innsikt."
@@ -977,7 +981,7 @@
         },
         "filtering": {
           "title": "Filtrering",
-          "description": "Segmenter data raskt etter trafikk, enhet, lokasjon og andre attributter."
+          "description": "Segmenter alle rapporter etter trafikkilde, enhet, lokasjon, hendelsesegenskaper og mer."
         },
         "realtimeData": {
           "title": "Sanntidsdata",
@@ -985,7 +989,7 @@
         },
         "customEvents": {
           "title": "Egendefinerte hendelser",
-          "description": "Spor spesifikke brukerinteraksjoner som klikk, skjemainnsendinger eller nedlastinger for å måle engasjement."
+          "description": "Spor interaksjoner som klikk, skjemainnsendinger eller nedlastinger, med egenskaper du kan filtrere alle rapporter etter."
         },
         "utmTracking": {
           "title": "UTM-sporing",
@@ -999,9 +1003,17 @@
           "title": "Globale egenskaper",
           "description": "Sett vedvarende egenskaper én gang og legg dem automatisk til alle hendelser, som brukerplan, rolle eller appversjon."
         },
+        "botFiltering": {
+          "title": "Bot-filtrering",
+          "description": "Crawlere, skrapere og henvisningsspam filtreres bort før de når rapportene dine. Bottrafikk vi fanger opp, teller aldri med i de månedlige hendelsene dine."
+        },
         "sessionReplay": {
           "title": "Sesjonsavspilling",
-          "description": "Spill av brukersesjoner for å se nøyaktig hvordan besøkende bruker nettstedet ditt og avdekke brukervennlighetsproblemer."
+          "description": "Spill av ekte besøk for å se hvordan folk bruker nettstedet ditt, og hvor de står fast. Raseriklikk blir markert, så frustrerte besøkende er lette å finne."
+        },
+        "heatmaps": {
+          "title": "Varmekart",
+          "description": "Se hvor de besøkende klikker på sidene dine, med et eget varmekart for desktop, nettbrett og mobil. Klikk knyttes aldri til en besøkende eller sesjon."
         },
         "errorTracking": {
           "title": "Feilsporing",
@@ -1093,7 +1105,7 @@
         },
         "frameworkSdks": {
           "title": "Rammeverks-SDK-er",
-          "description": "Integrer Betterlytics enkelt med rammeverk som React, Angular, Next.js og flere."
+          "description": "Integrer Betterlytics med React, Angular, Next.js og flere, eller installer den offisielle WordPress-pluginen."
         },
         "selfHosting": {
           "title": "Selvhosting",
@@ -1113,7 +1125,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "La AI-assistenter som Claude jobbe med analysedataene dine. Innebygd MCP lar deg spørre om metrikker, trakter og brukerreiser på vanlig norsk."
+          "description": "Spør Claude, Cursor eller en annen AI-assistent om trafikk, trakter, feil og oppetid. Koble til ved å logge inn, og velg hvilke dashbord den kan lese."
         },
         "emailSupport": {
           "title": "E-postsupport",
@@ -2004,7 +2016,7 @@
           },
           "dedicated": {
             "q": "Når passer et dedikert verktøy for sesjonsavspilling bedre?",
-            "a": "Betterlytics viser hva de besøkende gjorde, med hvert ord maskert. Trenger du heatmaps, konsoll- og nettverkslogger, lesbar tekst eller søk etter bruker og hendelse, passer et dedikert verktøy bedre. <link>Sammenligningen vår med PostHog</link> viser forskjellene funksjon for funksjon."
+            "a": "Betterlytics viser hva de besøkende gjorde, med hvert ord maskert. Trenger du konsoll- og nettverkslogger, lesbar tekst eller søk etter bruker og hendelse, passer et dedikert verktøy bedre. <link>Sammenligningen vår med PostHog</link> viser forskjellene funksjon for funksjon."
           }
         }
       },
@@ -2720,6 +2732,7 @@
       "errorTracking": "Feilsporing",
       "advancedChecks": "Avanserte oppetidssjekker",
       "replaysPerMonth": "{count, plural, one {# sesjonsopptak/måned} other {# sesjonsopptak/måned}}",
+      "heatmapPages": "{count, plural, one {Varmekart på # side per nettsted} other {Varmekart på # sider per nettsted}}",
       "uptimeUnlimited": "Ubegrenset antall oppetidsmonitorer og statussider",
       "statusPagesPro": "White-label statussider",
       "emailReports": "Planlagte e-postrapporter",
@@ -2803,6 +2816,13 @@
           "custom": "Tilpasset"
         }
       },
+      "heatmaps": {
+        "name": "Sider med varmekart per nettsted",
+        "values": {
+          "count": "{count, number}",
+          "unlimited": "Ubegrenset"
+        }
+      },
       "funnels": {
         "name": "Trakter og konverteringer"
       },
@@ -2823,6 +2843,9 @@
       },
       "emailReports": {
         "name": "E-postrapporter"
+      },
+      "mcpServer": {
+        "name": "MCP-server for AI-assistenter"
       },
       "uptimeMonitoring": {
         "name": "Nedetidsovervåking",
@@ -4101,6 +4124,13 @@
         "delete": "Slett",
         "deleted": "Opptak slettet",
         "deleteFailed": "Opptaket kunne ikke slettes."
+      },
+      "limit": {
+        "title": "{count, plural, one {Du har brukt din # side med varmekart} other {Du har brukt alle # sidene med varmekart}}",
+        "description": "Planen din inkluderer varmekart på {count, plural, one {# side} other {# sider}}, og {plan} inkluderer {planCount, number}. Du kan også slette opptakene av en side du ikke lenger trenger.",
+        "descriptionUnlimited": "Planen din inkluderer varmekart på {count, plural, one {# side} other {# sider}}, og {plan} har ingen grense for sider. Du kan også slette opptakene av en side du ikke lenger trenger.",
+        "used": "{used, number} av {count, plural, one {# side} other {# sider}} brukt",
+        "upgrade": "Oppgrader til {plan}"
       }
     },
     "webVitals": {
@@ -4857,6 +4887,7 @@
       "customHeaders": "Tilpassede forespørselshoder krever {plan}-planen",
       "keywordValidation": "Nøkkelordvalidering krever {plan}-planen",
       "statusPageLimit": "Du har nådd grensen for statussider. Oppgrader til {plan} for å opprette flere statussider.",
+      "heatmapPageLimit": "Du har nådd grensen for sider med varmekart. Oppgrader til {plan} for å ta opp flere sider.",
       "statusPageCustomDomain": "Eget domene krever {plan}-planen",
       "statusPageBranding": "Å fjerne Betterlytics-merking krever {plan}-planen",
       "limitReached": "Du har nådd grensen for planen din. Kontakt oss hvis du trenger mer."

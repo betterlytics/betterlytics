@@ -55,6 +55,7 @@ const free: PlanDefinition = {
     dataRetention: { maxDataRetentionDays: 365 },
     statusPages: { maxStatusPages: 1, customDomain: false, removeBranding: false },
     sessionReplay: { maxReplaysPerMonth: 500 },
+    heatmaps: { maxPages: 3 },
   },
   service: { prioritySupport: false, dedicatedSupport: false, slaGuarantee: false },
   highlights: [
@@ -62,6 +63,7 @@ const free: PlanDefinition = {
     { kind: 'members' },
     { kind: 'retention' },
     { kind: 'replays' },
+    { kind: 'heatmaps' },
     { kind: 'uptime' },
     { kind: 'statusPages' },
     feature('fullDashboard'),
@@ -102,6 +104,7 @@ const plus: PlanDefinition = {
     dataRetention: { maxDataRetentionDays: 1095 },
     statusPages: { maxStatusPages: 1, customDomain: true, removeBranding: false },
     sessionReplay: { maxReplaysPerMonth: 5_000 },
+    heatmaps: { maxPages: 25 },
   },
   service: { prioritySupport: false, dedicatedSupport: false, slaGuarantee: false },
   highlights: [
@@ -110,6 +113,7 @@ const plus: PlanDefinition = {
     { kind: 'members' },
     { kind: 'retention' },
     { kind: 'replays' },
+    { kind: 'heatmaps' },
     { kind: 'uptime' },
     feature('advancedChecks'),
     feature('emailReports'),
@@ -140,6 +144,7 @@ const business: PlanDefinition = {
     dataRetention: { maxDataRetentionDays: 1825 },
     statusPages: { maxStatusPages: 3, customDomain: true, removeBranding: true },
     sessionReplay: { maxReplaysPerMonth: 25_000 },
+    heatmaps: { maxPages: 100 },
   },
   service: { prioritySupport: true, dedicatedSupport: false, slaGuarantee: false },
   highlights: [
@@ -148,6 +153,7 @@ const business: PlanDefinition = {
     { kind: 'members' },
     { kind: 'retention' },
     { kind: 'replays' },
+    { kind: 'heatmaps' },
     { kind: 'uptime' },
     feature('statusPagesPro'),
     feature('prioritySupport'),
@@ -177,6 +183,7 @@ const enterprise: PlanDefinition = {
     dataRetention: { maxDataRetentionDays: 1825 },
     statusPages: { maxStatusPages: UNLIMITED_COUNT, customDomain: true, removeBranding: true },
     sessionReplay: { maxReplaysPerMonth: UNLIMITED_COUNT },
+    heatmaps: { maxPages: UNLIMITED_COUNT },
   },
   service: { prioritySupport: true, dedicatedSupport: true, slaGuarantee: true },
   highlights: [

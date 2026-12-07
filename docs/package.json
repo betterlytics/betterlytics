@@ -19,12 +19,12 @@
     "react": "^19.0.4",
     "react-dom": "^19.0.4",
     "tailwind-merge": "^3.3.1",
-    "zod": "^3.25.63"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

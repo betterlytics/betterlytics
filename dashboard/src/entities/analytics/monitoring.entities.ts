@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { partialUpdateSchema } from '@/utils/partialUpdateSchema';
 
 export const MonitorStatusSchema = z.enum(['ok', 'warn', 'failed']);
 export const IncidentStateSchema = z.enum(['ongoing', 'resolved']);
@@ -110,11 +111,11 @@ export const MonitorCheckSchema = MonitorCheckBaseSchema.extend({
   updatedAt: z.date(),
 });
 
-export const MonitorCheckUpdateSchema = MonitorCheckCreateSchema.omit({ url: true, alertEmails: true })
-  .partial()
-  .extend({
-    id: z.string(),
-  });
+export const MonitorCheckUpdateSchema = partialUpdateSchema(
+  MonitorCheckCreateSchema.omit({ url: true, alertEmails: true }),
+).extend({
+  id: z.string(),
+});
 
 export const MonitorIncidentSegmentSchema = z.object({
   state: IncidentStateSchema,

@@ -40,7 +40,7 @@ export const McpDateRangeSchema = z.object({
     'End date in YYYY-MM-DD format (inclusive). Required when timeRange is "custom".',
   ),
   timezone: z
-    .string({ required_error: TIMEZONE_REQUIRED_MESSAGE })
+    .string({ error: (issue) => (issue.input === undefined ? TIMEZONE_REQUIRED_MESSAGE : undefined) })
     .describe(
       'IANA time zone identifier, e.g. "Europe/Berlin", "America/New_York" or "UTC". Unknown time zones are rejected.',
     )
