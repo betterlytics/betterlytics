@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { FILTER_OPERATORS, type FilterColumn, type FilterOperator } from '@/entities/analytics/filter.entities';
 import type { TimeRangeValue } from '@/utils/timeRanges';
 import type { GranularityRangeValues } from '@/utils/granularityRanges';
+import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import { isValidDayKey, normalizeTimezone } from '@/utils/timezone';
 import { METRIC_KEYS, type MetricKey } from '@/lib/analytics-query/registry/metrics';
 import { DIMENSION_KEYS, type DimensionKey } from '@/lib/analytics-query/registry/dimensions';
@@ -23,6 +24,28 @@ export const TIMEZONE_REQUIRED_MESSAGE =
   'timezone is required. Use an IANA time zone identifier such as "Europe/Berlin" or "UTC".';
 
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+// Field descriptions of MCP query and query_sessions, which the stats API reference reuses word for word.
+export const QUERY_FIELD_DESCRIPTIONS = {
+  timeRange: `Time range preset. Valid values: ${TIME_RANGE_VALUES.join(', ')}. Use "custom" with startDate/endDate for arbitrary ranges.`,
+  startDate: 'Start date in YYYY-MM-DD format. Required when timeRange is "custom".',
+  endDate: 'End date in YYYY-MM-DD format (inclusive). Required when timeRange is "custom".',
+  timezone:
+    'IANA time zone identifier, e.g. "Europe/Berlin", "America/New_York" or "UTC". Unknown time zones are rejected.',
+  metrics: 'Metrics to query, e.g. ["visitors", "pageviews"]',
+  dimensions: 'Dimensions to group by, e.g. ["device_type"]',
+  filters: 'Filters to apply',
+  granularity: 'Time-series granularity. Omit for aggregate totals.',
+  orderBy:
+    'Requested metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.',
+  order: 'Sort direction. Defaults to desc.',
+  limit: 'Max rows to return. Defaults to 100, or 1000 with a granularity.',
+} as const;
+
+export const SESSION_QUERY_FIELD_DESCRIPTIONS = {
+  metrics: 'Session metrics to query, e.g. ["sessions", "bounce_rate"]',
+  dimensions: 'Session dimensions to group by, e.g. ["entry_page"]',
+} as const;
 
 // Fields of MCP query and query_sessions that the stats API takes too. MCP adds its descriptions.
 export const QueryStartDateSchema = z

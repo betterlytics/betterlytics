@@ -10,6 +10,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@scalar/api-reference-react": "^0.9.102",
     "clsx": "^2.1.1",
     "dotenv": "^16.4.5",
     "next": "15.5.29",
