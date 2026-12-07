@@ -1,8 +1,7 @@
 'use client';
 
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { CountryDisplay } from '@/components/language/CountryDisplay';
-import type { FlagIconProps } from '@/components/icons';
+import { FlagIcon, type FlagIconProps } from '@/components/icons';
 import SubdivisionMapSection from '@/components/map/panel/SubdivisionMapSection';
 import { MAP_CARD_CLASS } from '@/components/map/MapCard';
 import { cn } from '@/lib/utils';
@@ -46,11 +45,9 @@ export default function SubdivisionPanel({ drilldown }: { drilldown: Subdivision
         )}
       >
         <div className='border-b p-4 pr-10'>
-          <DialogTitle className='leading-tight'>
-            <CountryDisplay
-              countryCode={displayCountry as FlagIconProps['countryCode']}
-              countryName={countryName}
-            />
+          <DialogTitle className='flex items-center gap-2 overflow-hidden leading-tight'>
+            <FlagIcon countryCode={displayCountry as FlagIconProps['countryCode']} countryName={countryName} />
+            <span className='max-w-full truncate'>{countryName}</span>
           </DialogTitle>
         </div>
         <SubdivisionMapSection

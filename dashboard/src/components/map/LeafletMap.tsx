@@ -129,7 +129,12 @@ export default function LeafletMap({
 
   return (
     <MapContext.Provider value={scope}>
-      <div className='relative h-full w-full' key={debouncedTheme}>
+      <div
+        className='relative h-full w-full'
+        key={debouncedTheme}
+        // Leaflet closes the popup on Escape and stops the event, so the selection is cleared on the way down
+        onKeyDownCapture={(e) => e.key === 'Escape' && selection?.onClear()}
+      >
         {style.LeafletCSS}
         <MapSelectionContextProvider style={style} selectedFeatureId={selection?.selectedId}>
           <MapContainer
