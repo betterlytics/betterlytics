@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useTheme } from "nextra-theme-docs";
 import { getAssetPath } from "@/lib/constants";
 
@@ -19,6 +19,22 @@ const CUSTOM_CSS = `
 export function StatsApiReference() {
   const { resolvedTheme } = useTheme();
   const darkMode = resolvedTheme === "dark";
+
+  // Scalar applies forceDarkModeState only when it mounts. Its themes are a pair of body classes, so a later switch of
+  // the docs theme swaps those, and swaps them back when Scalar reapplies its first mode on an OS theme change.
+  useEffect(() => {
+    if (!resolvedTheme) return;
+    const sync = () => {
+      const { classList } = document.body;
+      if (classList.contains("dark-mode") === darkMode && classList.contains("light-mode") === !darkMode) return;
+      classList.toggle("dark-mode", darkMode);
+      classList.toggle("light-mode", !darkMode);
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, [resolvedTheme, darkMode]);
 
   // Everything that would reach a third-party host or send test requests is off.
   const configuration = useMemo(
