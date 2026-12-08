@@ -132,6 +132,7 @@ export function createStatsApiDocument() {
               headers: {
                 'WWW-Authenticate': {
                   description: 'The bearer challenge, with error="invalid_token" when a key was sent.',
+                  required: true,
                   schema: { type: 'string' },
                 },
               },
@@ -143,6 +144,7 @@ export function createStatsApiDocument() {
               headers: {
                 'Retry-After': {
                   description: 'Seconds to wait before the next request.',
+                  required: true,
                   schema: { type: 'integer', minimum: 1 },
                 },
               },

@@ -8,7 +8,12 @@ import {
   getSessionDimensionByKey,
 } from '@/lib/analytics-query/registry/sessionDimensions';
 import { getFilterColumnDescription } from '@/lib/analytics-query/registry/filterColumns';
-import { FILTER_COLUMNS, FilterColumnSchema, type FilterColumn } from '@/entities/analytics/filter.entities';
+import {
+  FILTER_COLUMNS,
+  FilterColumnSchema,
+  PROPERTY_KEY_PATTERN,
+  type FilterColumn,
+} from '@/entities/analytics/filter.entities';
 import { PROPERTY_SOURCE_LIST } from '@/entities/analytics/propertySources';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import {
@@ -97,7 +102,8 @@ function filterColumnMeta(fixedColumns: readonly KeyDescription[]) {
         },
         ...PROPERTY_SOURCE_LIST.map(({ prefix }) => ({
           type: 'string' as const,
-          pattern: `^${prefix.replace('.', '\\.')}.+$`,
+          // The prefix, then the runtime key pattern without its leading ^.
+          pattern: `^${prefix.replace('.', '\\.')}${PROPERTY_KEY_PATTERN.source.slice(1)}`,
           description: getFilterColumnDescription(`${prefix}${PROPERTY_KEY_PLACEHOLDER}` as FilterColumn),
         })),
       ],
