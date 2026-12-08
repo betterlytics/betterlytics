@@ -8,11 +8,15 @@ import { getAssetPath } from "@/lib/constants";
 // Scalar renders in the browser only.
 const ApiReferenceReact = dynamic(() => import("./ScalarApiReference"), { ssr: false });
 
-// Blend into the docs page instead of painting Scalar's own backgrounds and accent.
+// Blend into the docs page instead of painting Scalar's own backgrounds and accent. Scalar always renders the "More"
+// clients button, which has nothing to offer with curl as the only client.
 const CUSTOM_CSS = `
 .scalar-app {
   --scalar-background-1: transparent;
   --scalar-color-accent: var(--primary);
+}
+.scalar-app .client-libraries-more {
+  display: none;
 }
 `;
 
@@ -47,6 +51,7 @@ export function StatsApiReference() {
       showDeveloperTools: "never" as const,
       hideTestRequestButton: true,
       hideClientButton: true,
+      httpClients: ["shell/curl" as const],
       telemetry: false,
       withDefaultFonts: false,
       showSidebar: false,
