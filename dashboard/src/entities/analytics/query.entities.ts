@@ -71,8 +71,8 @@ type DateRangeFields = { timeRange: TimeRangeValue; startDate?: string; endDate?
 
 export type QueryDateRange = DateRangeFields & { timezone: string };
 
-// These rules are passed to .refine() as its params. They carry `error`, not `message`: Zod 4 deletes
-// `message` from the params object it is given, which would empty it for every other schema sharing the rule.
+// These rules are passed to .refine() as its params, and other code reads their text directly. They carry
+// `error` because Zod 4 moves a `message` param into `error` on that object, leaving direct `.message` reads empty.
 export const customDateRangeRefinement = {
   check: (data: DateRangeFields) =>
     data.timeRange !== 'custom' ||
