@@ -175,7 +175,7 @@ const EventsQuerySchema = z
     orderBy: orderByKey(EVENT_ORDER_BY_KEYS).optional().meta({ description: QUERY_FIELD_DESCRIPTIONS.orderBy }),
   })
   .strict()
-  .meta({ id: 'EventsQuery', title: 'Events query' });
+  .meta({ id: 'EventsQuery', title: 'events' });
 
 const SESSION_METRIC_DESCRIPTIONS = SESSION_METRICS.map(({ key, unit, description }) => ({
   key,
@@ -203,7 +203,7 @@ const SessionsQuerySchema = z
     orderBy: orderByKey(SESSION_ORDER_BY_KEYS).optional().meta({ description: QUERY_FIELD_DESCRIPTIONS.orderBy }),
   })
   .strict()
-  .meta({ id: 'SessionsQuery', title: 'Sessions query' });
+  .meta({ id: 'SessionsQuery', title: 'sessions' });
 
 /** The body of `POST /api/v1/query`: MCP's query or query_sessions input, picked by a required kind. */
 export const StatsApiQuerySchema = z

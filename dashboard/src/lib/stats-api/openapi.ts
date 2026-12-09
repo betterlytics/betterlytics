@@ -120,8 +120,8 @@ export function createStatsApiDocument() {
               ...errorResponse('The body is not valid JSON, or the query is invalid.', InvalidQueryErrorSchema, {
                 error: 'Invalid query',
                 issues: [
-                  { path: 'metrics.0', message: 'bounce_rate is a sessions metric; use "kind": "sessions"' },
-                  { path: 'dashboardId', message: 'Unknown field "dashboardId"' },
+                  { path: 'metrics', message: 'Too small: expected array to have >=1 items' },
+                  { path: 'startDate', message: 'startDate must be before or equal to endDate' },
                 ],
               }),
             },

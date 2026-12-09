@@ -129,12 +129,12 @@
                   "error": "Invalid query",
                   "issues": [
                     {
-                      "path": "metrics.0",
-                      "message": "bounce_rate is a sessions metric; use \"kind\": \"sessions\""
+                      "path": "metrics",
+                      "message": "Too small: expected array to have >=1 items"
                     },
                     {
-                      "path": "dashboardId",
-                      "message": "Unknown field \"dashboardId\""
+                      "path": "startDate",
+                      "message": "startDate must be before or equal to endDate"
                     }
                   ]
                 },
@@ -444,7 +444,7 @@
           "metrics"
         ],
         "additionalProperties": false,
-        "title": "Events query"
+        "title": "events"
       },
       "SessionsQuery": {
         "type": "object",
@@ -725,7 +725,7 @@
           "metrics"
         ],
         "additionalProperties": false,
-        "title": "Sessions query"
+        "title": "sessions"
       },
       "QueryResponse": {
         "type": "object",
