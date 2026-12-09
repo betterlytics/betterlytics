@@ -61,6 +61,7 @@ describe('openReplaySegmentStream', () => {
     };
 
     await expect(drain()).rejects.toThrow('size cap');
+    expect(served).toBeGreaterThan(64 * 1024 * 1024 - 64 * 1024);
     expect(served).toBeLessThanOrEqual(64 * 1024 * 1024 + 4);
   });
 });
