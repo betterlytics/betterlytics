@@ -11,6 +11,11 @@ import { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
 import { demoNow, demoReplayWindow } from '@/utils/demoData';
 
 const STREAM_PREFETCH_AHEAD = 4;
+// S3 ingest checks only a segment's first bytes, so a stored segment can be a gzip bomb. The tracker
+// cuts segments near 256 KiB of JSON; these leave ample headroom and bound what one replay can inflate.
+const MAX_SEGMENT_INFLATED_BYTES = 64 * 1024 * 1024;
+const MAX_SESSION_INFLATED_BYTES = 1024 * 1024 * 1024;
+const NEWLINE = new Uint8Array([0x0a]);
 
 export async function getSessionReplaysForSite(
   authContext: AuthContext,
@@ -65,7 +70,7 @@ export async function openReplaySegmentStream(
   const endedAt = meta?.endedAt ?? new Date();
   const stream = reader.stream
     ? await reader.stream(siteId, sessionId)
-    : toNdjsonStream(
+    : toReadableStream(
         streamSegments(
           reader,
           siteId,
@@ -76,52 +81,73 @@ export async function openReplaySegmentStream(
   return { stream, endedAt };
 }
 
-function toNdjsonStream(lines: AsyncGenerator<string>): ReadableStream<Uint8Array> {
-  const encoder = new TextEncoder();
+function toReadableStream(chunks: AsyncGenerator<Uint8Array>): ReadableStream<Uint8Array> {
   return new ReadableStream<Uint8Array>({
     async pull(controller) {
-      const { value, done } = await lines.next();
+      const { value, done } = await chunks.next();
       if (done) {
         controller.close();
         return;
       }
-      controller.enqueue(encoder.encode(value + '\n'));
+      controller.enqueue(value);
     },
     cancel() {
-      void lines.return(undefined);
+      void chunks.return(undefined);
     },
   });
 }
 
+type StoredSegment = { blob: Blob; gzip: boolean };
+
+// NDJSON, one line per segment. Prefetch buffers only the stored bytes; the inflated JSON passes
+// through chunk by chunk, so no segment is ever held whole.
 async function* streamSegments(
   reader: ReplaySegmentReader,
   siteId: string,
   sessionId: string,
   filenames: string[],
-): AsyncGenerator<string> {
-  const inflight: Promise<string | null>[] = [];
+): AsyncGenerator<Uint8Array> {
+  const inflight: Promise<StoredSegment | null>[] = [];
   let next = 0;
   const startNext = () => {
     if (next < filenames.length) {
-      const pending = reader.getSegment(siteId, sessionId, filenames[next++]).then(segmentToText);
+      const pending = reader.getSegment(siteId, sessionId, filenames[next++]).then(readStoredSegment);
       pending.catch(() => {});
       inflight.push(pending);
     }
   };
   for (let i = 0; i < STREAM_PREFETCH_AHEAD; i++) startNext();
+  let sessionBytes = 0;
   while (inflight.length > 0) {
-    const text = await inflight.shift()!;
+    const segment = await inflight.shift()!;
     startNext();
-    if (text) yield text;
+    if (!segment) continue;
+    let segmentBytes = 0;
+    const chunks = inflate(segment).getReader();
+    try {
+      for (let read = await chunks.read(); !read.done; read = await chunks.read()) {
+        segmentBytes += read.value.byteLength;
+        sessionBytes += read.value.byteLength;
+        if (segmentBytes > MAX_SEGMENT_INFLATED_BYTES || sessionBytes > MAX_SESSION_INFLATED_BYTES) {
+          throw new Error('Replay inflates past its size cap');
+        }
+        yield read.value;
+      }
+    } finally {
+      chunks.cancel().catch(() => {});
+    }
+    if (segmentBytes > 0) yield NEWLINE;
   }
 }
 
-async function segmentToText(
+async function readStoredSegment(
   segment: Awaited<ReturnType<ReplaySegmentReader['getSegment']>>,
-): Promise<string | null> {
+): Promise<StoredSegment | null> {
   if (!segment) return null;
-  if (typeof segment.body === 'string') return segment.body;
-  const stream =
-    segment.contentEncoding === 'gzip' ? segment.body.pipeThrough(new DecompressionStream('gzip')) : segment.body;
-  return new Response(stream).text();
+  if (typeof segment.body === 'string') return { blob: new Blob([segment.body]), gzip: false };
+  return { blob: await new Response(segment.body).blob(), gzip: segment.contentEncoding === 'gzip' };
+}
+
+function inflate({ blob, gzip }: StoredSegment): ReadableStream<Uint8Array> {
+  return gzip ? blob.stream().pipeThrough(new DecompressionStream('gzip')) : blob.stream();
 }
