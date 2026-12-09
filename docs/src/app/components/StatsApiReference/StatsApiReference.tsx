@@ -6,7 +6,10 @@ import { useTheme } from "nextra-theme-docs";
 import { getAssetPath } from "@/lib/constants";
 
 // Scalar renders in the browser only.
-const ApiReferenceReact = dynamic(() => import("./ScalarApiReference"), { ssr: false });
+const ApiReferenceReact = dynamic(
+  () => import("@scalar/api-reference-react").then((mod) => mod.ApiReferenceReact),
+  { ssr: false },
+);
 
 // Blend into the docs page instead of painting Scalar's own backgrounds and accent. Scalar always renders the "More"
 // clients button, which has nothing to offer with curl as the only client.
@@ -62,5 +65,11 @@ export function StatsApiReference() {
     [darkMode],
   );
 
-  return <ApiReferenceReact configuration={configuration} />;
+  // Scalar's styles come from the docs' own route (app/scalar.css), so only this page loads them.
+  return (
+    <>
+      <link rel="stylesheet" href={getAssetPath("/scalar.css")} precedence="default" />
+      <ApiReferenceReact configuration={configuration} />
+    </>
+  );
 }
