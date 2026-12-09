@@ -1,6 +1,9 @@
 ---
 title: "Stats API Reference"
 description: "Request fields, allowed values, responses and errors of the Stats API."
+openapi:
+  path: /api/v1/query
+  method: post
 ---
 
 import { Link } from "nextra-theme-docs";
@@ -9,4 +12,10 @@ import { Link } from "nextra-theme-docs";
 
 The request and response of `POST /api/v1/query`, generated from the API's own validation. For keys, filter matching, time series and examples, see the [Stats API guide](/dashboard/stats-api). <Link href="/openapi.json" download prefetch={false}>Download the OpenAPI spec</Link> to import it into Postman or a code generator.
 
-<StatsApiReference />
+Every request needs a dashboard API key (`bla_...`) as a Bearer token, created under **Dashboard > Settings > API**; see [Authentication](/dashboard/stats-api#authentication).
+
+<ApiDescription path="/api/v1/query" method="post" />
+
+<ApiExampleCard path="/api/v1/query" method="post" tokenVariable="BETTERLYTICS_API_KEY" />
+
+<ApiBodyFields path="/api/v1/query" method="post" tabSuffix="query" />

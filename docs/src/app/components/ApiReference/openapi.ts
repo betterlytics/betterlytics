@@ -1,0 +1,380 @@
+import spec from "../../../../public/openapi.json";
+
+type Schema = {
+  $ref?: string;
+  type?: string | string[];
+  const?: unknown;
+  enum?: string[];
+  "x-enumDescriptions"?: Record<string, string>;
+  "x-enumGroups"?: Record<string, string>;
+  "x-group"?: string;
+  description?: string;
+  default?: unknown;
+  pattern?: string;
+  minimum?: number;
+  maximum?: number;
+  minItems?: number;
+  items?: Schema;
+  properties?: Record<string, Schema>;
+  required?: string[];
+  anyOf?: Schema[];
+  oneOf?: Schema[];
+  discriminator?: { propertyName: string; mapping?: Record<string, string> };
+};
+type Example = { summary?: string; value: unknown };
+type Media = { schema?: Schema; example?: unknown; examples?: Record<string, Example> };
+type Response = { description: string; headers?: Record<string, { description?: string }>; content?: Record<string, Media> };
+type Operation = {
+  description?: string;
+  requestBody?: { content: Record<string, Media> };
+  responses: Record<string, Response>;
+  security?: Record<string, string[]>[];
+};
+type Document = {
+  servers?: { url: string; variables?: Record<string, { default: string }> }[];
+  security?: Record<string, string[]>[];
+  paths: Record<string, Record<string, Operation>>;
+  components: { schemas: Record<string, Schema>; securitySchemes?: Record<string, { type: string; scheme?: string }> };
+};
+
+const document = spec as unknown as Document;
+
+export type OperationRef = { path: string; method: string };
+
+function getOperation({ path, method }: OperationRef) {
+  const operation = document.paths[path]?.[method];
+  if (!operation) throw new Error(`openapi.json has no ${method.toUpperCase()} ${path}`);
+  return operation;
+}
+
+const refName = (schema: Schema) => schema.$ref?.split("/").pop();
+const resolve = (schema: Schema): Schema => (schema.$ref ? document.components.schemas[refName(schema)!] : schema);
+const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+const code = (value: unknown) => `\`${String(value)}\``;
+
+// Escapes what MDX reads as JSX, outside inline code
+function text(value = "") {
+  return value
+    .split(/(`[^`]*`)/)
+    .map((part, index) => (index % 2 ? part : part.replace(/[{}<>]/g, "\\$&")))
+    .join("")
+    .replace(/\s*\n\s*/g, " ");
+}
+
+const tabs = (items: string[], panels: string[], storageKey?: string) =>
+  `<Tabs items={${JSON.stringify(items)}}${storageKey ? ` storageKey="${storageKey}"` : ""}>\n${panels
+    .map((panel) => `<Tabs.Tab>\n\n${panel}\n\n</Tabs.Tab>`)
+    .join("\n")}\n</Tabs>`;
+
+function typeOf(schema: Schema): string {
+  const resolved = resolve(schema);
+  if (resolved.const !== undefined) return JSON.stringify(resolved.const);
+  if (resolved.type === "array") return `${typeOf(resolved.items ?? {})}[]`;
+  if (Array.isArray(resolved.type)) return resolved.type.join(" | ");
+  return resolved.type ?? "any";
+}
+
+// A pattern such as ^gp\.[^\p{C}]{1,64}$ reads as gp.<key>, with the placeholder its description uses
+function patternValue(schema: Schema) {
+  const prefix = schema.pattern!.replace(/^\^/, "").match(/^(?:\\.|[^\\[(.*+?{|$])*/)![0];
+  return prefix.replace(/\\(.)/g, "$1") + (schema.description?.match(/<\w+>/)?.[0] ?? "<value>");
+}
+
+type Value = { value: string; description?: string; group?: string };
+
+function valuesOf(schema: Schema): Value[] | undefined {
+  const resolved = resolve(schema);
+  if (resolved.type === "array" && resolved.items) return valuesOf(resolved.items);
+  if (resolved.enum) {
+    return resolved.enum.map((value) => ({
+      value,
+      description: resolved["x-enumDescriptions"]?.[value],
+      group: resolved["x-enumGroups"]?.[value],
+    }));
+  }
+  return resolved.anyOf?.flatMap((branch) =>
+    branch.pattern
+      ? [{ value: patternValue(branch), description: branch.description, group: branch["x-group"] }]
+      : (valuesOf(branch) ?? []),
+  );
+}
+
+type Field = { name: string; schema: Schema; required: boolean };
+
+// Required fields first, and the fields of an array's objects after the array as name[].field
+function fieldsOf(schema: Schema, prefix = ""): Field[] {
+  const resolved = resolve(schema);
+  const required = new Set(resolved.required ?? []);
+  return Object.entries(resolved.properties ?? {})
+    .map(([name, property]) => ({ name: prefix + name, schema: property, required: required.has(name) }))
+    .sort((a, b) => Number(b.required) - Number(a.required))
+    .flatMap((field) => {
+      const items = resolve(field.schema).items;
+      return [field, ...(items && resolve(items).properties ? fieldsOf(items, `${field.name}[].`) : [])];
+    });
+}
+
+const fieldId = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+// A field whose values have descriptions lists them under itself; other fields link to these lists
+type ValueList = { field: Field; values: Value[] };
+
+function valueListsOf(schema: Schema): ValueList[] {
+  return fieldsOf(schema).flatMap((field) => {
+    const values = valuesOf(field.schema);
+    return values?.some(({ description }) => description) ? [{ field, values }] : [];
+  });
+}
+
+// Values without descriptions as code chips; values that a list covers as a link to it
+function valuesSentence(values: Value[], lists: ValueList[]) {
+  const names = new Set(values.map(({ value }) => value));
+  const covering = lists.filter((list) => list.values.every(({ value }) => names.has(value)));
+  const covered = new Set(covering.flatMap((list) => list.values.map(({ value }) => value)));
+  const rest = values.filter(({ value }) => !covered.has(value)).map(({ value }) => code(value));
+  if (!covering.length) return `One of ${rest.join(" ")}`;
+  const links = covering.map(({ field }) => `[${code(field.name)}](#${fieldId(field.name)})`);
+  return `One of ${[...rest, `a value of ${links.join(" or ")}`].join(", or ")}.`;
+}
+
+type Row = { value: string; markdown: string; group?: string };
+
+// Lists past `visible` values split into their groups, and the groups past `visible` values wait behind "Show N more"
+function valueListMdx(rows: Row[], visible = 8) {
+  const row = ({ value, markdown }: Row) => `<ValueRow value={${JSON.stringify(value)}}>${markdown}</ValueRow>`;
+  const list = (items: string[], shown: number, more: number) =>
+    `<ValueList visible={${shown}} more={${more}}>\n${items.join("\n")}\n</ValueList>`;
+  if (rows.length <= visible + 2) return list(rows.map(row), rows.length, 0);
+
+  const titles = [...new Set(rows.flatMap(({ group }) => (group ? [group] : [])))];
+  const groups = [...titles, undefined]
+    .map((title) => ({ title: title ?? "Other", rows: rows.filter(({ group }) => group === title) }))
+    .filter((group) => group.rows.length);
+
+  const items: string[] = [];
+  let shownRows = 0;
+  let shownItems = 0;
+  let open = true;
+  for (const group of groups) {
+    items.push(`\n#### ${group.title}\n`, ...group.rows.map(row));
+    open &&= shownRows === 0 || shownRows + group.rows.length <= visible + 2;
+    if (open) {
+      shownRows += group.rows.length;
+      shownItems = items.length;
+    }
+  }
+  return list(items, shownItems, rows.length - shownRows);
+}
+
+const valueRows = (values: Value[]): Row[] =>
+  values.map(({ value, description, group }) => ({ value, markdown: text(description), group }));
+
+// A body built from the schema, for responses the spec has no example for
+function sample(schema: Schema): unknown {
+  const resolved = resolve(schema);
+  if (resolved.const !== undefined) return resolved.const;
+  if (resolved.enum) return resolved.enum[0];
+  if (resolved.properties) {
+    const required = resolved.required ?? [];
+    return Object.fromEntries(
+      Object.entries(resolved.properties)
+        .filter(([name]) => required.includes(name))
+        .map(([name, property]) => [name, sample(property)]),
+    );
+  }
+  if (resolved.type === "array") return [sample(resolved.items ?? {})];
+  if (resolved.type === "integer" || resolved.type === "number") return 0;
+  return resolved.type === "boolean" ? true : "string";
+}
+
+// Short arrays and objects stay on one line, as in the guide's examples
+function inlineJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(inlineJson).join(", ")}]`;
+  if (value && typeof value === "object")
+    return `{ ${Object.entries(value).map(([key, entry]) => `${JSON.stringify(key)}: ${inlineJson(entry)}`).join(", ")} }`;
+  return JSON.stringify(value);
+}
+
+function json(value: unknown, indent = ""): string {
+  const inline = inlineJson(value);
+  if (!value || typeof value !== "object" || indent.length + inline.length <= 72) return inline;
+  const inner = `${indent}  `;
+  const entries = Array.isArray(value)
+    ? value.map((entry) => inner + json(entry, inner))
+    : Object.entries(value).map(([key, entry]) => `${inner}${JSON.stringify(key)}: ${json(entry, inner)}`);
+  const [open, close] = Array.isArray(value) ? ["[", "]"] : ["{", "}"];
+  return `${open}\n${entries.join(",\n")}\n${indent}${close}`;
+}
+
+function serverUrl() {
+  const server = document.servers?.[0];
+  if (!server) return "";
+  return server.url.replace(/\{(\w+)\}/g, (_, name: string) => server.variables?.[name]?.default ?? "");
+}
+
+function curl(ref: OperationRef, body: unknown, tokenVariable: string) {
+  const schemes = (getOperation(ref).security ?? document.security ?? []).flatMap((requirement) => Object.keys(requirement));
+  const bearer = schemes.some((name) => document.components.securitySchemes?.[name]?.scheme === "bearer");
+  const lines = [`curl ${ref.method === "post" ? "" : `-X ${ref.method.toUpperCase()} `}${serverUrl()}${ref.path}`];
+  if (bearer) lines.push(`  -H "Authorization: Bearer $${tokenVariable}"`);
+  lines.push(`  -H "Content-Type: application/json"`, `  -d '${json(body, "  ").replaceAll("'", "'\\''")}'`);
+  return lines.join(" \\\n");
+}
+
+const fence = (language: string, body: string, title?: string) =>
+  `\`\`\`${language}${title ? ` filename=${JSON.stringify(title)}` : ""}\n${body}\n\`\`\``;
+
+// One variant per discriminator value, each labelled for the tabs
+function bodyVariants(ref: OperationRef, tabSuffix = "") {
+  const media = Object.values(getOperation(ref).requestBody?.content ?? {})[0];
+  const schema = media?.schema ?? {};
+  const mapping = schema.discriminator?.mapping;
+  const variants = mapping
+    ? Object.entries(mapping).map(([key, $ref]) => ({ key, schema: { $ref } }))
+    : (schema.oneOf ?? [schema]).map((variant) => ({ key: refName(variant) ?? "body", schema: variant }));
+  return {
+    media,
+    discriminator: schema.discriminator?.propertyName,
+    variants: variants.map((variant) => ({ ...variant, label: `${capitalize(variant.key)} ${tabSuffix}`.trim() })),
+  };
+}
+
+// The body's field tabs share this key with the example tabs, so they switch together
+const tabsKey = (ref: OperationRef) => `${ref.path}-body`;
+
+export function descriptionMdx(ref: OperationRef) {
+  return text(getOperation(ref).description);
+}
+
+function requestMdx(ref: OperationRef, tokenVariable: string) {
+  const { media, discriminator, variants } = bodyVariants(ref);
+  const examples = Object.values(media?.examples ?? {});
+  const kindOf = (example: Example) => discriminator && (example.value as Record<string, unknown>)[discriminator];
+  // In the order of the body's tabs
+  const ordered = discriminator ? variants.flatMap(({ key }) => examples.filter((example) => kindOf(example) === key)) : examples;
+  const title = `${ref.method.toUpperCase()} ${ref.path}`;
+  const panels = ordered.map((example) => fence("bash", curl(ref, example.value, tokenVariable), title));
+  const labels = ordered.map((example, index) => example.summary ?? `Example ${index + 1}`);
+  return panels.length > 1 ? tabs(labels, panels, tabsKey(ref)) : (panels[0] ?? "");
+}
+
+function responseMdx(response: Response) {
+  const media = Object.values(response.content ?? {})[0];
+  const example = media && (media.example ?? Object.values(media.examples ?? {})[0]?.value ?? (media.schema && sample(media.schema)));
+  const headers = Object.entries(response.headers ?? {}).map(([name, header]) => `${code(name)} header: ${text(header.description)}`);
+  const fields = media?.schema ? fieldsOf(media.schema) : [];
+  const rows = fields.map((field) => {
+    const values = valuesOf(field.schema);
+    const description = resolve(field.schema).description ?? "";
+    const listed = values?.every(({ value }) => description.includes(value));
+    return { value: field.name, markdown: [text(description), values && !listed && `${valuesSentence(values, [])}.`].filter(Boolean).join(" ") };
+  });
+  return [
+    example !== undefined && fence("json", json(example), "Response"),
+    [text(response.description), ...headers].join(" "),
+    rows.length && valueListMdx(rows),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+// The request examples, then the response for each status
+export function exampleCardMdx(ref: OperationRef, tokenVariable: string) {
+  const responses = Object.entries(getOperation(ref).responses);
+  return [
+    requestMdx(ref, tokenVariable),
+    tabs(
+      responses.map(([status]) => status),
+      responses.map(([, response]) => responseMdx(response)),
+    ),
+  ].join("\n\n");
+}
+
+// The discriminator, then the fields every variant shares, then the fields that differ by variant
+function fieldNames(ref: OperationRef) {
+  const { discriminator, variants } = bodyVariants(ref);
+  const names = [...new Set(variants.flatMap(({ schema }) => fieldsOf(schema).map(({ name }) => name)))];
+  const shared = (name: string) => {
+    const schemas = variants.map(({ schema }) => JSON.stringify(resolve(schema).properties?.[name.split("[].")[0]] ?? null));
+    return schemas.every((schema) => schema === schemas[0]);
+  };
+  const rest = names.filter((name) => name !== discriminator);
+  return [...(discriminator ? [discriminator] : []), ...rest.filter(shared), ...rest.filter((name) => !shared(name))];
+}
+
+function metaMdx(field: Field) {
+  const schema = resolve(field.schema);
+  const items: string[] = [];
+  if (field.required) items.push("<FieldRequired />");
+  if (schema.default !== undefined) items.push(`<span>Default ${code(schema.default)}</span>`);
+  if (schema.minimum !== undefined && schema.maximum !== undefined) items.push(`<span>${schema.minimum} to ${schema.maximum}</span>`);
+  if (schema.minItems) items.push(`<span>At least ${schema.minItems}</span>`);
+  if (schema.pattern) items.push(`<span>Pattern ${code(schema.pattern)}</span>`);
+  return `<FieldMeta type={${JSON.stringify(typeOf(field.schema))}}>${items.join("")}</FieldMeta>`;
+}
+
+const sentencesOf = (value = "") => value.split(/(?<=\.)\s+/).filter(Boolean);
+
+function fieldBodyMdx(field: Field, lists: ValueList[]) {
+  const schema = resolve(field.schema);
+  const values = valuesOf(field.schema);
+  const own = lists.find((list) => list.field.name === field.name);
+  // Sentences that list every value or repeat the default make way for the chips
+  const listsAll = (sentence: string) => !own && !!values && values.every(({ value }) => sentence.includes(value));
+  const isDefault = (sentence: string) => schema.default !== undefined && sentence === `Defaults to ${schema.default}.`;
+  const sentences = sentencesOf(schema.description).filter((sentence) => !listsAll(sentence) && !isDefault(sentence));
+  const parts = [text(sentences.join(" "))];
+  if (own) parts.push(valueListMdx(valueRows(own.values)));
+  else if (values) parts.push(valuesSentence(values, lists));
+  return parts.filter(Boolean).join("\n\n");
+}
+
+// The discriminator lists each variant with its description; a first sentence they all share is said once above
+function discriminatorMdx(field: Field, values: Value[]) {
+  const firsts = values.map(({ description }) => sentencesOf(description)[0]);
+  const shared = firsts.every((first) => first && first === firsts[0]) ? firsts[0] : undefined;
+  const rows = values.map(({ value, description = "" }) => ({
+    value,
+    markdown: text(shared ? description.slice(shared.length).trim() : description),
+  }));
+  return [metaMdx(field), shared && text(shared), valueListMdx(rows)].filter(Boolean).join("\n\n");
+}
+
+export function fieldBlocksMdx(ref: OperationRef, tabSuffix = "") {
+  const { discriminator, variants } = bodyVariants(ref, tabSuffix);
+  const perVariant = variants.map((variant) => ({ ...variant, fields: fieldsOf(variant.schema), lists: valueListsOf(variant.schema) }));
+  const same = (parts: string[]) => parts.every((part) => part === parts[0]);
+
+  const blocks = fieldNames(ref).map((name) => {
+    const heading = `${name.includes("[].") ? "####" : "###"} ${code(name)} [#${fieldId(name)}]`;
+    const fields = perVariant.map((variant) => variant.fields.find((field) => field.name === name));
+
+    if (name === discriminator) {
+      const values = variants.map(({ key, schema }) => ({ value: key, description: resolve(resolve(schema).properties![name]).description }));
+      return [heading, discriminatorMdx({ ...fields.find(Boolean)!, schema: { type: "string" } }, values)].join("\n\n");
+    }
+
+    const metas = fields.map((field) => (field ? metaMdx(field) : ""));
+    const bodies = perVariant.map((variant, index) => {
+      const field = fields[index];
+      return field ? fieldBodyMdx(field, variant.lists) : `Not part of a ${variant.label}.`;
+    });
+    if (same(metas) && same(bodies)) return [heading, metas[0], bodies[0]].filter(Boolean).join("\n\n");
+    // Only what differs by variant goes in the tabs
+    const panels = same(metas) ? bodies : bodies.map((body, index) => [metas[index], body].filter(Boolean).join("\n\n"));
+    const labels = variants.map(({ label }) => label);
+    return [heading, same(metas) ? metas[0] : "", tabs(labels, panels, tabsKey(ref))].filter(Boolean).join("\n\n");
+  });
+
+  return ["## Request Body", ...blocks].join("\n\n");
+}
+
+// The headings fieldBlocksMdx renders, for "On this page": rendered by a component, they never reach Nextra's toc
+export function fieldsToc(ref: OperationRef) {
+  return [
+    { depth: 2, value: "Request Body", id: "request-body" },
+    ...fieldNames(ref)
+      .filter((name) => !name.includes("[]."))
+      .map((name) => ({ depth: 3, value: name, id: fieldId(name) })),
+  ];
+}
