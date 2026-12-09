@@ -316,6 +316,16 @@
                 "custom_event_name": "Custom event name",
                 "referrer_source": "Traffic source type (e.g. search, social, ai, direct)",
                 "referrer_source_name": "Traffic source name (e.g. Google, Twitter, Reddit)"
+              },
+              "x-enumGroups": {
+                "url": "Page",
+                "device_type": "Device",
+                "country_code": "Geography",
+                "browser": "Device",
+                "os": "Device",
+                "custom_event_name": "Event",
+                "referrer_source": "Referrer",
+                "referrer_source_name": "Referrer"
               }
             }
           },
@@ -377,17 +387,43 @@
                         "event_type": "Event type (pageview, custom, outbound_link)",
                         "custom_event_name": "Name of custom event",
                         "outbound_link_url": "URL clicked when leaving the site via an outbound link"
+                      },
+                      "x-enumGroups": {
+                        "url": "Page",
+                        "domain": "Page",
+                        "device_type": "Device",
+                        "country_code": "Geography",
+                        "subdivision_code": "Geography",
+                        "city": "Geography",
+                        "browser": "Device",
+                        "browser_version": "Device",
+                        "os": "Device",
+                        "os_version": "Device",
+                        "referrer_source": "Referrer",
+                        "referrer_source_name": "Referrer",
+                        "referrer_search_term": "Referrer",
+                        "referrer_url": "Referrer",
+                        "utm_source": "UTM",
+                        "utm_medium": "UTM",
+                        "utm_campaign": "UTM",
+                        "utm_term": "UTM",
+                        "utm_content": "UTM",
+                        "event_type": "Event",
+                        "custom_event_name": "Event",
+                        "outbound_link_url": "Event"
                       }
                     },
                     {
                       "type": "string",
                       "pattern": "^gp\\.[^\\p{C}]{1,64}$",
-                      "description": "Global property: `<key>`"
+                      "description": "Global property: `<key>`",
+                      "x-group": "Properties"
                     },
                     {
                       "type": "string",
                       "pattern": "^cep\\.[^\\p{C}]{1,64}$",
-                      "description": "Custom event property: `<key>`"
+                      "description": "Custom event property: `<key>`",
+                      "x-group": "Properties"
                     }
                   ]
                 },
@@ -583,6 +619,27 @@
                 "utm_campaign": "UTM campaign of the session's first event",
                 "utm_term": "UTM term of the session's first event",
                 "utm_content": "UTM content of the session's first event"
+              },
+              "x-enumGroups": {
+                "entry_page": "Page",
+                "exit_page": "Page",
+                "device_type": "Device",
+                "browser": "Device",
+                "browser_version": "Device",
+                "os": "Device",
+                "os_version": "Device",
+                "country_code": "Geography",
+                "subdivision_code": "Geography",
+                "city": "Geography",
+                "referrer_source": "Referrer",
+                "referrer_source_name": "Referrer",
+                "referrer_search_term": "Referrer",
+                "referrer_url": "Referrer",
+                "utm_source": "UTM",
+                "utm_medium": "UTM",
+                "utm_campaign": "UTM",
+                "utm_term": "UTM",
+                "utm_content": "UTM"
               }
             }
           },
@@ -648,17 +705,45 @@
                         "event_type": "Event type (pageview, custom, outbound_link)",
                         "custom_event_name": "Name of custom event",
                         "outbound_link_url": "URL clicked when leaving the site via an outbound link"
+                      },
+                      "x-enumGroups": {
+                        "entry_page": "Page",
+                        "exit_page": "Page",
+                        "url": "Page",
+                        "domain": "Page",
+                        "device_type": "Device",
+                        "country_code": "Geography",
+                        "subdivision_code": "Geography",
+                        "city": "Geography",
+                        "browser": "Device",
+                        "browser_version": "Device",
+                        "os": "Device",
+                        "os_version": "Device",
+                        "referrer_source": "Referrer",
+                        "referrer_source_name": "Referrer",
+                        "referrer_search_term": "Referrer",
+                        "referrer_url": "Referrer",
+                        "utm_source": "UTM",
+                        "utm_medium": "UTM",
+                        "utm_campaign": "UTM",
+                        "utm_term": "UTM",
+                        "utm_content": "UTM",
+                        "event_type": "Event",
+                        "custom_event_name": "Event",
+                        "outbound_link_url": "Event"
                       }
                     },
                     {
                       "type": "string",
                       "pattern": "^gp\\.[^\\p{C}]{1,64}$",
-                      "description": "Global property: `<key>`"
+                      "description": "Global property: `<key>`",
+                      "x-group": "Properties"
                     },
                     {
                       "type": "string",
                       "pattern": "^cep\\.[^\\p{C}]{1,64}$",
-                      "description": "Custom event property: `<key>`"
+                      "description": "Custom event property: `<key>`",
+                      "x-group": "Properties"
                     }
                   ]
                 },

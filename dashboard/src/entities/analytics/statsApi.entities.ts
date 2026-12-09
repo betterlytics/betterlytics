@@ -6,6 +6,7 @@ import {
   SESSION_DIMENSIONS,
   SESSION_DIMENSION_KEYS,
   getSessionDimensionByKey,
+  type SessionDimensionKey,
 } from '@/lib/analytics-query/registry/sessionDimensions';
 import { getFilterColumnDescription } from '@/lib/analytics-query/registry/filterColumns';
 import {
@@ -13,6 +14,7 @@ import {
   FilterColumnSchema,
   PROPERTY_KEY_PATTERN,
   type FilterColumn,
+  type TableFilterColumn,
 } from '@/entities/analytics/filter.entities';
 import { PROPERTY_SOURCE_LIST } from '@/entities/analytics/propertySources';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
@@ -51,9 +53,45 @@ type KeyDescription = { key: string; description: string };
 // The metadata below only feeds the OpenAPI reference (lib/stats-api/openapi.ts). It stays on schemas this file
 // creates: Zod copies metadata onto derived schemas, and MCP's tool list is built from the shared ones.
 
-/** Per-value descriptions, which the reference shows next to each allowed value. */
-function enumDescriptions(entries: readonly KeyDescription[]): Record<string, string> {
-  return Object.fromEntries(entries.map(({ key, description }) => [key, description]));
+type ValueGroup = 'Page' | 'Device' | 'Geography' | 'Referrer' | 'UTM' | 'Event' | 'Properties';
+
+/** The group each dimension and filter column is listed under, so long value lists in the reference split up. */
+const VALUE_GROUPS: Record<TableFilterColumn | SessionDimensionKey, ValueGroup> = {
+  url: 'Page',
+  domain: 'Page',
+  entry_page: 'Page',
+  exit_page: 'Page',
+  device_type: 'Device',
+  browser: 'Device',
+  browser_version: 'Device',
+  os: 'Device',
+  os_version: 'Device',
+  country_code: 'Geography',
+  subdivision_code: 'Geography',
+  city: 'Geography',
+  referrer_source: 'Referrer',
+  referrer_source_name: 'Referrer',
+  referrer_search_term: 'Referrer',
+  referrer_url: 'Referrer',
+  utm_source: 'UTM',
+  utm_medium: 'UTM',
+  utm_campaign: 'UTM',
+  utm_term: 'UTM',
+  utm_content: 'UTM',
+  event_type: 'Event',
+  custom_event_name: 'Event',
+  outbound_link_url: 'Event',
+};
+
+/** Per-value descriptions, which the reference shows next to each allowed value, and the values' groups if any. */
+function enumMeta(entries: readonly KeyDescription[]) {
+  const groups: Record<string, string> = Object.fromEntries(
+    entries.flatMap(({ key }) => (key in VALUE_GROUPS ? [[key, VALUE_GROUPS[key as keyof typeof VALUE_GROUPS]]] : [])),
+  );
+  return {
+    'x-enumDescriptions': Object.fromEntries(entries.map(({ key, description }) => [key, description])),
+    ...(Object.keys(groups).length > 0 && { 'x-enumGroups': groups }),
+  };
 }
 
 /** A metric or dimension of one kind; one that belongs to the other kind says which kind to send instead. */
@@ -75,7 +113,7 @@ function kindKey<T extends KeyList>(
         return `Unknown ${noun} "${input}". Use one of: ${keys.join(', ')}`;
       },
     })
-    .meta({ 'x-enumDescriptions': enumDescriptions(descriptions) });
+    .meta(enumMeta(descriptions));
 }
 
 function orderByKey<T extends KeyList>(keys: T) {
@@ -98,13 +136,15 @@ function filterColumnMeta(fixedColumns: readonly KeyDescription[]) {
         {
           type: 'string' as const,
           enum: fixedColumns.map(({ key }) => key),
-          'x-enumDescriptions': enumDescriptions(fixedColumns),
+          ...enumMeta(fixedColumns),
         },
         ...PROPERTY_SOURCE_LIST.map(({ prefix }) => ({
           type: 'string' as const,
           // The prefix, then the runtime key pattern without its leading ^.
           pattern: `^${prefix.replace('.', '\\.')}${PROPERTY_KEY_PATTERN.source.slice(1)}`,
           description: getFilterColumnDescription(`${prefix}${PROPERTY_KEY_PLACEHOLDER}` as FilterColumn),
+          // A pattern stands for one value of the list, so it carries its group itself.
+          'x-group': 'Properties' satisfies ValueGroup,
         })),
       ],
     },
