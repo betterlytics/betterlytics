@@ -4,6 +4,7 @@ description: "Query your dashboard's analytics over HTTP with a dashboard API ke
 ---
 
 import { Callout } from "nextra/components";
+import { Link } from "nextra-theme-docs";
 
 # Stats API
 
@@ -69,7 +70,7 @@ curl https://betterlytics.io/api/v1/query \
 
 The body is a JSON object. `kind` is required and is `"events"` or `"sessions"`: it picks which [metrics and dimensions](#events-and-sessions) the query uses, since their names overlap. `metrics`, `timeRange` and `timezone` are required too; `startDate` and `endDate` are required when `timeRange` is `"custom"`.
 
-The [Stats API Reference](/dashboard/stats-api-reference) lists every field with its type, whether it is required, its default and its allowed values. The same reference is available as an <a href="/docs/openapi.json">OpenAPI spec</a> for Postman and code generators.
+The [Stats API Reference](/dashboard/stats-api-reference) lists every field with its type, whether it is required, its default and its allowed values. The same reference is available as an <Link href="/openapi.json" download prefetch={false}>OpenAPI spec</Link> for Postman and code generators.
 
 Any other field is rejected with a `400` that names it.
 
