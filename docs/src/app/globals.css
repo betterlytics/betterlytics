@@ -170,7 +170,7 @@
 }
 
 /* API reference: field names at body size in the code font, without the inline code box. A field's parts sit
-   closer together than the fields do. Only headings holding a field name: tabs add hidden headings of their own. */
+   closer together than the fields do. Only headings holding a field name, not the section or value group headings. */
 .api-fields :is(h3, h4):has(> code) {
   font-size: 1rem;
 }

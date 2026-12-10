@@ -3,7 +3,6 @@ import { compileMdx } from "nextra/compile";
 import { Code, Tabs } from "nextra/components";
 import { MDXRemote } from "nextra/mdx-remote";
 import { descriptionMdx, exampleCardMdx, fieldBlocksMdx, type OperationRef } from "./openapi";
-import { TabsInPlace } from "./TabsInPlace";
 import { ValueList } from "./ValueList";
 
 function ValueRow({ value, children }: { value: string; children?: ReactNode }) {
@@ -41,17 +40,13 @@ export function ApiDescription(props: OperationRef) {
 }
 
 export function ApiExampleCard({ tokenVariable, ...ref }: OperationRef & { tokenVariable: string }) {
-  return (
-    <TabsInPlace>
-      <Markdown source={exampleCardMdx(ref, tokenVariable)} />
-    </TabsInPlace>
-  );
+  return <Markdown source={exampleCardMdx(ref, tokenVariable)} />;
 }
 
-export function ApiBodyFields({ tabSuffix, ...ref }: OperationRef & { tabSuffix?: string }) {
+export function ApiBodyFields(props: OperationRef) {
   return (
-    <TabsInPlace className="api-fields">
-      <Markdown source={fieldBlocksMdx(ref, tabSuffix)} />
-    </TabsInPlace>
+    <div className="api-fields">
+      <Markdown source={fieldBlocksMdx(props)} />
+    </div>
   );
 }
