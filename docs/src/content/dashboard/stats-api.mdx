@@ -4,6 +4,7 @@ description: "Query your dashboard's analytics over HTTP with a dashboard API ke
 ---
 
 import { Callout } from "nextra/components";
+import { Link } from "nextra-theme-docs";
 
 # Stats API
 
@@ -67,88 +68,17 @@ curl https://betterlytics.io/api/v1/query \
 
 ## Request Body
 
-| Field | Required | Description |
-|---|---|---|
-| `kind` | Yes | `"events"` or `"sessions"`. Picks which [metrics](#event-metrics) and [dimensions](#event-dimensions) the query uses, since their names overlap. |
-| `metrics` | Yes | At least one metric of the chosen kind. |
-| `dimensions` | No | Dimensions of the chosen kind to group by. Omit for totals. |
-| `filters` | No | Filters to apply. See [Filters](#filters). |
-| `timeRange` | Yes | A [time range](#time-ranges) preset, or `"custom"` with `startDate` and `endDate`. |
-| `startDate` | With `"custom"` | First day of the range, `YYYY-MM-DD`. |
-| `endDate` | With `"custom"` | Last day of the range (inclusive), `YYYY-MM-DD`. |
-| `timezone` | Yes | IANA time zone, e.g. `"UTC"`, `"Europe/Berlin"` or `"America/New_York"`. Dates, ranges and buckets use it. Unknown time zones are rejected. |
-| `granularity` | No | `"hour"` or `"day"` for a time series. Omit for aggregate totals. |
-| `orderBy` | No | A requested metric or dimension to sort by, or `"date"` in a time series. Defaults to the first metric. |
-| `order` | No | `"asc"` or `"desc"`. Defaults to `"desc"`. |
-| `limit` | No | Maximum rows to return, 1 to 10000. Defaults to 100, or 1000 with a `granularity`. In a [time series](#time-series-ordering-and-limit) every date is a row, or every date and value with dimensions. |
+The body is a JSON object. `kind` is required and is `"events"` or `"sessions"`: it picks which [metrics and dimensions](#events-and-sessions) the query uses, since their names overlap. `metrics`, `timeRange` and `timezone` are required too; `startDate` and `endDate` are required when `timeRange` is `"custom"`.
+
+The [Stats API Reference](/dashboard/stats-api-reference) lists every field with its type, whether it is required, its default and its allowed values. The same reference is available as an <Link href="/openapi.json" download prefetch={false}>OpenAPI spec</Link> for Postman and code generators.
 
 Any other field is rejected with a `400` that names it.
 
-### Event Metrics
+### Events and Sessions
 
-With `"kind": "events"`, the query counts events in the range.
+With `"kind": "events"`, the query counts events in the range. With `"kind": "sessions"`, the query aggregates sessions instead of events. These are the engagement numbers of the Overview.
 
-| Metric | Description |
-|---|---|
-| `visitors` | Unique visitors |
-| `sessions` | Unique sessions |
-| `pageviews` | Total page views |
-| `custom_events` | Custom event count |
-| `outbound_clicks` | Outbound link clicks |
-| `avg_scroll_depth` | Average scroll depth percentage: the per-session maximum scroll, averaged within each group. Group by `url` to match the dashboard's per-page value. |
-| `avg_time_on_page` | Average time spent in seconds: the per-session sum of active engagement time, averaged within each group. Group by `url` to match the dashboard's per-page value. |
-
-### Event Dimensions
-
-| Dimension | Description |
-|---|---|
-| `url` | Page URL |
-| `device_type` | Desktop, mobile, or tablet |
-| `country_code` | Two-letter ISO country code (e.g. US, DE, BR) |
-| `browser` | Browser name (e.g. Chrome, Firefox, Safari) |
-| `os` | Operating system (e.g. Windows, macOS, iOS) |
-| `custom_event_name` | Custom event name |
-| `referrer_source` | Traffic source type (e.g. search, social, ai, direct) |
-| `referrer_source_name` | Traffic source name (e.g. Google, Twitter, Reddit) |
-
-### Session Metrics
-
-With `"kind": "sessions"`, the query aggregates sessions instead of events. These are the engagement numbers of the Overview.
-
-| Metric | Unit | Description |
-|---|---|---|
-| `sessions` | count | Sessions that started in the range. |
-| `visitors` | count | Unique visitors with at least one selected session. In a time series each visitor counts only in the bucket of their first session, so the buckets add up to the total. |
-| `pageviews` | count | Every pageview of the selected sessions, including pageviews after the range end. |
-| `bounce_rate` | percent (0 to 100, one decimal) | Share of sessions with at most one pageview. |
-| `avg_visit_duration` | seconds (whole) | The total time of the selected sessions divided by the number of sessions with more than one pageview. 0 when every session bounced. |
-| `pages_per_session` | pageviews per session (one decimal) | Pageviews divided by sessions. |
-
-### Session Dimensions
-
-| Dimension | Description |
-|---|---|
-| `entry_page` | Landing page: URL path of the session's first pageview |
-| `exit_page` | URL path of the session's last pageview |
-| `device_type` | Desktop, mobile, or tablet |
-| `browser` | Browser name (e.g. Chrome, Firefox, Safari) |
-| `browser_version` | Browser major version (e.g. 120) |
-| `os` | Operating system (e.g. Windows, macOS, iOS) |
-| `os_version` | Operating system major version (e.g. 10) |
-| `country_code` | Two-letter ISO country code (e.g. US, DE, BR) |
-| `subdivision_code` | ISO 3166-2 subdivision (state/province) code |
-| `city` | City name |
-| `referrer_source` | Traffic source type of the session's first event (e.g. search, social, direct) |
-| `referrer_source_name` | Traffic source name of the session's first event (e.g. Google, Twitter, Reddit) |
-| `referrer_search_term` | Search term that brought the session's first event |
-| `referrer_url` | Full referrer URL of the session's first event |
-| `utm_source` | UTM source of the session's first event |
-| `utm_medium` | UTM medium of the session's first event |
-| `utm_campaign` | UTM campaign of the session's first event |
-| `utm_term` | UTM term of the session's first event |
-| `utm_content` | UTM content of the session's first event |
-
-A metric or dimension of the other kind gets a `400` that says which kind it belongs to, e.g. `bounce_rate is a sessions metric; use "kind": "sessions"`.
+Each kind has its own metrics and dimensions. The [reference](/dashboard/stats-api-reference) lists them with a description for each, and the unit of each session metric. A metric or dimension of the other kind gets a `400` that says which kind it belongs to, e.g. `bounce_rate is a sessions metric; use "kind": "sessions"`.
 
 ### Filters
 
@@ -163,36 +93,14 @@ Each filter is an object with a `column`, an `operator` (`"="` or `"!="`) and `v
 
 A `*` in a value matches any run of characters: `"/blog/*"` matches every page under `/blog/`, and `"*google*"` every value that contains "google". Every other character matches literally, `%` and `_` included. A filter whose only value is `"*"` matches rows where the column has a value, and with `!=` the rows where it has none. These are the [wildcard rules of the dashboard's filters](/dashboard/filtering#filter-operators-and-matching).
 
-Both kinds accept these columns:
+The [reference](/dashboard/stats-api-reference) lists the filter columns of each kind with a description. These need a closer look:
 
 | Column | Description |
 |---|---|
-| `url` | Page URL path |
-| `domain` | Site domain |
-| `device_type` | Device type (desktop, mobile, tablet) |
-| `country_code` | Two-letter ISO country code |
-| `subdivision_code` | ISO 3166-2 subdivision (state/province) code |
-| `city` | City name |
-| `browser` | Browser name |
-| `browser_version` | Browser major version (e.g. 120) |
-| `os` | Operating system |
-| `os_version` | Operating system major version (e.g. 10) |
-| `referrer_source` | Traffic source type (e.g. search, social, ai, direct) |
-| `referrer_source_name` | Traffic source name (e.g. Google, Twitter) |
-| `referrer_search_term` | Search term used to reach the site |
-| `referrer_url` | Full referrer URL |
-| `utm_source` | UTM source parameter |
-| `utm_medium` | UTM medium parameter |
-| `utm_campaign` | UTM campaign parameter |
-| `utm_term` | UTM term parameter |
-| `utm_content` | UTM content parameter |
-| `event_type` | Event type (pageview, custom, outbound_link) |
-| `custom_event_name` | Name of custom event |
-| `outbound_link_url` | URL clicked when leaving the site via an outbound link |
 | `gp.<key>` | A [global property](/integration/global-properties), e.g. `gp.plan` |
 | `cep.<key>` | A custom event property, e.g. `cep.currency`. Combine it with a `custom_event_name` filter so both match the same event. |
-
-Sessions also accept `entry_page` and `exit_page`, the URL path where a session started or ended.
+| `entry_page` | Sessions only. The URL path where a session started. |
+| `exit_page` | Sessions only. The URL path where a session ended. |
 
 In a sessions query, filters on device, browser, os, geography, referrer, `utm_*`, `entry_page` and `exit_page` match the session's own value; referrer and UTM values come from the session's first event. Filters on `url`, `event_type`, `custom_event_name`, `outbound_link_url` and `cep.<key>` match the session's events in the range: `=` keeps a session when any of its events matches, and `!=` drops the whole session when any of its events matches. Metrics still cover the whole session.
 

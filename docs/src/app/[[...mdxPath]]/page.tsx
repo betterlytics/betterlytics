@@ -1,6 +1,7 @@
 import { generateStaticParamsFor, importPage } from "nextra/pages";
 import { useMDXComponents as getMDXComponents } from "@/mdx-components";
 import { getAssetPath } from "@/lib/constants";
+import { fieldsToc, type OperationRef } from "@/app/components/ApiReference/openapi";
 
 export const generateStaticParams = generateStaticParamsFor("mdxPath");
 
@@ -68,7 +69,10 @@ export default async function Page(props: {
 }) {
   const params = await props.params;
   const result = await importPage(params.mdxPath);
-  const { default: MDXContent, toc, metadata } = result;
+  const { default: MDXContent, metadata } = result;
+  // An API reference page names its operation in the front matter, and its field headings join "On this page"
+  const { openapi } = metadata as { openapi?: OperationRef };
+  const toc = openapi ? [...result.toc, ...fieldsToc(openapi)] : result.toc;
   return (
     <Wrapper toc={toc} metadata={metadata}>
       <MDXContent {...props} params={params} />

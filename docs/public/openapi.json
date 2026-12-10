@@ -1,0 +1,906 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Betterlytics Stats API",
+    "version": "1.0.0",
+    "description": "Query a dashboard's analytics over HTTP with a dashboard API key. Guide: https://betterlytics.io/docs/dashboard/stats-api"
+  },
+  "servers": [
+    {
+      "url": "{baseUrl}",
+      "description": "Betterlytics Cloud, or the URL of your self-hosted instance",
+      "variables": {
+        "baseUrl": {
+          "default": "https://betterlytics.io"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "dashboardApiKey": []
+    }
+  ],
+  "paths": {
+    "/api/v1/query": {
+      "post": {
+        "operationId": "query",
+        "summary": "Query analytics",
+        "description": "Runs an events or a sessions query on the dashboard of the API key, the same queries as the query and query_sessions tools of the MCP server.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/EventsQuery"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SessionsQuery"
+                  }
+                ],
+                "type": "object",
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "events": "#/components/schemas/EventsQuery",
+                    "sessions": "#/components/schemas/SessionsQuery"
+                  }
+                }
+              },
+              "examples": {
+                "events": {
+                  "summary": "Events by device",
+                  "value": {
+                    "kind": "events",
+                    "metrics": [
+                      "visitors",
+                      "pageviews"
+                    ],
+                    "dimensions": [
+                      "device_type"
+                    ],
+                    "timeRange": "28d",
+                    "timezone": "Europe/Berlin"
+                  }
+                },
+                "sessions": {
+                  "summary": "Sessions by landing page",
+                  "value": {
+                    "kind": "sessions",
+                    "metrics": [
+                      "sessions",
+                      "bounce_rate",
+                      "avg_visit_duration"
+                    ],
+                    "dimensions": [
+                      "entry_page"
+                    ],
+                    "filters": [
+                      {
+                        "column": "device_type",
+                        "operator": "=",
+                        "values": [
+                          "mobile"
+                        ]
+                      }
+                    ],
+                    "timeRange": "28d",
+                    "timezone": "Europe/Berlin",
+                    "limit": 20
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The query ran.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "kind": "events",
+                  "results": [
+                    {
+                      "device_type": "desktop",
+                      "visitors": 678,
+                      "pageviews": 2002
+                    },
+                    {
+                      "device_type": "mobile",
+                      "visitors": 443,
+                      "pageviews": 1322
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/QueryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not valid JSON, or the query is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Invalid query",
+                  "issues": [
+                    {
+                      "path": "metrics",
+                      "message": "Too small: expected array to have >=1 items"
+                    },
+                    {
+                      "path": "startDate",
+                      "message": "startDate must be before or equal to endDate"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidQueryError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, unknown, revoked or expired, belongs to a deleted dashboard, or is not a dashboard API key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The bearer challenge, with error=\"invalid_token\" when a key was sent.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The dashboard is over its rate limit of 60 requests per minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before the next request.",
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed on our side. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EventsQuery": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "events",
+            "description": "The query kind. \"events\" counts the events in the range, with the event metrics, dimensions and filter columns."
+          },
+          "timeRange": {
+            "type": "string",
+            "enum": [
+              "realtime",
+              "today",
+              "yesterday",
+              "1h",
+              "24h",
+              "7d",
+              "28d",
+              "90d",
+              "mtd",
+              "last_month",
+              "ytd",
+              "1y",
+              "custom"
+            ],
+            "description": "Time range preset. Valid values: realtime, today, yesterday, 1h, 24h, 7d, 28d, 90d, mtd, last_month, ytd, 1y, custom. Use \"custom\" with startDate/endDate for arbitrary ranges."
+          },
+          "startDate": {
+            "description": "Start date in YYYY-MM-DD format. Required when timeRange is \"custom\".",
+            "example": "2026-01-01",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "endDate": {
+            "description": "End date in YYYY-MM-DD format (inclusive). Required when timeRange is \"custom\".",
+            "example": "2026-01-31",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA time zone identifier, e.g. \"Europe/Berlin\", \"America/New_York\" or \"UTC\". Unknown time zones are rejected.",
+            "example": "Europe/Berlin"
+          },
+          "granularity": {
+            "description": "Time-series granularity. Omit for aggregate totals.",
+            "type": "string",
+            "enum": [
+              "hour",
+              "day"
+            ]
+          },
+          "order": {
+            "default": "desc",
+            "description": "Sort direction. Defaults to desc.",
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          },
+          "limit": {
+            "description": "Max rows to return. Defaults to 100, or 1000 with a granularity.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "metrics": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "visitors",
+                "sessions",
+                "pageviews",
+                "custom_events",
+                "outbound_clicks",
+                "avg_scroll_depth",
+                "avg_time_on_page"
+              ],
+              "x-enumDescriptions": {
+                "visitors": "Unique visitors",
+                "sessions": "Unique sessions",
+                "pageviews": "Total page views",
+                "custom_events": "Custom event count",
+                "outbound_clicks": "Outbound link clicks",
+                "avg_scroll_depth": "Average scroll depth percentage. Computed as the per-session max scroll, averaged within each grouping. Group by url to match the dashboard per-page metric.",
+                "avg_time_on_page": "Average time spent in seconds. Computed as the per-session sum of active engagement time, averaged within each grouping. Group by url to match the dashboard per-page metric."
+              }
+            },
+            "description": "Metrics to query, e.g. [\"visitors\", \"pageviews\"]"
+          },
+          "dimensions": {
+            "description": "Dimensions to group by, e.g. [\"device_type\"]",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "url",
+                "device_type",
+                "country_code",
+                "browser",
+                "os",
+                "custom_event_name",
+                "referrer_source",
+                "referrer_source_name"
+              ],
+              "x-enumDescriptions": {
+                "url": "Page URL",
+                "device_type": "Desktop, mobile, or tablet",
+                "country_code": "Two-letter ISO country code (e.g. US, DE, BR)",
+                "browser": "Browser name (e.g. Chrome, Firefox, Safari)",
+                "os": "Operating system (e.g. Windows, macOS, iOS)",
+                "custom_event_name": "Custom event name",
+                "referrer_source": "Traffic source type (e.g. search, social, ai, direct)",
+                "referrer_source_name": "Traffic source name (e.g. Google, Twitter, Reddit)"
+              },
+              "x-enumGroups": {
+                "url": "Page",
+                "device_type": "Device",
+                "country_code": "Geography",
+                "browser": "Device",
+                "os": "Device",
+                "custom_event_name": "Event",
+                "referrer_source": "Referrer",
+                "referrer_source_name": "Referrer"
+              }
+            }
+          },
+          "filters": {
+            "description": "Filters to apply",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "url",
+                        "domain",
+                        "device_type",
+                        "country_code",
+                        "subdivision_code",
+                        "city",
+                        "browser",
+                        "browser_version",
+                        "os",
+                        "os_version",
+                        "referrer_source",
+                        "referrer_source_name",
+                        "referrer_search_term",
+                        "referrer_url",
+                        "utm_source",
+                        "utm_medium",
+                        "utm_campaign",
+                        "utm_term",
+                        "utm_content",
+                        "event_type",
+                        "custom_event_name",
+                        "outbound_link_url"
+                      ],
+                      "x-enumDescriptions": {
+                        "url": "Page URL path",
+                        "domain": "Site domain",
+                        "device_type": "Device type (desktop, mobile, tablet)",
+                        "country_code": "Two-letter ISO country code",
+                        "subdivision_code": "ISO 3166-2 subdivision (state/province) code",
+                        "city": "City name",
+                        "browser": "Browser name",
+                        "browser_version": "Browser major version (e.g. 120)",
+                        "os": "Operating system",
+                        "os_version": "Operating system major version (e.g. 10)",
+                        "referrer_source": "Traffic source type (e.g. search, social, ai, direct)",
+                        "referrer_source_name": "Traffic source name (e.g. Google, Twitter)",
+                        "referrer_search_term": "Search term used to reach the site",
+                        "referrer_url": "Full referrer URL",
+                        "utm_source": "UTM source parameter",
+                        "utm_medium": "UTM medium parameter",
+                        "utm_campaign": "UTM campaign parameter",
+                        "utm_term": "UTM term parameter",
+                        "utm_content": "UTM content parameter",
+                        "event_type": "Event type (pageview, custom, outbound_link)",
+                        "custom_event_name": "Name of custom event",
+                        "outbound_link_url": "URL clicked when leaving the site via an outbound link"
+                      },
+                      "x-enumGroups": {
+                        "url": "Page",
+                        "domain": "Page",
+                        "device_type": "Device",
+                        "country_code": "Geography",
+                        "subdivision_code": "Geography",
+                        "city": "Geography",
+                        "browser": "Device",
+                        "browser_version": "Device",
+                        "os": "Device",
+                        "os_version": "Device",
+                        "referrer_source": "Referrer",
+                        "referrer_source_name": "Referrer",
+                        "referrer_search_term": "Referrer",
+                        "referrer_url": "Referrer",
+                        "utm_source": "UTM",
+                        "utm_medium": "UTM",
+                        "utm_campaign": "UTM",
+                        "utm_term": "UTM",
+                        "utm_content": "UTM",
+                        "event_type": "Event",
+                        "custom_event_name": "Event",
+                        "outbound_link_url": "Event"
+                      }
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^gp\\.[^\\p{C}]{1,64}$",
+                      "description": "Global property: `<key>`",
+                      "x-group": "Properties"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^cep\\.[^\\p{C}]{1,64}$",
+                      "description": "Custom event property: `<key>`",
+                      "x-group": "Properties"
+                    }
+                  ]
+                },
+                "operator": {
+                  "type": "string",
+                  "enum": [
+                    "=",
+                    "!="
+                  ]
+                },
+                "values": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "column",
+                "operator",
+                "values"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "orderBy": {
+            "description": "Requested metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.",
+            "type": "string",
+            "enum": [
+              "date",
+              "visitors",
+              "sessions",
+              "pageviews",
+              "custom_events",
+              "outbound_clicks",
+              "avg_scroll_depth",
+              "avg_time_on_page",
+              "url",
+              "device_type",
+              "country_code",
+              "browser",
+              "os",
+              "custom_event_name",
+              "referrer_source",
+              "referrer_source_name"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "timeRange",
+          "timezone",
+          "metrics"
+        ],
+        "additionalProperties": false,
+        "title": "events"
+      },
+      "SessionsQuery": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "sessions",
+            "description": "The query kind. \"sessions\" aggregates the sessions that started in the range, with the session metrics, dimensions and filter columns."
+          },
+          "timeRange": {
+            "type": "string",
+            "enum": [
+              "realtime",
+              "today",
+              "yesterday",
+              "1h",
+              "24h",
+              "7d",
+              "28d",
+              "90d",
+              "mtd",
+              "last_month",
+              "ytd",
+              "1y",
+              "custom"
+            ],
+            "description": "Time range preset. Valid values: realtime, today, yesterday, 1h, 24h, 7d, 28d, 90d, mtd, last_month, ytd, 1y, custom. Use \"custom\" with startDate/endDate for arbitrary ranges."
+          },
+          "startDate": {
+            "description": "Start date in YYYY-MM-DD format. Required when timeRange is \"custom\".",
+            "example": "2026-01-01",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "endDate": {
+            "description": "End date in YYYY-MM-DD format (inclusive). Required when timeRange is \"custom\".",
+            "example": "2026-01-31",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA time zone identifier, e.g. \"Europe/Berlin\", \"America/New_York\" or \"UTC\". Unknown time zones are rejected.",
+            "example": "Europe/Berlin"
+          },
+          "granularity": {
+            "description": "Time-series granularity. Omit for aggregate totals.",
+            "type": "string",
+            "enum": [
+              "hour",
+              "day"
+            ]
+          },
+          "order": {
+            "default": "desc",
+            "description": "Sort direction. Defaults to desc.",
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          },
+          "limit": {
+            "description": "Max rows to return. Defaults to 100, or 1000 with a granularity.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "metrics": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "sessions",
+                "visitors",
+                "pageviews",
+                "bounce_rate",
+                "avg_visit_duration",
+                "pages_per_session"
+              ],
+              "x-enumDescriptions": {
+                "sessions": "Sessions that started in the range. Unit: count.",
+                "visitors": "Unique visitors with at least one selected session. In a time series each visitor counts only in the bucket of their first session, so the buckets add up to the total. Unit: count.",
+                "pageviews": "Every pageview of the selected sessions, including pageviews after the range end. Unit: count.",
+                "bounce_rate": "Share of sessions with at most one pageview. Unit: percent (0 to 100, one decimal).",
+                "avg_visit_duration": "Average visit duration: the total time of the selected sessions divided by the number of sessions with more than one pageview. 0 when every session bounced. Unit: seconds (whole).",
+                "pages_per_session": "Pageviews divided by sessions. Unit: pageviews per session (one decimal)."
+              }
+            },
+            "description": "Session metrics to query, e.g. [\"sessions\", \"bounce_rate\"]"
+          },
+          "dimensions": {
+            "description": "Session dimensions to group by, e.g. [\"entry_page\"]",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "entry_page",
+                "exit_page",
+                "device_type",
+                "browser",
+                "browser_version",
+                "os",
+                "os_version",
+                "country_code",
+                "subdivision_code",
+                "city",
+                "referrer_source",
+                "referrer_source_name",
+                "referrer_search_term",
+                "referrer_url",
+                "utm_source",
+                "utm_medium",
+                "utm_campaign",
+                "utm_term",
+                "utm_content"
+              ],
+              "x-enumDescriptions": {
+                "entry_page": "Landing page: URL path of the session's first pageview",
+                "exit_page": "URL path of the session's last pageview",
+                "device_type": "Desktop, mobile, or tablet",
+                "browser": "Browser name (e.g. Chrome, Firefox, Safari)",
+                "browser_version": "Browser major version (e.g. 120)",
+                "os": "Operating system (e.g. Windows, macOS, iOS)",
+                "os_version": "Operating system major version (e.g. 10)",
+                "country_code": "Two-letter ISO country code (e.g. US, DE, BR)",
+                "subdivision_code": "ISO 3166-2 subdivision (state/province) code",
+                "city": "City name",
+                "referrer_source": "Traffic source type of the session's first event (e.g. search, social, direct)",
+                "referrer_source_name": "Traffic source name of the session's first event (e.g. Google, Twitter, Reddit)",
+                "referrer_search_term": "Search term that brought the session's first event",
+                "referrer_url": "Full referrer URL of the session's first event",
+                "utm_source": "UTM source of the session's first event",
+                "utm_medium": "UTM medium of the session's first event",
+                "utm_campaign": "UTM campaign of the session's first event",
+                "utm_term": "UTM term of the session's first event",
+                "utm_content": "UTM content of the session's first event"
+              },
+              "x-enumGroups": {
+                "entry_page": "Page",
+                "exit_page": "Page",
+                "device_type": "Device",
+                "browser": "Device",
+                "browser_version": "Device",
+                "os": "Device",
+                "os_version": "Device",
+                "country_code": "Geography",
+                "subdivision_code": "Geography",
+                "city": "Geography",
+                "referrer_source": "Referrer",
+                "referrer_source_name": "Referrer",
+                "referrer_search_term": "Referrer",
+                "referrer_url": "Referrer",
+                "utm_source": "UTM",
+                "utm_medium": "UTM",
+                "utm_campaign": "UTM",
+                "utm_term": "UTM",
+                "utm_content": "UTM"
+              }
+            }
+          },
+          "filters": {
+            "description": "Filters to apply. Accepts the events filter columns plus entry_page and exit_page.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "entry_page",
+                        "exit_page",
+                        "url",
+                        "domain",
+                        "device_type",
+                        "country_code",
+                        "subdivision_code",
+                        "city",
+                        "browser",
+                        "browser_version",
+                        "os",
+                        "os_version",
+                        "referrer_source",
+                        "referrer_source_name",
+                        "referrer_search_term",
+                        "referrer_url",
+                        "utm_source",
+                        "utm_medium",
+                        "utm_campaign",
+                        "utm_term",
+                        "utm_content",
+                        "event_type",
+                        "custom_event_name",
+                        "outbound_link_url"
+                      ],
+                      "x-enumDescriptions": {
+                        "entry_page": "Landing page: URL path of the session's first pageview",
+                        "exit_page": "URL path of the session's last pageview",
+                        "url": "Page URL path",
+                        "domain": "Site domain",
+                        "device_type": "Device type (desktop, mobile, tablet)",
+                        "country_code": "Two-letter ISO country code",
+                        "subdivision_code": "ISO 3166-2 subdivision (state/province) code",
+                        "city": "City name",
+                        "browser": "Browser name",
+                        "browser_version": "Browser major version (e.g. 120)",
+                        "os": "Operating system",
+                        "os_version": "Operating system major version (e.g. 10)",
+                        "referrer_source": "Traffic source type (e.g. search, social, ai, direct)",
+                        "referrer_source_name": "Traffic source name (e.g. Google, Twitter)",
+                        "referrer_search_term": "Search term used to reach the site",
+                        "referrer_url": "Full referrer URL",
+                        "utm_source": "UTM source parameter",
+                        "utm_medium": "UTM medium parameter",
+                        "utm_campaign": "UTM campaign parameter",
+                        "utm_term": "UTM term parameter",
+                        "utm_content": "UTM content parameter",
+                        "event_type": "Event type (pageview, custom, outbound_link)",
+                        "custom_event_name": "Name of custom event",
+                        "outbound_link_url": "URL clicked when leaving the site via an outbound link"
+                      },
+                      "x-enumGroups": {
+                        "entry_page": "Page",
+                        "exit_page": "Page",
+                        "url": "Page",
+                        "domain": "Page",
+                        "device_type": "Device",
+                        "country_code": "Geography",
+                        "subdivision_code": "Geography",
+                        "city": "Geography",
+                        "browser": "Device",
+                        "browser_version": "Device",
+                        "os": "Device",
+                        "os_version": "Device",
+                        "referrer_source": "Referrer",
+                        "referrer_source_name": "Referrer",
+                        "referrer_search_term": "Referrer",
+                        "referrer_url": "Referrer",
+                        "utm_source": "UTM",
+                        "utm_medium": "UTM",
+                        "utm_campaign": "UTM",
+                        "utm_term": "UTM",
+                        "utm_content": "UTM",
+                        "event_type": "Event",
+                        "custom_event_name": "Event",
+                        "outbound_link_url": "Event"
+                      }
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^gp\\.[^\\p{C}]{1,64}$",
+                      "description": "Global property: `<key>`",
+                      "x-group": "Properties"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^cep\\.[^\\p{C}]{1,64}$",
+                      "description": "Custom event property: `<key>`",
+                      "x-group": "Properties"
+                    }
+                  ]
+                },
+                "operator": {
+                  "type": "string",
+                  "enum": [
+                    "=",
+                    "!="
+                  ]
+                },
+                "values": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "column",
+                "operator",
+                "values"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "orderBy": {
+            "description": "Requested metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.",
+            "type": "string",
+            "enum": [
+              "date",
+              "sessions",
+              "visitors",
+              "pageviews",
+              "bounce_rate",
+              "avg_visit_duration",
+              "pages_per_session",
+              "entry_page",
+              "exit_page",
+              "device_type",
+              "browser",
+              "browser_version",
+              "os",
+              "os_version",
+              "country_code",
+              "subdivision_code",
+              "city",
+              "referrer_source",
+              "referrer_source_name",
+              "referrer_search_term",
+              "referrer_url",
+              "utm_source",
+              "utm_medium",
+              "utm_campaign",
+              "utm_term",
+              "utm_content"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "timeRange",
+          "timezone",
+          "metrics"
+        ],
+        "additionalProperties": false,
+        "title": "sessions"
+      },
+      "QueryResponse": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "events",
+              "sessions"
+            ],
+            "description": "The kind of the query."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "description": "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus date in a time series. Values are numbers or strings, or null when there is no value."
+          }
+        },
+        "required": [
+          "kind",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "InvalidQueryError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong."
+          },
+          "issues": {
+            "description": "Each problem with the query. Left out when the body is not valid JSON.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "The field the problem is about, dot separated, e.g. metrics.0."
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong."
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "dashboardApiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A dashboard API key (bla_...), created under Dashboard > Settings > API. Personal access tokens and MCP tokens are refused."
+      }
+    }
+  }
+}
