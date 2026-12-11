@@ -33,9 +33,9 @@ const MAX_DRIFT = 0.25;
  * that element. When the selector matches several elements, the one clearly closest to where the
  * clicks were made gets them. Clicks whose element is missing, can't be told apart from
  * look-alikes, or sits far from where they were made are left out: at their page position they
- * would land on whatever this layout has there. Clicks on the
- * page itself have no element and are drawn at their page position, unless they were on a fixed
- * part, whose page position includes the scroll.
+ * would land on whatever this layout has there. Clicks on the page itself have no element and are
+ * drawn at their page position, unless they were on a fixed part, whose page position includes
+ * the scroll.
  */
 export function placeClicks<Host>(
   anchors: HeatmapClickAnchor[],
