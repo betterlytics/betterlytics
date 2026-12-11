@@ -80,7 +80,15 @@ describe('getHeatmapClickAnchors', () => {
 
     const [sql, { params }] = query.mock.calls[0];
     expect(sql).toContain('round(avg(page_y)) + {half_row:UInt32} AS y');
-    expect(sql).toContain('avg((page_y + {half_row:UInt32}) / greatest(document_height, 1))');
+    expect(sql).toContain('avg((page_y + {half_row:UInt32}) /');
     expect(params.half_row).toBe(8);
+  });
+
+  it('measures relY against the middle of the 100 px step the page height is rounded up to', async () => {
+    await getHeatmapClickAnchors(siteQuery, '/pricing', 'desktop', 1440, 20000);
+
+    const [sql, { params }] = query.mock.calls[0];
+    expect(sql).toContain('greatest(document_height - {half_height_step:UInt32}, 1)');
+    expect(params.half_height_step).toBe(50);
   });
 });

@@ -19,6 +19,10 @@ const HOUR_MS = 60 * 60 * 1000;
 // Clicks are stored at the top of their 16 px row and drawn at its middle
 const HALF_ROW_PX = 8;
 
+// Page heights are stored rounded up to 100 px; relY divides by the middle of that step so it
+// doesn't lean towards the top of the page
+const HALF_HEIGHT_STEP_PX = 50;
+
 // Clicks are stored with their time rounded down to the hour, so a period starting inside an hour
 // takes that hour's clicks
 function clicksFrom(startDate: Date) {
@@ -104,7 +108,7 @@ export async function getHeatmapClickAnchors(
       offsetY,
       round(avg(scaledX)) AS x,
       round(avg(page_y)) + {half_row:UInt32} AS y,
-      round(avg((page_y + {half_row:UInt32}) / greatest(document_height, 1)), 4) AS relY,
+      round(avg((page_y + {half_row:UInt32}) / greatest(document_height - {half_height_step:UInt32}, 1)), 4) AS relY,
       fixed,
       onPage,
       count() AS count
@@ -142,6 +146,7 @@ export async function getHeatmapClickAnchors(
         width,
         cell: HEATMAP_POINT_CELL_PX,
         half_row: HALF_ROW_PX,
+        half_height_step: HALF_HEIGHT_STEP_PX,
         max_height: maxHeight,
         start_date: clicksFrom(startDate),
         end_date: endDateTime,
