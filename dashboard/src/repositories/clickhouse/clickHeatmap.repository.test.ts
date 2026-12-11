@@ -8,6 +8,7 @@ vi.mock('@/lib/clickhouse', () => ({
 
 import { getHeatmapClickAnchors, getHeatmapPages } from './clickHeatmap.repository';
 import type { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
+import { HEATMAP_OFFSET_STEPS } from '@/entities/analytics/clickHeatmap.entities';
 
 const siteQuery = {
   siteId: 'test-site',
@@ -82,6 +83,15 @@ describe('getHeatmapClickAnchors', () => {
     expect(sql).toContain('round(avg(page_y)) + {half_row:UInt32} AS y');
     expect(sql).toContain('avg((page_y + {half_row:UInt32}) /');
     expect(params.half_row).toBe(8);
+  });
+
+  it('groups offsets in the steps the heatmap draws their cells at', async () => {
+    await getHeatmapClickAnchors(siteQuery, '/pricing', 'desktop', 1440, 20000);
+
+    const [sql, { params }] = query.mock.calls[0];
+    expect(sql).toContain('round(offset_x * {offset_steps:UInt32}) / {offset_steps:UInt32}');
+    expect(sql).toContain('round(offset_y * {offset_steps:UInt32}) / {offset_steps:UInt32}');
+    expect(params.offset_steps).toBe(HEATMAP_OFFSET_STEPS);
   });
 
   it('measures relY against the middle of the 100 px step the page height is rounded up to', async () => {

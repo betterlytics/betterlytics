@@ -4,6 +4,7 @@ import { toDateTimeString } from '@/utils/dateFormatters';
 import { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
 import {
   HEATMAP_DEVICES,
+  HEATMAP_OFFSET_STEPS,
   HEATMAP_POINT_CELL_PX,
   HeatmapClickAnchor,
   HeatmapClickAnchorSchema,
@@ -116,8 +117,8 @@ export async function getHeatmapClickAnchors(
       SELECT
         (match(selector, '^(html|body)([.#]|$)') AND position(selector, ' > ') = 0) AS onPage,
         if(onPage, '', selector) AS anchor,
-        if(onPage, 0, round(offset_x * 20) / 20) AS offsetX,
-        if(onPage, 0, round(offset_y * 20) / 20) AS offsetY,
+        if(onPage, 0, round(offset_x * {offset_steps:UInt32}) / {offset_steps:UInt32}) AS offsetX,
+        if(onPage, 0, round(offset_y * {offset_steps:UInt32}) / {offset_steps:UInt32}) AS offsetY,
         page_x * {width:UInt32} / greatest(viewport_width, 1) AS scaledX,
         page_y,
         document_height,
@@ -145,6 +146,7 @@ export async function getHeatmapClickAnchors(
         url,
         width,
         cell: HEATMAP_POINT_CELL_PX,
+        offset_steps: HEATMAP_OFFSET_STEPS,
         half_row: HALF_ROW_PX,
         half_height_step: HALF_HEIGHT_STEP_PX,
         max_height: maxHeight,
