@@ -3789,7 +3789,7 @@
         "url": "URL-adresse",
         "domain": "Vertsnavn",
         "device_type": "Enhetstype",
-        "country_code": "Landekode",
+        "country_code": "Land",
         "subdivision_code": "Region",
         "city": "By",
         "browser": "Nettleser",

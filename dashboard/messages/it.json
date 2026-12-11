@@ -3789,7 +3789,7 @@
         "url": "URL",
         "domain": "Hostname",
         "device_type": "Tipo di dispositivo",
-        "country_code": "Prefisso internazionale",
+        "country_code": "Paese",
         "subdivision_code": "Regione",
         "city": "Città",
         "browser": "Browser",
