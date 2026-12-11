@@ -539,7 +539,7 @@ export const MultiSelect = ({
       scrollRowIntoView(defaultActiveIndex);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, defaultActiveIndex, effectiveInputValue]);
+  }, [open, activeKey, defaultActiveIndex, effectiveInputValue]);
 
   useEffect(() => {
     if (!open) {
