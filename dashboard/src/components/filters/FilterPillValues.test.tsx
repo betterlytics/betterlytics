@@ -47,7 +47,7 @@ describe('FilterPillValues', () => {
     const lastValue = html.split('<span data-pill-value=""').at(-1)!.split('data-pill-probe')[0];
     const [shown, copy] = lastValue.split('<span aria-hidden="true"');
     expect(shown).toContain('<svg');
-    expect(copy).toContain('NO');
+    expect(copy).toContain('Norway');
     expect(copy).not.toContain('<svg');
     expect(html.match(/<svg/g)).toHaveLength(3);
   });
