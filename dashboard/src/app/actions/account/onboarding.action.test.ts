@@ -164,6 +164,17 @@ describe('completeOnboardingAndCreateDashboardAction', () => {
     expect(updateUserSettings).not.toHaveBeenCalled();
   });
 
+  it('leaves a finished user without dashboards to the Create dashboard action', async () => {
+    db.onboardingCompletedAt = new Date('2024-01-02');
+
+    const onboarding = await onboard('first.com');
+    const createButton = await createDashboardAction('second.com');
+
+    expect(onboarding.success).toBe(false);
+    expect(createButton).toEqual({ success: true, data: expect.objectContaining({ domain: 'second.com' }) });
+    expect(db.createdDomains).toEqual(['second.com']);
+  });
+
   it('creates one dashboard when two tabs submit at once', async () => {
     const results = await Promise.all([onboard('first.com'), onboard('second.com')]);
 

@@ -4,6 +4,7 @@ import { useState, useTransition, useCallback, useMemo, Dispatch } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { completeOnboardingAndCreateDashboardAction } from '@/app/actions/account/onboarding.action';
+import { createDashboardAction } from '@/app/actions/dashboard/dashboard.action';
 import { domainValidation } from '@/entities/dashboard/dashboard.entities';
 import { normalizeDomainInput } from '@/utils/domainValidation';
 import { toast } from 'sonner';
@@ -15,14 +16,16 @@ import { authClient } from '@/lib/auth-client';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { baEvent } from '@/lib/ba-event';
 import { useClientFeatureFlags } from '@/hooks/use-client-feature-flags';
-import { useBARouter } from '@/hooks/use-ba-router';
 import { ONBOARDING_ALREADY_COMPLETE } from '@/constants/onboarding';
 
 type WebsiteSetupProps = {
+  onboardingComplete: boolean;
   onNext: Dispatch<void>;
+  /** Another tab finished onboarding first, so this one created nothing. */
+  onAlreadyComplete: Dispatch<void>;
 };
 
-export default function WebsiteSetup({ onNext }: WebsiteSetupProps) {
+export default function WebsiteSetup({ onboardingComplete, onNext, onAlreadyComplete }: WebsiteSetupProps) {
   const t = useTranslations('onboarding.website');
   const tValidation = useTranslations('validation');
   const locale = useLocale();
@@ -32,9 +35,9 @@ export default function WebsiteSetup({ onNext }: WebsiteSetupProps) {
   const [agree, setAgree] = useState(false);
   const { data: session, refetch } = authClient.useSession();
   const { isFeatureFlagEnabled } = useClientFeatureFlags();
-  const baRouter = useBARouter();
 
-  const effectiveShowTos = isFeatureFlagEnabled('isCloud') && !session?.user?.termsAcceptedAt;
+  const effectiveShowTos =
+    !onboardingComplete && isFeatureFlagEnabled('isCloud') && !session?.user?.termsAcceptedAt;
 
   const { setDashboard } = useOnboarding();
 
@@ -60,18 +63,20 @@ export default function WebsiteSetup({ onNext }: WebsiteSetupProps) {
       }
 
       startTransition(async () => {
-        const result = await completeOnboardingAndCreateDashboardAction({
-          domain: domainResult.data,
-          acceptTerms: effectiveShowTos ? agree : undefined,
-          language: locale,
-        });
+        const result = onboardingComplete
+          ? await createDashboardAction(domainResult.data)
+          : await completeOnboardingAndCreateDashboardAction({
+              domain: domainResult.data,
+              acceptTerms: effectiveShowTos ? agree : undefined,
+              language: locale,
+            });
 
         if (!result.success) {
           if (result.error.code === ONBOARDING_ALREADY_COMPLETE) {
             try {
               await refetch();
             } catch {}
-            baRouter.push('/dashboards');
+            onAlreadyComplete();
             return;
           }
           setError(result.error.message);
@@ -88,7 +93,19 @@ export default function WebsiteSetup({ onNext }: WebsiteSetupProps) {
         onNext();
       });
     },
-    [domain, agree, effectiveShowTos, locale, refetch, t, tValidation, setDashboard, onNext, baRouter],
+    [
+      domain,
+      agree,
+      effectiveShowTos,
+      onboardingComplete,
+      locale,
+      refetch,
+      t,
+      tValidation,
+      setDashboard,
+      onNext,
+      onAlreadyComplete,
+    ],
   );
 
   return (

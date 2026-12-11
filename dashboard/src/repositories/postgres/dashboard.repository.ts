@@ -260,22 +260,17 @@ export async function createDashboardCompletingOnboarding(
   assertWithinLimit: (ownedCount: number) => Promise<void>,
 ): Promise<Dashboard | null> {
   const validatedData = DashboardWriteSchema.parse(data);
-  try {
-    return await prisma.$transaction(async (tx) => {
-      const claimed = await tx.user.updateMany({
-        where: { id: validatedData.userId, onboardingCompletedAt: null },
-        data: { onboardingCompletedAt: new Date() },
-      });
-      if (claimed.count === 0) return null;
-
-      await assertWithinLimit(await tx.userDashboard.count({ where: ownedDashboardsWhere(validatedData.userId) }));
-
-      return createDashboardWith(tx, validatedData);
+  return prisma.$transaction(async (tx) => {
+    const claimed = await tx.user.updateMany({
+      where: { id: validatedData.userId, onboardingCompletedAt: null },
+      data: { onboardingCompletedAt: new Date() },
     });
-  } catch (error) {
-    console.error(`Error completing onboarding for user ${validatedData.userId}:`, error);
-    throw error;
-  }
+    if (claimed.count === 0) return null;
+
+    await assertWithinLimit(await tx.userDashboard.count({ where: ownedDashboardsWhere(validatedData.userId) }));
+
+    return createDashboardWith(tx, validatedData);
+  });
 }
 
 export async function getUserSiteIds(userId: string): Promise<string[]> {
