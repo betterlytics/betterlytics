@@ -29,7 +29,10 @@ CREATE TABLE IF NOT EXISTS analytics.heatmap_clicks_new (
     timestamp DateTime
 ) ENGINE = MergeTree()
 PARTITION BY toYYYYMM(timestamp)
-ORDER BY (site_id, device, url, timestamp)
+PRIMARY KEY (site_id, device, url, timestamp)
+-- Every column is sorted on, so rows that sort alike are identical: within the hour, storage order
+-- doesn't keep a page view's clicks together or in the order they were made
+ORDER BY (site_id, device, url, timestamp, selector, page_y, page_x, offset_x, offset_y, is_fixed, document_height, viewport_width)
 SETTINGS non_replicated_deduplication_window = 100;
 
 INSERT INTO analytics.heatmap_clicks_new (
