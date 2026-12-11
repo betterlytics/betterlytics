@@ -30,8 +30,9 @@ CREATE TABLE IF NOT EXISTS analytics.heatmap_clicks_new (
 ) ENGINE = MergeTree()
 PARTITION BY toYYYYMM(timestamp)
 PRIMARY KEY (site_id, device, url, timestamp)
--- Every column is sorted on, so rows that sort alike are identical: within the hour, storage order
--- doesn't keep a page view's clicks together or in the order they were made
+-- Every column is sorted on, so rows that sort alike are identical: inside a part, row order doesn't
+-- keep a page view's clicks together or in the order they were made. A part written by one backend
+-- flush still holds only that flush's clicks until it is merged.
 ORDER BY (site_id, device, url, timestamp, selector, page_y, page_x, offset_x, offset_y, is_fixed, document_height, viewport_width)
 SETTINGS non_replicated_deduplication_window = 100;
 
