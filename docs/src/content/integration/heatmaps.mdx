@@ -69,7 +69,9 @@ For each click, the tracker sends:
 - whether the element is fixed or sticky, such as a header that stays on screen
 - the page address and screen size, as with a pageview, and when each click happened
 
-Heatmaps never collect text from the page, input values, keystrokes or screenshots. They have no consent switch of their own: clicks aren't linked to a visitor or session and carry no page content.
+Heatmaps never collect text from the page, input values, keystrokes or screenshots. Clicks aren't linked to a visitor or session and carry no page content. Whether your visitors must consent to heatmaps depends on local law and is your call as the site owner.
+
+Heatmaps have no consent API, so if your visitors must consent, add `data-heatmaps="true"` (or `enableHeatmaps: true` in the npm package) only once they have, for example by rendering the script tag with the attribute after your consent banner records their consent. The setting is read once, when `analytics.js` loads, so if a page already loaded without it, heatmaps start on the next page load.
 
 ## Stable element ids
 
