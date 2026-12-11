@@ -79,7 +79,11 @@ export default async function Onboarding({ searchParams }: Props) {
     <>
       {isCloud && <StructuredData config={seoConfig} />}
       <OnboardingProvider initialDashboard={dashboard}>
-        <OnboardingPage initialStep={initialStep} connectUrl={connectUrl} />
+        <OnboardingPage
+          initialStep={initialStep}
+          connectUrl={connectUrl}
+          onboardingComplete={Boolean(session.user.onboardingCompletedAt)}
+        />
       </OnboardingProvider>
     </>
   );
