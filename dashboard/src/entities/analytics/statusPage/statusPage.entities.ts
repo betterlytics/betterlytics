@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { partialUpdateSchema } from '@/utils/partialUpdateSchema';
 
 export const STATUS_PAGE_LIMITS = {
   NAME_MAX: 60,
@@ -153,11 +154,11 @@ export const StatusPageCreateSchema = z.object({
 });
 export type StatusPageCreate = z.infer<typeof StatusPageCreateSchema>;
 
-export const StatusPageUpdateSchema = StatusPageCreateSchema.omit({ isPublished: true })
-  .partial()
-  .extend({
-    id: z.string().min(1),
-  });
+export const StatusPageUpdateSchema = partialUpdateSchema(
+  StatusPageCreateSchema.omit({ isPublished: true }),
+).extend({
+  id: z.string().min(1),
+});
 export type StatusPageUpdate = z.infer<typeof StatusPageUpdateSchema>;
 
 export const StatusPageSchema = z.object({

@@ -210,7 +210,7 @@
         "li4": "Nessuna informazione viene condivisa con società pubblicitarie.",
         "li5": "Nessuna informazione viene estratta o utilizzata per dedurre tendenze personali o comportamentali.",
         "li6": "Nessuna informazione viene monetizzata.",
-        "finalRemarks1": "Tutti i dati analitici sono aggregati e anonimizzati per impedire l’identificazione dei singoli visitatori. Alcune funzionalità opzionali (come session replay, identificatori personalizzati o tracciamento degli eventi utente) possono consentire ai proprietari dei siti di raccogliere dati aggiuntivi, che potrebbero includere informazioni personali o pseudo-anonime a seconda della configurazione. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile dell’ottenimento del consenso e di garantire la conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
+        "finalRemarks1": "Tutti i dati analitici sono aggregati e anonimizzati per impedire l’identificazione dei singoli visitatori. Alcune funzionalità opzionali (come session replay, heatmap, identificatori personalizzati o tracciamento degli eventi utente) possono consentire ai proprietari dei siti di raccogliere dati aggiuntivi, che potrebbero includere informazioni personali o pseudo-anonime a seconda della configurazione. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile dell’ottenimento del consenso e di garantire la conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
         "finalRemarks2": "Sebbene Betterlytics sia progettato per raccogliere solo dati anonimizzati per impostazione predefinita, è possibile che dati personali vengano trasmessi accidentalmente dai proprietari dei siti — ad esempio, tramite percorsi URL, parametri di query o dati di eventi personalizzati. In tali casi, Betterlytics agisce come responsabile del trattamento dei dati ricevuti e li elabora esclusivamente secondo le nostre procedure standard. I proprietari dei siti rimangono i titolari del trattamento e sono responsabili della mascheratura o rimozione dei dati personali e di garantire la conformità alle leggi sulla privacy applicabili (come GDPR o CCPA). Incoraggiamo i proprietari dei siti a seguire le best practice per evitare l’invio accidentale di dati personali. Per ulteriori informazioni sulle responsabilità relative all’uso di Betterlytics e delle funzionalità opzionali, consulta i nostri Termini di Servizio.",
         "finalRemarks3": "Quando trattiamo dati dei visitatori del sito che includono informazioni personali o pseudo-anonime per conto dei nostri clienti, Betterlytics agisce come responsabile del trattamento ai sensi del GDPR, e il proprietario del sito agisce come titolare del trattamento, responsabile di determinare la base giuridica per il trattamento e di garantirne la conformità."
       },
@@ -345,7 +345,7 @@
         "title": "Uso Accettabile",
         "intro": "Betterlytics è progettato per analisi legittime dei siti web ed è costruito come progetto open source per la trasparenza. Accetti di non utilizzare il nostro servizio per:",
         "li1": "Tracciare i visitatori senza la loro conoscenza o in violazione delle leggi sulla privacy",
-        "li2": "Raccogliere o trattare informazioni personali identificabili (PII) a meno che tu non abbia una base giuridica per farlo ai sensi delle leggi sulla privacy applicabili (come un valido consenso dell’utente). Per impostazione predefinita, Betterlytics è progettato per evitare la raccolta di PII. Alcune funzionalità opzionali — come session replay, identificatori personalizzati o tracciamento di eventi utente — o l’inclusione accidentale di dati personali in URL, parametri di query o payload degli eventi, possono comportare la raccolta di informazioni personali o pseudo-anonime. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile della mascheratura, dell’ottenimento del consenso e della conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
+        "li2": "Raccogliere o trattare informazioni personali identificabili (PII) a meno che tu non abbia una base giuridica per farlo ai sensi delle leggi sulla privacy applicabili (come un valido consenso dell’utente). Per impostazione predefinita, Betterlytics è progettato per evitare la raccolta di PII. Alcune funzionalità opzionali — come session replay, heatmap, identificatori personalizzati o tracciamento di eventi utente — o l’inclusione accidentale di dati personali in URL, parametri di query o payload degli eventi, possono comportare la raccolta di informazioni personali o pseudo-anonime. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile della mascheratura, dell’ottenimento del consenso e della conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
         "li3": "Generare traffico artificiale o bot per gonfiare le statistiche o abusare della nostra infrastruttura",
         "li4": "Tracciare siti web che non possiedi senza esplicita autorizzazione",
         "li5": "Abusare dell’infrastruttura del nostro servizio, bypassare i limiti di frequenza o inviare dati malformati che potrebbero danneggiare i nostri sistemi",
@@ -394,7 +394,7 @@
         "yourRightsTitle": "I tuoi diritti sui dati",
         "yourRightsBody": "Tu possiedi il 100% dei tuoi dati analitici. Non rivendichiamo alcun diritto di proprietà intellettuale sui dati del tuo sito web e non li venderemo mai né li condivideremo con terze parti.",
         "anonymousDataTitle": "Analisi anonime",
-        "anonymousDataBody": "Per impostazione predefinita, i dati analitici raccolti tramite Betterlytics sono anonimizzati e progettati per prevenire l’identificazione dei singoli visitatori. Le informazioni personali non vengono raccolte o archiviate a meno che i clienti non abilitino funzionalità specifiche (ad es. session replay, identificatori personalizzati) che possono comportare dati pseudo-anonimi o personali. Quando gestiamo dati personali o pseudo-anonimi che fornisci (ad es. in funzionalità come session replay), agiamo come responsabile del trattamento. Tu sei il titolare del trattamento e devi garantire la conformità al GDPR, CCPA o ad altre leggi applicabili sui dati (ad es. ottenere il consenso, indicarlo nella tua informativa sulla privacy).",
+        "anonymousDataBody": "Per impostazione predefinita, i dati analitici raccolti tramite Betterlytics sono anonimizzati e progettati per prevenire l’identificazione dei singoli visitatori. Le informazioni personali non vengono raccolte o archiviate a meno che i clienti non abilitino funzionalità specifiche (ad es. session replay, heatmap, identificatori personalizzati) che possono comportare dati pseudo-anonimi o personali. Quando gestiamo dati personali o pseudo-anonimi che fornisci (ad es. in funzionalità come session replay o heatmap), agiamo come responsabile del trattamento. Tu sei il titolare del trattamento e devi garantire la conformità al GDPR, CCPA o ad altre leggi applicabili sui dati (ad es. ottenere il consenso, indicarlo nella tua informativa sulla privacy).",
         "dpaTitle": "Accordo sul Trattamento dei Dati (DPA)",
         "dpaBodyPrefix": "Per i clienti enterprise e la conformità al GDPR, il nostro completo Accordo sul Trattamento dei Dati (DPA) è disponibile su",
         "dpaBodySuffix": ". Il DPA fa parte di questi Termini di Servizio e disciplina il modo in cui trattiamo i dati per tuo conto.",
@@ -475,7 +475,7 @@
         "body": "Questo Accordo sul Trattamento dei Dati (“DPA”) fa parte dei Termini di Servizio di Betterlytics e disciplina il trattamento dei dati quando utilizzi il servizio cloud ospitato Betterlytics disponibile su betterlytics.io e sui nostri domini ufficiali. Questo DPA non si applica alle installazioni self-hosted del nostro software open source; se esegui il self-hosting di Betterlytics, sei responsabile dei tuoi accordi sul trattamento dei dati e della conformità alle leggi applicabili.",
         "appliesTo": "Questo DPA si applica al trattamento dei dati dei visitatori del sito web raccolti tramite gli script di analisi Betterlytics, includendo sia:",
         "li1": "Dati anonimi (analitiche predefinite e anonimizzate), e",
-        "li2": "Dati personali o pseudo-anonimi (funzionalità opzionali o qualsiasi inclusione accidentale di dati personali o pseudo-anonimi in URL, parametri di query o payload degli eventi), ad es. session replay, identificatori personalizzati o eventi personalizzati."
+        "li2": "Dati personali o pseudo-anonimi (funzionalità opzionali o qualsiasi inclusione accidentale di dati personali o pseudo-anonimi in URL, parametri di query o payload degli eventi), ad es. session replay, heatmap, identificatori personalizzati o eventi personalizzati."
       },
       "definitions": {
         "title": "Definizioni",
@@ -509,6 +509,7 @@
         "pdLi1": "Dati di session replay contenenti dettagli sulle interazioni dell’utente",
         "pdLi2": "Dati di eventi personalizzati contenenti identificatori utente o PII",
         "pdLi3": "Identificatori dei visitatori o identificatori personalizzati",
+        "pdHeatmapClicks": "Dati dei clic per le heatmap (posizione nella pagina, selettore dell’elemento e dispositivo), non collegati a un visitatore o a una sessione",
         "pdLi4": "Potenziali dati personali/pseudo-anonimi (tramite funzionalità opzionali o inclusioni accidentali nel tracciamento predefinito)"
       },
       "dataController": {
@@ -544,7 +545,7 @@
       "rights": {
         "title": "Diritti degli interessati",
         "li1": "Per i dati anonimi: I diritti degli interessati non si applicano, poiché gli individui non possono essere identificati.",
-        "li2": "Quando vengono raccolti dati personali o pseudo-anonimi — tramite funzionalità opzionali (ad es., session replay, identificatori personalizzati, eventi personalizzati) o inclusi accidentalmente nel tracciamento predefinito (URL, parametri di query o payload degli eventi) — Betterlytics assisterà il Titolare del trattamento nel soddisfare i diritti degli interessati previsti dal GDPR. Ciò include richieste di accesso, correzione, cancellazione, limitazione del trattamento o opposizione, ove applicabile."
+        "li2": "Quando vengono raccolti dati personali o pseudo-anonimi — tramite funzionalità opzionali (ad es., session replay, heatmap, identificatori personalizzati, eventi personalizzati) o inclusi accidentalmente nel tracciamento predefinito (URL, parametri di query o payload degli eventi) — Betterlytics assisterà il Titolare del trattamento nel soddisfare i diritti degli interessati previsti dal GDPR. Ciò include richieste di accesso, correzione, cancellazione, limitazione del trattamento o opposizione, ove applicabile."
       },
       "breach": {
         "title": "Notifica di violazione dei dati",
@@ -690,6 +691,8 @@
         },
         "title": "Bentornato",
         "lede": "Un solo account per analytics, session replay, errori e uptime.",
+        "connectTitle": "Accedi per connettere {client}",
+        "connectLede": "Poi scegli quali dashboard {client} può leggere.",
         "forgotPassword": "Password dimenticata?",
         "submit": "Accedi",
         "submitting": "Accesso in corso…",
@@ -752,7 +755,9 @@
           "selected": "<b>{selected}</b> di {total} selezionate",
           "pickOne": "Scegli almeno una dashboard",
           "noMatch": "Nessuna dashboard corrisponde alla ricerca.",
-          "empty": "Non hai ancora nessuna dashboard. <link>Aggiungi un sito</link>"
+          "empty": "Non hai ancora nessuna dashboard. Connetti con Tutte le dashboard, incluse quelle future, oppure <link>aggiungi il tuo primo sito</link> prima di connetterti.",
+          "aiAccessOff": "Accesso AI disattivato da proprietari o amministratori",
+          "removedByAdmins": "Rimossa da proprietari o amministratori"
         },
         "roles": {
           "owner": "Proprietario",
@@ -784,6 +789,7 @@
           "description": "Crea il tuo account su questa istanza di Betterlytics."
         },
         "title": "Crea il tuo account",
+        "connectTitle": "Crea un account per connettere {client}",
         "lede": "Gratis per iniziare, nessuna carta di credito richiesta.",
         "ledeSelfHosted": "Un solo account per analytics, session replay, errori e uptime.",
         "ledeFirstUser": "Questo è il primo account su questa istanza. Diventerà l'amministratore dell'istanza.",
@@ -958,6 +964,10 @@
           "title": "Fonti di Traffico",
           "description": "Scopri da dove provengono i visitatori, incluso organico, social, referral e campagne."
         },
+        "aiTraffic": {
+          "title": "Traffico AI",
+          "description": "Vedi le visite da ChatGPT, Claude, Gemini, Perplexity e altri assistenti AI come una fonte di traffico a sé."
+        },
         "location": {
           "title": "Localizzazione",
           "description": "Visualizza la distribuzione geografica dei visitatori per città, regione e paese."
@@ -972,7 +982,7 @@
         },
         "filtering": {
           "title": "Filtraggio",
-          "description": "Segmenta i dati per traffico, dispositivo, località e altri attributi rapidamente."
+          "description": "Segmenta qualsiasi report per fonte di traffico, dispositivo, località, proprietà degli eventi e altro ancora."
         },
         "realtimeData": {
           "title": "Dati in Tempo Reale",
@@ -980,7 +990,7 @@
         },
         "customEvents": {
           "title": "Eventi Personalizzati",
-          "description": "Traccia interazioni utente specifiche come click, invii form o download per misurare l'engagement."
+          "description": "Traccia interazioni come clic, invii di form o download, con proprietà che puoi usare per filtrare qualsiasi report."
         },
         "utmTracking": {
           "title": "Tracciamento UTM",
@@ -994,9 +1004,17 @@
           "title": "Proprietà Globali",
           "description": "Imposta proprietà persistenti una volta sola e allegale automaticamente a tutti gli eventi, come il piano utente, il ruolo o la versione dell'app."
         },
+        "botFiltering": {
+          "title": "Filtro Anti-Bot",
+          "description": "Crawler, scraper e referrer spam vengono filtrati prima di arrivare ai tuoi report. I bot che intercettiamo non contano mai negli eventi mensili."
+        },
         "sessionReplay": {
           "title": "Session Replay",
-          "description": "Riproduci le sessioni utente per vedere esattamente come i visitatori interagiscono con il tuo sito e scoprire problemi di usabilità."
+          "description": "Riproduci le visite reali per vedere come le persone usano il tuo sito e dove si bloccano. I rage click vengono segnalati, così trovi subito i visitatori frustrati."
+        },
+        "heatmaps": {
+          "title": "Heatmap",
+          "description": "Scopri dove cliccano i visitatori sulle tue pagine, con una heatmap separata per desktop, tablet e mobile. I clic non vengono mai collegati a un visitatore o a una sessione."
         },
         "errorTracking": {
           "title": "Monitoraggio errori",
@@ -1088,7 +1106,7 @@
         },
         "frameworkSdks": {
           "title": "SDK Framework",
-          "description": "Integra facilmente Betterlytics con framework come React, Angular, Next.js e altri."
+          "description": "Integra Betterlytics con React, Angular, Next.js e altri, oppure installa il plugin ufficiale per WordPress."
         },
         "selfHosting": {
           "title": "Self-Hosting",
@@ -1108,7 +1126,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Interroga i tuoi dati analytics da assistenti AI come Claude. MCP integrato per accedere in linguaggio naturale a metriche, funnel e percorsi utente."
+          "description": "Chiedi a Claude, Cursor o a un altro assistente AI del tuo traffico, dei funnel, degli errori e dell'uptime. Ti colleghi con un semplice accesso e scegli quali dashboard può leggere."
         },
         "emailSupport": {
           "title": "Supporto Email",
@@ -1999,7 +2017,7 @@
           },
           "dedicated": {
             "q": "Quando conviene uno strumento di replay dedicato?",
-            "a": "Betterlytics mostra cosa hanno fatto i visitatori, con ogni parola mascherata. Se ti servono heatmap, log della console e di rete, testo leggibile o la ricerca per utente ed evento, uno strumento dedicato fa più al caso tuo. Il nostro <link>confronto con PostHog</link> mostra le differenze funzionalità per funzionalità."
+            "a": "Betterlytics mostra cosa hanno fatto i visitatori, con ogni parola mascherata. Se ti servono log della console e di rete, testo leggibile o la ricerca per utente ed evento, uno strumento dedicato fa più al caso tuo. Il nostro <link>confronto con PostHog</link> mostra le differenze funzionalità per funzionalità."
           }
         }
       },
@@ -2602,28 +2620,27 @@
       },
       "setup": {
         "title": "Aggiungilo al client che usi *già*",
-        "lede": "Crea un token nelle impostazioni di Betterlytics, incolla uno snippet nel tuo client e inizia a fare domande. In VS Code basta un clic.",
+        "lede": "Aggiungi l’URL del server al tuo client e accedi quando te lo chiede. In VS Code basta un clic.",
         "label": "Il tuo client",
-        "other": "Funziona anche qualsiasi client MCP remoto con token.",
+        "other": "Funziona anche qualsiasi client MCP remoto, accedendo o con un token di accesso personale.",
         "install": {
           "vs-code": "Installa in VS Code",
           "cursor": "Aggiungi a Cursor"
         },
         "installNote": {
-          "vs-code": "Oppure salta il file: VS Code si apre e ti chiede il token.",
-          "cursor": "Oppure salta il file: incolla il token nella guida alla configurazione e Cursor fa il resto."
+          "vs-code": "Oppure salta il file: VS Code aggiunge il server e ti chiede di accedere.",
+          "cursor": "Oppure salta il file: la guida alla configurazione lo aggiunge a Cursor con un clic."
         },
         "clients": {
-          "claude": "Apri Settings, vai su Developer, poi su Edit Config e aggiungi questo.",
-          "claude-code": "Esegui questo comando nel terminale.",
-          "cursor": "Aggiungi questo al tuo progetto.",
-          "vs-code": "Aggiungi questo al tuo progetto.",
-          "windsurf": "Aggiungi questo alla configurazione MCP di Windsurf.",
-          "antigravity": "Aggiungi questo alla configurazione MCP di Antigravity.",
-          "codex": "Aggiungi questo alla configurazione di Codex."
+          "claude": "Apri Settings, vai su Connectors, aggiungi un custom connector con questo URL e fai clic su Connect.",
+          "claude-code": "Esegui questi comandi nel terminale. La seconda riga apre l’accesso.",
+          "cursor": "Aggiungi questo al tuo progetto, poi accedi dalle impostazioni MCP di Cursor.",
+          "vs-code": "Aggiungi questo al tuo progetto. VS Code ti chiede di accedere quando il server si avvia.",
+          "windsurf": "Aggiungi questo alla configurazione MCP di Windsurf. Apre l’accesso quando si connette.",
+          "antigravity": "Aggiungi questo alla configurazione MCP di Antigravity. Apre l’accesso quando si connette.",
+          "codex": "Aggiungi questo alla configurazione di Codex, poi esegui codex mcp login betterlytics."
         },
         "notes": {
-          "claude": "Serve Node.js per eseguire mcp-remote. Su Windows usa la configurazione indicata nella guida.",
           "antigravity": "Per un solo workspace, aggiungilo invece a .agents/mcp_config.json."
         },
         "copy": "Copia",
@@ -2637,11 +2654,11 @@
           },
           "scope": {
             "title": "Decidi tu cosa vede",
-            "body": "Ogni token copre un solo sito, quindi il tuo agente vede solo i siti che scegli tu."
+            "body": "Quando accedi, scegli le dashboard che il tuo agente può leggere."
           },
           "revoke": {
             "title": "Revoca quando vuoi",
-            "body": "Revoca un token in qualsiasi momento e l’accesso termina subito. Oppure imposta una scadenza automatica."
+            "body": "Revoca una connessione in Impostazioni dell’account > MCP e l’accesso termina subito."
           }
         }
       },
@@ -2661,11 +2678,11 @@
           },
           "clients": {
             "q": "Quali client AI sono compatibili?",
-            "a": "La guida alla configurazione spiega i passaggi per Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity e Codex. Funziona anche qualsiasi altro client in grado di connettersi a un server MCP remoto con un token API."
+            "a": "La guida alla configurazione spiega i passaggi per Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity e Codex. Funziona anche qualsiasi altro client in grado di connettersi a un server MCP remoto, accedendo o con un token di accesso personale."
           },
           "scope": {
             "q": "Cosa può vedere il mio agente?",
-            "a": "Quasi tutti i dati del sito che colleghi: traffico, sessioni, eventi, funnel, percorsi utente, proprietà globali, errori con stack trace e traccia della sessione, monitor, incidenti e pagine di stato."
+            "a": "Quasi tutti i dati delle dashboard che scegli: traffico, sessioni, eventi, funnel, percorsi utente, proprietà globali, errori con stack trace e traccia della sessione, monitor, incidenti e pagine di stato."
           },
           "provider": {
             "q": "I miei dati vengono inviati al provider AI?",
@@ -2673,11 +2690,11 @@
           },
           "sites": {
             "q": "Posso collegare più di un sito?",
-            "a": "Sì. Ogni token copre un solo sito, quindi creane uno per ciascuno e aggiungili al tuo client con nomi diversi, come betterlytics-shop e betterlytics-blog."
+            "a": "Sì. Quando accedi, scegli le dashboard che il tuo agente può leggere, o tutte. Puoi modificarle in seguito in Impostazioni dell’account > MCP."
           },
           "revoke": {
             "q": "Come revoco l’accesso?",
-            "a": "Elimina il token in Betterlytics e il tuo agente perde subito l’accesso. I token possono anche scadere automaticamente dopo 30, 90 o 180 giorni."
+            "a": "Revoca la connessione o elimina il token in Impostazioni dell’account > MCP e il tuo agente perde subito l’accesso. I token di accesso personali possono anche scadere automaticamente dopo 30, 90 o 180 giorni."
           },
           "schema": {
             "q": "Devo sapere come sono archiviati i dati?",
@@ -2716,6 +2733,7 @@
       "errorTracking": "Tracciamento errori",
       "advancedChecks": "Controlli uptime avanzati",
       "replaysPerMonth": "{count, plural, one {# session replay/mese} other {# session replay/mese}}",
+      "heatmapPages": "{count, plural, one {Heatmap su # pagina per sito} other {Heatmap su # pagine per sito}}",
       "uptimeUnlimited": "Monitor uptime e pagine di stato illimitati",
       "statusPagesPro": "Pagine di stato white-label",
       "emailReports": "Report email pianificati",
@@ -2799,6 +2817,13 @@
           "custom": "Personalizzato"
         }
       },
+      "heatmaps": {
+        "name": "Pagine con heatmap per sito",
+        "values": {
+          "count": "{count, number}",
+          "unlimited": "Illimitate"
+        }
+      },
       "funnels": {
         "name": "Funnel e conversioni"
       },
@@ -2819,6 +2844,9 @@
       },
       "emailReports": {
         "name": "Report email"
+      },
+      "mcpServer": {
+        "name": "Server MCP per assistenti AI"
       },
       "uptimeMonitoring": {
         "name": "Monitoraggio uptime",
@@ -2894,6 +2922,7 @@
       "activeUsers": "{count, plural, =0 {utenti attivi} one {utente attivo} other {utenti attivi}}",
       "webVitals": "Web Vitals",
       "sessionReplay": "Replay sessioni",
+      "heatmaps": "Heatmap",
       "monitoring": "Monitoraggio",
       "statusPages": "Pagine di stato",
       "categories": {
@@ -3551,7 +3580,9 @@
           "cardDeclined": "Non è stato possibile addebitare il tuo metodo di pagamento. Aggiorna la tua carta e riprova.",
           "authenticationRetry": "Non è stato possibile verificare il pagamento. Riprova per completare l'aggiornamento.",
           "unexpected": "Qualcosa è andato storto. Riprova."
-        }
+        },
+        "discountUntil": "Il tuo sconto del {percent}% resta valido fino al {date}.",
+        "discountForever": "Il tuo sconto del {percent}% resta valido."
       },
       "creditBalance": {
         "label": "Credito sul conto",
@@ -3582,7 +3613,11 @@
         "pastDue": "Scaduto",
         "inactive": "Inattivo"
       },
-      "planLabel": "Piano {name}"
+      "planLabel": "Piano {name}",
+      "discount": {
+        "until": "{percent}% di sconto fino al {date}",
+        "forever": "{percent}% di sconto"
+      }
     },
     "timeRange": {
       "disabled": "Disattivato",
@@ -3754,7 +3789,7 @@
         "url": "URL",
         "domain": "Hostname",
         "device_type": "Tipo di dispositivo",
-        "country_code": "Prefisso internazionale",
+        "country_code": "Paese",
         "subdivision_code": "Regione",
         "city": "Città",
         "browser": "Browser",
@@ -3978,6 +4013,74 @@
         "title": "Distribuzione link in uscita"
       }
     },
+    "heatmaps": {
+      "pagePicker": "Pagina",
+      "pageSearch": "Cerca pagine",
+      "pageSearchEmpty": "Nessuna pagina trovata.",
+      "pageNoData": "Nessun dato per questa pagina nel periodo selezionato",
+      "deviceNoData": "Questa pagina non ha dati dei visitatori da {device, select, desktop {desktop} tablet {tablet} other {mobile}} nel periodo selezionato",
+      "devices": {
+        "desktop": "Desktop",
+        "tablet": "Tablet",
+        "mobile": "Mobile"
+      },
+      "empty": {
+        "title": "Nessun clic per le heatmap",
+        "description": "Aggiungi <code>data-heatmaps=\"true\"</code> allo script di tracciamento per vedere dove cliccano i visitatori su ogni pagina, da desktop, tablet e mobile.",
+        "setUp": "Configura le heatmap",
+        "noPages": "Nessuna pagina visitata in questo periodo",
+        "widenRange": "Prova un intervallo di date più ampio.",
+        "noCaptureEditor": "Cattura questa pagina per vederne la heatmap",
+        "noCaptureViewer": "Un editor può catturare questa pagina per mostrarne la heatmap"
+      },
+      "loadError": {
+        "title": "Impossibile caricare la heatmap",
+        "retry": "Riprova"
+      },
+      "source": {
+        "capture": "Catturata il {date}",
+        "none": "Nessuna cattura di questa pagina"
+      },
+      "capture": {
+        "captureButton": "Cattura pagina",
+        "title": "Cattura il layout {device}",
+        "learnMore": "Scopri di più",
+        "pageLabel": "Pagina",
+        "pagePlaceholder": "https://...",
+        "offDomainWarning": "Questa pagina non è su {domain}. Apri solo siti di cui ti fidi.",
+        "hideText": "Attiva il mascheramento della privacy",
+        "errors": {
+          "empty": "Inserisci l'indirizzo della pagina da aprire.",
+          "invalidUrl": "Inserisci un indirizzo completo che inizia con https:// o http://.",
+          "wildcard": "Digita il valore di * nell'indirizzo.",
+          "originFailed": "Impossibile trovare l'indirizzo del sito. Inserisci l'indirizzo completo della pagina."
+        },
+        "open": "Apri pagina",
+        "openAgain": "Apri di nuovo",
+        "cancel": "Annulla",
+        "close": "Chiudi",
+        "waiting": "In attesa della cattura",
+        "waitingHint": "Premi Capture page nel pannello Betterlytics sulla pagina.",
+        "troubleshooting": "Non succede nulla?",
+        "captured": "Cattura salvata",
+        "popupBlocked": "Il browser ha bloccato la finestra di cattura. Consenti i pop-up per questo sito e riprova.",
+        "linkFailed": "Impossibile avviare la cattura. Riprova.",
+        "history": "{count, plural, one {# cattura} other {# catture}}",
+        "deleteCapture": "Elimina cattura",
+        "deleteTitle": "Eliminare questa cattura?",
+        "deleteDescription": "La cattura viene rimossa per tutti i membri di questa dashboard. L'operazione non può essere annullata.",
+        "delete": "Elimina",
+        "deleted": "Cattura eliminata",
+        "deleteFailed": "Impossibile eliminare la cattura."
+      },
+      "limit": {
+        "title": "{count, plural, one {Hai usato la tua # pagina con heatmap} other {Hai usato tutte le # pagine con heatmap}}",
+        "description": "Il tuo piano include le heatmap su {count, plural, one {# pagina} other {# pagine}} e {plan} ne include {planCount, number}. Puoi anche eliminare le catture di una pagina che non ti serve più.",
+        "descriptionUnlimited": "Il tuo piano include le heatmap su {count, plural, one {# pagina} other {# pagine}} e {plan} non ha limiti di pagine. Puoi anche eliminare le catture di una pagina che non ti serve più.",
+        "used": "{used, number} di {count, plural, one {# pagina usata} other {# pagine usate}}",
+        "upgrade": "Passa a {plan}"
+      }
+    },
     "webVitals": {
       "metrics": {
         "CLS": "Cumulative Layout Shift",
@@ -4168,6 +4271,7 @@
       "tabs": {
         "account": "Account",
         "preferences": "Preferenze",
+        "aiAccess": "MCP",
         "billing": "Fatturazione"
       },
       "dialog": {
@@ -4369,6 +4473,128 @@
         },
         "toast": {
           "success": "Disconnesso da {count, plural, =0 {nessun altro dispositivo} =1 {1 altro dispositivo} other {# altri dispositivi}}."
+        }
+      },
+      "aiAccess": {
+        "title": "Agenti collegati",
+        "description": "Gli agenti collegati al tuo account e le dashboard che ognuno può leggere.",
+        "loadError": "Impossibile caricare gli agenti collegati.",
+        "empty": "Nessun agente collegato. <link>Leggi la guida alla configurazione</link>",
+        "columns": {
+          "agent": "Agente",
+          "dashboards": "Dashboard",
+          "lastUsed": "Ultimo utilizzo"
+        },
+        "actions": "Azioni per {name}",
+        "unverified": "Non verificato",
+        "scopes": {
+          "readAnalytics": "Leggere le statistiche"
+        },
+        "allDashboards": "Tutte le dashboard",
+        "allDashboardsExcept": "Tutte tranne {count, plural, one {# dashboard} other {# dashboard}}",
+        "removedDashboards": "Rimosse da proprietari o amministratori: {domains}",
+        "aiAccessOffDashboards": "Accesso AI disattivato: {domains}",
+        "details": {
+          "aiAccessOff": "Accesso AI disattivato",
+          "permissions": "Permessi",
+          "connected": "Collegato",
+          "created": "Creato",
+          "expires": "Scade",
+          "expired": "Scaduto",
+          "never": "Mai"
+        },
+        "noDashboards": "Nessuna dashboard",
+        "moreDashboards": "+{count} altre",
+        "connected": "Collegato il {date}",
+        "neverUsed": "Mai utilizzato",
+        "editDashboards": "Modifica dashboard",
+        "revoke": "Revoca",
+        "revokeDialog": {
+          "title": "Revocare l'accesso a {name}?",
+          "description": "{name} perde subito l'accesso e dovrà collegarsi di nuovo per leggere le tue statistiche.",
+          "cancel": "Annulla",
+          "confirm": "Revoca accesso"
+        },
+        "toast": {
+          "revoked": "Accesso revocato a {name}.",
+          "dashboardsUpdated": "Dashboard leggibili da {name} aggiornate."
+        },
+        "editDialog": {
+          "title": "Dashboard per {name}",
+          "description": "Vale dalla prossima richiesta, senza ricollegarsi.",
+          "modeAll": "Tutte le dashboard",
+          "modeSelected": "Solo selezionate",
+          "allHint": "Include le dashboard che aggiungerai in seguito",
+          "search": "Cerca dashboard",
+          "selectAll": "Seleziona tutte",
+          "selected": "{selected} di {total} selezionate",
+          "pickOne": "Scegli almeno una dashboard",
+          "noMatch": "Nessuna dashboard corrisponde alla ricerca.",
+          "empty": "Non hai ancora nessuna dashboard. <link>Aggiungi un sito</link>",
+          "cancel": "Annulla",
+          "save": "Salva",
+          "saving": "Salvataggio...",
+          "aiAccessOff": "Accesso AI disattivato da proprietari o amministratori",
+          "removedByAdmins": "Rimossa da proprietari o amministratori"
+        },
+        "tokens": {
+          "title": "Token di accesso personali",
+          "description": "I token agiscono come te sulle dashboard che scegli. Usali per script, CI e client che non possono effettuare l'accesso.",
+          "create": "Crea token",
+          "loadError": "Impossibile caricare i tuoi token.",
+          "empty": "Ancora nessun token. <link>Leggi la guida di configurazione</link>",
+          "columns": {
+            "token": "Token",
+            "dashboards": "Dashboard",
+            "lastUsed": "Ultimo utilizzo"
+          },
+          "actions": "Azioni per {name}",
+          "created": "Creato il {date}",
+          "neverUsed": "Mai utilizzato",
+          "expires": "Scade il {date}",
+          "expired": "Scaduto il {date}",
+          "neverExpires": "Non scade mai",
+          "editDashboards": "Modifica dashboard",
+          "editDescription": "Vale dalla prossima richiesta del token. Il token stesso non cambia.",
+          "delete": "Elimina",
+          "deleteDialog": {
+            "title": "Eliminare {name}?",
+            "description": "{name} smette subito di funzionare. Gli script e gli agenti che lo usano perdono l'accesso.",
+            "cancel": "Annulla",
+            "confirm": "Elimina token"
+          },
+          "toast": {
+            "created": "{name} creato.",
+            "deleted": "{name} eliminato."
+          },
+          "createDialog": {
+            "title": "Crea un token di accesso personale",
+            "description": "Scegli le dashboard che il token può leggere. Puoi modificarle in seguito.",
+            "nameLabel": "Nome",
+            "namePlaceholder": "es. Claude Desktop",
+            "dashboardsLabel": "Dashboard",
+            "expirationLabel": "Scadenza",
+            "lifetime": {
+              "30d": "30 giorni",
+              "90d": "90 giorni",
+              "180d": "180 giorni",
+              "never": "Nessuna scadenza"
+            },
+            "actsAsYou": "Questo token agisce come te: legge le dashboard scelte con il tuo ruolo su ciascuna, finché ne sei membro. Non condividerlo.",
+            "readOnly": "Sola lettura: può leggere le statistiche ma non modificare nulla.",
+            "cancel": "Annulla",
+            "create": "Crea token",
+            "creating": "Creazione...",
+            "createdTitle": "Copia il tuo token",
+            "createdNotice": "Copia questo token adesso. Non potrai vederlo di nuovo.",
+            "copyToken": "Copia token",
+            "tokenCopied": "Token copiato",
+            "endpointLabel": "URL del server",
+            "endpointHint": "Configura il tuo client MCP con l'URL del server e invia il token come bearer token. <link>Guide di configurazione per ogni client</link>",
+            "copyEndpoint": "Copia URL del server",
+            "endpointCopied": "URL del server copiato",
+            "done": "Fatto"
+          }
         }
       },
       "danger": {
@@ -4609,6 +4835,7 @@
       "customHeaders": "Header di richiesta personalizzati richiedono il piano {plan}",
       "keywordValidation": "La validazione delle parole chiave richiede il piano {plan}",
       "statusPageLimit": "Hai raggiunto il limite di pagine di stato. Esegui l'upgrade a {plan} per crearne altre.",
+      "heatmapPageLimit": "Hai raggiunto il limite di pagine con heatmap. Passa a {plan} per catturarne altre.",
       "statusPageCustomDomain": "I domini personalizzati richiedono il piano {plan}",
       "statusPageBranding": "La rimozione del branding Betterlytics richiede il piano {plan}",
       "limitReached": "Hai raggiunto il limite del tuo piano. Contattaci se ti serve di più."
@@ -4625,6 +4852,18 @@
       "invitationExpired": "Questo invito è scaduto",
       "invitationEmailMismatch": "Questo invito è stato inviato a un indirizzo email diverso",
       "invitationNotFound": "Invito non trovato"
+    },
+    "mcpConnections": {
+      "notFound": "Questo collegamento non esiste più.",
+      "unavailable": "L'accesso AI non è disponibile.",
+      "dashboardUnavailable": "Una delle dashboard selezionate non è più disponibile.",
+      "aiAccessDisabled": "L'accesso AI a {domain} è stato disattivato dai suoi proprietari o amministratori."
+    },
+    "mcpTokens": {
+      "notFound": "Questo token non esiste più."
+    },
+    "heatmapCaptures": {
+      "storageNotConfigured": "Le acquisizioni per le heatmap richiedono uno spazio di archiviazione: questo server è impostato per salvare i replay su S3, ma S3 non è configurato. Configura S3 oppure imposta REPLAY_STORAGE=clickhouse."
     }
   },
   "banners": {
@@ -5058,40 +5297,64 @@
     }
   },
   "mcp": {
-    "settings": {
-      "title": "Token API",
-      "description": "Crea token per connettere agenti AI ai tuoi dati analitici tramite il Model Context Protocol.",
-      "tokenNameLabel": "Nome token",
-      "tokenNamePlaceholder": "es. Claude Desktop",
-      "createButton": "Crea token",
-      "creating": "Creazione...",
-      "newTokenNotice": "Copia questo token adesso. Non potrai vederlo di nuovo.",
-      "created": "Creato {date}",
-      "lastUsed": "Ultimo utilizzo {date}",
-      "expirationLabel": "Scadenza",
-      "lifetime": {
-        "30d": "30 giorni",
-        "90d": "90 giorni",
-        "180d": "180 giorni",
-        "never": "Nessuna scadenza"
-      },
-      "expires": "Scade {date}",
-      "expired": "Scaduto {date}",
-      "neverExpires": "Non scade mai",
+    "connect": {
+      "title": "Collega un agente AI",
+      "description": "Fai domande agli agenti AI sulle statistiche di questa dashboard tramite il Model Context Protocol (MCP).",
+      "body": "Configura il tuo agente con l'URL del server e accedi quando lo chiede, oppure usa un token di accesso personale dalle impostazioni dell'account. Gli agenti leggono solo ciò che puoi leggere tu. <link>Guide di configurazione per ogni client</link>",
+      "tokenBody": "Crea un token di accesso personale nelle impostazioni dell'account, poi aggiungi il token e l'URL del server al tuo agente. Gli agenti leggono solo ciò che puoi leggere tu. <link>Guide di configurazione per ogni client</link>",
+      "manageTokens": "Gestisci i tuoi token",
       "endpointLabel": "URL del server",
-      "endpointHint": "Configura il tuo client MCP con questo URL e invia il token come bearer token. <link>Guide di configurazione per ogni client</link>",
+      "endpointHint": "Se il tuo client MCP chiede un token, invia un token di accesso personale come bearer token.",
+      "tokenEndpointHint": "Invia il tuo token di accesso personale come bearer token.",
       "copyEndpoint": "Copia URL del server",
       "endpointCopied": "URL del server copiato"
     },
-    "toast": {
-      "created": "Token creato",
-      "createError": "Impossibile creare il token",
-      "deleted": "Token eliminato",
-      "deleteError": "Impossibile eliminare il token"
+    "aiAccess": {
+      "title": "Consenti l'accesso agli agenti AI",
+      "on": "I membri possono collegare agenti e token a questa dashboard.",
+      "off": "Disattivato: nessun agente o token può leggere questa dashboard.",
+      "toast": {
+        "on": "Accesso AI attivato.",
+        "off": "Accesso AI disattivato.",
+        "error": "Impossibile aggiornare l'accesso AI."
+      },
+      "turnOffDialog": {
+        "title": "Disattivare l'accesso AI?",
+        "description": "{connections, plural, one {# collegamento} other {# collegamenti}} e {tokens, plural, one {# token} other {# token}} perdono l'accesso a questa dashboard finché non lo riattivi. Non viene eliminato nulla.",
+        "cancel": "Annulla",
+        "confirm": "Disattiva",
+        "pending": "Disattivazione..."
+      }
     },
-    "deleteDialog": {
-      "title": "Elimina {name}",
-      "description": "Questo token verrà revocato permanentemente. Tutti i client MCP che lo utilizzano perderanno immediatamente l'accesso."
+    "access": {
+      "title": "Chi ha accesso",
+      "description": "I collegamenti agli agenti e i token dei membri che possono leggere questa dashboard.",
+      "descriptionOff": "L'accesso AI è disattivato, quindi nessuno di questi può leggere questa dashboard finché non viene riattivato.",
+      "empty": "Nessun collegamento o token può leggere questa dashboard.",
+      "kind": {
+        "connection": "Collegamento",
+        "token": "Token"
+      },
+      "member": "Di {name}",
+      "connected": "Collegato il {date}",
+      "created": "Creato il {date}",
+      "lastUsed": "Ultimo utilizzo {date}",
+      "neverUsed": "Mai utilizzato",
+      "expires": "Scade il {date}",
+      "expired": "Scaduto il {date}",
+      "neverExpires": "Non scade mai",
+      "remove": "Rimuovi da questa dashboard"
+    },
+    "removeDialog": {
+      "title": "Rimuovere {name} da questa dashboard?",
+      "connectionDescription": "{name} smette di leggere questa dashboard dalla prossima richiesta. Resta collegato alle altre dashboard del membro, che può aggiungere di nuovo questa nelle impostazioni dell'account.",
+      "tokenDescription": "{name} smette di leggere questa dashboard dalla prossima richiesta. Continua a funzionare sulle altre dashboard, e chi l'ha creato può aggiungere di nuovo questa nelle impostazioni dell'account.",
+      "cancel": "Annulla",
+      "confirm": "Rimuovi"
+    },
+    "toast": {
+      "removed": "{name} rimosso da questa dashboard.",
+      "removeError": "Impossibile rimuovere l'accesso."
     }
   },
   "integrationsSettings": {
@@ -5745,5 +6008,18 @@
     },
     "monitorsEmpty": "Nessun monitor",
     "monitorsUp": "attivi"
+  },
+  "promo": {
+    "bar": "{percent}% di sconto su Plus e Business per i primi {months} mesi. Termina il {date}.",
+    "barCta": "Vedi i prezzi",
+    "banner": {
+      "short": "{percent}% di sconto su Plus e Business",
+      "action": "Vedi i piani"
+    },
+    "then": "Per i primi {months} mesi, poi {price}/mese",
+    "untilThen": "Fino al {date}, poi {price}/mese",
+    "barTag": "Black Friday",
+    "tag": "−{percent}%",
+    "until": "fino al {date}"
   }
 }

@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: S
   return generateSEO(await buildSEOConfig(SEO_CONFIGS.privacy), { locale });
 }
 
-const UPDATED_AT = new Date('2026-10-18');
+const UPDATED_AT = new Date('2026-12-11');
 
 export default async function PrivacyPage() {
   if (!env.IS_CLOUD) {

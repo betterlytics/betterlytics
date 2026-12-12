@@ -210,7 +210,7 @@
         "li4": "Ingen oplysninger deles med reklamevirksomheder.",
         "li5": "Ingen oplysninger udvindes eller høstes for personlige eller adfærdsmæssige tendenser.",
         "li6": "Ingen oplysninger monetariseres.",
-        "finalRemarks1": "Alle analysedata er aggregerede og anonymiserede for at forhindre identifikation af individuelle besøgende. Visse valgfrie funktioner (såsom session replay, brugerdefinerede identifikatorer eller brugerhændelsessporing) kan give website-ejere mulighed for at indsamle yderligere data, som kan omfatte personlige eller pseudo-anonyme oplysninger afhængigt af konfigurationen. I sådanne tilfælde er website-ejeren — ikke Betterlytics — dataansvarlig og ansvarlig for at indhente samtykke og sikre overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA).",
+        "finalRemarks1": "Alle analysedata er aggregerede og anonymiserede for at forhindre identifikation af individuelle besøgende. Visse valgfrie funktioner (såsom session replay, heatmaps, brugerdefinerede identifikatorer eller brugerhændelsessporing) kan give website-ejere mulighed for at indsamle yderligere data, som kan omfatte personlige eller pseudo-anonyme oplysninger afhængigt af konfigurationen. I sådanne tilfælde er website-ejeren — ikke Betterlytics — dataansvarlig og ansvarlig for at indhente samtykke og sikre overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA).",
         "finalRemarks2": "Selvom Betterlytics er designet til kun at indsamle anonymiserede data som standard, er det muligt, at personoplysninger utilsigtet kan blive transmitteret af website-ejere — f.eks. via URL-stier, forespørgselsparametre eller brugerdefinerede hændelsesdata. I sådanne tilfælde fungerer Betterlytics som databehandler af de modtagne data og behandler dem udelukkende i henhold til vores standardprocedurer. Website-ejere forbliver dataansvarlige og er ansvarlige for at maskere eller fjerne personoplysninger og sikre overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA). Vi opfordrer website-ejere til at følge best practice for at forhindre, at personoplysninger sendes utilsigtet. For mere information om ansvar i forbindelse med brugen af Betterlytics og valgfrie funktioner henviser vi til vores Servicevilkår.",
         "finalRemarks3": "Når vi behandler data om website-besøgende, der omfatter personlige eller pseudo-anonyme oplysninger på vegne af vores kunder, handler Betterlytics som databehandler under GDPR, og website-ejeren handler som dataansvarlig med ansvar for at fastlægge det lovlige behandlingsgrundlag og sikre overholdelse."
       },
@@ -345,7 +345,7 @@
         "title": "Acceptabel brug",
         "intro": "Betterlytics er designet til legitim websiteanalyse og er bygget som et open source-projekt for gennemsigtighed. Du accepterer ikke at bruge vores tjeneste til at:",
         "li1": "Sporing af besøgende uden deres viden eller i strid med privatlivslovgivning",
-        "li2": "Indsamle eller behandle personhenførbare oplysninger (PII), medmindre du har et lovligt grundlag for det i henhold til gældende privatlivslovgivning (såsom gyldigt bruger-samtykke). Som standard er Betterlytics designet til at undgå indsamling af PII. Visse valgfrie funktioner — såsom session replay, brugerdefinerede identifikatorer eller sporning af brugerhændelser — eller utilsigtet inkludering af persondata i URL'er, forespørgselsparametre eller hændelses-payloads, kan medføre indsamling af personlige eller pseudo-anonyme oplysninger. I sådanne tilfælde er website-ejeren — ikke Betterlytics — dataansvarlig og ansvarlig for maskering, indhentning af samtykke og overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA).",
+        "li2": "Indsamle eller behandle personhenførbare oplysninger (PII), medmindre du har et lovligt grundlag for det i henhold til gældende privatlivslovgivning (såsom gyldigt bruger-samtykke). Som standard er Betterlytics designet til at undgå indsamling af PII. Visse valgfrie funktioner — såsom session replay, heatmaps, brugerdefinerede identifikatorer eller sporning af brugerhændelser — eller utilsigtet inkludering af persondata i URL'er, forespørgselsparametre eller hændelses-payloads, kan medføre indsamling af personlige eller pseudo-anonyme oplysninger. I sådanne tilfælde er website-ejeren — ikke Betterlytics — dataansvarlig og ansvarlig for maskering, indhentning af samtykke og overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA).",
         "li3": "Generere kunstig eller bot-trafik for at oppuste statistikker eller misbruge vores infrastruktur",
         "li4": "Sporing af websites, du ikke ejer, uden udtrykkelig tilladelse",
         "li5": "Misbruge vores tjenestes infrastruktur, omgå ratelimits eller sende fejlformede data, der kan skade vores systemer",
@@ -394,7 +394,7 @@
         "yourRightsTitle": "Dine datarettigheder",
         "yourRightsBody": "Du ejer 100% af dine analyzedata. Vi gør ikke krav på intellektuelle ejendomsrettigheder over dine websitedata og vil aldrig sælge eller dele dem med tredjeparter.",
         "anonymousDataTitle": "Anonyme analyser",
-        "anonymousDataBody": "Som standard er analyzedata indsamlet via Betterlytics anonymiseret og designet til at forhindre identifikation af individuelle besøgende. Personhenførbare oplysninger indsamles eller lagres ikke, medmindre kunder aktiverer specifikke funktioner (f.eks. session replays, brugerdefinerede identifikatorer), der kan involvere pseudo-anonyme eller personlige data. Vi agerer som databehandler, når vi håndterer personlige eller pseudo-anonyme data, du leverer (f.eks. i funktioner som session replays). Du er dataansvarlig og skal sikre overholdelse af GDPR, CCPA eller andre gældende datalove (f.eks. indhentning af samtykke, oplysning i din privatlivspolitik).",
+        "anonymousDataBody": "Som standard er analyzedata indsamlet via Betterlytics anonymiseret og designet til at forhindre identifikation af individuelle besøgende. Personhenførbare oplysninger indsamles eller lagres ikke, medmindre kunder aktiverer specifikke funktioner (f.eks. session replays, heatmaps, brugerdefinerede identifikatorer), der kan involvere pseudo-anonyme eller personlige data. Vi agerer som databehandler, når vi håndterer personlige eller pseudo-anonyme data, du leverer (f.eks. i funktioner som session replays eller heatmaps). Du er dataansvarlig og skal sikre overholdelse af GDPR, CCPA eller andre gældende datalove (f.eks. indhentning af samtykke, oplysning i din privatlivspolitik).",
         "dpaTitle": "Databehandleraftale (DPA)",
         "dpaBodyPrefix": "For enterprise-kunder og GDPR-overholdelse er vores omfattende Databehandleraftale (DPA) tilgængelig på",
         "dpaBodySuffix": ". DPA'en er en del af disse Servicevilkår og regulerer, hvordan vi behandler data på dine vegne.",
@@ -475,7 +475,7 @@
         "body": "Denne Databehandleraftale (\"DPA\") er en del af Betterlytics' Servicevilkår og regulerer databehandlingen, når du bruger Betterlytics' hostede cloudtjeneste tilgængelig på betterlytics.io og vores officielle domæner. Denne DPA gælder ikke for selv-hostede installationer af vores open source-software; hvis du selv-hoster Betterlytics, er du ansvarlig for dine egne databehandleraftaler og overholdelse af gældende love.",
         "appliesTo": "Denne DPA gælder for behandlingen af website-besøgsdata indsamlet via Betterlytics' analysscripts, inklusive både:",
         "li1": "Anonyme data (standard, anonymiserede analyser), og",
-        "li2": "Personlige eller pseudo-anonyme data (valgfri funktioner, eller enhver utilsigtet inklusion af personlige eller pseudo-anonyme data i URL'er, forespørgselsparametre eller hændelses-payloads), f.eks. session replays, brugerdefinerede identifikatorer eller brugerdefinerede hændelser."
+        "li2": "Personlige eller pseudo-anonyme data (valgfri funktioner, eller enhver utilsigtet inklusion af personlige eller pseudo-anonyme data i URL'er, forespørgselsparametre eller hændelses-payloads), f.eks. session replays, heatmaps, brugerdefinerede identifikatorer eller brugerdefinerede hændelser."
       },
       "definitions": {
         "title": "Definitioner",
@@ -509,6 +509,7 @@
         "pdLi1": "Session replay-data, der indeholder detaljer om brugerinteraktioner",
         "pdLi2": "Brugerdefinerede hændelsesdata, der indeholder brugeridentifikatorer eller PII",
         "pdLi3": "Besøgsidentifikatorer eller brugerdefinerede identifikatorer",
+        "pdHeatmapClicks": "Heatmap-klikdata (placering på siden, elementselektor og enhed), der ikke er knyttet til en besøgende eller session",
         "pdLi4": "Potentielle personlige/pseudo-anonyme data (via valgfrie funktioner eller utilsigtet inkluderet i standardsporing)"
       },
       "dataController": {
@@ -544,7 +545,7 @@
       "rights": {
         "title": "Rettigheder for registrerede",
         "li1": "For anonyme data: Rettigheder for registrerede gælder ikke, da personer ikke kan identificeres.",
-        "li2": "Når personlige eller pseudo-anonyme data indsamles — enten gennem valgfrie funktioner (f.eks. session replays, brugerdefinerede identifikatorer, brugerdefinerede hændelser) eller utilsigtet inkluderet i standardsporing (URL'er, forespørgselsparametre eller hændelses-payloads) — vil Betterlytics bistå den Dataansvarlige med at opfylde registreredes rettigheder i henhold til GDPR. Dette inkluderer anmodninger om indsigt, berigtigelse, sletning, begrænsning af behandling eller indsigelse, alt efter hvad der er relevant."
+        "li2": "Når personlige eller pseudo-anonyme data indsamles — enten gennem valgfrie funktioner (f.eks. session replays, heatmaps, brugerdefinerede identifikatorer, brugerdefinerede hændelser) eller utilsigtet inkluderet i standardsporing (URL'er, forespørgselsparametre eller hændelses-payloads) — vil Betterlytics bistå den Dataansvarlige med at opfylde registreredes rettigheder i henhold til GDPR. Dette inkluderer anmodninger om indsigt, berigtigelse, sletning, begrænsning af behandling eller indsigelse, alt efter hvad der er relevant."
       },
       "breach": {
         "title": "Underretning om brud på persondatasikkerheden",
@@ -690,6 +691,8 @@
         },
         "title": "Velkommen tilbage",
         "lede": "Én konto til analyse, session replay, fejl og oppetid.",
+        "connectTitle": "Log ind for at forbinde {client}",
+        "connectLede": "Bagefter vælger du, hvilke dashboards {client} kan læse.",
         "forgotPassword": "Glemt din adgangskode?",
         "submit": "Log ind",
         "submitting": "Logger ind…",
@@ -752,7 +755,9 @@
           "selected": "<b>{selected}</b> af {total} valgt",
           "pickOne": "Vælg mindst ét dashboard",
           "noMatch": "Ingen dashboards matcher din søgning.",
-          "empty": "Du har ingen dashboards endnu. <link>Tilføj et site</link>"
+          "empty": "Du har ingen dashboards endnu. Forbind med Alle dashboards, også dem du tilføjer senere, eller <link>tilføj dit første site</link>, før du forbinder.",
+          "aiAccessOff": "AI-adgang slået fra af ejere eller administratorer",
+          "removedByAdmins": "Fjernet af ejere eller administratorer"
         },
         "roles": {
           "owner": "Ejer",
@@ -784,6 +789,7 @@
           "description": "Opret din konto på denne Betterlytics-instans."
         },
         "title": "Opret din konto",
+        "connectTitle": "Opret en konto for at forbinde {client}",
         "lede": "Gratis at komme i gang, intet kreditkort påkrævet.",
         "ledeSelfHosted": "Én konto til analyse, session replay, fejl og oppetid.",
         "ledeFirstUser": "Dette er den første konto på denne instans. Den bliver administrator for instansen.",
@@ -958,6 +964,10 @@
           "title": "Trafikkilder",
           "description": "Find ud af hvor besøgende kommer fra, herunder organisk, social, referral og kampagner."
         },
+        "aiTraffic": {
+          "title": "AI-trafik",
+          "description": "Se besøg fra ChatGPT, Claude, Gemini, Perplexity og andre AI-assistenter som deres egen trafikkilde."
+        },
         "location": {
           "title": "Lokation",
           "description": "Se besøgendes geografiske fordeling efter by, region og land."
@@ -972,7 +982,7 @@
         },
         "filtering": {
           "title": "Filtrering",
-          "description": "Segmentér dine data efter trafik, enhed, lokation og andre attributter hurtigt."
+          "description": "Segmentér enhver rapport efter trafikkilde, enhed, lokation, egenskaber på dine events og meget mere."
         },
         "realtimeData": {
           "title": "Realtidsdata",
@@ -980,7 +990,7 @@
         },
         "customEvents": {
           "title": "Brugerdefinerede events",
-          "description": "Spor specifikke brugerinteraktioner som klik, formularindsendelser eller downloads for at måle engagement."
+          "description": "Spor interaktioner som klik, formularindsendelser eller downloads med egenskaber, som du kan filtrere enhver rapport efter."
         },
         "utmTracking": {
           "title": "UTM-sporing",
@@ -994,9 +1004,17 @@
           "title": "Globale egenskaber",
           "description": "Sæt vedvarende egenskaber én gang og vedhæft dem automatisk til alle events, f.eks. brugerplan, rolle eller app-version."
         },
+        "botFiltering": {
+          "title": "Bot-filtrering",
+          "description": "Crawlere, scrapere og referrer spam bliver filtreret fra, før de når dine rapporter. De bots, vi fanger, tæller aldrig med i dine månedlige events."
+        },
         "sessionReplay": {
           "title": "Session Replay",
-          "description": "Afspil brugersessioner for at se præcis hvordan besøgende interagerer med dit site og find usability-problemer."
+          "description": "Afspil rigtige besøg for at se, hvordan folk bruger dit site, og hvor de går i stå. Rage clicks bliver markeret, så frustrerede besøgende er nemme at finde."
+        },
+        "heatmaps": {
+          "title": "Heatmaps",
+          "description": "Se, hvor de besøgende klikker på dine sider, med et separat heatmap for desktop, tablet og mobil. Klik bliver aldrig koblet til en besøgende eller session."
         },
         "errorTracking": {
           "title": "Fejlsporing",
@@ -1088,7 +1106,7 @@
         },
         "frameworkSdks": {
           "title": "Framework SDK'er",
-          "description": "Integrer nemt Betterlytics med frameworks som React, Angular, Next.js og flere."
+          "description": "Integrer Betterlytics med React, Angular, Next.js og flere, eller installer det officielle WordPress-plugin."
         },
         "selfHosting": {
           "title": "Self-hosting",
@@ -1108,7 +1126,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Lad AI-assistenter som Claude arbejde med dine analysedata. Den indbyggede MCP giver adgang til metrics, funnels og brugerrejser, så du kan spørge på almindeligt dansk."
+          "description": "Spørg Claude, Cursor eller en anden AI-assistent om din trafik, dine funnels, fejl og oppetid. Forbind ved at logge ind, og vælg hvilke dashboards den må læse."
         },
         "emailSupport": {
           "title": "E-mail-support",
@@ -1999,7 +2017,7 @@
           },
           "dedicated": {
             "q": "Hvornår er et dedikeret replay-værktøj det bedre valg?",
-            "a": "Betterlytics viser, hvad de besøgende gjorde, med hvert ord maskeret. Har du brug for heatmaps, konsol- og netværkslogs, læsbar tekst eller søgning efter bruger og event, er du bedre tjent med et dedikeret værktøj. Vores <link>sammenligning med PostHog</link> viser forskellene funktion for funktion."
+            "a": "Betterlytics viser, hvad de besøgende gjorde, med hvert ord maskeret. Har du brug for konsol- og netværkslogs, læsbar tekst eller søgning efter bruger og event, er du bedre tjent med et dedikeret værktøj. Vores <link>sammenligning med PostHog</link> viser forskellene funktion for funktion."
           }
         }
       },
@@ -2602,28 +2620,27 @@
       },
       "setup": {
         "title": "Tilføj det til den klient, du *allerede* bruger",
-        "lede": "Opret en token i dine Betterlytics-indstillinger, indsæt ét kodestykke i din klient, og begynd at spørge. I VS Code er det ét klik.",
+        "lede": "Tilføj server-URL'en til din klient, og log ind, når den beder om det. I VS Code er det ét klik.",
         "label": "Din klient",
-        "other": "Alle remote MCP-klienter med en token virker også.",
+        "other": "Alle remote MCP-klienter virker også, med login eller en personlig adgangstoken.",
         "install": {
           "vs-code": "Installér i VS Code",
           "cursor": "Tilføj til Cursor"
         },
         "installNote": {
-          "vs-code": "Eller spring filen over. VS Code åbner og beder om din token.",
-          "cursor": "Eller spring filen over. Indsæt din token i opsætningsguiden, så klarer Cursor resten."
+          "vs-code": "Eller spring filen over. VS Code tilføjer serveren og beder dig logge ind.",
+          "cursor": "Eller spring filen over. Opsætningsguiden tilføjer den til Cursor med ét klik."
         },
         "clients": {
-          "claude": "Åbn Developer under Settings, klik på Edit Config, og tilføj dette.",
-          "claude-code": "Kør dette i din terminal.",
-          "cursor": "Tilføj dette til dit projekt.",
-          "vs-code": "Tilføj dette til dit projekt.",
-          "windsurf": "Tilføj dette til Windsurfs MCP-konfiguration.",
-          "antigravity": "Tilføj dette til Antigravitys MCP-konfiguration.",
-          "codex": "Tilføj dette til din Codex-konfiguration."
+          "claude": "Åbn Connectors under Settings, tilføj en custom connector med denne URL, og klik på Connect.",
+          "claude-code": "Kør dette i din terminal. Anden linje åbner login.",
+          "cursor": "Tilføj dette til dit projekt, og log ind fra Cursors MCP-indstillinger.",
+          "vs-code": "Tilføj dette til dit projekt. VS Code beder dig logge ind, når serveren starter.",
+          "windsurf": "Tilføj dette til Windsurfs MCP-konfiguration. Den åbner login, når den forbinder.",
+          "antigravity": "Tilføj dette til Antigravitys MCP-konfiguration. Den åbner login, når den forbinder.",
+          "codex": "Tilføj dette til din Codex-konfiguration, og kør derefter codex mcp login betterlytics."
         },
         "notes": {
-          "claude": "Kræver Node.js for at køre mcp-remote. På Windows skal du bruge konfigurationen fra opsætningsguiden.",
           "antigravity": "Til et enkelt workspace skal du i stedet tilføje det til .agents/mcp_config.json."
         },
         "copy": "Kopiér",
@@ -2637,11 +2654,11 @@
           },
           "scope": {
             "title": "Du bestemmer, hvad den ser",
-            "body": "Hver token dækker ét website, så din agent ser kun de websites, du vælger."
+            "body": "Når du logger ind, vælger du de dashboards, din agent kan læse."
           },
           "revoke": {
             "title": "Tilbagekald, når du vil",
-            "body": "Tilbagekald en token når som helst, så stopper adgangen med det samme. Eller giv den en udløbsdato."
+            "body": "Tilbagekald en forbindelse under Kontoindstillinger > MCP, så stopper adgangen med det samme."
           }
         }
       },
@@ -2661,11 +2678,11 @@
           },
           "clients": {
             "q": "Hvilke AI-klienter virker det med?",
-            "a": "Opsætningsguiden har en vejledning til Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity og Codex. Andre klienter virker også, hvis de kan oprette forbindelse til en remote MCP-server med en API-token."
+            "a": "Opsætningsguiden har en vejledning til Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity og Codex. Andre klienter virker også, hvis de kan oprette forbindelse til en remote MCP-server, med login eller en personlig adgangstoken."
           },
           "scope": {
             "q": "Hvad kan min agent se?",
-            "a": "Næsten alt på det website, du forbinder: trafik, sessioner, events, funnels, brugerrejser, globale egenskaber, fejl med stack traces og sessionsforløb, monitorer, hændelser og statussider."
+            "a": "Næsten alt på de dashboards, du vælger: trafik, sessioner, events, funnels, brugerrejser, globale egenskaber, fejl med stack traces og sessionsforløb, monitorer, hændelser og statussider."
           },
           "provider": {
             "q": "Bliver mine data sendt til AI-udbyderen?",
@@ -2673,11 +2690,11 @@
           },
           "sites": {
             "q": "Kan jeg forbinde mere end ét website?",
-            "a": "Ja. Hver token dækker ét website, så opret én til hvert website, og tilføj dem til din klient under hvert sit navn, fx betterlytics-shop og betterlytics-blog."
+            "a": "Ja. Når du logger ind, vælger du de dashboards, din agent kan læse, eller dem alle. Du kan ændre dem senere under Kontoindstillinger > MCP."
           },
           "revoke": {
             "q": "Hvordan fjerner jeg adgangen igen?",
-            "a": "Slet din token i Betterlytics, så mister din agent adgangen med det samme. Tokens kan også udløbe af sig selv efter 30, 90 eller 180 dage."
+            "a": "Tilbagekald forbindelsen eller slet din token under Kontoindstillinger > MCP, så mister din agent adgangen med det samme. Personlige adgangstokens kan også udløbe af sig selv efter 30, 90 eller 180 dage."
           },
           "schema": {
             "q": "Skal jeg vide, hvordan dataene er gemt?",
@@ -2716,6 +2733,7 @@
       "errorTracking": "Fejlsporing",
       "advancedChecks": "Avancerede uptime-tjek",
       "replaysPerMonth": "{count, plural, one {# session replay/måned} other {# session replays/måned}}",
+      "heatmapPages": "{count, plural, one {Heatmaps på # side pr. hjemmeside} other {Heatmaps på # sider pr. hjemmeside}}",
       "uptimeUnlimited": "Ubegrænset antal uptime-monitorer og statussider",
       "statusPagesPro": "White-label statussider",
       "emailReports": "Planlagte e-mailrapporter",
@@ -2799,6 +2817,13 @@
           "custom": "Tilpasset"
         }
       },
+      "heatmaps": {
+        "name": "Heatmap-sider pr. hjemmeside",
+        "values": {
+          "count": "{count, number}",
+          "unlimited": "Ubegrænsede"
+        }
+      },
       "funnels": {
         "name": "Tragter og konverteringer"
       },
@@ -2819,6 +2844,9 @@
       },
       "emailReports": {
         "name": "E-mail-rapporter"
+      },
+      "mcpServer": {
+        "name": "MCP-server til AI-assistenter"
       },
       "uptimeMonitoring": {
         "name": "Oppetidsovervågning",
@@ -2894,6 +2922,7 @@
       "activeUsers": "{count, plural, =0 {aktive brugere} one {aktiv bruger} other {aktive brugere}}",
       "webVitals": "Web Vitals",
       "sessionReplay": "Sessionsafspilninger",
+      "heatmaps": "Heatmaps",
       "monitoring": "Overvågning",
       "statusPages": "Statussider",
       "categories": {
@@ -3551,7 +3580,9 @@
           "cardDeclined": "Vi kunne ikke debitere din betalingsmetode. Opdater dit kort og prøv igen.",
           "authenticationRetry": "Vi kunne ikke bekræfte din betaling. Prøv igen for at fuldføre din opgradering.",
           "unexpected": "Noget gik galt. Prøv igen."
-        }
+        },
+        "discountUntil": "Din rabat på {percent} % fortsætter indtil {date}.",
+        "discountForever": "Din rabat på {percent} % fortsætter."
       },
       "creditBalance": {
         "label": "Kontokredit",
@@ -3582,7 +3613,11 @@
         "pastDue": "Forfalden",
         "inactive": "Inaktiv"
       },
-      "planLabel": "{name}-plan"
+      "planLabel": "{name}-plan",
+      "discount": {
+        "until": "{percent} % rabat indtil {date}",
+        "forever": "{percent} % rabat"
+      }
     },
     "timeRange": {
       "disabled": "Deaktiveret",
@@ -3754,7 +3789,7 @@
         "url": "URL",
         "domain": "Hostname",
         "device_type": "Enhedstype",
-        "country_code": "Landekode",
+        "country_code": "Land",
         "subdivision_code": "Region",
         "city": "By",
         "browser": "Browser",
@@ -3978,6 +4013,74 @@
         "title": "Udgående links fordeling"
       }
     },
+    "heatmaps": {
+      "pagePicker": "Side",
+      "pageSearch": "Søg efter sider",
+      "pageSearchEmpty": "Ingen sider fundet.",
+      "pageNoData": "Ingen data for denne side i den valgte periode",
+      "deviceNoData": "Denne side har ingen data fra besøgende på {device, select, desktop {computer} tablet {tablet} other {mobil}} i den valgte periode",
+      "devices": {
+        "desktop": "Computer",
+        "tablet": "Tablet",
+        "mobile": "Mobil"
+      },
+      "empty": {
+        "title": "Ingen heatmap-klik endnu",
+        "description": "Tilføj <code>data-heatmaps=\"true\"</code> til dit sporingsscript for at se, hvor besøgende klikker på hver side, på computer, tablet og mobil.",
+        "setUp": "Opsæt heatmaps",
+        "noPages": "Ingen besøgte sider i denne periode",
+        "widenRange": "Prøv en længere periode.",
+        "noCaptureEditor": "Optag siden for at se dens heatmap",
+        "noCaptureViewer": "En redaktør kan optage siden for at vise dens heatmap"
+      },
+      "loadError": {
+        "title": "Heatmappet kunne ikke indlæses",
+        "retry": "Prøv igen"
+      },
+      "source": {
+        "capture": "Optaget {date}",
+        "none": "Ingen optagelse af denne side"
+      },
+      "capture": {
+        "captureButton": "Optag side",
+        "title": "Optag layoutet til {device}",
+        "learnMore": "Læs mere",
+        "pageLabel": "Side",
+        "pagePlaceholder": "https://...",
+        "offDomainWarning": "Denne side ligger ikke på {domain}. Åbn kun sider, du stoler på.",
+        "hideText": "Slå privatlivsmaskering til",
+        "errors": {
+          "empty": "Angiv adressen på den side, der skal åbnes.",
+          "invalidUrl": "Angiv en fuld adresse, der starter med https:// eller http://.",
+          "wildcard": "Skriv værdien for * i adressen.",
+          "originFailed": "Sidens adresse kunne ikke slås op. Angiv sidens fulde adresse."
+        },
+        "open": "Åbn side",
+        "openAgain": "Åbn igen",
+        "cancel": "Annuller",
+        "close": "Luk",
+        "waiting": "Venter på optagelsen",
+        "waitingHint": "Tryk på Capture page i Betterlytics-panelet på siden.",
+        "troubleshooting": "Sker der ikke noget?",
+        "captured": "Optagelse gemt",
+        "popupBlocked": "Din browser blokerede optagelsesvinduet. Tillad pop op-vinduer for dette site, og prøv igen.",
+        "linkFailed": "Optagelsen kunne ikke startes. Prøv igen.",
+        "history": "{count, plural, one {# optagelse} other {# optagelser}}",
+        "deleteCapture": "Slet optagelse",
+        "deleteTitle": "Slet denne optagelse?",
+        "deleteDescription": "Optagelsen fjernes for alle medlemmer af dashboardet. Det kan ikke fortrydes.",
+        "delete": "Slet",
+        "deleted": "Optagelse slettet",
+        "deleteFailed": "Optagelsen kunne ikke slettes."
+      },
+      "limit": {
+        "title": "{count, plural, one {Du har brugt din # heatmap-side} other {Du har brugt alle # heatmap-sider}}",
+        "description": "Din plan omfatter heatmaps på {count, plural, one {# side} other {# sider}}, og {plan} omfatter {planCount, number}. Du kan også slette optagelserne af en side, du ikke længere har brug for.",
+        "descriptionUnlimited": "Din plan omfatter heatmaps på {count, plural, one {# side} other {# sider}}, og {plan} har ingen grænse for sider. Du kan også slette optagelserne af en side, du ikke længere har brug for.",
+        "used": "{used, number} af {count, plural, one {# side} other {# sider}} brugt",
+        "upgrade": "Opgrader til {plan}"
+      }
+    },
     "webVitals": {
       "metrics": {
         "CLS": "Cumulative Layout Shift",
@@ -4168,6 +4271,7 @@
       "tabs": {
         "account": "Konto",
         "preferences": "Præferencer",
+        "aiAccess": "MCP",
         "billing": "Fakturering"
       },
       "dialog": {
@@ -4369,6 +4473,128 @@
         },
         "toast": {
           "success": "Loggede ud af {count, plural, =0 {ingen andre enheder} =1 {1 anden enhed} other {# andre enheder}}."
+        }
+      },
+      "aiAccess": {
+        "title": "Forbundne agenter",
+        "description": "Agenter forbundet til din konto og de dashboards, hver af dem kan læse.",
+        "loadError": "Dine forbundne agenter kunne ikke indlæses.",
+        "empty": "Ingen agenter forbundet. <link>Læs opsætningsguiden</link>",
+        "columns": {
+          "agent": "Agent",
+          "dashboards": "Dashboards",
+          "lastUsed": "Sidst brugt"
+        },
+        "actions": "Handlinger for {name}",
+        "unverified": "Ikke verificeret",
+        "scopes": {
+          "readAnalytics": "Læse statistik"
+        },
+        "allDashboards": "Alle dashboards",
+        "allDashboardsExcept": "Alle undtagen {count, plural, one {# dashboard} other {# dashboards}}",
+        "removedDashboards": "Fjernet af ejere eller administratorer: {domains}",
+        "aiAccessOffDashboards": "AI-adgang slået fra: {domains}",
+        "details": {
+          "aiAccessOff": "AI-adgang slået fra",
+          "permissions": "Tilladelser",
+          "connected": "Forbundet",
+          "created": "Oprettet",
+          "expires": "Udløber",
+          "expired": "Udløbet",
+          "never": "Aldrig"
+        },
+        "noDashboards": "Ingen dashboards",
+        "moreDashboards": "+{count} mere",
+        "connected": "Forbundet {date}",
+        "neverUsed": "Aldrig brugt",
+        "editDashboards": "Redigér dashboards",
+        "revoke": "Tilbagekald",
+        "revokeDialog": {
+          "title": "Tilbagekald adgang for {name}?",
+          "description": "{name} mister adgangen med det samme og skal forbindes igen for at læse din statistik.",
+          "cancel": "Annullér",
+          "confirm": "Tilbagekald adgang"
+        },
+        "toast": {
+          "revoked": "Adgangen for {name} er tilbagekaldt.",
+          "dashboardsUpdated": "De dashboards, {name} kan læse, er opdateret."
+        },
+        "editDialog": {
+          "title": "Dashboards for {name}",
+          "description": "Gælder fra næste forespørgsel, uden at forbinde igen.",
+          "modeAll": "Alle dashboards",
+          "modeSelected": "Kun valgte",
+          "allHint": "Inkluderer dashboards, du tilføjer senere",
+          "search": "Søg i dashboards",
+          "selectAll": "Vælg alle",
+          "selected": "{selected} af {total} valgt",
+          "pickOne": "Vælg mindst ét dashboard",
+          "noMatch": "Ingen dashboards matcher din søgning.",
+          "empty": "Du har ingen dashboards endnu. <link>Tilføj et site</link>",
+          "cancel": "Annullér",
+          "save": "Gem",
+          "saving": "Gemmer...",
+          "aiAccessOff": "AI-adgang slået fra af ejere eller administratorer",
+          "removedByAdmins": "Fjernet af ejere eller administratorer"
+        },
+        "tokens": {
+          "title": "Personlige adgangstokens",
+          "description": "Tokens handler som dig på de dashboards, du vælger. Brug dem til scripts, CI og klienter, der ikke kan logge ind.",
+          "create": "Opret token",
+          "loadError": "Kunne ikke indlæse dine tokens.",
+          "empty": "Ingen tokens endnu. <link>Læs opsætningsguiden</link>",
+          "columns": {
+            "token": "Token",
+            "dashboards": "Dashboards",
+            "lastUsed": "Sidst brugt"
+          },
+          "actions": "Handlinger for {name}",
+          "created": "Oprettet {date}",
+          "neverUsed": "Aldrig brugt",
+          "expires": "Udløber {date}",
+          "expired": "Udløb {date}",
+          "neverExpires": "Udløber aldrig",
+          "editDashboards": "Rediger dashboards",
+          "editDescription": "Gælder fra tokenens næste forespørgsel. Selve tokenen ændres ikke.",
+          "delete": "Slet",
+          "deleteDialog": {
+            "title": "Slet {name}?",
+            "description": "{name} holder op med at virke med det samme. Scripts og agenter, der bruger den, mister adgang.",
+            "cancel": "Annuller",
+            "confirm": "Slet token"
+          },
+          "toast": {
+            "created": "{name} er oprettet.",
+            "deleted": "{name} er slettet."
+          },
+          "createDialog": {
+            "title": "Opret en personlig adgangstoken",
+            "description": "Vælg de dashboards, tokenen kan læse. Du kan ændre dem senere.",
+            "nameLabel": "Navn",
+            "namePlaceholder": "f.eks. Claude Desktop",
+            "dashboardsLabel": "Dashboards",
+            "expirationLabel": "Udløb",
+            "lifetime": {
+              "30d": "30 dage",
+              "90d": "90 dage",
+              "180d": "180 dage",
+              "never": "Intet udløb"
+            },
+            "actsAsYou": "Denne token handler som dig: den læser de valgte dashboards med din rolle på hvert af dem, så længe du er medlem. Del den ikke.",
+            "readOnly": "Kun læseadgang: den kan læse statistik, men ikke ændre noget.",
+            "cancel": "Annuller",
+            "create": "Opret token",
+            "creating": "Opretter...",
+            "createdTitle": "Kopier din token",
+            "createdNotice": "Kopier denne token nu. Du vil ikke kunne se den igen.",
+            "copyToken": "Kopier token",
+            "tokenCopied": "Token kopieret",
+            "endpointLabel": "Server-URL",
+            "endpointHint": "Peg din MCP-klient mod server-URL'en, og send tokenen som bearer-token. <link>Opsætningsguides til hver klient</link>",
+            "copyEndpoint": "Kopier server-URL",
+            "endpointCopied": "Server-URL kopieret",
+            "done": "Færdig"
+          }
         }
       },
       "danger": {
@@ -4609,6 +4835,7 @@
       "customHeaders": "Brugerdefinerede request headers kræver {plan}-planen",
       "keywordValidation": "Nøgleordsvalidering kræver {plan}-planen",
       "statusPageLimit": "Du har nået din grænse for statussider. Opgrader til {plan} for at oprette flere statussider.",
+      "heatmapPageLimit": "Du har nået din grænse for heatmap-sider. Opgrader til {plan} for at optage flere sider.",
       "statusPageCustomDomain": "Eget domæne kræver {plan}-planen",
       "statusPageBranding": "Fjernelse af Betterlytics-branding kræver {plan}-planen",
       "limitReached": "Du har nået grænsen for din plan. Kontakt os, hvis du har brug for mere."
@@ -4625,6 +4852,18 @@
       "invitationExpired": "Denne invitation er udløbet",
       "invitationEmailMismatch": "Denne invitation blev sendt til en anden e-mailadresse",
       "invitationNotFound": "Invitation ikke fundet"
+    },
+    "mcpConnections": {
+      "notFound": "Denne forbindelse findes ikke længere.",
+      "unavailable": "AI-adgang er ikke tilgængelig.",
+      "dashboardUnavailable": "Et af de valgte dashboards er ikke længere tilgængeligt.",
+      "aiAccessDisabled": "AI-adgang til {domain} er slået fra af dets ejere eller administratorer."
+    },
+    "mcpTokens": {
+      "notFound": "Denne token findes ikke længere."
+    },
+    "heatmapCaptures": {
+      "storageNotConfigured": "Heatmap-optagelser kræver lagerplads: serveren er sat til at gemme replays i S3, men S3 er ikke konfigureret. Konfigurer S3, eller sæt REPLAY_STORAGE=clickhouse."
     }
   },
   "banners": {
@@ -5058,40 +5297,64 @@
     }
   },
   "mcp": {
-    "settings": {
-      "title": "API-tokens",
-      "description": "Opret tokens for at forbinde AI-agenter til dine analysedata via Model Context Protocol.",
-      "tokenNameLabel": "Token-navn",
-      "tokenNamePlaceholder": "f.eks. Claude Desktop",
-      "createButton": "Opret token",
-      "creating": "Opretter...",
-      "newTokenNotice": "Kopier denne token nu. Du vil ikke kunne se den igen.",
-      "created": "Oprettet {date}",
-      "lastUsed": "Sidst brugt {date}",
-      "expirationLabel": "Udløb",
-      "lifetime": {
-        "30d": "30 dage",
-        "90d": "90 dage",
-        "180d": "180 dage",
-        "never": "Uden udløb"
-      },
-      "expires": "Udløber {date}",
-      "expired": "Udløbet {date}",
-      "neverExpires": "Udløber aldrig",
+    "connect": {
+      "title": "Forbind en AI-agent",
+      "description": "Spørg AI-agenter om dette dashboards statistik via Model Context Protocol (MCP).",
+      "body": "Peg din agent mod server-URL'en, og log ind, når den beder om det, eller brug en personlig adgangstoken fra dine kontoindstillinger. Agenter læser kun det, du selv kan. <link>Opsætningsguides til hver klient</link>",
+      "tokenBody": "Opret en personlig adgangstoken i dine kontoindstillinger, og tilføj tokenen og server-URL'en til din agent. Agenter læser kun det, du selv kan. <link>Opsætningsguides til hver klient</link>",
+      "manageTokens": "Administrer dine tokens",
       "endpointLabel": "Server-URL",
-      "endpointHint": "Peg din MCP-klient mod denne URL, og send din token som bearer-token. <link>Opsætningsguides til hver klient</link>",
+      "endpointHint": "Hvis din MCP-klient beder om en token, så send en personlig adgangstoken som bearer-token.",
+      "tokenEndpointHint": "Send din personlige adgangstoken som bearer-token.",
       "copyEndpoint": "Kopier server-URL",
       "endpointCopied": "Server-URL kopieret"
     },
-    "toast": {
-      "created": "Token oprettet",
-      "createError": "Kunne ikke oprette token",
-      "deleted": "Token slettet",
-      "deleteError": "Kunne ikke slette token"
+    "aiAccess": {
+      "title": "Tillad adgang for AI-agenter",
+      "on": "Medlemmer kan forbinde agenter og tokens til dette dashboard.",
+      "off": "Slået fra: ingen agent eller token kan læse dette dashboard.",
+      "toast": {
+        "on": "AI-adgang slået til.",
+        "off": "AI-adgang slået fra.",
+        "error": "Kunne ikke opdatere AI-adgang."
+      },
+      "turnOffDialog": {
+        "title": "Slå AI-adgang fra?",
+        "description": "{connections, plural, one {# forbindelse} other {# forbindelser}} og {tokens, plural, one {# token} other {# tokens}} mister adgang til dette dashboard, indtil du slår det til igen. Intet bliver slettet.",
+        "cancel": "Annuller",
+        "confirm": "Slå fra",
+        "pending": "Slår fra..."
+      }
     },
-    "deleteDialog": {
-      "title": "Slet {name}",
-      "description": "Denne token vil blive permanent tilbagekaldt. Alle MCP-klienter, der bruger den, mister adgang øjeblikkeligt."
+    "access": {
+      "title": "Hvem har adgang",
+      "description": "Medlemmers agentforbindelser og tokens, der kan læse dette dashboard.",
+      "descriptionOff": "AI-adgang er slået fra, så ingen af disse kan læse dette dashboard, før den er slået til igen.",
+      "empty": "Ingen forbindelser eller tokens kan læse dette dashboard.",
+      "kind": {
+        "connection": "Forbindelse",
+        "token": "Token"
+      },
+      "member": "Af {name}",
+      "connected": "Forbundet {date}",
+      "created": "Oprettet {date}",
+      "lastUsed": "Sidst brugt {date}",
+      "neverUsed": "Aldrig brugt",
+      "expires": "Udløber {date}",
+      "expired": "Udløb {date}",
+      "neverExpires": "Udløber aldrig",
+      "remove": "Fjern fra dette dashboard"
+    },
+    "removeDialog": {
+      "title": "Fjern {name} fra dette dashboard?",
+      "connectionDescription": "{name} holder op med at læse dette dashboard fra næste forespørgsel. Den er stadig forbundet til medlemmets andre dashboards, og medlemmet kan tilføje dette igen i kontoindstillingerne.",
+      "tokenDescription": "{name} holder op med at læse dette dashboard fra næste forespørgsel. Den virker stadig på sine andre dashboards, og opretteren kan tilføje dette igen i kontoindstillingerne.",
+      "cancel": "Annuller",
+      "confirm": "Fjern"
+    },
+    "toast": {
+      "removed": "{name} er fjernet fra dette dashboard.",
+      "removeError": "Kunne ikke fjerne adgangen."
     }
   },
   "integrationsSettings": {
@@ -5745,5 +6008,18 @@
     },
     "monitorsEmpty": "Ingen monitorer",
     "monitorsUp": "oppe"
+  },
+  "promo": {
+    "bar": "{percent} % rabat på Plus og Business de første {months} måneder. Slutter {date}",
+    "barCta": "Se priser",
+    "banner": {
+      "short": "{percent} % rabat på Plus og Business",
+      "action": "Se planer"
+    },
+    "then": "De første {months} måneder, derefter {price}/måned",
+    "untilThen": "Indtil {date}, derefter {price}/måned",
+    "barTag": "Black Friday",
+    "tag": "−{percent} %",
+    "until": "til og med {date}"
   }
 }

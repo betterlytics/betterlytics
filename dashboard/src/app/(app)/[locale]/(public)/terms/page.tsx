@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: S
   return generateSEO(await buildSEOConfig(SEO_CONFIGS.terms), { locale });
 }
 
-const UPDATED_AT = new Date('2025-01-12');
+const UPDATED_AT = new Date('2026-12-11');
 
 export default async function TermsPage() {
   if (!env.IS_CLOUD) {

@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { leaveDashboard, removeMemberFromDashboard } from '@/services/dashboard/members.service';
+import { leaveDashboard, removeMemberFromDashboard, updateMemberRole } from '@/services/dashboard/members.service';
 import {
   findDashboardById,
   findUserDashboardOrNull,
   removeMember,
+  updateMemberRole as updateMemberRoleRepo,
 } from '@/repositories/postgres/dashboard.repository';
 import { findUserById } from '@/repositories/postgres/user.repository';
 import { enqueueEmail } from '@/services/email/email.service';
@@ -41,6 +42,28 @@ beforeEach(() => {
     name: 'Member',
   } as never);
   vi.mocked(findDashboardById).mockResolvedValue({ id: 'dash-1', domain: 'example.com' } as never);
+});
+
+describe('updateMemberRole', () => {
+  it("revokes the member's heatmap capture links on a demotion to viewer", async () => {
+    mockRoles({ 'user-1': 'owner', 'user-2': 'editor' });
+
+    await updateMemberRole('dash-1', 'user-2', 'viewer', 'user-1');
+
+    expect(updateMemberRoleRepo).toHaveBeenCalledWith('dash-1', 'user-2', 'viewer', {
+      revokeHeatmapCaptureLinks: true,
+    });
+  });
+
+  it.each<DashboardRole>(['admin', 'editor'])('keeps the capture links on a change to %s', async (newRole) => {
+    mockRoles({ 'user-1': 'owner', 'user-2': 'viewer' });
+
+    await updateMemberRole('dash-1', 'user-2', newRole, 'user-1');
+
+    expect(updateMemberRoleRepo).toHaveBeenCalledWith('dash-1', 'user-2', newRole, {
+      revokeHeatmapCaptureLinks: false,
+    });
+  });
 });
 
 describe('removeMemberFromDashboard', () => {

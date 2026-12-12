@@ -31,6 +31,11 @@ export type SessionReplayCapabilities = {
   maxReplaysPerMonth: number;
 };
 
+export type HeatmapCapabilities = {
+  /** Per site; clicks are still recorded on every page */
+  maxPages: number;
+};
+
 export type PlanCapabilities = {
   dashboards: DashboardCapabilities;
   monitoring: MonitoringCapabilities;
@@ -38,6 +43,7 @@ export type PlanCapabilities = {
   dataRetention: DataRetentionCapabilities;
   statusPages: StatusPagesCapabilities;
   sessionReplay: SessionReplayCapabilities;
+  heatmaps: HeatmapCapabilities;
 };
 
 export const UNLIMITED_COUNT = Number.MAX_SAFE_INTEGER;
