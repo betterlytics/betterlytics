@@ -4051,6 +4051,7 @@
         "noPages": "Nessuna pagina visitata in questo periodo",
         "widenRange": "Prova un intervallo di date più ampio.",
         "noCaptureEditor": "Cattura questa pagina per vederne la heatmap",
+        "noCaptureEditorMobile": "Cattura questa pagina da un computer per vederne la heatmap",
         "noCaptureViewer": "Un editor può catturare questa pagina per mostrarne la heatmap"
       },
       "loadError": {
