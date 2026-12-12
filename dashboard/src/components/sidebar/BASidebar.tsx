@@ -14,10 +14,10 @@ import {
   Activity,
   AlertTriangle,
   Radio,
+  MousePointerClick,
 } from 'lucide-react';
 import {
   Sidebar,
-  SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
@@ -27,6 +27,7 @@ import {
   SidebarMenuItem,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
+import { SidebarContent } from '@/components/ui-extended/sidebar';
 import { CollapsibleSidebarGroup } from './CollapsibleSidebarGroup';
 import { CollapseSidebarButton } from './CollapseSidebarButton';
 import SettingsButton from '../SettingsButton';
@@ -109,6 +110,14 @@ export default async function BASidebar({ dashboardId, isDemo }: BASidebarProps)
       icon: <Video size={ICON_SIZE} />,
       hideOnMobile: true,
     },
+    {
+      name: t('heatmaps'),
+      key: 'heatmaps',
+      href: '/heatmaps',
+      icon: <MousePointerClick size={ICON_SIZE} />,
+      hidden: isDemo,
+      hideOnMobile: true,
+    },
   ];
 
   const observabilityItems: SidebarItem[] = [
@@ -147,7 +156,7 @@ export default async function BASidebar({ dashboardId, isDemo }: BASidebarProps)
       <SidebarSeparator className='mx-0' />
 
       <SidebarContent className='bg-sidebar overflow-x-hidden'>
-        <SidebarGroup>
+        <SidebarGroup className='pb-0 group-data-[collapsible=icon]:pb-2'>
           <SidebarGroupContent>
             <Suspense fallback={null}>
               <ActiveUsersLabel />

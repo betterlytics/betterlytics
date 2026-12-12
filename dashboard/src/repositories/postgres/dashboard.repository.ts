@@ -151,7 +151,12 @@ export async function findAllUserDashboards(userId: string): Promise<DashboardWi
 export async function findUserMemberships(userId: string): Promise<DashboardMembership[]> {
   const rows = await prisma.userDashboard.findMany({
     where: { userId, deletedAt: null, dashboard: { deletedAt: null } },
-    select: { role: true, dashboard: { select: { id: true, siteId: true, domain: true } } },
+    select: {
+      role: true,
+      dashboard: {
+        select: { id: true, siteId: true, domain: true, settings: { select: { aiAccessEnabled: true } } },
+      },
+    },
     orderBy: { createdAt: 'desc' },
   });
 
@@ -161,6 +166,8 @@ export async function findUserMemberships(userId: string): Promise<DashboardMemb
       siteId: row.dashboard.siteId,
       domain: row.dashboard.domain,
       role: row.role,
+      // settings are created on first read, and AI access starts on
+      aiAccessEnabled: row.dashboard.settings?.aiAccessEnabled ?? true,
     }),
   );
 }
@@ -515,25 +522,32 @@ export async function updateMemberRole(
   dashboardId: string,
   userId: string,
   role: DashboardRole,
+  options: { revokeHeatmapCaptureLinks: boolean },
 ): Promise<DashboardMember> {
   try {
-    const liveMember = await prisma.userDashboard.findFirstOrThrow({
-      where: { userId, dashboardId, deletedAt: null },
-      select: { id: true },
-    });
-    const member = await prisma.userDashboard.update({
-      where: { id: liveMember.id },
-      data: { role },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            image: true,
+    const member = await prisma.$transaction(async (tx) => {
+      const liveMember = await tx.userDashboard.findFirstOrThrow({
+        where: { userId, dashboardId, deletedAt: null },
+        select: { id: true },
+      });
+      const updated = await tx.userDashboard.update({
+        where: { id: liveMember.id },
+        data: { role },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              image: true,
+            },
           },
         },
-      },
+      });
+      if (options.revokeHeatmapCaptureLinks) {
+        await tx.heatmapCaptureLink.deleteMany({ where: { dashboardId, createdById: userId } });
+      }
+      return updated;
     });
 
     return DashboardMemberSchema.parse(member);
@@ -545,11 +559,14 @@ export async function updateMemberRole(
 
 export async function removeMember(dashboardId: string, userId: string, removedById: string): Promise<void> {
   try {
-    const { count } = await prisma.userDashboard.updateMany({
-      where: { userId, dashboardId, deletedAt: null },
-      data: { deletedAt: new Date(), deletedById: removedById },
+    await prisma.$transaction(async (tx) => {
+      const { count } = await tx.userDashboard.updateMany({
+        where: { userId, dashboardId, deletedAt: null },
+        data: { deletedAt: new Date(), deletedById: removedById },
+      });
+      if (count === 0) throw new Error('No live membership to remove');
+      await tx.heatmapCaptureLink.deleteMany({ where: { dashboardId, createdById: userId } });
     });
-    if (count === 0) throw new Error('No live membership to remove');
   } catch (error) {
     console.error('Error removing member:', error);
     throw new Error('Failed to remove member');

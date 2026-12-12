@@ -6,6 +6,7 @@ import { BannerProvider } from '@/contexts/BannerProvider';
 import { Suspense } from 'react';
 import UsageAlertBanner from '@/components/billing/UsageAlertBanner';
 import UsageExceededBanner from '@/components/billing/UsageExceededBanner';
+import PromoBanner from '@/components/billing/PromoBanner';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { VerificationBanner } from '@/components/accountVerification/VerificationBanner';
 import { IntegrationBanner } from '../IntegrationBanner';
@@ -14,7 +15,7 @@ import { TermsRequiredModal } from '@/components/account/TermsRequiredModal';
 import { isClientFeatureEnabled } from '@/lib/client-feature-flags';
 import { getUserBillingData } from '@/actions/billing.action';
 import { requireAuth, resolveDashboardContext } from '@/auth/auth-actions';
-import { CURRENT_TERMS_VERSION } from '@/constants/legal';
+import { hasPendingTerms } from '@/constants/legal';
 import { RealtimeQuerySync } from '@/components/dashboard/RealtimeQuerySync';
 import GithubStarCard from '@/components/githubStar/GithubStarCard';
 import { getGithubStarPromptEligibility } from '@/actions/githubStarPrompt.action';
@@ -38,9 +39,7 @@ export default async function DashboardSidebarLayout({ params, children }: Dashb
     billingDataPromise = getUserBillingData();
   }
 
-  const mustAcceptTerms =
-    isClientFeatureEnabled('isCloud') &&
-    (!session.user.termsAcceptedAt || session.user.termsAcceptedVersion !== CURRENT_TERMS_VERSION);
+  const mustAcceptTerms = isClientFeatureEnabled('isCloud') && hasPendingTerms(session.user);
 
   const githubStarEligibilityPromise = getGithubStarPromptEligibility();
 
@@ -57,6 +56,7 @@ export default async function DashboardSidebarLayout({ params, children }: Dashb
             <Suspense fallback={null}>
               <UsageAlertBanner billingDataPromise={billingDataPromise} />
               <UsageExceededBanner billingDataPromise={billingDataPromise} />
+              <PromoBanner billingDataPromise={billingDataPromise} />
             </Suspense>
           )}
           {isFeatureEnabled('enableAccountVerification') && (

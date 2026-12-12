@@ -1,5 +1,181 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v160ChangelogEntryEn: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.6.0',
+    releasedAt: '2026-11-29',
+    title: 'Click Heatmaps & MCP Sign-In',
+    summary:
+      'Betterlytics now has heatmaps that show where visitors click on each page, and MCP clients like Claude and Cursor can connect just by signing in. This release also turns MCP tokens into personal access tokens that any member can create.',
+  },
+  sections: [
+    {
+      id: 'v160-new-features',
+      title: 'New Features',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Heatmaps are here. See where visitors click on each page, on desktop, tablet and mobile.',
+            'Heatmaps are drawn over a capture of the page that you take right from the dashboard, and you can switch between earlier captures.',
+            "Heatmaps are opt-in, and clicks aren't linked to individual visitors or sessions.",
+            'Connect Claude, Cursor and other MCP clients to Betterlytics just by signing in, and choose which dashboards they can read.',
+            'Manage your MCP connections from the new MCP tab in your user settings.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-improvements',
+      title: 'Improvements',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'MCP tokens are now personal access tokens, and any member, viewers included, can create one in their user settings. Each token only reads what its creator can see.',
+            'You can change which dashboards a token reads without replacing it.',
+            'Existing MCP tokens now belong to the member who created them, and stop working if that member has left the dashboard.',
+            'Owners and admins can turn off MCP access for a dashboard and see every connection and token that can read it.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v160ChangelogModalEn: ChangelogEntryData = {
+  metadata: v160ChangelogEntryEn.metadata,
+  sections: [
+    {
+      id: 'v160-modal-new-features',
+      title: 'New Features',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Heatmaps are here. See where visitors click on each page, on desktop, tablet and mobile.',
+            'Heatmaps are drawn over a capture of the page that you take right from the dashboard, and you can switch between earlier captures.',
+            "Heatmaps are opt-in, and clicks aren't linked to individual visitors or sessions.",
+            'Connect Claude, Cursor and other MCP clients to Betterlytics just by signing in, and choose which dashboards they can read.',
+            'Manage your MCP connections from the new MCP tab in your user settings.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-modal-improvements',
+      title: 'Improvements',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'MCP tokens are now personal access tokens, and any member, viewers included, can create one in their user settings. Each token only reads what its creator can see.',
+            'You can change which dashboards a token reads without replacing it.',
+            'Existing MCP tokens now belong to the member who created them, and stop working if that member has left the dashboard.',
+            'Owners and admins can turn off MCP access for a dashboard and see every connection and token that can read it.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v154ChangelogEntryEn: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.5.4',
+    releasedAt: '2026-11-25',
+    title: 'Cleaner Data & Map Fixes',
+    summary:
+      'Fewer bot visits make it into your stats, and invalid custom event properties are handled better. This release also simplifies session replay consent withdrawal and fixes issues with the world map and the referrers summary.',
+  },
+  sections: [
+    {
+      id: 'v154-improvements',
+      title: 'Improvements',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'The bot filter now catches more automated visits.',
+            'Invalid custom event properties are now handled better.',
+            'When a visitor withdraws session replay consent, recording now stops immediately, including in other open tabs.',
+            'Deleting a dashboard now frees up its status page addresses and custom domains.',
+            'Various usability improvements across the dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v154-fixes',
+      title: 'Fixes',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Fixed an issue where countries with visitors could sometimes show up black on the world map.',
+            'The referrers summary no longer counts the same session more than once.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v154-security',
+      title: 'Security',
+      blocks: [
+        {
+          type: 'list',
+          items: ['General security and dependency updates to keep Betterlytics stable and secure.'],
+        },
+      ],
+    },
+  ],
+};
+
+const v154ChangelogModalEn: ChangelogEntryData = {
+  metadata: v154ChangelogEntryEn.metadata,
+  sections: [
+    {
+      id: 'v154-modal-improvements',
+      title: 'Improvements',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'The bot filter now catches more automated visits.',
+            'Invalid custom event properties are now handled better.',
+            'When a visitor withdraws session replay consent, recording now stops immediately, including in other open tabs.',
+            'Deleting a dashboard now frees up its status page addresses and custom domains.',
+            'Various usability improvements across the dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v154-modal-fixes',
+      title: 'Fixes',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Fixed an issue where countries with visitors could sometimes show up black on the world map.',
+            'The referrers summary no longer counts the same session more than once.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v154-modal-security',
+      title: 'Security',
+      blocks: [
+        {
+          type: 'list',
+          items: ['General security and dependency updates to keep Betterlytics stable and secure.'],
+        },
+      ],
+    },
+  ],
+};
+
 const v153ChangelogEntryEn: ChangelogEntryData = {
   metadata: {
     version: 'v1.5.3',
@@ -884,9 +1060,11 @@ const v144ChangelogEntryEn: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalEn = v153ChangelogModalEn;
+export const latestChangelogModalEn = v160ChangelogModalEn;
 
 export const changelogEntriesEn: readonly ChangelogEntryData[] = [
+  v160ChangelogEntryEn,
+  v154ChangelogEntryEn,
   v153ChangelogEntryEn,
   v152ChangelogEntryEn,
   v151ChangelogEntryEn,

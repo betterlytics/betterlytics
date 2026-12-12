@@ -52,7 +52,7 @@ export default function WebsiteSetup({ onNext }: WebsiteSetupProps) {
 
       const domainResult = domainValidation.safeParse(domain);
       if (!domainResult.success) {
-        setError(domainResult.error.errors[0]?.message || 'Invalid domain');
+        setError(domainResult.error.issues[0]?.message || 'Invalid domain');
         return;
       }
 

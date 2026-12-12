@@ -30,7 +30,10 @@ export const McpDateRangeSchema = z.object({
     .describe('End date in YYYY-MM-DD format (inclusive). Required when timeRange is "custom".'),
   timezone: z
     .string({
-      required_error: 'timezone is required. Use an IANA time zone identifier such as "Europe/Berlin" or "UTC".',
+      error: (issue) =>
+        issue.input === undefined
+          ? 'timezone is required. Use an IANA time zone identifier such as "Europe/Berlin" or "UTC".'
+          : undefined,
     })
     .describe(
       'IANA time zone identifier, e.g. "Europe/Berlin", "America/New_York" or "UTC". Unknown time zones are rejected.',

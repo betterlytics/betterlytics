@@ -59,7 +59,7 @@ export function CreateDashboardDialog({ dashboardStatsPromise, trigger }: Create
     const result = domainValidation.safeParse(domain);
 
     if (!result.success) {
-      setValidationError(result.error.errors[0]?.message || t('errors.invalidDomain'));
+      setValidationError(result.error.issues[0]?.message || t('errors.invalidDomain'));
       return;
     }
 

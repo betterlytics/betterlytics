@@ -66,6 +66,7 @@ export const fathom: ComparisonLocaleContent = {
           { name: 'User journey tracking', betterlytics: true, competitor: false },
           { name: 'Annotationer', betterlytics: true, competitor: true },
           { name: 'Session replay', betterlytics: true, competitor: false },
+          { name: 'Heatmaps', betterlytics: true, competitor: false },
           { name: 'Performance monitoring', betterlytics: true, competitor: false },
           { name: 'Uptime monitoring', betterlytics: true, competitor: false },
           { name: 'Offentlige statussider', betterlytics: true, competitor: false },
