@@ -277,6 +277,24 @@ describe('POST /api/mcp authentication', () => {
     });
   });
 
+  it.each([true, false])(
+    'refuses a dashboard API key without checking it (OAuth enabled: %s)',
+    async (enabled) => {
+      mocks.oauthEnabled = enabled;
+
+      const response = await post(LIST, 'Bearer bla_0123456789abcdef');
+
+      expect(response.status).toBe(401);
+      expect(await response.json()).toEqual({
+        jsonrpc: '2.0',
+        error: { code: -32001, message: 'Dashboard API keys work with the stats API at /api/v1/query, not MCP' },
+        id: null,
+      });
+      expect(mocks.validateToken).not.toHaveBeenCalled();
+      expect(mocks.validateOAuthToken).not.toHaveBeenCalled();
+    },
+  );
+
   describe('on self-host', () => {
     it('keeps the plain challenge for a call without a token', async () => {
       const response = await post(LIST, null);

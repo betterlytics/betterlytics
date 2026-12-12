@@ -2959,8 +2959,61 @@
         "members": "Membri",
         "reports": "Report Email",
         "mcp": "MCP",
+        "api": "API",
         "integrations": "Integrazioni",
         "dangerZone": "Zona pericolosa"
+      },
+      "apiKeys": {
+        "title": "Chiavi API",
+        "description": "Chiavi di sola lettura della dashboard. Continuano a funzionare quando i membri escono.",
+        "endpoint": {
+          "title": "API delle statistiche",
+          "description": "Interroga le statistiche di questa dashboard dai tuoi script e strumenti.",
+          "label": "URL dell'endpoint",
+          "hint": "Invia una chiave come bearer token in ogni richiesta. <link>Documentazione dell'API</link>",
+          "copy": "Copia URL dell'endpoint",
+          "copied": "URL dell'endpoint copiato"
+        },
+        "create": "Crea chiave",
+        "empty": "Ancora nessuna chiave.",
+        "noAccess": "Solo proprietari e amministratori possono vedere e gestire le chiavi.",
+        "creator": "Di {name}",
+        "deletedUser": "Utente eliminato",
+        "created": "Creata il {date}",
+        "lastUsed": "Ultimo utilizzo {date}",
+        "neverUsed": "Mai utilizzata",
+        "expires": "Scade il {date}",
+        "expired": "Scaduta il {date}",
+        "neverExpires": "Non scade mai",
+        "actions": "Azioni per {name}",
+        "revoke": "Revoca",
+        "revokeDialog": {
+          "title": "Revocare {name}?",
+          "description": "Tutto ciò che usa questa chiave perde l'accesso alla richiesta successiva. L'operazione non può essere annullata.",
+          "cancel": "Annulla",
+          "confirm": "Revoca"
+        },
+        "toast": {
+          "created": "{name} creata.",
+          "createError": "Impossibile creare la chiave.",
+          "revoked": "{name} revocata.",
+          "revokeError": "Impossibile revocare la chiave."
+        },
+        "createDialog": {
+          "title": "Crea una chiave API",
+          "description": "La chiave può leggere le analisi di questa dashboard ma non modificare nulla.",
+          "nameLabel": "Nome",
+          "namePlaceholder": "es. Script del report settimanale",
+          "expirationLabel": "Scadenza",
+          "cancel": "Annulla",
+          "create": "Crea chiave",
+          "creating": "Creazione...",
+          "createdTitle": "Copia la tua chiave",
+          "createdNotice": "Copia ora questa chiave. Non potrai più vederla.",
+          "copyKey": "Copia chiave",
+          "keyCopied": "Chiave copiata",
+          "done": "Fatto"
+        }
       }
     },
     "metrics": {
@@ -4885,6 +4938,9 @@
     },
     "heatmapCaptures": {
       "storageNotConfigured": "Le acquisizioni per le heatmap richiedono uno spazio di archiviazione: questo server è impostato per salvare i replay su S3, ma S3 non è configurato. Configura S3 oppure imposta REPLAY_STORAGE=clickhouse."
+    },
+    "dashboardApiKeys": {
+      "notFound": "Questa chiave non esiste più."
     }
   },
   "banners": {

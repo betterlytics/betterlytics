@@ -2959,8 +2959,61 @@
         "members": "Members",
         "reports": "Email Reports",
         "mcp": "MCP",
+        "api": "API",
         "integrations": "Integrations",
         "dangerZone": "Danger Zone"
+      },
+      "apiKeys": {
+        "title": "API keys",
+        "description": "Read-only keys owned by the dashboard. They keep working when members leave.",
+        "endpoint": {
+          "title": "Stats API",
+          "description": "Query this dashboard's analytics from your own scripts and tools.",
+          "label": "Endpoint URL",
+          "hint": "Send a key as a bearer token with each request. <link>Stats API docs</link>",
+          "copy": "Copy endpoint URL",
+          "copied": "Endpoint URL copied"
+        },
+        "create": "Create key",
+        "empty": "No keys yet.",
+        "noAccess": "Only owners and admins can see and manage keys.",
+        "creator": "By {name}",
+        "deletedUser": "Deleted user",
+        "created": "Created {date}",
+        "lastUsed": "Last used {date}",
+        "neverUsed": "Never used",
+        "expires": "Expires {date}",
+        "expired": "Expired {date}",
+        "neverExpires": "Never expires",
+        "actions": "Actions for {name}",
+        "revoke": "Revoke",
+        "revokeDialog": {
+          "title": "Revoke {name}?",
+          "description": "Anything using this key loses access on its next request. This can't be undone.",
+          "cancel": "Cancel",
+          "confirm": "Revoke"
+        },
+        "toast": {
+          "created": "Created {name}.",
+          "createError": "Failed to create the key.",
+          "revoked": "Revoked {name}.",
+          "revokeError": "Failed to revoke the key."
+        },
+        "createDialog": {
+          "title": "Create an API key",
+          "description": "The key can read this dashboard's analytics but not change anything.",
+          "nameLabel": "Name",
+          "namePlaceholder": "e.g. Weekly report script",
+          "expirationLabel": "Expiration",
+          "cancel": "Cancel",
+          "create": "Create key",
+          "creating": "Creating...",
+          "createdTitle": "Copy your key",
+          "createdNotice": "Copy this key now. You won't be able to see it again.",
+          "copyKey": "Copy key",
+          "keyCopied": "Key copied",
+          "done": "Done"
+        }
       }
     },
     "metrics": {
@@ -4885,6 +4938,9 @@
     },
     "heatmapCaptures": {
       "storageNotConfigured": "Heatmap captures need storage: this server is set to store replays in S3, but S3 is not configured. Configure S3 or set REPLAY_STORAGE=clickhouse."
+    },
+    "dashboardApiKeys": {
+      "notFound": "This key no longer exists."
     }
   },
   "banners": {

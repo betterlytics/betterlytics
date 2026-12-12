@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { buildSessionsQuery } from '@/mcp/query-builder/sessionBuilder';
-import { McpQuerySessionsInput } from '@/mcp/entities/mcp.entities';
+import { buildSessionsQuery } from '@/lib/analytics-query/query-builder/sessionBuilder';
+import type { SessionQueryInput } from '@/entities/analytics/query.entities';
 
 const siteId = 'test-site-id';
 
-function input(overrides: Partial<McpQuerySessionsInput>): McpQuerySessionsInput {
+function input(overrides: Partial<SessionQueryInput>): SessionQueryInput {
   return { metrics: ['sessions'], timeRange: '7d', timezone: 'UTC', order: 'desc', limit: 100, ...overrides };
 }
 
@@ -83,6 +83,14 @@ describe('buildSessionsQuery', () => {
 
     expect(result.taggedSql).toContain('LIMIT {limit:UInt32}');
     expect(result.taggedParams.limit).toBe(25);
+  });
+
+  it('defaults to 100 rows for an aggregate and 1000 for a time series, below an explicit limit', () => {
+    expect(buildSessionsQuery(input({ limit: undefined }), siteId).taggedParams.limit).toBe(100);
+    expect(buildSessionsQuery(input({ limit: undefined, granularity: 'day' }), siteId).taggedParams.limit).toBe(
+      1000,
+    );
+    expect(buildSessionsQuery(input({ limit: 30, granularity: 'day' }), siteId).taggedParams.limit).toBe(30);
   });
 
   it('reads custom dates as whole days in the requested timezone', () => {
@@ -231,6 +239,12 @@ describe('buildSessionsQuery', () => {
     expect(result.taggedSql).not.toContain('WITH FILL');
   });
 
+  it('ignores the sort key in a time series', () => {
+    const result = buildSessionsQuery(input({ granularity: 'day', orderBy: 'date' }), siteId);
+
+    expect(result.taggedSql).toContain('ORDER BY date ASC');
+  });
+
   it('ignores duplicate metrics and dimensions', () => {
     const result = buildSessionsQuery(
       input({ metrics: ['sessions', 'sessions'], dimensions: ['os', 'os'] }),
@@ -243,16 +257,13 @@ describe('buildSessionsQuery', () => {
 
   it('throws on unknown metric', () => {
     expect(() =>
-      buildSessionsQuery(
-        input({ metrics: ['custom_events'] as unknown as McpQuerySessionsInput['metrics'] }),
-        siteId,
-      ),
+      buildSessionsQuery(input({ metrics: ['custom_events'] as unknown as SessionQueryInput['metrics'] }), siteId),
     ).toThrow('Unknown metric');
   });
 
   it('throws on unknown dimension', () => {
     expect(() =>
-      buildSessionsQuery(input({ dimensions: ['url'] as unknown as McpQuerySessionsInput['dimensions'] }), siteId),
+      buildSessionsQuery(input({ dimensions: ['url'] as unknown as SessionQueryInput['dimensions'] }), siteId),
     ).toThrow('Unknown dimension');
   });
 
@@ -260,10 +271,37 @@ describe('buildSessionsQuery', () => {
     expect(() =>
       buildSessionsQuery(
         input({
-          orderBy: 'sessions; DROP TABLE analytics.sessions' as unknown as McpQuerySessionsInput['orderBy'],
+          orderBy: 'sessions; DROP TABLE analytics.sessions' as unknown as SessionQueryInput['orderBy'],
         }),
         siteId,
       ),
     ).toThrow();
+  });
+
+  it('rejects a dimension column as a sort key', () => {
+    expect(() =>
+      buildSessionsQuery(
+        input({
+          dimensions: ['referrer_source'],
+          orderBy: 'referrer_source_effective' as SessionQueryInput['orderBy'],
+        }),
+        siteId,
+      ),
+    ).toThrow();
+  });
+
+  it.each(['bounce_rate', 'device_type'])('rejects the unrequested sort key %s', (orderBy) => {
+    expect(() => buildSessionsQuery(input({ dimensions: ['entry_page'], orderBy }), siteId)).toThrow(
+      `orderBy must be a requested metric or dimension: ${orderBy}`,
+    );
+  });
+
+  it('sorts by a requested metric other than the first', () => {
+    const result = buildSessionsQuery(
+      input({ metrics: ['sessions', 'bounce_rate'], orderBy: 'bounce_rate' }),
+      siteId,
+    );
+
+    expect(result.taggedSql).toContain('ORDER BY bounce_rate DESC');
   });
 });

@@ -156,6 +156,7 @@ model User {
   annotations Annotation[]
   sentInvitations DashboardInvitation[]
   mcpTokens McpToken[]
+  dashboardApiKeys DashboardApiKey[]
   statusPageIncidents StatusPageIncident[]
   oauthClients OauthClient[]
   oauthRefreshTokens OauthRefreshToken[]
@@ -237,6 +238,7 @@ model Dashboard {
   invitations DashboardInvitation[]
   emailReportHistory EmailReportHistory[]
   mcpTokens McpTokenDashboard[]
+  apiKeys DashboardApiKey[]
   integrations DashboardIntegration[]
   errorGroups ErrorGroup[]
   mcpGrants McpGrantDashboard[]
@@ -738,6 +740,24 @@ model McpToken {
 
   @@index([tokenHash])
   @@index([createdBy])
+}
+
+// Belongs to the dashboard, not its creator: it keeps working when the creator leaves or is deleted
+model DashboardApiKey {
+  id          String    @id @default(cuid())
+  dashboardId String
+  dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  name        String
+  lastFour    String
+  createdBy   String?
+  creator     User?     @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+
+  @@index([dashboardId])
 }
 
 model McpTokenDashboard {
