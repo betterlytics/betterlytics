@@ -1,5 +1,147 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v161ChangelogEntryNb: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.6.1',
+    releasedAt: '2026-12-12',
+    title: 'Årlig betaling og styrket personvern i varmekart',
+    summary:
+      'Plus og Business kan nå betales årlig med 2 måneder gratis, og varmekart lagrer færre detaljer om hvert klikk. Denne utgivelsen legger også til dusinvis av land og områder som manglet på verdenskartet, viser landnavn når du filtrerer på land, og retter et par mindre feil.',
+  },
+  sections: [
+    {
+      id: 'v161-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: ['Du kan nå betale årlig for Plus og Business og få 2 måneder gratis.'],
+        },
+      ],
+    },
+    {
+      id: 'v161-privacy',
+      title: 'Personvern',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Varmekart lagrer nå færre detaljer om hvert klikk.',
+            'Sporingsskriptet leser ikke lenger data som er lagret i nettleseren til de besøkende, for å sjekke om siden tas opp til et varmekart.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Verdenskartet er tegnet på nytt med flere detaljer og viser nå dusinvis av land og områder som manglet før, for eksempel Hongkong, Singapore og mange øystater.',
+            'Når du filtrerer på land, vises landene nå med navn og flagg i stedet for landkoder, og du kan søke på navn.',
+            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Når du bytter plan, tar e-postvarslene om forbruk nå utgangspunkt i den nye hendelsesgrensen din.',
+            'Besøk fra in-app-nettlesere på iOS vises nå med Safari-ikonet i stedet for Chrome-ikonet, og TikToks in-app-nettleser har fått sitt eget ikon.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-security',
+      title: 'Sikkerhet',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Generelle sikkerhets- og avhengighetsoppdateringer for å holde Betterlytics stabilt og sikkert.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v161ChangelogModalNb: ChangelogEntryData = {
+  metadata: v161ChangelogEntryNb.metadata,
+  sections: [
+    {
+      id: 'v161-modal-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: ['Du kan nå betale årlig for Plus og Business og få 2 måneder gratis.'],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-privacy',
+      title: 'Personvern',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Varmekart lagrer nå færre detaljer om hvert klikk.',
+            'Sporingsskriptet leser ikke lenger data som er lagret i nettleseren, for å sjekke om siden tas opp til et varmekart.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Verdenskartet viser nå dusinvis av land og områder som manglet før.',
+            'Når du filtrerer på land, vises landene med navn og flagg i stedet for koder.',
+            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'E-postvarsler om forbruk tar utgangspunkt i den nye hendelsesgrensen når du bytter plan.',
+            'In-app-nettlesere på iOS vises med Safari-ikonet i stedet for Chrome-ikonet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-security',
+      title: 'Sikkerhet',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Generelle sikkerhets- og avhengighetsoppdateringer for å holde Betterlytics stabilt og sikkert.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const v160ChangelogEntryNb: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.0',
@@ -1066,9 +1208,10 @@ const v144ChangelogEntryNb: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalNb = v160ChangelogModalNb;
+export const latestChangelogModalNb = v161ChangelogModalNb;
 
 export const changelogEntriesNb: readonly ChangelogEntryData[] = [
+  v161ChangelogEntryNb,
   v160ChangelogEntryNb,
   v154ChangelogEntryNb,
   v153ChangelogEntryNb,
