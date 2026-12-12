@@ -1,20 +1,16 @@
 import type { Metadata } from 'next';
-import { NextIntlClientProvider } from 'next-intl';
-import { AppDocument } from '@/app/AppDocument';
+import { getLocale } from 'next-intl/server';
 import { BASE_METADATA } from '@/app/baseMetadata';
-import { NotFoundView } from '@/components/NotFoundView';
+import { LANDING_VIEWPORT, LandingDocument } from '@/landing/components/page/landingDocument';
+import { NotFoundView } from '@/landing/components/page/notFoundView';
 
-export const metadata: Metadata = {
-  ...BASE_METADATA,
-  title: 'Betterlytics',
-};
+export const metadata: Metadata = BASE_METADATA;
+export const viewport = LANDING_VIEWPORT;
 
-export default function GlobalNotFound() {
+export default async function GlobalNotFound() {
   return (
-    <AppDocument>
-      <NextIntlClientProvider>
-        <NotFoundView />
-      </NextIntlClientProvider>
-    </AppDocument>
+    <LandingDocument locale={await getLocale()}>
+      <NotFoundView />
+    </LandingDocument>
   );
 }

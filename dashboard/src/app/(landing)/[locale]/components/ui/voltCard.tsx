@@ -8,11 +8,13 @@ const VARIANTS = {
   /** the demo frame rides up into it by --hero-overlap */
   hero: 'h-[760px] pt-16 pb-(--hero-overlap) max-lg:h-auto max-lg:pt-18 max-lg:pb-[calc(var(--hero-overlap)+48px)] max-sm:min-h-[calc((100svh-9rem)*0.97)] max-sm:pt-14 max-sm:pb-12',
   cta: 'h-[528px] max-lg:h-auto max-lg:pt-16 max-lg:pb-[100px] max-sm:rounded-none max-sm:pt-30 max-sm:pb-42',
+  notFound: 'flex-1 pt-4 pb-10 max-sm:rounded-xl',
 } as const;
 
 const CONTENT = {
   hero: 'max-sm:items-start max-sm:text-left',
   cta: '',
+  notFound: 'gap-0 max-sm:px-4',
 } as const;
 
 export function VoltCardActions({ className, children }: { className?: string; children: ReactNode }) {
