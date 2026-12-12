@@ -210,7 +210,7 @@
         "li4": "Ingen informasjon deles med annonseselskaper.",
         "li5": "Ingen informasjon utvinnes for personlige eller atferdsbaserte trender.",
         "li6": "Ingen informasjon kommersialiseres.",
-        "finalRemarks1": "Alle analysedata aggregeres og anonymiseres for å forhindre identifisering av enkeltbesøkende. Enkelte valgfrie funksjoner (som sesjonsavspilling, egendefinerte identifikatorer eller sporing av brukerhendelser) kan gjøre det mulig for nettstedseiere å samle inn ytterligere data, som avhengig av konfigurasjon kan inkludere personopplysninger eller pseudo-anonym informasjon. I slike tilfeller er nettstedseieren — ikke Betterlytics — behandlingsansvarlig og ansvarlig for å innhente samtykke og sikre overholdelse av gjeldende personvernlovgivning (som GDPR eller CCPA).",
+        "finalRemarks1": "Alle analysedata aggregeres og anonymiseres for å forhindre identifisering av enkeltbesøkende. Enkelte valgfrie funksjoner (som sesjonsavspilling, varmekart, egendefinerte identifikatorer eller sporing av brukerhendelser) kan gjøre det mulig for nettstedseiere å samle inn ytterligere data, som avhengig av konfigurasjon kan inkludere personopplysninger eller pseudo-anonym informasjon. I slike tilfeller er nettstedseieren — ikke Betterlytics — behandlingsansvarlig og ansvarlig for å innhente samtykke og sikre overholdelse av gjeldende personvernlovgivning (som GDPR eller CCPA).",
         "finalRemarks2": "Selv om Betterlytics er utformet for kun å samle inn anonymiserte data som standard, er det mulig at personopplysninger utilsiktet kan overføres av nettstedseiere — for eksempel via URL-stier, spørringsparametere eller egendefinerte hendelsesdata. I slike tilfeller opptrer Betterlytics som databehandler for mottatte data og behandler dem kun i tråd med våre standardprosedyrer. Nettstedseiere forblir behandlingsansvarlige og er ansvarlige for å maskere eller fjerne personopplysninger og sikre overholdelse av gjeldende personvernlovgivning (som GDPR eller CCPA). Vi oppfordrer nettstedseiere til å følge beste praksis for å forhindre at personopplysninger sendes utilsiktet. For mer informasjon om ansvar knyttet til bruk av Betterlytics og valgfrie funksjoner, se våre tjenestevilkår.",
         "finalRemarks3": "Når vi behandler nettstedbesøksdata som inkluderer personopplysninger eller pseudo-anonym informasjon på vegne av våre kunder, opptrer Betterlytics som databehandler etter GDPR, og nettstedseieren opptrer som behandlingsansvarlig med ansvar for å fastslå behandlingsgrunnlag og sikre overholdelse."
       },
@@ -345,7 +345,7 @@
         "title": "Akseptabel bruk",
         "intro": "Betterlytics er utviklet for legitim nettanalyse og bygget som et åpen kildekode-prosjekt for transparens. Du samtykker i å ikke bruke tjenesten vår til å:",
         "li1": "Sporing av besøkende uten deres kjennskap eller i strid med personvernlovgivning",
-        "li2": "Samle inn eller behandle personlig identifiserbar informasjon (PII) uten gyldig behandlingsgrunnlag etter gjeldende personvernlovgivning (som gyldig brukersamtykke). Betterlytics er som standard designet for å unngå innsamling av PII. Enkelte valgfrie funksjoner — som sesjonsavspilling, egendefinerte identifikatorer eller sporing av brukerhendelser — eller utilsiktet inkludering av persondata i URL-er, spørringsparametere eller hendelsespayloads, kan føre til innsamling av personopplysninger eller pseudo-anonym informasjon. I slike tilfeller er nettstedseieren — ikke Betterlytics — behandlingsansvarlig og ansvarlig for maskering, samtykke og overholdelse av gjeldende personvernlovgivning (som GDPR eller CCPA).",
+        "li2": "Samle inn eller behandle personlig identifiserbar informasjon (PII) uten gyldig behandlingsgrunnlag etter gjeldende personvernlovgivning (som gyldig brukersamtykke). Betterlytics er som standard designet for å unngå innsamling av PII. Enkelte valgfrie funksjoner — som sesjonsavspilling, varmekart, egendefinerte identifikatorer eller sporing av brukerhendelser — eller utilsiktet inkludering av persondata i URL-er, spørringsparametere eller hendelsespayloads, kan føre til innsamling av personopplysninger eller pseudo-anonym informasjon. I slike tilfeller er nettstedseieren — ikke Betterlytics — behandlingsansvarlig og ansvarlig for maskering, samtykke og overholdelse av gjeldende personvernlovgivning (som GDPR eller CCPA).",
         "li3": "Generere kunstig eller bot-trafikk for å blåse opp statistikk eller misbruke infrastrukturen vår",
         "li4": "Sporing av nettsteder du ikke eier uten uttrykkelig tillatelse",
         "li5": "Misbruke tjenesteinfrastrukturen vår, omgå rate-limits eller sende feilformatert data som kan skade systemene våre",
@@ -394,7 +394,7 @@
         "yourRightsTitle": "Dine datarettigheter",
         "yourRightsBody": "Du eier 100 % av analysedataene dine. Vi gjør ingen krav på immaterielle rettigheter til nettsteddataene dine og vil aldri selge eller dele dem med tredjeparter.",
         "anonymousDataTitle": "Anonym analyse",
-        "anonymousDataBody": "Som standard er analysedata samlet inn gjennom Betterlytics anonymisert og utformet for å hindre identifisering av enkeltbesøkende. Personlig identifiserbar informasjon samles ikke inn eller lagres med mindre kunder aktiverer spesifikke funksjoner (f.eks. sesjonsavspilling, egendefinerte identifikatorer) som kan innebære pseudo-anonym eller personlig data. Vi opptrer som databehandler når vi håndterer personopplysninger eller pseudo-anonym data du oppgir (f.eks. i funksjoner som sesjonsavspilling). Du er behandlingsansvarlig og må sikre overholdelse av GDPR, CCPA eller annen relevant datalovgivning (f.eks. innhenting av samtykke, opplysning i personvernerklæringen din).",
+        "anonymousDataBody": "Som standard er analysedata samlet inn gjennom Betterlytics anonymisert og utformet for å hindre identifisering av enkeltbesøkende. Personlig identifiserbar informasjon samles ikke inn eller lagres med mindre kunder aktiverer spesifikke funksjoner (f.eks. sesjonsavspilling, varmekart, egendefinerte identifikatorer) som kan innebære pseudo-anonym eller personlig data. Vi opptrer som databehandler når vi håndterer personopplysninger eller pseudo-anonym data du oppgir (f.eks. i funksjoner som sesjonsavspilling eller varmekart). Du er behandlingsansvarlig og må sikre overholdelse av GDPR, CCPA eller annen relevant datalovgivning (f.eks. innhenting av samtykke, opplysning i personvernerklæringen din).",
         "dpaTitle": "Databehandleravtale",
         "dpaBodyPrefix": "For bedriftskunder og GDPR-overholdelse er vår omfattende databehandleravtale (DPA) tilgjengelig på",
         "dpaBodySuffix": ". DPA-en er en del av disse tjenestevilkårene og regulerer hvordan vi behandler data på dine vegne.",
@@ -475,7 +475,7 @@
         "body": "Denne databehandleravtalen («DPA») er en del av Betterlytics sine tjenestevilkår og regulerer behandling av data når du bruker Betterlytics sin hostede skyløsning tilgjengelig på betterlytics.io og våre offisielle domener. Denne DPA-en gjelder ikke selvhostede installasjoner av vår programvare med åpen kildekode; hvis du selvhoster Betterlytics, er du ansvarlig for egne databehandleravtaler og overholdelse av gjeldende lover.",
         "appliesTo": "Denne DPA-en gjelder behandling av nettstedbesøksdata samlet inn via Betterlytics-skript, inkludert både:",
         "li1": "Anonyme data (standard, anonymisert analyse), og",
-        "li2": "Personopplysninger eller pseudo-anonyme data (valgfrie funksjoner, eller utilsiktet inkludering av slike data i URL-er, spørringsparametere eller hendelsespayloads), f.eks. sesjonsavspilling, egendefinerte identifikatorer eller egendefinerte hendelser."
+        "li2": "Personopplysninger eller pseudo-anonyme data (valgfrie funksjoner, eller utilsiktet inkludering av slike data i URL-er, spørringsparametere eller hendelsespayloads), f.eks. sesjonsavspilling, varmekart, egendefinerte identifikatorer eller egendefinerte hendelser."
       },
       "definitions": {
         "title": "Definisjoner",
@@ -509,6 +509,7 @@
         "pdLi1": "Sesjonsavspillingsdata med detaljer om brukerinteraksjoner",
         "pdLi2": "Egendefinerte hendelsesdata med brukeridentifikatorer eller PII",
         "pdLi3": "Besøksidentifikatorer eller egendefinerte identifikatorer",
+        "pdHeatmapClicks": "Klikkdata for varmekart (plassering på siden, elementselektor og enhet), ikke knyttet til en besøkende eller sesjon",
         "pdLi4": "Mulige personopplysninger/pseudo-anonyme data (via valgfrie funksjoner eller utilsiktet inkludering i standardsporing)"
       },
       "dataController": {
@@ -544,7 +545,7 @@
       "rights": {
         "title": "Rettigheter for registrerte",
         "li1": "For anonyme data: Rettigheter for registrerte gjelder ikke, siden enkeltpersoner ikke kan identifiseres.",
-        "li2": "Når personopplysninger eller pseudo-anonyme data samles inn—enten via valgfrie funksjoner (f.eks. sesjonsavspilling, egendefinerte identifikatorer, egendefinerte hendelser) eller utilsiktet inkludert i standardsporing (URL-er, spørringsparametere eller hendelsespayloads)—vil Betterlytics bistå behandlingsansvarlig med å oppfylle rettigheter etter GDPR. Dette inkluderer forespørsler om innsyn, retting, sletting, begrensning av behandling eller innsigelse, der det er relevant."
+        "li2": "Når personopplysninger eller pseudo-anonyme data samles inn—enten via valgfrie funksjoner (f.eks. sesjonsavspilling, varmekart, egendefinerte identifikatorer, egendefinerte hendelser) eller utilsiktet inkludert i standardsporing (URL-er, spørringsparametere eller hendelsespayloads)—vil Betterlytics bistå behandlingsansvarlig med å oppfylle rettigheter etter GDPR. Dette inkluderer forespørsler om innsyn, retting, sletting, begrensning av behandling eller innsigelse, der det er relevant."
       },
       "breach": {
         "title": "Varsling ved databrudd",
@@ -690,6 +691,8 @@
         },
         "title": "Velkommen tilbake",
         "lede": "Én konto for analyse, sesjonsopptak, feil og oppetid.",
+        "connectTitle": "Logg inn for å koble til {client}",
+        "connectLede": "Deretter velger du hvilke dashbord {client} kan lese.",
         "forgotPassword": "Glemt passordet ditt?",
         "submit": "Logg inn",
         "submitting": "Logger inn…",
@@ -752,7 +755,9 @@
           "selected": "<b>{selected}</b> av {total} valgt",
           "pickOne": "Velg minst ett dashbord",
           "noMatch": "Ingen dashbord samsvarer med søket.",
-          "empty": "Du har ingen dashbord ennå. <link>Legg til et nettsted</link>"
+          "empty": "Du har ingen dashbord ennå. Koble til med Alle dashbord, også de du legger til senere, eller <link>legg til ditt første nettsted</link> før du kobler til.",
+          "aiAccessOff": "AI-tilgang slått av av eiere eller administratorer",
+          "removedByAdmins": "Fjernet av eiere eller administratorer"
         },
         "roles": {
           "owner": "Eier",
@@ -784,6 +789,7 @@
           "description": "Opprett kontoen din på denne Betterlytics-instansen."
         },
         "title": "Opprett kontoen din",
+        "connectTitle": "Opprett en konto for å koble til {client}",
         "lede": "Gratis å komme i gang, ingen kredittkort nødvendig.",
         "ledeSelfHosted": "Én konto for analyse, sesjonsopptak, feil og oppetid.",
         "ledeFirstUser": "Dette er den første kontoen på denne instansen. Den blir administrator for instansen.",
@@ -958,6 +964,10 @@
           "title": "Trafikkilder",
           "description": "Oppdag hvor besøkende kommer fra, inkludert organisk, sosiale medier, henvisninger og kampanjer."
         },
+        "aiTraffic": {
+          "title": "AI-trafikk",
+          "description": "Se besøk fra ChatGPT, Claude, Gemini, Perplexity og andre AI-assistenter som en egen trafikkilde."
+        },
         "location": {
           "title": "Lokasjon",
           "description": "Se fordeling av besøkende etter by, region og land for geografisk innsikt."
@@ -972,7 +982,7 @@
         },
         "filtering": {
           "title": "Filtrering",
-          "description": "Segmenter data raskt etter trafikk, enhet, lokasjon og andre attributter."
+          "description": "Segmenter alle rapporter etter trafikkilde, enhet, lokasjon, hendelsesegenskaper og mer."
         },
         "realtimeData": {
           "title": "Sanntidsdata",
@@ -980,7 +990,7 @@
         },
         "customEvents": {
           "title": "Egendefinerte hendelser",
-          "description": "Spor spesifikke brukerinteraksjoner som klikk, skjemainnsendinger eller nedlastinger for å måle engasjement."
+          "description": "Spor interaksjoner som klikk, skjemainnsendinger eller nedlastinger, med egenskaper du kan filtrere alle rapporter etter."
         },
         "utmTracking": {
           "title": "UTM-sporing",
@@ -994,9 +1004,17 @@
           "title": "Globale egenskaper",
           "description": "Sett vedvarende egenskaper én gang og legg dem automatisk til alle hendelser, som brukerplan, rolle eller appversjon."
         },
+        "botFiltering": {
+          "title": "Bot-filtrering",
+          "description": "Crawlere, skrapere og henvisningsspam filtreres bort før de når rapportene dine. Bottrafikk vi fanger opp, teller aldri med i de månedlige hendelsene dine."
+        },
         "sessionReplay": {
           "title": "Sesjonsavspilling",
-          "description": "Spill av brukersesjoner for å se nøyaktig hvordan besøkende bruker nettstedet ditt og avdekke brukervennlighetsproblemer."
+          "description": "Spill av ekte besøk for å se hvordan folk bruker nettstedet ditt, og hvor de står fast. Raseriklikk blir markert, så frustrerte besøkende er lette å finne."
+        },
+        "heatmaps": {
+          "title": "Varmekart",
+          "description": "Se hvor de besøkende klikker på sidene dine, med et eget varmekart for desktop, nettbrett og mobil. Klikk knyttes aldri til en besøkende eller sesjon."
         },
         "errorTracking": {
           "title": "Feilsporing",
@@ -1088,7 +1106,7 @@
         },
         "frameworkSdks": {
           "title": "Rammeverks-SDK-er",
-          "description": "Integrer Betterlytics enkelt med rammeverk som React, Angular, Next.js og flere."
+          "description": "Integrer Betterlytics med React, Angular, Next.js og flere, eller installer den offisielle WordPress-pluginen."
         },
         "selfHosting": {
           "title": "Selvhosting",
@@ -1108,7 +1126,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "La AI-assistenter som Claude jobbe med analysedataene dine. Innebygd MCP lar deg spørre om metrikker, trakter og brukerreiser på vanlig norsk."
+          "description": "Spør Claude, Cursor eller en annen AI-assistent om trafikk, trakter, feil og oppetid. Koble til ved å logge inn, og velg hvilke dashbord den kan lese."
         },
         "emailSupport": {
           "title": "E-postsupport",
@@ -1999,7 +2017,7 @@
           },
           "dedicated": {
             "q": "Når passer et dedikert verktøy for sesjonsavspilling bedre?",
-            "a": "Betterlytics viser hva de besøkende gjorde, med hvert ord maskert. Trenger du heatmaps, konsoll- og nettverkslogger, lesbar tekst eller søk etter bruker og hendelse, passer et dedikert verktøy bedre. <link>Sammenligningen vår med PostHog</link> viser forskjellene funksjon for funksjon."
+            "a": "Betterlytics viser hva de besøkende gjorde, med hvert ord maskert. Trenger du konsoll- og nettverkslogger, lesbar tekst eller søk etter bruker og hendelse, passer et dedikert verktøy bedre. <link>Sammenligningen vår med PostHog</link> viser forskjellene funksjon for funksjon."
           }
         }
       },
@@ -2602,28 +2620,27 @@
       },
       "setup": {
         "title": "Legg det til i klienten du *allerede* bruker",
-        "lede": "Opprett en API-nøkkel i Betterlytics-innstillingene dine, lim inn én kodesnutt i klienten din og begynn å spørre. I VS Code holder det med ett klikk.",
+        "lede": "Legg server-URL-en til i klienten din og logg inn når den ber om det. I VS Code holder det med ett klikk.",
         "label": "Klienten din",
-        "other": "Eksterne MCP-klienter med API-nøkkel fungerer også.",
+        "other": "Eksterne MCP-klienter fungerer også, med innlogging eller en personlig tilgangsnøkkel.",
         "install": {
           "vs-code": "Installer i VS Code",
           "cursor": "Legg til i Cursor"
         },
         "installNote": {
-          "vs-code": "Eller hopp over filen. VS Code åpnes og ber om API-nøkkelen din.",
-          "cursor": "Eller hopp over filen. Lim inn API-nøkkelen i oppsettsguiden, så tar Cursor seg av installasjonen."
+          "vs-code": "Eller hopp over filen. VS Code legger til serveren og ber deg logge inn.",
+          "cursor": "Eller hopp over filen. Oppsettsguiden legger den til i Cursor med ett klikk."
         },
         "clients": {
-          "claude": "Åpne Developer under Settings, deretter Edit Config, og legg til dette.",
-          "claude-code": "Kjør dette i terminalen din.",
-          "cursor": "Legg dette til i prosjektet ditt.",
-          "vs-code": "Legg dette til i prosjektet ditt.",
-          "windsurf": "Legg dette til i MCP-konfigurasjonen til Windsurf.",
-          "antigravity": "Legg dette til i MCP-konfigurasjonen til Antigravity.",
-          "codex": "Legg dette til i Codex-konfigurasjonen din."
+          "claude": "Åpne Connectors under Settings, legg til en custom connector med denne URL-en og klikk på Connect.",
+          "claude-code": "Kjør dette i terminalen din. Den andre linjen åpner innloggingen.",
+          "cursor": "Legg dette til i prosjektet ditt, og logg inn fra MCP-innstillingene i Cursor.",
+          "vs-code": "Legg dette til i prosjektet ditt. VS Code ber deg logge inn når serveren starter.",
+          "windsurf": "Legg dette til i MCP-konfigurasjonen til Windsurf. Den åpner innloggingen når den kobler til.",
+          "antigravity": "Legg dette til i MCP-konfigurasjonen til Antigravity. Den åpner innloggingen når den kobler til.",
+          "codex": "Legg dette til i Codex-konfigurasjonen din, og kjør deretter codex mcp login betterlytics."
         },
         "notes": {
-          "claude": "Krever Node.js for å kjøre mcp-remote. På Windows bruker du konfigurasjonen i oppsettsguiden.",
           "antigravity": "For ett enkelt workspace legger du det heller til i .agents/mcp_config.json."
         },
         "copy": "Kopier",
@@ -2637,11 +2654,11 @@
           },
           "scope": {
             "title": "Du bestemmer hva den ser",
-            "body": "Hver API-nøkkel gjelder ett nettsted, så agenten din ser bare nettstedene du velger."
+            "body": "Når du logger inn, velger du hvilke dashbord agenten din kan lese."
           },
           "revoke": {
             "title": "Trekk tilbake når du vil",
-            "body": "Trekk tilbake en API-nøkkel når som helst, så stopper tilgangen med en gang. Eller gi den en utløpsdato."
+            "body": "Tilbakekall en tilkobling under Kontoinnstillinger > MCP, så stopper tilgangen med en gang."
           }
         }
       },
@@ -2661,11 +2678,11 @@
           },
           "clients": {
             "q": "Hvilke AI-klienter fungerer det med?",
-            "a": "Oppsettsguiden viser steg for steg hvordan du setter det opp i Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity og Codex. Andre klienter fungerer også, så lenge de kan koble til en ekstern MCP-server med en API-nøkkel."
+            "a": "Oppsettsguiden viser steg for steg hvordan du setter det opp i Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity og Codex. Andre klienter fungerer også, så lenge de kan koble til en ekstern MCP-server, med innlogging eller en personlig tilgangsnøkkel."
           },
           "scope": {
             "q": "Hva kan agenten min se?",
-            "a": "Nesten alt på nettstedet du kobler til: trafikk, sesjoner, hendelser, trakter, brukerreiser, globale egenskaper, feil med stack traces og sesjonsforløp, monitorer, driftshendelser og statussider."
+            "a": "Nesten alt på dashbordene du velger: trafikk, sesjoner, hendelser, trakter, brukerreiser, globale egenskaper, feil med stack traces og sesjonsforløp, monitorer, driftshendelser og statussider."
           },
           "provider": {
             "q": "Blir dataene mine sendt til AI-leverandøren?",
@@ -2673,11 +2690,11 @@
           },
           "sites": {
             "q": "Kan jeg koble til mer enn ett nettsted?",
-            "a": "Ja. Hver API-nøkkel gjelder ett nettsted, så opprett én for hvert nettsted og legg dem til i klienten under hvert sitt navn, for eksempel betterlytics-shop og betterlytics-blog."
+            "a": "Ja. Når du logger inn, velger du hvilke dashbord agenten din kan lese, eller alle. Du kan endre dem senere under Kontoinnstillinger > MCP."
           },
           "revoke": {
             "q": "Hvordan fjerner jeg tilgangen?",
-            "a": "Slett API-nøkkelen i Betterlytics, så mister agenten din tilgangen med en gang. API-nøkler kan også utløpe av seg selv etter 30, 90 eller 180 dager."
+            "a": "Tilbakekall tilkoblingen eller slett tilgangsnøkkelen under Kontoinnstillinger > MCP, så mister agenten din tilgangen med en gang. Personlige tilgangsnøkler kan også utløpe av seg selv etter 30, 90 eller 180 dager."
           },
           "schema": {
             "q": "Må jeg vite hvordan dataene er lagret?",
@@ -2716,6 +2733,7 @@
       "errorTracking": "Feilsporing",
       "advancedChecks": "Avanserte oppetidssjekker",
       "replaysPerMonth": "{count, plural, one {# sesjonsopptak/måned} other {# sesjonsopptak/måned}}",
+      "heatmapPages": "{count, plural, one {Varmekart på # side per nettsted} other {Varmekart på # sider per nettsted}}",
       "uptimeUnlimited": "Ubegrenset antall oppetidsmonitorer og statussider",
       "statusPagesPro": "White-label statussider",
       "emailReports": "Planlagte e-postrapporter",
@@ -2799,6 +2817,13 @@
           "custom": "Tilpasset"
         }
       },
+      "heatmaps": {
+        "name": "Sider med varmekart per nettsted",
+        "values": {
+          "count": "{count, number}",
+          "unlimited": "Ubegrenset"
+        }
+      },
       "funnels": {
         "name": "Trakter og konverteringer"
       },
@@ -2819,6 +2844,9 @@
       },
       "emailReports": {
         "name": "E-postrapporter"
+      },
+      "mcpServer": {
+        "name": "MCP-server for AI-assistenter"
       },
       "uptimeMonitoring": {
         "name": "Nedetidsovervåking",
@@ -2894,6 +2922,7 @@
       "activeUsers": "{count, plural, =0 {aktive brukere} one {aktiv bruker} other {aktive brukere}}",
       "webVitals": "Web-vitals",
       "sessionReplay": "Sesjonsavspilling",
+      "heatmaps": "Varmekart",
       "monitoring": "Overvåking",
       "statusPages": "Statussider",
       "categories": {
@@ -3551,7 +3580,9 @@
           "cardDeclined": "Vi kunne ikke belaste betalingsmetoden din. Oppdater kortet ditt og prøv igjen.",
           "authenticationRetry": "Vi kunne ikke bekrefte betalingen din. Prøv igjen for å fullføre oppgraderingen.",
           "unexpected": "Noe gikk galt. Prøv igjen."
-        }
+        },
+        "discountUntil": "Rabatten din på {percent} % fortsetter til {date}.",
+        "discountForever": "Rabatten din på {percent} % fortsetter."
       },
       "creditBalance": {
         "label": "Kontokreditt",
@@ -3582,7 +3613,11 @@
         "pastDue": "Forfalt",
         "inactive": "Inaktiv"
       },
-      "planLabel": "{name}-plan"
+      "planLabel": "{name}-plan",
+      "discount": {
+        "until": "{percent} % rabatt til {date}",
+        "forever": "{percent} % rabatt"
+      }
     },
     "timeRange": {
       "disabled": "Deaktivert",
@@ -3754,7 +3789,7 @@
         "url": "URL-adresse",
         "domain": "Vertsnavn",
         "device_type": "Enhetstype",
-        "country_code": "Landekode",
+        "country_code": "Land",
         "subdivision_code": "Region",
         "city": "By",
         "browser": "Nettleser",
@@ -3978,6 +4013,74 @@
         "title": "Fordeling av utgående lenker"
       }
     },
+    "heatmaps": {
+      "pagePicker": "Side",
+      "pageSearch": "Søk etter sider",
+      "pageSearchEmpty": "Fant ingen sider.",
+      "pageNoData": "Ingen data for denne siden i valgt periode",
+      "deviceNoData": "Denne siden har ingen data fra besøkende på {device, select, desktop {desktop} tablet {nettbrett} other {mobil}} i valgt periode",
+      "devices": {
+        "desktop": "Desktop",
+        "tablet": "Nettbrett",
+        "mobile": "Mobil"
+      },
+      "empty": {
+        "title": "Ingen klikk for varmekart ennå",
+        "description": "Legg til <code>data-heatmaps=\"true\"</code> i sporingsskriptet for å se hvor besøkende klikker på hver side, på desktop, nettbrett og mobil.",
+        "setUp": "Sett opp varmekart",
+        "noPages": "Ingen besøkte sider i denne perioden",
+        "widenRange": "Prøv en lengre periode.",
+        "noCaptureEditor": "Ta opp siden for å se varmekartet",
+        "noCaptureViewer": "En redaktør kan ta opp siden for å vise varmekartet"
+      },
+      "loadError": {
+        "title": "Kunne ikke laste inn varmekartet",
+        "retry": "Prøv igjen"
+      },
+      "source": {
+        "capture": "Tatt opp {date}",
+        "none": "Ingen opptak av denne siden"
+      },
+      "capture": {
+        "captureButton": "Ta opp siden",
+        "title": "Ta opp oppsettet for {device}",
+        "learnMore": "Lær mer",
+        "pageLabel": "Side",
+        "pagePlaceholder": "https://...",
+        "offDomainWarning": "Denne siden er ikke på {domain}. Åpne bare nettsteder du stoler på.",
+        "hideText": "Slå på personvernmaskering",
+        "errors": {
+          "empty": "Skriv inn adressen til siden som skal åpnes.",
+          "invalidUrl": "Skriv inn en full adresse som starter med https:// eller http://.",
+          "wildcard": "Skriv inn verdien for * i adressen.",
+          "originFailed": "Fant ikke adressen til nettstedet. Skriv inn hele adressen til siden."
+        },
+        "open": "Åpne siden",
+        "openAgain": "Åpne igjen",
+        "cancel": "Avbryt",
+        "close": "Lukk",
+        "waiting": "Venter på opptaket",
+        "waitingHint": "Trykk Capture page i Betterlytics-panelet på siden.",
+        "troubleshooting": "Skjer det ingenting?",
+        "captured": "Opptak lagret",
+        "popupBlocked": "Nettleseren blokkerte opptaksvinduet. Tillat popup-vinduer for dette nettstedet og prøv igjen.",
+        "linkFailed": "Opptaket kunne ikke startes. Prøv igjen.",
+        "history": "{count, plural, one {# opptak} other {# opptak}}",
+        "deleteCapture": "Slett opptak",
+        "deleteTitle": "Slette dette opptaket?",
+        "deleteDescription": "Opptaket fjernes for alle medlemmer av dashbordet. Dette kan ikke angres.",
+        "delete": "Slett",
+        "deleted": "Opptak slettet",
+        "deleteFailed": "Opptaket kunne ikke slettes."
+      },
+      "limit": {
+        "title": "{count, plural, one {Du har brukt din # side med varmekart} other {Du har brukt alle # sidene med varmekart}}",
+        "description": "Planen din inkluderer varmekart på {count, plural, one {# side} other {# sider}}, og {plan} inkluderer {planCount, number}. Du kan også slette opptakene av en side du ikke lenger trenger.",
+        "descriptionUnlimited": "Planen din inkluderer varmekart på {count, plural, one {# side} other {# sider}}, og {plan} har ingen grense for sider. Du kan også slette opptakene av en side du ikke lenger trenger.",
+        "used": "{used, number} av {count, plural, one {# side} other {# sider}} brukt",
+        "upgrade": "Oppgrader til {plan}"
+      }
+    },
     "webVitals": {
       "metrics": {
         "CLS": "Kumulativ layoutforskyvning",
@@ -4174,6 +4277,7 @@
       "tabs": {
         "account": "Konto",
         "preferences": "Preferanser",
+        "aiAccess": "MCP",
         "billing": "Fakturering"
       },
       "dialog": {
@@ -4375,6 +4479,128 @@
         },
         "toast": {
           "success": "Logget ut av {count, plural, =0 {ingen andre enheter} =1 {1 annen enhet} other {# andre enheter}}."
+        }
+      },
+      "aiAccess": {
+        "title": "Tilkoblede agenter",
+        "description": "Agenter koblet til kontoen din og dashbordene hver av dem kan lese.",
+        "loadError": "Kunne ikke laste inn de tilkoblede agentene dine.",
+        "empty": "Ingen agenter tilkoblet. <link>Les oppsettsveiledningen</link>",
+        "columns": {
+          "agent": "Agent",
+          "dashboards": "Dashbord",
+          "lastUsed": "Sist brukt"
+        },
+        "actions": "Handlinger for {name}",
+        "unverified": "Ikke verifisert",
+        "scopes": {
+          "readAnalytics": "Lese statistikk"
+        },
+        "allDashboards": "Alle dashbord",
+        "allDashboardsExcept": "Alle unntatt {count, plural, one {# dashbord} other {# dashbord}}",
+        "removedDashboards": "Fjernet av eiere eller administratorer: {domains}",
+        "aiAccessOffDashboards": "AI-tilgang slått av: {domains}",
+        "details": {
+          "aiAccessOff": "AI-tilgang slått av",
+          "permissions": "Tillatelser",
+          "connected": "Tilkoblet",
+          "created": "Opprettet",
+          "expires": "Utløper",
+          "expired": "Utløpt",
+          "never": "Aldri"
+        },
+        "noDashboards": "Ingen dashbord",
+        "moreDashboards": "+{count} til",
+        "connected": "Tilkoblet {date}",
+        "neverUsed": "Aldri brukt",
+        "editDashboards": "Rediger dashbord",
+        "revoke": "Tilbakekall",
+        "revokeDialog": {
+          "title": "Tilbakekalle tilgangen for {name}?",
+          "description": "{name} mister tilgangen umiddelbart og må kobles til på nytt for å lese statistikken din.",
+          "cancel": "Avbryt",
+          "confirm": "Tilbakekall tilgang"
+        },
+        "toast": {
+          "revoked": "Tilgangen for {name} er tilbakekalt.",
+          "dashboardsUpdated": "Dashbordene {name} kan lese, er oppdatert."
+        },
+        "editDialog": {
+          "title": "Dashbord for {name}",
+          "description": "Gjelder fra neste forespørsel, uten å koble til på nytt.",
+          "modeAll": "Alle dashbord",
+          "modeSelected": "Bare valgte",
+          "allHint": "Inkluderer dashbord du legger til senere",
+          "search": "Søk i dashbord",
+          "selectAll": "Velg alle",
+          "selected": "{selected} av {total} valgt",
+          "pickOne": "Velg minst ett dashbord",
+          "noMatch": "Ingen dashbord samsvarer med søket.",
+          "empty": "Du har ingen dashbord ennå. <link>Legg til et nettsted</link>",
+          "cancel": "Avbryt",
+          "save": "Lagre",
+          "saving": "Lagrer...",
+          "aiAccessOff": "AI-tilgang slått av av eiere eller administratorer",
+          "removedByAdmins": "Fjernet av eiere eller administratorer"
+        },
+        "tokens": {
+          "title": "Personlige tilgangsnøkler",
+          "description": "Nøkler handler som deg på dashbordene du velger. Bruk dem til skript, CI og klienter som ikke kan logge inn.",
+          "create": "Opprett nøkkel",
+          "loadError": "Kunne ikke laste inn nøklene dine.",
+          "empty": "Ingen nøkler ennå. <link>Les oppsettsguiden</link>",
+          "columns": {
+            "token": "Nøkkel",
+            "dashboards": "Dashbord",
+            "lastUsed": "Sist brukt"
+          },
+          "actions": "Handlinger for {name}",
+          "created": "Opprettet {date}",
+          "neverUsed": "Aldri brukt",
+          "expires": "Utløper {date}",
+          "expired": "Utløpt {date}",
+          "neverExpires": "Utløper aldri",
+          "editDashboards": "Rediger dashbord",
+          "editDescription": "Gjelder fra nøkkelens neste forespørsel. Selve nøkkelen endres ikke.",
+          "delete": "Slett",
+          "deleteDialog": {
+            "title": "Slette {name}?",
+            "description": "{name} slutter å virke med en gang. Skript og agenter som bruker den, mister tilgangen.",
+            "cancel": "Avbryt",
+            "confirm": "Slett nøkkel"
+          },
+          "toast": {
+            "created": "{name} er opprettet.",
+            "deleted": "{name} er slettet."
+          },
+          "createDialog": {
+            "title": "Opprett en personlig tilgangsnøkkel",
+            "description": "Velg dashbordene nøkkelen kan lese. Du kan endre dem senere.",
+            "nameLabel": "Navn",
+            "namePlaceholder": "f.eks. Claude Desktop",
+            "dashboardsLabel": "Dashbord",
+            "expirationLabel": "Utløp",
+            "lifetime": {
+              "30d": "30 dager",
+              "90d": "90 dager",
+              "180d": "180 dager",
+              "never": "Utløper ikke"
+            },
+            "actsAsYou": "Denne nøkkelen handler som deg: den leser de valgte dashbordene med din rolle på hvert av dem, så lenge du er medlem. Ikke del den.",
+            "readOnly": "Kun lesetilgang: den kan lese statistikk, men ikke endre noe.",
+            "cancel": "Avbryt",
+            "create": "Opprett nøkkel",
+            "creating": "Oppretter...",
+            "createdTitle": "Kopier nøkkelen din",
+            "createdNotice": "Kopier denne nøkkelen nå. Du vil ikke kunne se den igjen.",
+            "copyToken": "Kopier nøkkel",
+            "tokenCopied": "Nøkkel kopiert",
+            "endpointLabel": "Server-URL",
+            "endpointHint": "Pek MCP-klienten din mot server-URL-en og send nøkkelen som bearer-token. <link>Oppsettsguider for hver klient</link>",
+            "copyEndpoint": "Kopier server-URL",
+            "endpointCopied": "Server-URL kopiert",
+            "done": "Ferdig"
+          }
         }
       },
       "danger": {
@@ -4615,6 +4841,7 @@
       "customHeaders": "Tilpassede forespørselshoder krever {plan}-planen",
       "keywordValidation": "Nøkkelordvalidering krever {plan}-planen",
       "statusPageLimit": "Du har nådd grensen for statussider. Oppgrader til {plan} for å opprette flere statussider.",
+      "heatmapPageLimit": "Du har nådd grensen for sider med varmekart. Oppgrader til {plan} for å ta opp flere sider.",
       "statusPageCustomDomain": "Eget domene krever {plan}-planen",
       "statusPageBranding": "Å fjerne Betterlytics-merking krever {plan}-planen",
       "limitReached": "Du har nådd grensen for planen din. Kontakt oss hvis du trenger mer."
@@ -4631,6 +4858,18 @@
       "invitationExpired": "Denne invitasjonen er utløpt",
       "invitationEmailMismatch": "Denne invitasjonen ble sendt til en annen e-postadresse",
       "invitationNotFound": "Invitasjon ikke funnet"
+    },
+    "mcpConnections": {
+      "notFound": "Denne tilkoblingen finnes ikke lenger.",
+      "unavailable": "AI-tilgang er ikke tilgjengelig.",
+      "dashboardUnavailable": "Et av de valgte dashbordene er ikke lenger tilgjengelig.",
+      "aiAccessDisabled": "AI-tilgang til {domain} er slått av av eierne eller administratorene."
+    },
+    "mcpTokens": {
+      "notFound": "Denne nøkkelen finnes ikke lenger."
+    },
+    "heatmapCaptures": {
+      "storageNotConfigured": "Heatmap-opptak trenger lagring: serveren er satt til å lagre replays i S3, men S3 er ikke konfigurert. Konfigurer S3, eller sett REPLAY_STORAGE=clickhouse."
     }
   },
   "banners": {
@@ -5064,40 +5303,64 @@
     }
   },
   "mcp": {
-    "settings": {
-      "title": "API-nøkler",
-      "description": "Opprett nøkler for å koble AI-agenter til analysedataene dine via Model Context Protocol.",
-      "tokenNameLabel": "Nøkkelnavn",
-      "tokenNamePlaceholder": "f.eks. Claude Desktop",
-      "createButton": "Opprett nøkkel",
-      "creating": "Oppretter...",
-      "newTokenNotice": "Kopier denne nøkkelen nå. Du vil ikke kunne se den igjen.",
-      "created": "Opprettet {date}",
-      "lastUsed": "Sist brukt {date}",
-      "expirationLabel": "Utløp",
-      "lifetime": {
-        "30d": "30 dager",
-        "90d": "90 dager",
-        "180d": "180 dager",
-        "never": "Uten utløp"
-      },
-      "expires": "Utløper {date}",
-      "expired": "Utløpt {date}",
-      "neverExpires": "Utløper aldri",
+    "connect": {
+      "title": "Koble til en AI-agent",
+      "description": "Spør AI-agenter om statistikken for dette dashbordet via Model Context Protocol (MCP).",
+      "body": "Pek agenten din mot server-URL-en og logg inn når den ber om det, eller bruk en personlig tilgangsnøkkel fra kontoinnstillingene. Agenter leser bare det du selv har tilgang til. <link>Oppsettsguider for hver klient</link>",
+      "tokenBody": "Opprett en personlig tilgangsnøkkel i kontoinnstillingene, og legg til nøkkelen og server-URL-en i agenten din. Agenter leser bare det du selv har tilgang til. <link>Oppsettsguider for hver klient</link>",
+      "manageTokens": "Administrer nøklene dine",
       "endpointLabel": "Server-URL",
-      "endpointHint": "Pek MCP-klienten din mot denne URL-en og send nøkkelen som bearer-token. <link>Oppsettsguider for hver klient</link>",
+      "endpointHint": "Hvis MCP-klienten din ber om en nøkkel, send en personlig tilgangsnøkkel som bearer-token.",
+      "tokenEndpointHint": "Send den personlige tilgangsnøkkelen din som bearer-token.",
       "copyEndpoint": "Kopier server-URL",
       "endpointCopied": "Server-URL kopiert"
     },
-    "toast": {
-      "created": "Nøkkel opprettet",
-      "createError": "Kunne ikke opprette nøkkel",
-      "deleted": "Nøkkel slettet",
-      "deleteError": "Kunne ikke slette nøkkel"
+    "aiAccess": {
+      "title": "Tillat tilgang for AI-agenter",
+      "on": "Medlemmer kan koble agenter og nøkler til dette dashbordet.",
+      "off": "Av: ingen agent eller nøkkel kan lese dette dashbordet.",
+      "toast": {
+        "on": "AI-tilgang slått på.",
+        "off": "AI-tilgang slått av.",
+        "error": "Kunne ikke oppdatere AI-tilgang."
+      },
+      "turnOffDialog": {
+        "title": "Slå av AI-tilgang?",
+        "description": "{connections, plural, one {# tilkobling} other {# tilkoblinger}} og {tokens, plural, one {# nøkkel} other {# nøkler}} mister tilgang til dette dashbordet til du slår det på igjen. Ingenting blir slettet.",
+        "cancel": "Avbryt",
+        "confirm": "Slå av",
+        "pending": "Slår av..."
+      }
     },
-    "deleteDialog": {
-      "title": "Slett {name}",
-      "description": "Denne nøkkelen vil bli permanent tilbakekalt. Alle MCP-klienter som bruker den vil miste tilgang umiddelbart."
+    "access": {
+      "title": "Hvem har tilgang",
+      "description": "Medlemmers agenttilkoblinger og nøkler som kan lese dette dashbordet.",
+      "descriptionOff": "AI-tilgang er slått av, så ingen av disse kan lese dette dashbordet før den er slått på igjen.",
+      "empty": "Ingen tilkoblinger eller nøkler kan lese dette dashbordet.",
+      "kind": {
+        "connection": "Tilkobling",
+        "token": "Nøkkel"
+      },
+      "member": "Av {name}",
+      "connected": "Koblet til {date}",
+      "created": "Opprettet {date}",
+      "lastUsed": "Sist brukt {date}",
+      "neverUsed": "Aldri brukt",
+      "expires": "Utløper {date}",
+      "expired": "Utløpt {date}",
+      "neverExpires": "Utløper aldri",
+      "remove": "Fjern fra dette dashbordet"
+    },
+    "removeDialog": {
+      "title": "Fjerne {name} fra dette dashbordet?",
+      "connectionDescription": "{name} slutter å lese dette dashbordet fra neste forespørsel. Den er fortsatt koblet til medlemmets andre dashbord, og medlemmet kan legge til dette igjen i kontoinnstillingene.",
+      "tokenDescription": "{name} slutter å lese dette dashbordet fra neste forespørsel. Den virker fortsatt på de andre dashbordene sine, og den som opprettet den kan legge til dette igjen i kontoinnstillingene.",
+      "cancel": "Avbryt",
+      "confirm": "Fjern"
+    },
+    "toast": {
+      "removed": "{name} er fjernet fra dette dashbordet.",
+      "removeError": "Kunne ikke fjerne tilgangen."
     }
   },
   "integrationsSettings": {
@@ -5751,5 +6014,18 @@
     },
     "monitorsEmpty": "Ingen monitorer",
     "monitorsUp": "oppe"
+  },
+  "promo": {
+    "bar": "{percent} % rabatt på Plus og Business de første {months} månedene. Slutter {date}",
+    "barCta": "Se priser",
+    "banner": {
+      "short": "{percent} % rabatt på Plus og Business",
+      "action": "Se planer"
+    },
+    "then": "De første {months} månedene, deretter {price}/mnd",
+    "untilThen": "Til {date}, deretter {price}/mnd",
+    "barTag": "Black Friday",
+    "tag": "−{percent} %",
+    "until": "til og med {date}"
   }
 }

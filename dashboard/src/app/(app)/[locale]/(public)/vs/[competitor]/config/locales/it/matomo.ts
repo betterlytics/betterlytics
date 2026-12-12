@@ -23,7 +23,7 @@ export const matomo: ComparisonLocaleContent = {
     {
       title: 'Nessun plugin necessario',
       betterlytics:
-        'Analytics, session replay e monitoring inclusi in ogni piano e nella versione self-hosted gratuita.',
+        'Analytics, session replay, heatmap e monitoring inclusi in ogni piano e nella versione self-hosted gratuita.',
       competitor: 'Heatmap e session recording sono inclusi in Cloud, ma in self-hosting sono plugin a pagamento.',
     },
     {
@@ -67,6 +67,7 @@ export const matomo: ComparisonLocaleContent = {
           { name: 'Tracciamento dei percorsi utente', betterlytics: true, competitor: true },
           { name: 'Analisi dei funnel', betterlytics: true, competitor: true },
           { name: 'Session replay', betterlytics: true, competitor: true },
+          { name: 'Heatmap', betterlytics: true, competitor: true },
           { name: 'Monitoring delle performance', betterlytics: true, competitor: 'Solo tempi di caricamento' },
           { name: 'Uptime monitoring', betterlytics: true, competitor: false },
           { name: 'Pagine di stato pubbliche', betterlytics: true, competitor: false },

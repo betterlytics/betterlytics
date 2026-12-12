@@ -69,6 +69,7 @@ export const googleAnalytics: ComparisonLocaleContent = {
           { name: 'Tracciamento campagne (UTM)', betterlytics: true, competitor: true },
           { name: 'Tracciamento link in uscita', betterlytics: true, competitor: true },
           { name: 'Session replay', betterlytics: true, competitor: false },
+          { name: 'Heatmap', betterlytics: true, competitor: false },
           { name: 'Monitoring delle performance', betterlytics: true, competitor: false },
           { name: 'Uptime monitoring', betterlytics: true, competitor: false },
           { name: 'Pagine di stato pubbliche', betterlytics: true, competitor: false },

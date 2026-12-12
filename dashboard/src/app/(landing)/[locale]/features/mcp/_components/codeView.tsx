@@ -8,19 +8,7 @@ import styles from './codeView.module.css';
    key), number, literal. */
 const JSON_TOKEN = /(^[ \t]*\/\/.*$)|("(?:[^"\\]|\\.)*")(\s*:)?|(-?\b\d+(?:\.\d+)?\b)|\b(true|false|null)\b/gm;
 
-function marked(text: string, mark?: string): ReactNode {
-  const at = mark ? text.indexOf(mark) : -1;
-  if (!mark || at < 0) return text;
-  return (
-    <>
-      {text.slice(0, at)}
-      <mark className={styles.mark}>{mark}</mark>
-      {text.slice(at + mark.length)}
-    </>
-  );
-}
-
-function highlightJson(code: string, mark?: string) {
+function highlightJson(code: string) {
   const out: ReactNode[] = [];
   let last = 0;
   for (const match of code.matchAll(JSON_TOKEN)) {
@@ -39,7 +27,7 @@ function highlightJson(code: string, mark?: string) {
             : undefined;
     out.push(
       <span key={match.index} className={kind}>
-        {string && colon ? string : marked(whole, mark)}
+        {string && colon ? string : whole}
       </span>,
     );
     if (string && colon) out.push(colon);
@@ -50,17 +38,7 @@ function highlightJson(code: string, mark?: string) {
 }
 
 /** Overflowing code takes focus, so keyboard users can scroll it. */
-export function CodeView({
-  code,
-  mark,
-  label,
-  className,
-}: {
-  code: string;
-  mark?: string;
-  label?: string;
-  className?: string;
-}) {
+export function CodeView({ code, label, className }: { code: string; label?: string; className?: string }) {
   const ref = useRef<HTMLPreElement>(null);
   const [scrolls, setScrolls] = useState(false);
 
@@ -80,7 +58,7 @@ export function CodeView({
       className={cn(styles.code, className)}
       {...(scrolls && { tabIndex: 0, role: 'region', 'aria-label': label })}
     >
-      {highlightJson(code, mark)}
+      {highlightJson(code)}
     </pre>
   );
 }

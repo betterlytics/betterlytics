@@ -1,16 +1,35 @@
 import React, { Dispatch, useMemo } from 'react';
 import { MultiSelect, type Option } from '@/components/MultiSelect';
 import { type QueryFilter } from '@/entities/analytics/filter.entities';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useQueryFilterSearch } from './use-query-filter-search';
 import { cn } from '@/lib/utils';
 import { formatString } from '@/utils/formatters';
 import { FilterValueLabel } from '@/components/filters/FilterValueLabel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFilterValueFormatter } from '@/hooks/use-filter-value-formatter';
+import { findCountryCodes, resolveCountryCode } from '@/utils/countryCodes';
+import { type SupportedLanguages } from '@/constants/i18n';
 
 const MAX_VISIBLE_OPTIONS = 200;
 const SKELETON_ROW_WIDTHS = ['w-3/5', 'w-2/5', 'w-1/2', 'w-1/3'];
+
+/**
+ * The row Enter adds for text typed in the country filter, as MultiSelect's `preferredActiveValue`.
+ * Text that exactly names one country picks its listed row, or else the row adding the typed text, which is saved as
+ * the code. A name shared by several countries, such as "Congo", picks the first listed one, or no row.
+ * Any other text leaves the first row highlighted.
+ */
+export function getPreferredCountryValue(
+  text: string,
+  locale: SupportedLanguages,
+  listedValues: string[],
+): string | null | undefined {
+  const codes = findCountryCodes(text, locale);
+  if (codes.length === 0) return undefined;
+  if (codes.length === 1) return listedValues.includes(codes[0]) ? codes[0] : text;
+  return listedValues.find((value) => codes.includes(value)) ?? null;
+}
 
 type FilterValueSearchProps<TEntity> = {
   filter: QueryFilter & TEntity;
@@ -36,6 +55,7 @@ export function FilterValueSearch<TEntity>({
   const t = useTranslations('components.filters.selector');
   const tMisc = useTranslations('misc');
   const formatValue = useFilterValueFormatter();
+  const locale = useLocale();
 
   const { search, setSearch, options, isTruncated, isLoading } = useQueryFilterSearch(filter, {
     useExtendedRange,
@@ -50,8 +70,10 @@ export function FilterValueSearch<TEntity>({
     [options, filter.values],
   );
 
+  const visibleOptions = useMemo(() => unselectedOptions.slice(0, MAX_VISIBLE_OPTIONS), [unselectedOptions]);
+
   const multiSelectOptions = useMemo(() => {
-    const searchOptions = unselectedOptions.slice(0, MAX_VISIBLE_OPTIONS).map((opt) => ({
+    const searchOptions = visibleOptions.map((opt) => ({
       label: formatLabel(opt),
       value: opt,
     }));
@@ -64,7 +86,20 @@ export function FilterValueSearch<TEntity>({
       }));
 
     return [...selectedNotInResults, ...searchOptions];
-  }, [unselectedOptions, options, filter.values, formatLength, filter.column, formatValue]);
+  }, [visibleOptions, options, filter.values, formatLength, filter.column, formatValue]);
+
+  const preferredActiveValue =
+    filter.column === 'country_code' ? getPreferredCountryValue(search, locale, visibleOptions) : undefined;
+
+  const handleChange = (selected: Option[]) => {
+    const values = selected.map(({ value }) => {
+      // Only typed text is mapped; values picked from the list or already applied stay as they are
+      if (filter.column !== 'country_code' || filter.values.includes(value) || options.includes(value))
+        return value;
+      return resolveCountryCode(value, locale) ?? value;
+    });
+    onFilterUpdate({ ...filter, values: [...new Set(values)] });
+  };
 
   const truncationHint =
     unselectedOptions.length > MAX_VISIBLE_OPTIONS ? (
@@ -94,7 +129,8 @@ export function FilterValueSearch<TEntity>({
         label: formatString(formatValue(filter.column, value), Math.floor(formatLength * 0.835)),
         value,
       }))}
-      onChange={(options) => onFilterUpdate({ ...filter, values: options.map((v) => v.value) })}
+      onChange={handleChange}
+      preferredActiveValue={preferredActiveValue}
       placeholder={filter.values.length === 0 ? t('selectValue') : undefined}
       className={cn('dark:bg-input/25 dark:hover:bg-input/50', valueError && 'border-destructive')}
       rootClassName={cn('dark:bg-input/10 dark:hover:bg-input/50', className)}

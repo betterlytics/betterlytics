@@ -125,6 +125,7 @@ describe('plans on sale', () => {
       dataRetention: { maxDataRetentionDays: 365 },
       statusPages: { maxStatusPages: 1, customDomain: false, removeBranding: false },
       sessionReplay: { maxReplaysPerMonth: 500 },
+      heatmaps: { maxPages: 3 },
     });
     expect(getPlan('plus').capabilities).toEqual({
       dashboards: { maxDashboards: 5, maxMembers: 3 },
@@ -133,6 +134,7 @@ describe('plans on sale', () => {
       dataRetention: { maxDataRetentionDays: 1095 },
       statusPages: { maxStatusPages: 1, customDomain: true, removeBranding: false },
       sessionReplay: { maxReplaysPerMonth: 5_000 },
+      heatmaps: { maxPages: 25 },
     });
     expect(getPlan('business').capabilities).toEqual({
       dashboards: { maxDashboards: 25, maxMembers: 25 },
@@ -141,6 +143,7 @@ describe('plans on sale', () => {
       dataRetention: { maxDataRetentionDays: 1825 },
       statusPages: { maxStatusPages: 3, customDomain: true, removeBranding: true },
       sessionReplay: { maxReplaysPerMonth: 25_000 },
+      heatmaps: { maxPages: 100 },
     });
     expect(getPlan('enterprise').capabilities).toEqual({
       dashboards: { maxDashboards: UNLIMITED_COUNT, maxMembers: UNLIMITED_COUNT },
@@ -149,6 +152,7 @@ describe('plans on sale', () => {
       dataRetention: { maxDataRetentionDays: 1825 },
       statusPages: { maxStatusPages: UNLIMITED_COUNT, customDomain: true, removeBranding: true },
       sessionReplay: { maxReplaysPerMonth: UNLIMITED_COUNT },
+      heatmaps: { maxPages: UNLIMITED_COUNT },
     });
     expect(getPlan('free').service).toEqual({
       prioritySupport: false,
@@ -203,6 +207,7 @@ describe('pre-launch subscriptions', () => {
       dataRetention: { maxDataRetentionDays: 365 },
       statusPages: { maxStatusPages: 1, customDomain: false, removeBranding: false },
       sessionReplay: { maxReplaysPerMonth: 500 },
+      heatmaps: { maxPages: 3 },
     });
   });
 });
@@ -351,6 +356,7 @@ describe('entitlement', () => {
     expect(planThatUnlocks((c) => c.emailReports.emailReportsEnabled)?.id).toBe('plus');
     expect(planThatUnlocks((c) => c.monitoring.keywordValidation)?.id).toBe('plus');
     expect(planThatUnlocks((c) => c.statusPages.removeBranding)?.id).toBe('business');
+    expect(planThatUnlocks((c) => c.heatmaps.maxPages > 3)?.id).toBe('plus');
     expect(planThatUnlocks((c) => c.dashboards.maxDashboards > 25)?.id).toBe('enterprise');
     expect(planThatUnlocks((c) => c.dashboards.maxDashboards > UNLIMITED_COUNT)).toBeNull();
   });
@@ -376,6 +382,7 @@ describe('entitlement', () => {
       expect(selfHosted.sessionReplay.maxReplaysPerMonth).toBeGreaterThanOrEqual(
         plan.sessionReplay.maxReplaysPerMonth,
       );
+      expect(selfHosted.heatmaps.maxPages).toBeGreaterThanOrEqual(plan.heatmaps.maxPages);
     }
     expect(Object.values(selfHosted.monitoring).every((value) => value !== false)).toBe(true);
     expect(selfHosted.emailReports.emailReportsEnabled).toBe(true);

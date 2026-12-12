@@ -1,4 +1,4 @@
-FROM node:20-slim AS base
+FROM node:24.23.0-bookworm-slim AS base
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -12,12 +12,15 @@ FROM base as builder
 
 WORKDIR /app
 
-COPY package*.json .
-# zod >= 4.4 breaks nextra's MDX prerender.
-RUN npm pkg set "pnpm.overrides[nextra>zod]=4.3.2" "pnpm.overrides[nextra-theme-docs>zod]=4.3.2"
-RUN pnpm install
+COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+COPY dashboard/package.json ./dashboard/
+COPY backend/package.json ./backend/
+COPY docs/package.json ./docs/
+RUN pnpm install --frozen-lockfile --filter docs
 
-COPY . .
+WORKDIR /app/docs
+
+COPY docs/ .
 
 RUN pnpm run build
 
@@ -33,10 +36,12 @@ ENV PORT=3002
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-COPY --from=builder /app/public ./public
+COPY --from=builder /app/docs/public ./docs/public
 
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/docs/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/docs/.next/static ./docs/.next/static
+
+WORKDIR /app/docs
 
 USER nextjs
 
