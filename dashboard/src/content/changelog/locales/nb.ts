@@ -28,7 +28,7 @@ const v161ChangelogEntryNb: ChangelogEntryData = {
           items: [
             'Verdenskartet er tegnet på nytt med flere detaljer og viser nå dusinvis av land og områder som manglet før, for eksempel Hongkong, Singapore og mange øystater.',
             'Når du filtrerer på land, vises landene nå med navn og flagg i stedet for landkoder, og du kan søke på navn.',
-            'Sporingsskriptet leser ikke lenger data som er lagret i nettleseren til de besøkende, for å sjekke om siden tas opp til et varmekart.',
+            'Varmekart lagrer nå færre detaljer om hvert klikk.',
             'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
           ],
         },
@@ -84,7 +84,7 @@ const v161ChangelogModalNb: ChangelogEntryData = {
           items: [
             'Verdenskartet viser nå dusinvis av land og områder som manglet før.',
             'Når du filtrerer på land, vises landene med navn og flagg i stedet for koder.',
-            'Sporingsskriptet leser ikke lenger data som er lagret i nettleseren, for å sjekke om siden tas opp til et varmekart.',
+            'Varmekart lagrer nå færre detaljer om hvert klikk.',
             'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
           ],
         },

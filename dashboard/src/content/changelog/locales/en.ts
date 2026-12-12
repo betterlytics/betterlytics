@@ -28,7 +28,7 @@ const v161ChangelogEntryEn: ChangelogEntryData = {
           items: [
             'The world map has been redrawn in more detail and now includes dozens of countries and territories that were missing, such as Hong Kong, Singapore and many island nations.',
             'The country filter now shows country names and flags instead of country codes, and you can search for a country by its name.',
-            "The tracking script no longer reads visitors' browser storage to check for heatmap captures.",
+            'Heatmaps now store less detail about each click.',
             'Various usability improvements across the dashboard.',
           ],
         },
@@ -82,7 +82,7 @@ const v161ChangelogModalEn: ChangelogEntryData = {
           items: [
             'The world map includes dozens of countries and territories that were missing.',
             'The country filter shows country names and flags instead of codes.',
-            'The tracking script no longer reads browser storage to check for heatmap captures.',
+            'Heatmaps now store less detail about each click.',
             'Various usability improvements across the dashboard.',
           ],
         },

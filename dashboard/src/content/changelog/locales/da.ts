@@ -28,7 +28,7 @@ const v161ChangelogEntryDa: ChangelogEntryData = {
           items: [
             'Verdenskortet er blevet mere detaljeret og viser nu snesevis af lande og områder, der manglede før, f.eks. Hongkong, Singapore og mange østater.',
             'Når du filtrerer på land, vises landene nu med navn og flag i stedet for landekoder, og du kan søge på navn.',
-            'Tracking-scriptet læser ikke længere data gemt i de besøgendes browser for at tjekke, om der er en heatmap-optagelse i gang.',
+            'Heatmaps gemmer nu færre detaljer om hvert klik.',
             'Diverse forbedringer af brugervenligheden på tværs af dashboardet.',
           ],
         },
@@ -82,7 +82,7 @@ const v161ChangelogModalDa: ChangelogEntryData = {
           items: [
             'Verdenskortet viser nu snesevis af lande og områder, der manglede før.',
             'Når du filtrerer på land, vises landene med navn og flag i stedet for koder.',
-            'Tracking-scriptet læser ikke længere data gemt i browseren for at tjekke, om der er en heatmap-optagelse i gang.',
+            'Heatmaps gemmer nu færre detaljer om hvert klik.',
             'Diverse forbedringer af brugervenligheden på tværs af dashboardet.',
           ],
         },

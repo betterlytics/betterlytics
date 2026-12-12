@@ -28,7 +28,7 @@ const v161ChangelogEntryIt: ChangelogEntryData = {
           items: [
             'La mappa mondiale è stata ridisegnata con più dettagli e ora include decine di paesi e territori che prima mancavano, come Hong Kong, Singapore e molti stati insulari.',
             'Quando filtri per paese, ora vedi nomi e bandiere invece dei codici, e puoi cercare un paese per nome.',
-            'Lo script di tracciamento non legge più i dati salvati nel browser dei visitatori per verificare se è in corso una cattura per le heatmap.',
+            'Le heatmap ora salvano meno dettagli su ogni clic.',
             'Vari miglioramenti di usabilità in tutta la dashboard.',
           ],
         },
@@ -84,7 +84,7 @@ const v161ChangelogModalIt: ChangelogEntryData = {
           items: [
             'La mappa mondiale ora include decine di paesi e territori che prima mancavano.',
             'Quando filtri per paese, vedi nomi e bandiere invece dei codici.',
-            'Lo script di tracciamento non legge più i dati salvati nel browser per verificare se è in corso una cattura per le heatmap.',
+            'Le heatmap ora salvano meno dettagli su ogni clic.',
             'Vari miglioramenti di usabilità in tutta la dashboard.',
           ],
         },
