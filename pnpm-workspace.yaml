@@ -20,3 +20,7 @@ auditConfig:
     # exactly by @prisma/config (Prisma CLI), which only merges our own
     # prisma.config.ts, so no untrusted input. Fixed by the Prisma 7 upgrade.
     - GHSA-ggr8-5vv4-36mx
+    # zod <4.6.6 memory exhaustion on oversized arrays: the only vulnerable copy
+    # is the 4.3.2 pin under nextra, which parses our own docs config, layout
+    # props and _meta files, never request data. Remove with the nextra>zod pin.
+    - GHSA-mrhx-c7xc-m3w5
