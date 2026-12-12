@@ -52,6 +52,7 @@ function subscription(eventLimit: number): SubscriptionWithOwnedSites {
     userName: 'Owner',
     planId: 'growth',
     eventLimit,
+    billingInterval: 'month',
     currentPeriodStart: PERIOD_START,
     currentPeriodEnd: PERIOD_END,
     paymentSubscriptionId: 'sub_123',
