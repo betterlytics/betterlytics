@@ -1,5 +1,123 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v161ChangelogEntryIt: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.6.1',
+    releasedAt: '2026-12-12',
+    title: 'Fatturazione annuale e una mappa mondiale più dettagliata',
+    summary:
+      'I piani Plus e Business ora sono disponibili anche con fatturazione annuale e 2 mesi gratis. Questa versione aggiunge inoltre decine di paesi e territori mancanti alla mappa mondiale, mostra i nomi dei paesi quando filtri per paese e corregge un paio di piccoli problemi.',
+  },
+  sections: [
+    {
+      id: 'v161-new-features',
+      title: 'Nuove funzionalità',
+      blocks: [
+        {
+          type: 'list',
+          items: ['I piani Plus e Business ora sono disponibili anche con fatturazione annuale e 2 mesi gratis.'],
+        },
+      ],
+    },
+    {
+      id: 'v161-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'La mappa mondiale è stata ridisegnata con più dettagli e ora include decine di paesi e territori che prima mancavano, come Hong Kong, Singapore e molti stati insulari.',
+            'Quando filtri per paese, ora vedi nomi e bandiere invece dei codici, e puoi cercare un paese per nome.',
+            'Le heatmap ora salvano meno dettagli su ogni clic.',
+            'Vari miglioramenti di usabilità in tutta la dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-fixes',
+      title: 'Correzioni',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            "Quando cambi piano, le email di avviso sull'utilizzo ora si basano sul nuovo limite di eventi.",
+            "Le visite dai browser in-app su iOS ora compaiono con l'icona di Safari invece di quella di Chrome, e il browser in-app di TikTok ha un'icona tutta sua.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-security',
+      title: 'Sicurezza',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Aggiornamenti generali di sicurezza e delle dipendenze per mantenere Betterlytics stabile e sicuro.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v161ChangelogModalIt: ChangelogEntryData = {
+  metadata: v161ChangelogEntryIt.metadata,
+  sections: [
+    {
+      id: 'v161-modal-new-features',
+      title: 'Nuove funzionalità',
+      blocks: [
+        {
+          type: 'list',
+          items: ['I piani Plus e Business ora sono disponibili anche con fatturazione annuale e 2 mesi gratis.'],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'La mappa mondiale ora include decine di paesi e territori che prima mancavano.',
+            'Quando filtri per paese, vedi nomi e bandiere invece dei codici.',
+            'Le heatmap ora salvano meno dettagli su ogni clic.',
+            'Vari miglioramenti di usabilità in tutta la dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-fixes',
+      title: 'Correzioni',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            "Gli avvisi sull'utilizzo si basano sul nuovo limite di eventi quando cambi piano.",
+            "I browser in-app su iOS compaiono con l'icona di Safari invece di quella di Chrome.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-security',
+      title: 'Sicurezza',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Aggiornamenti generali di sicurezza e delle dipendenze per mantenere Betterlytics stabile e sicuro.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const v160ChangelogEntryIt: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.0',
@@ -1068,9 +1186,10 @@ const v144ChangelogEntryIt: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalIt = v160ChangelogModalIt;
+export const latestChangelogModalIt = v161ChangelogModalIt;
 
 export const changelogEntriesIt: readonly ChangelogEntryData[] = [
+  v161ChangelogEntryIt,
   v160ChangelogEntryIt,
   v154ChangelogEntryIt,
   v153ChangelogEntryIt,
