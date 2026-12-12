@@ -1288,20 +1288,26 @@
       "stats": {
         "size": {
           "label": "Peso dello script",
-          "body": "Il tracker, compresso con gzip. Si carica in modo asincrono e non blocca mai il rendering."
+          "body": "Il browser scarica il tracker compresso con gzip mentre visualizza la pagina.",
+          "timing": "Il browser scarica analytics.js in parallelo con index.html."
         },
         "bots": {
           "label": "Visualizzazioni da bot",
-          "body": "Su un sito tipico. Filtrate prima di arrivare nei tuoi grafici o in fattura."
+          "body": "Circa una su cinque su un sito tipico. Le escludiamo dai grafici e dalla fattura.",
+          "example": "Ogni {total, number} visualizzazioni",
+          "counted": "{count, number} conteggiate",
+          "filtered": "{count, number} escluse"
         },
         "openSource": {
           "label": "Open source",
-          "body": "Ogni riga di codice è su GitHub con licenza AGPL-3.0. Puoi ospitarlo tu, gratis e senza limiti di eventi."
+          "body": "Ogni riga di codice è su GitHub con licenza AGPL-3.0. Puoi ospitarlo tu, gratis e senza limiti di eventi.",
+          "link": "Vedi il codice su GitHub"
+        },
+        "cookies": {
+          "label": "Cookie installati",
+          "body": "Niente cookie, niente ID persistenti, niente banner per il consenso.",
+          "detail": "Pensato per GDPR, ePrivacy e PECR, con i tuoi dati che restano nell’UE."
         }
-      },
-      "thesis": {
-        "label": "Cookie installati",
-        "body": "Niente cookie, niente ID persistenti, niente banner per il consenso. Pensato per GDPR, ePrivacy e PECR, con i tuoi dati che restano nell’UE."
       }
     },
     "quote": {

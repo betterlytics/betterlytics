@@ -1288,20 +1288,26 @@
       "stats": {
         "size": {
           "label": "Skriptstørrelse",
-          "body": "Sporingsskriptet, gzippet. Lastes asynkront og blokkerer aldri renderingen."
+          "body": "Det gzip-komprimerte sporingsskriptet lastes ned mens nettleseren viser siden.",
+          "timing": "Nettleseren laster ned analytics.js parallelt med index.html."
         },
         "bots": {
           "label": "Sidevisninger fra boter",
-          "body": "På et typisk nettsted. Filtrert bort før de havner i grafene eller på regningen din."
+          "body": "Omtrent én av fem på et typisk nettsted. Vi filtrerer dem bort før de havner i grafene eller på regningen din.",
+          "example": "For hver {total, number} sidevisninger",
+          "counted": "{count, number} telt med",
+          "filtered": "{count, number} filtrert bort"
         },
         "openSource": {
           "label": "Åpen kildekode",
-          "body": "Hver eneste kodelinje ligger på GitHub under AGPL-3.0. Du kan selvhoste det gratis, uten tak på antall hendelser."
+          "body": "Hver eneste kodelinje ligger på GitHub under AGPL-3.0. Du kan selvhoste det gratis, uten tak på antall hendelser.",
+          "link": "Se kildekoden på GitHub"
+        },
+        "cookies": {
+          "label": "Antall cookies",
+          "body": "Ingen cookies, ingen varige ID-er, ingen samtykkebanner.",
+          "detail": "Laget for GDPR, ePrivacy og PECR, og dataene dine blir i EU."
         }
-      },
-      "thesis": {
-        "label": "Antall cookies",
-        "body": "Ingen cookies, ingen varige ID-er, ingen samtykkebanner. Laget for GDPR, ePrivacy og PECR, og dataene dine blir i EU."
       }
     },
     "quote": {
