@@ -105,7 +105,7 @@
     "react-colorful": "^5.7.0",
     "react-day-picker": "9.9.0",
     "react-dom": "^19.0.4",
-    "react-email": "^6.9.1",
+    "react-email": "^6.11.19",
     "react-leaflet": "^5.0.0",
     "react-medium-image-zoom": "^5.4.9",
     "react-qr-code": "^2.0.18",
@@ -123,7 +123,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
-    "@react-email/ui": "6.9.1",
+    "@react-email/ui": "6.11.19",
     "@tailwindcss/postcss": "^4",
     "@tanstack/eslint-plugin-query": "^5.73.3",
     "@types/bcrypt": "^5.0.2",
