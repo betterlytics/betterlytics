@@ -14,7 +14,7 @@ export const BROWSERS: Record<string, BrowserDef> = {
     label: 'Google Chrome',
     file: 'chrome.svg',
     source: 'logos/chrome',
-    match: [/chromium|crios|crmo|webview|cwv/, /\bchrome\b/],
+    match: [/chromium|crios|crmo/, /\bchrome\b/],
   },
   firefox: {
     label: 'Mozilla Firefox',
@@ -112,6 +112,11 @@ export const BROWSERS: Record<string, BrowserDef> = {
     label: 'Apple Mail',
     file: 'apple-mail.svg',
     match: [/apple\s+mail/],
+  },
+  tiktok: {
+    label: 'TikTok',
+    file: 'tiktok.svg',
+    match: [/tiktok/],
   },
   instagram: {
     label: 'Instagram',

@@ -50,7 +50,7 @@ function BillingFlowProviderInner({ children }: { children: ReactNode }) {
   const { billingData } = useBillingData();
 
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [pickerInitialEventLimit, setPickerInitialEventLimit] = useState<number | undefined>();
+  const [pickerInitialPlan, setPickerInitialPlan] = useState<SelectedPlan | undefined>();
   const [pickerReason, setPickerReason] = useState<string | undefined>();
   const [checkoutPlan, setCheckoutPlan] = useState<SelectedPlan | null>(null);
   const [changePlan, setChangePlan] = useState<SelectedPlan | null>(null);
@@ -128,10 +128,11 @@ function BillingFlowProviderInner({ children }: { children: ReactNode }) {
           open={pickerOpen}
           onOpenChange={(next) => {
             setPickerOpen(next);
-            if (!next) setPickerInitialEventLimit(undefined);
+            if (!next) setPickerInitialPlan(undefined);
           }}
           billingData={billingData}
-          initialEventLimit={pickerInitialEventLimit}
+          initialEventLimit={pickerInitialPlan?.eventLimit}
+          initialInterval={pickerInitialPlan?.interval}
           reason={pickerReason}
           onPlanSelected={(plan) => {
             setChangePlanFromPicker(true);
@@ -152,7 +153,7 @@ function BillingFlowProviderInner({ children }: { children: ReactNode }) {
         onBack={
           changePlanFromPicker
             ? () => {
-                setPickerInitialEventLimit(changePlan?.eventLimit);
+                setPickerInitialPlan(changePlan ?? undefined);
                 setChangePlan(null);
                 setChangePlanFromPicker(false);
                 setPickerOpen(true);

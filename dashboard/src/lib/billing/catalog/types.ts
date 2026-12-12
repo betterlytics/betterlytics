@@ -6,7 +6,8 @@ export type PlanId = (typeof PLAN_IDS)[number];
 export const PLAN_CURRENCIES = ['USD', 'EUR'] as const;
 export type PlanCurrency = (typeof PLAN_CURRENCIES)[number];
 
-export type BillingInterval = 'month';
+export const BILLING_INTERVALS = ['month', 'year'] as const;
+export type BillingInterval = (typeof BILLING_INTERVALS)[number];
 
 /** Amounts in cents, one per supported currency. */
 export type BandPrice = Record<PlanCurrency, number>;

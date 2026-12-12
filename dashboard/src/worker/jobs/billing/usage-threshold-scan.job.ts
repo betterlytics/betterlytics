@@ -17,10 +17,12 @@ import { enqueueEmail } from '@/services/email/email.service';
 import { createUserRecipientKey } from '@/services/email/recipient-key.service';
 import { sharedEmailEnv } from '@/lib/env/shared.env';
 import { getPlan } from '@/lib/billing/catalog';
+import { usageWindow, type UsageWindow } from '@/lib/billing/usage-window';
 import { type SubscriptionWithOwnedSites } from '@/entities/billing/billing.entities';
 
 type UsageAlertCandidate = {
   sub: SubscriptionWithOwnedSites;
+  window: UsageWindow;
   recipientKey: string;
   kind: UsageThresholdKind;
   usage: number;
@@ -38,23 +40,24 @@ async function runUsageThresholdScan(): Promise<void> {
   const bySite = await loadUsageForSubscriptions(subs);
   const candidates: UsageAlertCandidate[] = [];
   for (const sub of subs) {
+    const window = usageWindow(sub);
     const usage = sumUsageForSubscription(sub, bySite);
     const pct = Math.floor((usage / sub.eventLimit) * 100);
     const kind = classifyUsageThreshold(pct);
-    if (kind) candidates.push({ sub, recipientKey: createUserRecipientKey(sub.userId), kind, usage, pct });
+    if (kind) candidates.push({ sub, window, recipientKey: createUserRecipientKey(sub.userId), kind, usage, pct });
   }
 
   const sentByRecipient = await findSentCampaignKeysByRecipient(
     candidates.map((c) => c.recipientKey),
-    candidates.flatMap((c) => usageAlertSentKeys(c.kind, c.sub.currentPeriodStart, c.sub.eventLimit)),
+    candidates.flatMap((c) => usageAlertSentKeys(c.kind, c.window.start, c.sub.eventLimit)),
   );
   const upgradeUrl = `${sharedEmailEnv.publicBaseUrl}/billing`;
   let enqueued = 0;
   let alreadySent = 0;
 
-  for (const { sub, recipientKey, kind, usage, pct } of candidates) {
+  for (const { sub, window, recipientKey, kind, usage, pct } of candidates) {
     const sentKeys = sentByRecipient.get(recipientKey) ?? new Set<string>();
-    if (isUsageAlertSent(sentKeys, kind, sub.currentPeriodStart, sub.eventLimit)) {
+    if (isUsageAlertSent(sentKeys, kind, window.start, sub.eventLimit)) {
       alreadySent++;
       continue;
     }
@@ -63,7 +66,7 @@ async function runUsageThresholdScan(): Promise<void> {
       const result = await enqueueEmail({
         type: 'usage-alert',
         recipientKey,
-        campaignKey: usageAlertCampaignKey(kind, sub.currentPeriodStart, sub.eventLimit),
+        campaignKey: usageAlertCampaignKey(kind, window.start, sub.eventLimit),
         data: {
           to: sub.userEmail,
           userName: sub.userName,
@@ -71,8 +74,8 @@ async function runUsageThresholdScan(): Promise<void> {
           usageLimit: sub.eventLimit,
           usagePercentage: pct,
           planName: getPlan(sub.planId).name,
-          currentPeriodStart: sub.currentPeriodStart,
-          currentPeriodEnd: sub.currentPeriodEnd,
+          currentPeriodStart: window.start,
+          currentPeriodEnd: window.end,
           upgradeUrl,
         },
       });

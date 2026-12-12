@@ -76,8 +76,8 @@ export default function LeafletMap({
     if (!mapComponents?.L) return null;
     const hasAntarctica = visitorData.some((d) => d.country_code === 'AQ' && d.visitors);
     return mapComponents.L.latLngBounds(
-      mapComponents.L.latLng(hasAntarctica ? -POLE_LATITUDE : -60, -220),
-      mapComponents.L.latLng(POLE_LATITUDE, 220),
+      mapComponents.L.latLng(hasAntarctica ? -POLE_LATITUDE : -60, -235),
+      mapComponents.L.latLng(POLE_LATITUDE, 235),
     );
   }, [mapComponents, visitorData]);
 

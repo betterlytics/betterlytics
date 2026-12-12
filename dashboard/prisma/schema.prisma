@@ -46,6 +46,11 @@ enum Currency {
   EUR
 }
 
+enum BillingInterval {
+  month
+  year
+}
+
 enum ErrorGroupStatusValue {
   unresolved
   resolved
@@ -611,8 +616,9 @@ model Subscription {
   
   // Plan configuration
   planId String // Plan id from the billing catalog (dashboard/src/lib/billing/catalog)
-  eventLimit Int // Selected event limit: 10_000, 50_000, 100_000, etc.
-  pricePerMonth Int // Price in cents
+  eventLimit Int // Selected monthly event limit: 10_000, 50_000, 100_000, etc., on yearly billing too
+  price Int // Price in cents per billing interval
+  billingInterval BillingInterval @default(month)
   currency Currency @default(USD)
   // True once the customer has completed a payment. Stripe permanently locks customer.currency on
   // first payment, so this mirrors that lock locally (set once, never unset) to gate currency choice.

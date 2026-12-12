@@ -1,5 +1,5 @@
 import type { Stripe } from 'stripe';
-import type { Promo } from '@/lib/billing/promo';
+import type { PromoTerms } from '@/lib/billing/promo';
 
 export type SubscriptionDiscount = { percentOff: number; endsAt: Date | null };
 
@@ -17,8 +17,8 @@ export function applyPercentOff(cents: number, percentOff: number): number {
 }
 
 // Promo.endsAt is when the sale stops, not when the customer's discount stops, so it stays behind
-export function promoCardDiscount(promo: Promo): CardDiscount {
-  return { kind: 'promo', percentOff: promo.percentOff, months: promo.months };
+export function promoCardDiscount(terms: PromoTerms): CardDiscount {
+  return { kind: 'promo', percentOff: terms.percentOff, months: terms.months };
 }
 
 export function cardDiscountNote(discount: CardDiscount): CardDiscountNote {

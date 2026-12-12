@@ -10,12 +10,12 @@ export function useSubscriptionDiscount(subscription: UserBillingData['subscript
   const discount = subscription ? activeDiscount(subscription) : null;
 
   if (!subscription || !discount) {
-    return { monthlyPrice: subscription?.pricePerMonth ?? 0, discountLabel: null };
+    return { price: subscription?.price ?? 0, discountLabel: null };
   }
 
   const percent = discount.percentOff;
   return {
-    monthlyPrice: applyPercentOff(subscription.pricePerMonth, percent),
+    price: applyPercentOff(subscription.price, percent),
     discountLabel: discount.endsAt
       ? t('until', {
           percent,

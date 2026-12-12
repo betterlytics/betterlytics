@@ -64,4 +64,16 @@ describe('resolveBrowser', () => {
     expect(resolveBrowser('Midori')?.file).toBe('midori.svg');
     expect(resolveBrowser('Aloha Browser')?.file).toBe('aloha.svg');
   });
+
+  it('does not treat a webview as a Chrome signal', () => {
+    expect(resolveBrowser('Chrome Mobile WebView')?.label).toBe('Google Chrome');
+    expect(resolveBrowser('Mobile Safari UI/WKWebView')?.label).toBe('Safari');
+    expect(resolveBrowser('BytedanceWebview')?.label).not.toBe('Google Chrome');
+  });
+
+  it('resolves TikTok, the family the parser emits for BytedanceWebview, to its hand-maintained file', () => {
+    const def = resolveBrowser('TikTok');
+    expect(def?.file).toBe('tiktok.svg');
+    expect(def?.source).toBeUndefined();
+  });
 });

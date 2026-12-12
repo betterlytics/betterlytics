@@ -53,7 +53,13 @@ export function ChangePlanDialog({
   const { phase, begin, reset } = planChange;
 
   const previewQuery = useQuery({
-    queryKey: ['subscriptionChangePreview', targetPlan?.planId, targetPlan?.eventLimit, targetPlan?.currency],
+    queryKey: [
+      'subscriptionChangePreview',
+      targetPlan?.planId,
+      targetPlan?.eventLimit,
+      targetPlan?.currency,
+      targetPlan?.interval,
+    ],
     enabled: open && targetPlan !== null && (phase === 'idle' || phase === 'applying'),
     queryFn: async () => {
       if (!targetPlan) throw new Error('No plan selected');
@@ -249,24 +255,39 @@ function PreviewBody({ query, targetPlan, locale }: PreviewBodyProps) {
     return <p className='text-destructive py-4 text-sm'>{t('error')}</p>;
   }
 
-  const { amountDue, currency, nextRenewalAmount, nextRenewalDate, appliedBalance, lines, discount } = query.data;
-  const { charge, credit } = summarizeProration(lines);
-  const isCredit = amountDue < 0;
+  const {
+    amountDue,
+    total,
+    currency,
+    nextRenewalAmount,
+    nextRenewalDate,
+    appliedBalance,
+    discountAmount,
+    lines,
+    discount,
+    interval,
+    changesInterval,
+  } = query.data;
+  const { charge, credit, newPeriod } = summarizeLines(lines);
+  // Stripe never returns a negative amount due; a leftover credit shows as a negative total
+  const isCredit = total < 0;
 
-  const amountAbs = Math.abs(amountDue);
+  const amountAbs = isCredit ? -total : amountDue;
   const plan = getPlan(targetPlan.planId);
-  const renewalAmount = nextRenewalAmount || (priceFor(plan, targetPlan.eventLimit, targetPlan.currency) ?? 0);
+  const renewalAmount =
+    nextRenewalAmount || (priceFor(plan, targetPlan.eventLimit, targetPlan.currency, targetPlan.interval) ?? 0);
   const formatDate = (date: Date) =>
     date.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
   const renewalDateText = formatDate(nextRenewalDate);
 
-  const summaryKey = isCredit ? 'summaryCredit' : 'summaryCharge';
+  const summaryKey = isCredit ? 'summaryCredit' : changesInterval ? 'summaryIntervalCharge' : 'summaryCharge';
   const summary = t(summaryKey, {
     tier: plan.name,
     events: formatNumber(targetPlan.eventLimit, locale),
     amount: formatPrice(amountAbs, currency, locale),
     date: renewalDateText,
     nextAmount: formatPrice(renewalAmount, currency, locale),
+    interval,
   });
 
   const discountNote =
@@ -275,7 +296,7 @@ function PreviewBody({ query, targetPlan, locale }: PreviewBodyProps) {
       ? t('discountUntil', { percent: discount.percentOff, date: formatDate(discount.endsAt) })
       : t('discountForever', { percent: discount.percentOff }));
 
-  const hasLineItems = charge > 0 || credit > 0 || appliedBalance > 0;
+  const hasLineItems = newPeriod > 0 || charge > 0 || credit > 0 || discountAmount > 0 || appliedBalance > 0;
 
   return (
     <div className='space-y-6 py-1 text-sm'>
@@ -287,11 +308,21 @@ function PreviewBody({ query, targetPlan, locale }: PreviewBodyProps) {
       <div className='overflow-hidden rounded-lg border'>
         {hasLineItems && (
           <dl className='space-y-2.5 p-4'>
+            {newPeriod > 0 && (
+              <Row label={t('newPeriodCharge')} amount={formatPrice(newPeriod, currency, locale)} />
+            )}
             {charge > 0 && <Row label={t('newPlanCharge')} amount={formatPrice(charge, currency, locale)} />}
             {credit > 0 && (
               <Row
                 label={t('unusedTimeCredit')}
                 amount={`−${formatPrice(credit, currency, locale)}`}
+                tone='credit'
+              />
+            )}
+            {discountAmount > 0 && (
+              <Row
+                label={t('discountApplied')}
+                amount={`−${formatPrice(discountAmount, currency, locale)}`}
                 tone='credit'
               />
             )}
@@ -377,10 +408,19 @@ function getFailureMessageKey({
   return null;
 }
 
-function summarizeProration(lines: SubscriptionChangePreviewLine[]): { charge: number; credit: number } {
+function summarizeLines(lines: SubscriptionChangePreviewLine[]): {
+  charge: number;
+  credit: number;
+  newPeriod: number;
+} {
   let charge = 0;
   let credit = 0;
+  let newPeriod = 0;
   for (const line of lines) {
+    if (line.newPeriod) {
+      newPeriod += line.amount;
+      continue;
+    }
     if (!line.proration) continue;
     if (line.amount >= 0) {
       charge += line.amount;
@@ -388,5 +428,5 @@ function summarizeProration(lines: SubscriptionChangePreviewLine[]): { charge: n
       credit += Math.abs(line.amount);
     }
   }
-  return { charge, credit };
+  return { charge, credit, newPeriod };
 }
