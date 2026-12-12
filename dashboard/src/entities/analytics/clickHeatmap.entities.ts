@@ -34,6 +34,9 @@ export const HEATMAP_PAGE_LIMIT = 5000;
 
 export const HEATMAP_POINT_CELL_PX = 4;
 
+// Where a click landed inside its element is stored in 5% steps of the element's size
+export const HEATMAP_OFFSET_STEPS = 20;
+
 // A page visited in the period, with the devices it has heatmap clicks from in that period
 export const HeatmapPageRowSchema = z.object({
   url: z.string(),
@@ -42,10 +45,14 @@ export const HeatmapPageRowSchema = z.object({
 
 export type HeatmapPageRow = z.infer<typeof HeatmapPageRowSchema>;
 
+// A point placed on an element also has the size of the step its offset was stored in, which
+// its clicks may lie anywhere within
 export const HeatmapClickPointSchema = z.object({
   x: z.coerce.number(),
   y: z.coerce.number(),
   count: z.coerce.number(),
+  cellWidth: z.coerce.number().optional(),
+  cellHeight: z.coerce.number().optional(),
 });
 
 export type HeatmapClickPoint = z.infer<typeof HeatmapClickPointSchema>;

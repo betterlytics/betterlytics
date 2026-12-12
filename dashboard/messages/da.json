@@ -210,7 +210,7 @@
         "li4": "Ingen oplysninger deles med reklamevirksomheder.",
         "li5": "Ingen oplysninger udvindes eller høstes for personlige eller adfærdsmæssige tendenser.",
         "li6": "Ingen oplysninger monetariseres.",
-        "finalRemarks1": "Alle analysedata er aggregerede og anonymiserede for at forhindre identifikation af individuelle besøgende. Visse valgfrie funktioner (såsom session replay, brugerdefinerede identifikatorer eller brugerhændelsessporing) kan give website-ejere mulighed for at indsamle yderligere data, som kan omfatte personlige eller pseudo-anonyme oplysninger afhængigt af konfigurationen. I sådanne tilfælde er website-ejeren — ikke Betterlytics — dataansvarlig og ansvarlig for at indhente samtykke og sikre overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA).",
+        "finalRemarks1": "Alle analysedata er aggregerede og anonymiserede for at forhindre identifikation af individuelle besøgende. Visse valgfrie funktioner (såsom session replay, heatmaps, brugerdefinerede identifikatorer eller brugerhændelsessporing) kan give website-ejere mulighed for at indsamle yderligere data, som kan omfatte personlige eller pseudo-anonyme oplysninger afhængigt af konfigurationen. I sådanne tilfælde er website-ejeren — ikke Betterlytics — dataansvarlig og ansvarlig for at indhente samtykke og sikre overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA).",
         "finalRemarks2": "Selvom Betterlytics er designet til kun at indsamle anonymiserede data som standard, er det muligt, at personoplysninger utilsigtet kan blive transmitteret af website-ejere — f.eks. via URL-stier, forespørgselsparametre eller brugerdefinerede hændelsesdata. I sådanne tilfælde fungerer Betterlytics som databehandler af de modtagne data og behandler dem udelukkende i henhold til vores standardprocedurer. Website-ejere forbliver dataansvarlige og er ansvarlige for at maskere eller fjerne personoplysninger og sikre overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA). Vi opfordrer website-ejere til at følge best practice for at forhindre, at personoplysninger sendes utilsigtet. For mere information om ansvar i forbindelse med brugen af Betterlytics og valgfrie funktioner henviser vi til vores Servicevilkår.",
         "finalRemarks3": "Når vi behandler data om website-besøgende, der omfatter personlige eller pseudo-anonyme oplysninger på vegne af vores kunder, handler Betterlytics som databehandler under GDPR, og website-ejeren handler som dataansvarlig med ansvar for at fastlægge det lovlige behandlingsgrundlag og sikre overholdelse."
       },
@@ -345,7 +345,7 @@
         "title": "Acceptabel brug",
         "intro": "Betterlytics er designet til legitim websiteanalyse og er bygget som et open source-projekt for gennemsigtighed. Du accepterer ikke at bruge vores tjeneste til at:",
         "li1": "Sporing af besøgende uden deres viden eller i strid med privatlivslovgivning",
-        "li2": "Indsamle eller behandle personhenførbare oplysninger (PII), medmindre du har et lovligt grundlag for det i henhold til gældende privatlivslovgivning (såsom gyldigt bruger-samtykke). Som standard er Betterlytics designet til at undgå indsamling af PII. Visse valgfrie funktioner — såsom session replay, brugerdefinerede identifikatorer eller sporning af brugerhændelser — eller utilsigtet inkludering af persondata i URL'er, forespørgselsparametre eller hændelses-payloads, kan medføre indsamling af personlige eller pseudo-anonyme oplysninger. I sådanne tilfælde er website-ejeren — ikke Betterlytics — dataansvarlig og ansvarlig for maskering, indhentning af samtykke og overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA).",
+        "li2": "Indsamle eller behandle personhenførbare oplysninger (PII), medmindre du har et lovligt grundlag for det i henhold til gældende privatlivslovgivning (såsom gyldigt bruger-samtykke). Som standard er Betterlytics designet til at undgå indsamling af PII. Visse valgfrie funktioner — såsom session replay, heatmaps, brugerdefinerede identifikatorer eller sporning af brugerhændelser — eller utilsigtet inkludering af persondata i URL'er, forespørgselsparametre eller hændelses-payloads, kan medføre indsamling af personlige eller pseudo-anonyme oplysninger. I sådanne tilfælde er website-ejeren — ikke Betterlytics — dataansvarlig og ansvarlig for maskering, indhentning af samtykke og overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA).",
         "li3": "Generere kunstig eller bot-trafik for at oppuste statistikker eller misbruge vores infrastruktur",
         "li4": "Sporing af websites, du ikke ejer, uden udtrykkelig tilladelse",
         "li5": "Misbruge vores tjenestes infrastruktur, omgå ratelimits eller sende fejlformede data, der kan skade vores systemer",
@@ -394,7 +394,7 @@
         "yourRightsTitle": "Dine datarettigheder",
         "yourRightsBody": "Du ejer 100% af dine analyzedata. Vi gør ikke krav på intellektuelle ejendomsrettigheder over dine websitedata og vil aldrig sælge eller dele dem med tredjeparter.",
         "anonymousDataTitle": "Anonyme analyser",
-        "anonymousDataBody": "Som standard er analyzedata indsamlet via Betterlytics anonymiseret og designet til at forhindre identifikation af individuelle besøgende. Personhenførbare oplysninger indsamles eller lagres ikke, medmindre kunder aktiverer specifikke funktioner (f.eks. session replays, brugerdefinerede identifikatorer), der kan involvere pseudo-anonyme eller personlige data. Vi agerer som databehandler, når vi håndterer personlige eller pseudo-anonyme data, du leverer (f.eks. i funktioner som session replays). Du er dataansvarlig og skal sikre overholdelse af GDPR, CCPA eller andre gældende datalove (f.eks. indhentning af samtykke, oplysning i din privatlivspolitik).",
+        "anonymousDataBody": "Som standard er analyzedata indsamlet via Betterlytics anonymiseret og designet til at forhindre identifikation af individuelle besøgende. Personhenførbare oplysninger indsamles eller lagres ikke, medmindre kunder aktiverer specifikke funktioner (f.eks. session replays, heatmaps, brugerdefinerede identifikatorer), der kan involvere pseudo-anonyme eller personlige data. Vi agerer som databehandler, når vi håndterer personlige eller pseudo-anonyme data, du leverer (f.eks. i funktioner som session replays eller heatmaps). Du er dataansvarlig og skal sikre overholdelse af GDPR, CCPA eller andre gældende datalove (f.eks. indhentning af samtykke, oplysning i din privatlivspolitik).",
         "dpaTitle": "Databehandleraftale (DPA)",
         "dpaBodyPrefix": "For enterprise-kunder og GDPR-overholdelse er vores omfattende Databehandleraftale (DPA) tilgængelig på",
         "dpaBodySuffix": ". DPA'en er en del af disse Servicevilkår og regulerer, hvordan vi behandler data på dine vegne.",
@@ -475,7 +475,7 @@
         "body": "Denne Databehandleraftale (\"DPA\") er en del af Betterlytics' Servicevilkår og regulerer databehandlingen, når du bruger Betterlytics' hostede cloudtjeneste tilgængelig på betterlytics.io og vores officielle domæner. Denne DPA gælder ikke for selv-hostede installationer af vores open source-software; hvis du selv-hoster Betterlytics, er du ansvarlig for dine egne databehandleraftaler og overholdelse af gældende love.",
         "appliesTo": "Denne DPA gælder for behandlingen af website-besøgsdata indsamlet via Betterlytics' analysscripts, inklusive både:",
         "li1": "Anonyme data (standard, anonymiserede analyser), og",
-        "li2": "Personlige eller pseudo-anonyme data (valgfri funktioner, eller enhver utilsigtet inklusion af personlige eller pseudo-anonyme data i URL'er, forespørgselsparametre eller hændelses-payloads), f.eks. session replays, brugerdefinerede identifikatorer eller brugerdefinerede hændelser."
+        "li2": "Personlige eller pseudo-anonyme data (valgfri funktioner, eller enhver utilsigtet inklusion af personlige eller pseudo-anonyme data i URL'er, forespørgselsparametre eller hændelses-payloads), f.eks. session replays, heatmaps, brugerdefinerede identifikatorer eller brugerdefinerede hændelser."
       },
       "definitions": {
         "title": "Definitioner",
@@ -509,6 +509,7 @@
         "pdLi1": "Session replay-data, der indeholder detaljer om brugerinteraktioner",
         "pdLi2": "Brugerdefinerede hændelsesdata, der indeholder brugeridentifikatorer eller PII",
         "pdLi3": "Besøgsidentifikatorer eller brugerdefinerede identifikatorer",
+        "pdHeatmapClicks": "Heatmap-klikdata (placering på siden, elementselektor og enhed), der ikke er knyttet til en besøgende eller session",
         "pdLi4": "Potentielle personlige/pseudo-anonyme data (via valgfrie funktioner eller utilsigtet inkluderet i standardsporing)"
       },
       "dataController": {
@@ -544,7 +545,7 @@
       "rights": {
         "title": "Rettigheder for registrerede",
         "li1": "For anonyme data: Rettigheder for registrerede gælder ikke, da personer ikke kan identificeres.",
-        "li2": "Når personlige eller pseudo-anonyme data indsamles — enten gennem valgfrie funktioner (f.eks. session replays, brugerdefinerede identifikatorer, brugerdefinerede hændelser) eller utilsigtet inkluderet i standardsporing (URL'er, forespørgselsparametre eller hændelses-payloads) — vil Betterlytics bistå den Dataansvarlige med at opfylde registreredes rettigheder i henhold til GDPR. Dette inkluderer anmodninger om indsigt, berigtigelse, sletning, begrænsning af behandling eller indsigelse, alt efter hvad der er relevant."
+        "li2": "Når personlige eller pseudo-anonyme data indsamles — enten gennem valgfrie funktioner (f.eks. session replays, heatmaps, brugerdefinerede identifikatorer, brugerdefinerede hændelser) eller utilsigtet inkluderet i standardsporing (URL'er, forespørgselsparametre eller hændelses-payloads) — vil Betterlytics bistå den Dataansvarlige med at opfylde registreredes rettigheder i henhold til GDPR. Dette inkluderer anmodninger om indsigt, berigtigelse, sletning, begrænsning af behandling eller indsigelse, alt efter hvad der er relevant."
       },
       "breach": {
         "title": "Underretning om brud på persondatasikkerheden",
@@ -963,6 +964,10 @@
           "title": "Trafikkilder",
           "description": "Find ud af hvor besøgende kommer fra, herunder organisk, social, referral og kampagner."
         },
+        "aiTraffic": {
+          "title": "AI-trafik",
+          "description": "Se besøg fra ChatGPT, Claude, Gemini, Perplexity og andre AI-assistenter som deres egen trafikkilde."
+        },
         "location": {
           "title": "Lokation",
           "description": "Se besøgendes geografiske fordeling efter by, region og land."
@@ -977,7 +982,7 @@
         },
         "filtering": {
           "title": "Filtrering",
-          "description": "Segmentér dine data efter trafik, enhed, lokation og andre attributter hurtigt."
+          "description": "Segmentér enhver rapport efter trafikkilde, enhed, lokation, egenskaber på dine events og meget mere."
         },
         "realtimeData": {
           "title": "Realtidsdata",
@@ -985,7 +990,7 @@
         },
         "customEvents": {
           "title": "Brugerdefinerede events",
-          "description": "Spor specifikke brugerinteraktioner som klik, formularindsendelser eller downloads for at måle engagement."
+          "description": "Spor interaktioner som klik, formularindsendelser eller downloads med egenskaber, som du kan filtrere enhver rapport efter."
         },
         "utmTracking": {
           "title": "UTM-sporing",
@@ -999,9 +1004,17 @@
           "title": "Globale egenskaber",
           "description": "Sæt vedvarende egenskaber én gang og vedhæft dem automatisk til alle events, f.eks. brugerplan, rolle eller app-version."
         },
+        "botFiltering": {
+          "title": "Bot-filtrering",
+          "description": "Crawlere, scrapere og referrer spam bliver filtreret fra, før de når dine rapporter. De bots, vi fanger, tæller aldrig med i dine månedlige events."
+        },
         "sessionReplay": {
           "title": "Session Replay",
-          "description": "Afspil brugersessioner for at se præcis hvordan besøgende interagerer med dit site og find usability-problemer."
+          "description": "Afspil rigtige besøg for at se, hvordan folk bruger dit site, og hvor de går i stå. Rage clicks bliver markeret, så frustrerede besøgende er nemme at finde."
+        },
+        "heatmaps": {
+          "title": "Heatmaps",
+          "description": "Se, hvor de besøgende klikker på dine sider, med et separat heatmap for desktop, tablet og mobil. Klik bliver aldrig koblet til en besøgende eller session."
         },
         "errorTracking": {
           "title": "Fejlsporing",
@@ -1093,7 +1106,7 @@
         },
         "frameworkSdks": {
           "title": "Framework SDK'er",
-          "description": "Integrer nemt Betterlytics med frameworks som React, Angular, Next.js og flere."
+          "description": "Integrer Betterlytics med React, Angular, Next.js og flere, eller installer det officielle WordPress-plugin."
         },
         "selfHosting": {
           "title": "Self-hosting",
@@ -1113,7 +1126,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Lad AI-assistenter som Claude arbejde med dine analysedata. Den indbyggede MCP giver adgang til metrics, funnels og brugerrejser, så du kan spørge på almindeligt dansk."
+          "description": "Spørg Claude, Cursor eller en anden AI-assistent om din trafik, dine funnels, fejl og oppetid. Forbind ved at logge ind, og vælg hvilke dashboards den må læse."
         },
         "emailSupport": {
           "title": "E-mail-support",
@@ -2004,7 +2017,7 @@
           },
           "dedicated": {
             "q": "Hvornår er et dedikeret replay-værktøj det bedre valg?",
-            "a": "Betterlytics viser, hvad de besøgende gjorde, med hvert ord maskeret. Har du brug for heatmaps, konsol- og netværkslogs, læsbar tekst eller søgning efter bruger og event, er du bedre tjent med et dedikeret værktøj. Vores <link>sammenligning med PostHog</link> viser forskellene funktion for funktion."
+            "a": "Betterlytics viser, hvad de besøgende gjorde, med hvert ord maskeret. Har du brug for konsol- og netværkslogs, læsbar tekst eller søgning efter bruger og event, er du bedre tjent med et dedikeret værktøj. Vores <link>sammenligning med PostHog</link> viser forskellene funktion for funktion."
           }
         }
       },
@@ -2720,6 +2733,7 @@
       "errorTracking": "Fejlsporing",
       "advancedChecks": "Avancerede uptime-tjek",
       "replaysPerMonth": "{count, plural, one {# session replay/måned} other {# session replays/måned}}",
+      "heatmapPages": "{count, plural, one {Heatmaps på # side pr. hjemmeside} other {Heatmaps på # sider pr. hjemmeside}}",
       "uptimeUnlimited": "Ubegrænset antal uptime-monitorer og statussider",
       "statusPagesPro": "White-label statussider",
       "emailReports": "Planlagte e-mailrapporter",
@@ -2803,6 +2817,13 @@
           "custom": "Tilpasset"
         }
       },
+      "heatmaps": {
+        "name": "Heatmap-sider pr. hjemmeside",
+        "values": {
+          "count": "{count, number}",
+          "unlimited": "Ubegrænsede"
+        }
+      },
       "funnels": {
         "name": "Tragter og konverteringer"
       },
@@ -2823,6 +2844,9 @@
       },
       "emailReports": {
         "name": "E-mail-rapporter"
+      },
+      "mcpServer": {
+        "name": "MCP-server til AI-assistenter"
       },
       "uptimeMonitoring": {
         "name": "Oppetidsovervågning",
@@ -3765,7 +3789,7 @@
         "url": "URL",
         "domain": "Hostname",
         "device_type": "Enhedstype",
-        "country_code": "Landekode",
+        "country_code": "Land",
         "subdivision_code": "Region",
         "city": "By",
         "browser": "Browser",
@@ -4024,16 +4048,16 @@
         "learnMore": "Læs mere",
         "pageLabel": "Side",
         "pagePlaceholder": "https://...",
-        "wildcardHint": "Skriv værdien for *, eller start fra forsiden.",
         "offDomainWarning": "Denne side ligger ikke på {domain}. Åbn kun sider, du stoler på.",
         "hideText": "Slå privatlivsmaskering til",
         "errors": {
           "empty": "Angiv adressen på den side, der skal åbnes.",
           "invalidUrl": "Angiv en fuld adresse, der starter med https:// eller http://.",
+          "wildcard": "Skriv værdien for * i adressen.",
           "originFailed": "Sidens adresse kunne ikke slås op. Angiv sidens fulde adresse."
         },
         "open": "Åbn side",
-        "openHome": "Åbn forsiden",
+        "openAgain": "Åbn igen",
         "cancel": "Annuller",
         "close": "Luk",
         "waiting": "Venter på optagelsen",
@@ -4049,6 +4073,13 @@
         "delete": "Slet",
         "deleted": "Optagelse slettet",
         "deleteFailed": "Optagelsen kunne ikke slettes."
+      },
+      "limit": {
+        "title": "{count, plural, one {Du har brugt din # heatmap-side} other {Du har brugt alle # heatmap-sider}}",
+        "description": "Din plan omfatter heatmaps på {count, plural, one {# side} other {# sider}}, og {plan} omfatter {planCount, number}. Du kan også slette optagelserne af en side, du ikke længere har brug for.",
+        "descriptionUnlimited": "Din plan omfatter heatmaps på {count, plural, one {# side} other {# sider}}, og {plan} har ingen grænse for sider. Du kan også slette optagelserne af en side, du ikke længere har brug for.",
+        "used": "{used, number} af {count, plural, one {# side} other {# sider}} brugt",
+        "upgrade": "Opgrader til {plan}"
       }
     },
     "webVitals": {
@@ -4805,6 +4836,7 @@
       "customHeaders": "Brugerdefinerede request headers kræver {plan}-planen",
       "keywordValidation": "Nøgleordsvalidering kræver {plan}-planen",
       "statusPageLimit": "Du har nået din grænse for statussider. Opgrader til {plan} for at oprette flere statussider.",
+      "heatmapPageLimit": "Du har nået din grænse for heatmap-sider. Opgrader til {plan} for at optage flere sider.",
       "statusPageCustomDomain": "Eget domæne kræver {plan}-planen",
       "statusPageBranding": "Fjernelse af Betterlytics-branding kræver {plan}-planen",
       "limitReached": "Du har nået grænsen for din plan. Kontakt os, hvis du har brug for mere."

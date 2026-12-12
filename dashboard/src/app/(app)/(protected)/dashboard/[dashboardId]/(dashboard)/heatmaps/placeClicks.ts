@@ -1,4 +1,8 @@
-import type { HeatmapClickAnchor, HeatmapClickPoint } from '@/entities/analytics/clickHeatmap.entities';
+import {
+  HEATMAP_OFFSET_STEPS,
+  type HeatmapClickAnchor,
+  type HeatmapClickPoint,
+} from '@/entities/analytics/clickHeatmap.entities';
 
 export type ElementBox = { left: number; top: number; width: number; height: number };
 
@@ -25,13 +29,14 @@ const CLOSE_PX = 50;
 const MAX_DRIFT = 0.25;
 
 /**
- * Puts each click on its element, by its offset inside it. When the selector matches several
- * elements, the one clearly closest to where the clicks were made gets them. Clicks whose element
- * is missing, can't be told apart from look-alikes, or sits far from where they were made are left
- * out: at their page position they would land on whatever this layout has there. Clicks on the
- * page itself have no element and are drawn at their page position, unless they were on a fixed
- * part, whose page position includes the scroll. Every element is found before any is located, so
- * `beforeLocating` can switch from the layout clicks are compared with to the one heat is drawn on.
+ * Puts each click on its element, by its offset inside it, with the size of the offset's step on
+ * that element. When the selector matches several elements, the one clearly closest to where the
+ * clicks were made gets them. Clicks whose element is missing, can't be told apart from
+ * look-alikes, or sits far from where they were made are left out: at their page position they
+ * would land on whatever this layout has there. Clicks on the page itself have no element and are
+ * drawn at their page position, unless they were on a fixed part, whose page position includes
+ * the scroll. Every element is found before any is located, so `beforeLocating` can switch from
+ * the layout clicks are compared with to the one heat is drawn on.
  */
 export function placeClicks<Host>(
   anchors: HeatmapClickAnchor[],
@@ -75,6 +80,8 @@ export function placeClicks<Host>(
       x: box.left + anchor.offsetX * box.width,
       y: box.top + anchor.offsetY * box.height,
       count: anchor.count,
+      cellWidth: box.width / HEATMAP_OFFSET_STEPS,
+      cellHeight: box.height / HEATMAP_OFFSET_STEPS,
     });
   }
 

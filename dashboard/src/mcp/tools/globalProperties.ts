@@ -32,10 +32,11 @@ export const McpListGlobalPropertiesInputSchema = McpListGlobalPropertiesInputBa
   customDateRangeRefinement,
 )
   .refine(dateOrderRefinement.check, dateOrderRefinement)
-  .refine(
-    ({ key }) => !key || FilterColumnSchema.safeParse(`${GP_PREFIX}${bareGlobalPropertyKey(key)}`).success,
-    ({ key }) => ({ message: `Invalid global property key: "${key}"` }),
-  );
+  .superRefine(({ key }, ctx) => {
+    if (key && !FilterColumnSchema.safeParse(`${GP_PREFIX}${bareGlobalPropertyKey(key)}`).success) {
+      ctx.addIssue({ code: 'custom', message: `Invalid global property key: "${key}"` });
+    }
+  });
 
 export async function executeListGlobalProperties(rawInput: unknown, siteId: string) {
   const input = McpListGlobalPropertiesInputSchema.parse(rawInput);

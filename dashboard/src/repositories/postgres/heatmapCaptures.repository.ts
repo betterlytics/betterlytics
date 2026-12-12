@@ -95,6 +95,28 @@ export async function findHeatmapCaptures(
     .map((row) => HeatmapCaptureSchema.parse(row));
 }
 
+/** Pages with a capture or a live capture link, which count toward the plan's heatmap pages */
+export async function findHeatmapCapturePaths(
+  dashboardId: string,
+  createdAfter: Date | undefined,
+  now = new Date(),
+): Promise<string[]> {
+  const [captures, links] = await Promise.all([
+    prisma.heatmapCapture.findMany({
+      where: { dashboardId, createdAt: createdAfter && { gt: createdAfter } },
+      distinct: ['path'],
+      select: { path: true },
+    }),
+    prisma.heatmapCaptureLink.findMany({
+      where: { dashboardId, usedAt: null, expiresAt: { gt: now } },
+      distinct: ['path'],
+      select: { path: true },
+    }),
+  ]);
+
+  return [...new Set([...captures, ...links].map((row) => row.path))];
+}
+
 const MAX_ADDRESS_SOURCES = 100;
 
 /**

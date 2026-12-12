@@ -122,7 +122,17 @@ describe('placeClicks', () => {
       find,
       PAGE_HEIGHT,
     );
-    expect(layers.get(null)).toEqual([{ x: 330, y: 1040, count: 3 }]);
+    expect(layers.get(null)).toEqual([{ x: 330, y: 1040, count: 3, cellWidth: 6, cellHeight: 2 }]);
+  });
+
+  it("gives a click the size of its offset's 5% step on the element", () => {
+    const header = candidate({ left: 40, top: 80, width: 1100, height: 48 });
+    const layers = placeClicks(
+      [anchor('div.container > div.flex', { x: 500, y: 100, relY: 100 / PAGE_HEIGHT, offsetX: 0.4, offsetY: 0.5 })],
+      () => [header],
+      PAGE_HEIGHT,
+    );
+    expect(layers.get(null)).toEqual([{ x: 480, y: 104, count: 1, cellWidth: 55, cellHeight: 2.4 }]);
   });
 
   it('groups clicks by the host their element moves with', () => {
@@ -131,8 +141,8 @@ describe('placeClicks', () => {
       find,
       PAGE_HEIGHT,
     );
-    expect(layers.get(sidebar)).toEqual([{ x: 60, y: 510, count: 1 }]);
-    expect(layers.get(null)).toEqual([{ x: 360, y: 1020, count: 1 }]);
+    expect(layers.get(sidebar)).toEqual([{ x: 60, y: 510, count: 1, cellWidth: 5, cellHeight: 1 }]);
+    expect(layers.get(null)).toEqual([{ x: 360, y: 1020, count: 1, cellWidth: 6, cellHeight: 2 }]);
   });
 
   it('leaves out clicks whose element is missing instead of drawing them at their page position', () => {
@@ -181,7 +191,7 @@ describe('placeClicks', () => {
         () => [lowerCard, topCard],
         PAGE_HEIGHT,
       );
-      expect(layers.get(null)).toEqual([{ x: 75, y: 976, count: 1 }]);
+      expect(layers.get(null)).toEqual([{ x: 75, y: 976, count: 1, cellWidth: 5.5, cellHeight: 1.6 }]);
       expect(lowerCard.locate).not.toHaveBeenCalled();
     });
 
@@ -211,7 +221,7 @@ describe('placeClicks', () => {
       { host: panel, left: 20, top: 2000, width: 120, height: 40 },
     );
     const layers = placeClicks([anchor('main button.save', { x: 80, y: 320, relY: 320 / 768 })], () => [save], 768);
-    expect(layers.get(panel)).toEqual([{ x: 80, y: 2020, count: 1 }]);
+    expect(layers.get(panel)).toEqual([{ x: 80, y: 2020, count: 1, cellWidth: 6, cellHeight: 2 }]);
   });
 
   it('keeps a match that moved with the page height, or stayed while the page grew below it', () => {
@@ -225,8 +235,8 @@ describe('placeClicks', () => {
       PAGE_HEIGHT,
     );
     expect(layers.get(null)).toEqual([
-      { x: 75, y: 2006, count: 1 },
-      { x: 75, y: 306, count: 1 },
+      { x: 75, y: 2006, count: 1, cellWidth: 5.5, cellHeight: 1.6 },
+      { x: 75, y: 306, count: 1, cellWidth: 5.5, cellHeight: 1.6 },
     ]);
   });
 
@@ -249,8 +259,8 @@ describe('placeClicks', () => {
       },
     );
     expect(layers.get(null)).toEqual([
-      { x: 75, y: 2316, count: 1 },
-      { x: 75, y: 2716, count: 1 },
+      { x: 75, y: 2316, count: 1, cellWidth: 5.5, cellHeight: 1.6 },
+      { x: 75, y: 2716, count: 1, cellWidth: 5.5, cellHeight: 1.6 },
     ]);
   });
 });

@@ -44,7 +44,7 @@ export const FilterColumnSchema = z.union([
     },
     { message: 'Invalid property column' },
   ),
-]) as z.ZodType<FilterColumn>;
+]) as z.ZodType<FilterColumn, FilterColumn>;
 
 export const QueryFilterSchema = z.object({
   id: z.string(),

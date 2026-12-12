@@ -4,9 +4,13 @@ import { useTranslations } from 'next-intl';
 import { Camera, ExternalLink as ExternalLinkIcon, MousePointerClick, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ExternalLink from '@/components/ExternalLink';
+import { UpgradeButton } from '@/components/billing/UpgradeButton';
 import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
+import { useUpgrade } from '@/contexts/CapabilitiesProvider';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { FrameMessage } from './HeatmapFrame';
+import { isUnlimitedCount } from '@/lib/billing/capabilities';
+import type { HeatmapPageLimit } from './CaptureActions';
+import { FrameMessage, FrameSpinner } from './HeatmapFrame';
 
 /** For sites that have never sent a heatmap click */
 export function SetUpHeatmapsMessage() {
@@ -48,12 +52,35 @@ export function HeatmapLoadError({ onRetry, retrying }: { onRetry: () => void; r
 }
 
 /** For a page and device without a background to draw the clicks on */
-export function NoCaptureMessage({ onCapture }: { onCapture: () => void }) {
+export function NoCaptureMessage({ onCapture, limit }: { onCapture: () => void; limit: HeatmapPageLimit }) {
   const t = useTranslations('components.heatmaps');
   const { hasPermission } = useDashboardAuth();
   const isMobile = useIsMobile();
+  const { plan } = useUpgrade((caps) => caps.heatmaps.maxPages > limit.maxPages);
   const canCapture = hasPermission('canCaptureHeatmaps');
   const editorTitle = isMobile ? t('empty.noCaptureEditorMobile') : t('empty.noCaptureEditor');
+
+  if (canCapture && limit.pending) return <FrameSpinner />;
+
+  if (canCapture && limit.atLimit) {
+    const planPages = plan?.capabilities.heatmaps.maxPages;
+    const description =
+      plan && planPages !== undefined
+        ? isUnlimitedCount(planPages)
+          ? t('limit.descriptionUnlimited', { count: limit.maxPages, plan: plan.name })
+          : t('limit.description', { count: limit.maxPages, plan: plan.name, planCount: planPages })
+        : undefined;
+
+    return (
+      <FrameMessage
+        icon={<Camera className='h-5 w-5' />}
+        title={t('limit.title', { count: limit.maxPages })}
+        description={description}
+      >
+        {plan && <UpgradeButton>{t('limit.upgrade', { plan: plan.name })}</UpgradeButton>}
+      </FrameMessage>
+    );
+  }
 
   return (
     <FrameMessage

@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { colorizeAlpha, heatAlpha } from './heatCanvas';
+import { colorizeAlpha, heatAlpha, heatRadius } from './heatCanvas';
+
+describe('heatRadius', () => {
+  it('draws a click on the page itself as a round spot', () => {
+    expect(heatRadius({ x: 10, y: 10, count: 1 })).toEqual({ x: 18, y: 18 });
+  });
+
+  it('keeps the spot round on an element whose steps are smaller than it', () => {
+    expect(heatRadius({ x: 10, y: 10, count: 1, cellWidth: 6, cellHeight: 2 })).toEqual({ x: 18, y: 18 });
+  });
+
+  it('stretches the spot over a step that is wider or taller than it', () => {
+    expect(heatRadius({ x: 10, y: 10, count: 1, cellWidth: 55, cellHeight: 2.4 })).toEqual({ x: 55, y: 18 });
+    expect(heatRadius({ x: 10, y: 10, count: 1, cellWidth: 4, cellHeight: 40 })).toEqual({ x: 18, y: 40 });
+  });
+});
 
 describe('heatAlpha', () => {
   it('is full strength for the busiest point', () => {

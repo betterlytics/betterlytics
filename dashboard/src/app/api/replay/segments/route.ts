@@ -8,7 +8,7 @@ import {
   replayStreamsOpen,
   replayStreamsRefusedTotal,
 } from '@/lib/replay-stream.metrics';
-import { throughNodeTransform } from '@/lib/web-stream-pipeline';
+import { STREAM_HIGH_WATER_MARK, throughNodeTransform } from '@/lib/web-stream-pipeline';
 import {
   getDemoReplayFixturePath,
   openReplaySegmentStream,
@@ -84,13 +84,16 @@ export async function GET(request: NextRequest) {
   // Gzip is the payload, not a Content-Encoding: Next 15.5.29+ drops a route's own Content-Encoding,
   // and its built-in compression skips route handler responses, so the player inflates the body.
   // zlib with a sync flush per chunk, not CompressionStream: the latter buffers until end of input
+  // Spread because ZlibOptions omits highWaterMark, though zlib streams pass it to Transform
+  const buffering = { highWaterMark: STREAM_HIGH_WATER_MARK };
   const body = throughNodeTransform(
     opened.stream,
-    createGzip({ flush: constants.Z_SYNC_FLUSH }),
+    createGzip({ flush: constants.Z_SYNC_FLUSH, ...buffering }),
     (error) => {
       if (!error) return release('ok');
-      // The browser cancelled: the user switched session or closed the tab
-      if (error.name === 'AbortError') return release('aborted');
+      // The browser cancelled: the user switched session or closed the tab. Ask the request, because
+      // the error is whatever ended the pipeline first, and that is not always the cancel.
+      if (request.signal.aborted) return release('aborted');
       console.error('[replay] stream failed mid-download:', error);
       release('error');
     },

@@ -11,7 +11,7 @@ import { useDashboardId } from '@/hooks/use-dashboard-id';
 import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
 import type { HeatmapDevice } from '@/entities/analytics/clickHeatmap.entities';
 import type { HeatmapCapture } from '@/entities/analytics/heatmapCaptures.entities';
-import { CaptureButton, CaptureHistoryMenu, useCaptureDetails } from './CaptureActions';
+import { CaptureButton, CaptureHistoryMenu, useCaptureDetails, useHeatmapPageLimit } from './CaptureActions';
 import { CaptureDialog, useCaptureOrigin } from './CaptureDialog';
 import { FrameContent, FrameLabel, FrameMenuButton, FrameSpinner, FrameView } from './HeatmapFrame';
 import { HeatmapLoadError, NoCaptureMessage, SetUpHeatmapsMessage } from './HeatmapsEmptyState';
@@ -61,8 +61,9 @@ export function HeatmapPanel({
   const capturesLoading = capturesQuery.isPending && !isDemo;
   const useCapture = capture !== undefined && !unusable.has(capture.id);
 
+  const pageLimit = useHeatmapPageLimit(url);
   const openCapture = () => setCapturing(true);
-  const captureButton = <CaptureButton onClick={openCapture} />;
+  const captureButton = <CaptureButton onClick={openCapture} limit={pageLimit} />;
   // A capture that failed to load stays reachable, to pick another one or delete it
   const history = !useCapture && capture && (
     <CaptureHistoryMenu
@@ -127,7 +128,7 @@ export function HeatmapPanel({
         }
         actions={captureButton}
       >
-        <NoCaptureMessage onCapture={openCapture} />
+        <NoCaptureMessage onCapture={openCapture} limit={pageLimit} />
       </FrameContent>
     );
   }

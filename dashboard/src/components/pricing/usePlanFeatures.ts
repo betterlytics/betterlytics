@@ -22,7 +22,7 @@ export function usePlanFeatures() {
 
   return useCallback(
     (plan: PlanDefinition): PlanFeatureLabel[] => {
-      const { dashboards, dataRetention, monitoring, statusPages, sessionReplay } = plan.capabilities;
+      const { dashboards, dataRetention, monitoring, statusPages, sessionReplay, heatmaps } = plan.capabilities;
       return plan.highlights.map((item): PlanFeatureLabel => {
         switch (item.kind) {
           case 'everythingIn':
@@ -70,6 +70,11 @@ export function usePlanFeatures() {
             return {
               kind: 'feature',
               label: t('features.replaysPerMonth', { count: sessionReplay.maxReplaysPerMonth }),
+            };
+          case 'heatmaps':
+            return {
+              kind: 'feature',
+              label: t('features.heatmapPages', { count: heatmaps.maxPages }),
             };
           case 'feature':
             return { kind: 'feature', label: t(`features.${item.key}`) };
