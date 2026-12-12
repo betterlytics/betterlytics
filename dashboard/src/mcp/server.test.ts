@@ -228,6 +228,17 @@ describe('createMcpServer', () => {
     expect(query.inputSchema.properties).toHaveProperty('metrics');
   });
 
+  it('names engagement rate and bounce rate in the session tool descriptions', async () => {
+    const client = await connect(single);
+    const { tools } = await client.listTools();
+
+    for (const name of ['query', 'query_sessions']) {
+      const description = tools.find((t) => t.name === name)!.description;
+      expect(description, name).toContain('engagement rate');
+      expect(description, name).toContain('bounce rate');
+    }
+  });
+
   it('lists the dashboards in the context', async () => {
     const client = await connect(several);
 
@@ -337,6 +348,7 @@ describe('createMcpServer', () => {
         { ...RANGE, metrics: [] },
         { ...RANGE, metrics: ['sessions'], orderBy: 'date' },
         { ...RANGE, metrics: ['sessions'], orderBy: 'bounce_rate' },
+        { ...RANGE, metrics: ['sessions'], orderBy: 'engagement_rate' },
       ],
     },
     {
