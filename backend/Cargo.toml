@@ -46,7 +46,7 @@ bytes = "1.10.1"
 x509-parser = "0.16.0"
 tokio-rustls = { version = "0.26.4", default-features = false, features = ["ring", "tls12", "logging"] }
 rustls = { version = "0.23.32", default-features = false, features = ["ring", "tls12", "std", "logging"] }
-rustls-native-certs = "0.7"
+rustls-native-certs = "0.8"
 
 # Regex
 regex = "1.10"
