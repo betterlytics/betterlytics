@@ -4,9 +4,9 @@ const v161ChangelogEntryEn: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.1',
     releasedAt: '2026-12-12',
-    title: 'Yearly Billing & Stronger Heatmap Privacy',
+    title: 'Yearly Billing & a More Detailed World Map',
     summary:
-      'Plus and Business plans can now be billed yearly with 2 months free, and heatmaps store less detail about each click. This release also brings dozens of missing countries and territories to the world map, shows country names in the country filter and fixes a couple of smaller issues.',
+      'Plus and Business plans can now be billed yearly with 2 months free. This release also brings dozens of missing countries and territories to the world map, shows country names in the country filter and fixes a couple of smaller issues.',
   },
   sections: [
     {
@@ -20,19 +20,6 @@ const v161ChangelogEntryEn: ChangelogEntryData = {
       ],
     },
     {
-      id: 'v161-privacy',
-      title: 'Privacy',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Heatmaps now store less detail about each click.',
-            "The tracking script no longer reads visitors' browser storage to check for heatmap captures.",
-          ],
-        },
-      ],
-    },
-    {
       id: 'v161-improvements',
       title: 'Improvements',
       blocks: [
@@ -41,6 +28,7 @@ const v161ChangelogEntryEn: ChangelogEntryData = {
           items: [
             'The world map has been redrawn in more detail and now includes dozens of countries and territories that were missing, such as Hong Kong, Singapore and many island nations.',
             'The country filter now shows country names and flags instead of country codes, and you can search for a country by its name.',
+            "The tracking script no longer reads visitors' browser storage to check for heatmap captures.",
             'Various usability improvements across the dashboard.',
           ],
         },
@@ -86,19 +74,6 @@ const v161ChangelogModalEn: ChangelogEntryData = {
       ],
     },
     {
-      id: 'v161-modal-privacy',
-      title: 'Privacy',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Heatmaps now store less detail about each click.',
-            'The tracking script no longer reads browser storage to check for heatmap captures.',
-          ],
-        },
-      ],
-    },
-    {
       id: 'v161-modal-improvements',
       title: 'Improvements',
       blocks: [
@@ -107,6 +82,7 @@ const v161ChangelogModalEn: ChangelogEntryData = {
           items: [
             'The world map includes dozens of countries and territories that were missing.',
             'The country filter shows country names and flags instead of codes.',
+            'The tracking script no longer reads browser storage to check for heatmap captures.',
             'Various usability improvements across the dashboard.',
           ],
         },

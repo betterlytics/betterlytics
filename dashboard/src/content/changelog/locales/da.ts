@@ -4,9 +4,9 @@ const v161ChangelogEntryDa: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.1',
     releasedAt: '2026-12-12',
-    title: 'Årlig betaling & mere privatlivsvenlige heatmaps',
+    title: 'Årlig betaling & et mere detaljeret verdenskort',
     summary:
-      'Plus og Business kan nu betales årligt med 2 måneder gratis, og heatmaps gemmer færre detaljer om hvert klik. Denne udgivelse tilføjer også snesevis af manglende lande og områder til verdenskortet, viser landenes navne, når du filtrerer på land, og retter et par mindre fejl.',
+      'Plus og Business kan nu betales årligt med 2 måneder gratis. Denne udgivelse tilføjer også snesevis af manglende lande og områder til verdenskortet, viser landenes navne, når du filtrerer på land, og retter et par mindre fejl.',
   },
   sections: [
     {
@@ -20,19 +20,6 @@ const v161ChangelogEntryDa: ChangelogEntryData = {
       ],
     },
     {
-      id: 'v161-privacy',
-      title: 'Privatliv',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Heatmaps gemmer nu færre detaljer om hvert klik.',
-            'Tracking-scriptet læser ikke længere data gemt i de besøgendes browser for at tjekke, om der er en heatmap-optagelse i gang.',
-          ],
-        },
-      ],
-    },
-    {
       id: 'v161-improvements',
       title: 'Forbedringer',
       blocks: [
@@ -41,6 +28,7 @@ const v161ChangelogEntryDa: ChangelogEntryData = {
           items: [
             'Verdenskortet er blevet mere detaljeret og viser nu snesevis af lande og områder, der manglede før, f.eks. Hongkong, Singapore og mange østater.',
             'Når du filtrerer på land, vises landene nu med navn og flag i stedet for landekoder, og du kan søge på navn.',
+            'Tracking-scriptet læser ikke længere data gemt i de besøgendes browser for at tjekke, om der er en heatmap-optagelse i gang.',
             'Diverse forbedringer af brugervenligheden på tværs af dashboardet.',
           ],
         },
@@ -86,19 +74,6 @@ const v161ChangelogModalDa: ChangelogEntryData = {
       ],
     },
     {
-      id: 'v161-modal-privacy',
-      title: 'Privatliv',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Heatmaps gemmer nu færre detaljer om hvert klik.',
-            'Tracking-scriptet læser ikke længere data gemt i browseren for at tjekke, om der er en heatmap-optagelse i gang.',
-          ],
-        },
-      ],
-    },
-    {
       id: 'v161-modal-improvements',
       title: 'Forbedringer',
       blocks: [
@@ -107,6 +82,7 @@ const v161ChangelogModalDa: ChangelogEntryData = {
           items: [
             'Verdenskortet viser nu snesevis af lande og områder, der manglede før.',
             'Når du filtrerer på land, vises landene med navn og flag i stedet for koder.',
+            'Tracking-scriptet læser ikke længere data gemt i browseren for at tjekke, om der er en heatmap-optagelse i gang.',
             'Diverse forbedringer af brugervenligheden på tværs af dashboardet.',
           ],
         },

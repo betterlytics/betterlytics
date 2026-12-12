@@ -4,9 +4,9 @@ const v161ChangelogEntryIt: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.1',
     releasedAt: '2026-12-12',
-    title: 'Fatturazione annuale e heatmap più rispettose della privacy',
+    title: 'Fatturazione annuale e una mappa mondiale più dettagliata',
     summary:
-      'I piani Plus e Business ora sono disponibili anche con fatturazione annuale e 2 mesi gratis, e le heatmap salvano meno dettagli su ogni clic. Questa versione aggiunge anche decine di paesi e territori mancanti alla mappa mondiale, mostra i nomi dei paesi quando filtri per paese e corregge un paio di piccoli problemi.',
+      'I piani Plus e Business ora sono disponibili anche con fatturazione annuale e 2 mesi gratis. Questa versione aggiunge inoltre decine di paesi e territori mancanti alla mappa mondiale, mostra i nomi dei paesi quando filtri per paese e corregge un paio di piccoli problemi.',
   },
   sections: [
     {
@@ -20,19 +20,6 @@ const v161ChangelogEntryIt: ChangelogEntryData = {
       ],
     },
     {
-      id: 'v161-privacy',
-      title: 'Privacy',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Le heatmap ora salvano meno dettagli su ogni clic.',
-            'Lo script di tracciamento non legge più i dati salvati nel browser dei visitatori per verificare se è in corso una cattura per le heatmap.',
-          ],
-        },
-      ],
-    },
-    {
       id: 'v161-improvements',
       title: 'Miglioramenti',
       blocks: [
@@ -41,6 +28,7 @@ const v161ChangelogEntryIt: ChangelogEntryData = {
           items: [
             'La mappa mondiale è stata ridisegnata con più dettagli e ora include decine di paesi e territori che prima mancavano, come Hong Kong, Singapore e molti stati insulari.',
             'Quando filtri per paese, ora vedi nomi e bandiere invece dei codici, e puoi cercare un paese per nome.',
+            'Lo script di tracciamento non legge più i dati salvati nel browser dei visitatori per verificare se è in corso una cattura per le heatmap.',
             'Vari miglioramenti di usabilità in tutta la dashboard.',
           ],
         },
@@ -88,19 +76,6 @@ const v161ChangelogModalIt: ChangelogEntryData = {
       ],
     },
     {
-      id: 'v161-modal-privacy',
-      title: 'Privacy',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Le heatmap ora salvano meno dettagli su ogni clic.',
-            'Lo script di tracciamento non legge più i dati salvati nel browser per verificare se è in corso una cattura per le heatmap.',
-          ],
-        },
-      ],
-    },
-    {
       id: 'v161-modal-improvements',
       title: 'Miglioramenti',
       blocks: [
@@ -109,6 +84,7 @@ const v161ChangelogModalIt: ChangelogEntryData = {
           items: [
             'La mappa mondiale ora include decine di paesi e territori che prima mancavano.',
             'Quando filtri per paese, vedi nomi e bandiere invece dei codici.',
+            'Lo script di tracciamento non legge più i dati salvati nel browser per verificare se è in corso una cattura per le heatmap.',
             'Vari miglioramenti di usabilità in tutta la dashboard.',
           ],
         },
