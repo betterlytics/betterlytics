@@ -156,6 +156,8 @@ model User {
   oauthRefreshTokens OauthRefreshToken[]
   oauthAccessTokens OauthAccessToken[]
   oauthConsents OauthConsent[]
+  heatmapCaptureLinks HeatmapCaptureLink[]
+  heatmapCaptures HeatmapCapture[]
 
   lastActiveAt DateTime?
   disabledAt   DateTime?
@@ -229,10 +231,13 @@ model Dashboard {
   statusPages StatusPage[]
   invitations DashboardInvitation[]
   emailReportHistory EmailReportHistory[]
-  mcpTokens McpToken[]
+  mcpTokens McpTokenDashboard[]
   integrations DashboardIntegration[]
   errorGroups ErrorGroup[]
   mcpGrants McpGrantDashboard[]
+  mcpGrantExclusions McpGrantExcludedDashboard[]
+  heatmapCaptureLinks HeatmapCaptureLink[]
+  heatmapCaptures HeatmapCapture[]
 
   @@index([createdAt])
 }
@@ -383,6 +388,9 @@ model DashboardSettings {
   // Alert Settings
   alertsEnabled Boolean @default(false)
   alertsThreshold Int @default(1000) // Threshold for traffic alerts
+
+  // AI access: off refuses every MCP call to the dashboard, without touching the grants that name it
+  aiAccessEnabled Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -621,6 +629,10 @@ model Subscription {
   status String @default("active") // "active", "canceled"
   cancelAtPeriodEnd Boolean @default(false)
 
+  // Percent-off coupon Stripe applies to every invoice until it ends (null end = forever)
+  discountPercentOff Float?
+  discountEndsAt DateTime?
+
   // Payment provider integration
   paymentCustomerId String?
   paymentSubscriptionId String?
@@ -704,20 +716,31 @@ model DashboardInvitation {
   @@index([status])
 }
 
+// A personal token acts as its creator: each call reads only the picked dashboards the creator is still a member of,
+// with their current role there.
 model McpToken {
-  id          String    @id @default(cuid())
-  tokenHash   String    @unique
-  name        String
-  dashboardId String
-  dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
-  createdBy   String
-  user        User      @relation(fields: [createdBy], references: [id], onDelete: Cascade)
-  createdAt   DateTime  @default(now())
-  lastUsedAt  DateTime?
-  expiresAt   DateTime?
-  deletedAt   DateTime?
+  id         String              @id @default(cuid())
+  tokenHash  String              @unique
+  name       String
+  createdBy  String
+  user       User                @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  createdAt  DateTime            @default(now())
+  lastUsedAt DateTime?
+  expiresAt  DateTime?
+  deletedAt  DateTime?
+  dashboards McpTokenDashboard[]
 
   @@index([tokenHash])
+  @@index([createdBy])
+}
+
+model McpTokenDashboard {
+  tokenId     String
+  token       McpToken  @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  dashboardId String
+  dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+
+  @@id([tokenId, dashboardId])
   @@index([dashboardId])
 }
 
@@ -945,16 +968,18 @@ model OauthClientAssertion {
   expiresAt DateTime
 }
 
-// allDashboards covers every dashboard the user is a member of, including ones joined later; otherwise only the
-// dashboards in McpGrantDashboard.
+// allDashboards covers every dashboard the user is a member of, including ones joined later, except the ones an
+// owner or admin removed in McpGrantExcludedDashboard; otherwise only the dashboards in McpGrantDashboard.
 model McpGrant {
-  id            String              @id @default(cuid())
-  consentId     String              @unique
-  consent       OauthConsent        @relation(fields: [consentId], references: [id], onDelete: Cascade)
-  allDashboards Boolean
-  createdAt     DateTime            @default(now())
-  updatedAt     DateTime            @updatedAt
-  dashboards    McpGrantDashboard[]
+  id                 String                      @id @default(cuid())
+  consentId          String                      @unique
+  consent            OauthConsent                @relation(fields: [consentId], references: [id], onDelete: Cascade)
+  allDashboards      Boolean
+  lastUsedAt         DateTime?
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+  dashboards         McpGrantDashboard[]
+  excludedDashboards McpGrantExcludedDashboard[]
 }
 
 model McpGrantDashboard {
@@ -965,4 +990,56 @@ model McpGrantDashboard {
 
   @@id([grantId, dashboardId])
   @@index([dashboardId])
+}
+
+model McpGrantExcludedDashboard {
+  grantId     String
+  grant       McpGrant  @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  dashboardId String
+  dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+
+  @@id([grantId, dashboardId])
+  @@index([dashboardId])
+}
+
+// One-time link that lets the tracker upload a heatmap capture. The backend claims it
+// (sets usedAt) in the same transaction that stores the capture.
+model HeatmapCaptureLink {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique
+  dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+  dashboardId String
+  path        String
+  // mobile | tablet | desktop
+  device      String
+  createdBy   User      @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdById String
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+  usedAt      DateTime?
+
+  @@index([dashboardId, createdById])
+  @@index([expiresAt])
+}
+
+// Written by the backend; the snapshot itself is in ClickHouse or S3 depending on `storage`.
+model HeatmapCapture {
+  id             String    @id
+  dashboard      Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+  dashboardId    String
+  path           String
+  device         String
+  viewportWidth  Int
+  documentHeight Int
+  // clickhouse | s3
+  storage        String
+  storageKey     String
+  sizeBytes       Int
+  createdBy       User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdById     String?
+  // Address of the page the snapshot was taken on (origin, path and query), on any host
+  capturedFromUrl String
+  createdAt       DateTime  @default(now())
+
+  @@index([dashboardId, path, device, createdAt])
 }

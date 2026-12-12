@@ -18,6 +18,7 @@ type UpgradeMessageKey =
   | 'capabilities.customHeaders'
   | 'capabilities.keywordValidation'
   | 'capabilities.statusPageLimit'
+  | 'capabilities.heatmapPageLimit'
   | 'capabilities.statusPageCustomDomain'
   | 'capabilities.statusPageBranding';
 

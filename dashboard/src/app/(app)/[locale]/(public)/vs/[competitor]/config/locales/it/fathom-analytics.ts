@@ -70,6 +70,7 @@ export const fathom: ComparisonLocaleContent = {
           { name: 'Tracciamento dei percorsi utente', betterlytics: true, competitor: false },
           { name: 'Annotazioni', betterlytics: true, competitor: true },
           { name: 'Session replay', betterlytics: true, competitor: false },
+          { name: 'Heatmap', betterlytics: true, competitor: false },
           { name: 'Monitoring delle performance', betterlytics: true, competitor: false },
           { name: 'Uptime monitoring', betterlytics: true, competitor: false },
           { name: 'Pagine di stato pubbliche', betterlytics: true, competitor: false },

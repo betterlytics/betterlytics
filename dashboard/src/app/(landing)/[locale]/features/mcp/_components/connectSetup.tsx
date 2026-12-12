@@ -13,65 +13,37 @@ import { CopyButton } from './copyButton';
 import styles from './connectSetup.module.css';
 
 const SERVER_URL = 'https://betterlytics.io/api/mcp';
-const TOKEN = 'btl_your_token_here';
-const TOKEN_INPUT = 'btl-token';
 
-/* The docs' install link without a token: VS Code asks for it through the input. */
-const VS_CODE_INSTALL = `https://vscode.dev/redirect/mcp/install?${[
-  'name=betterlytics',
-  `inputs=${encodeURIComponent(
-    JSON.stringify([
-      { type: 'promptString', id: TOKEN_INPUT, description: 'Betterlytics MCP token', password: true },
-    ]),
-  )}`,
-  `config=${encodeURIComponent(
-    JSON.stringify({
-      type: 'http',
-      url: SERVER_URL,
-      headers: { Authorization: `Bearer \${input:${TOKEN_INPUT}}` },
-    }),
-  )}`,
-].join('&')}`;
+/* The docs' sign-in install link: VS Code adds the server and asks the user to sign in. */
+const VS_CODE_INSTALL = `https://vscode.dev/redirect/mcp/install?name=betterlytics&config=${encodeURIComponent(
+  JSON.stringify({ type: 'http', url: SERVER_URL }),
+)}`;
 
 type ClientId = 'claude' | 'claude-code' | 'cursor' | 'vs-code' | 'windsurf' | 'antigravity' | 'codex';
 
-/* Same snippets as the docs' McpSetup, with the placeholder token; Claude Desktop shows the macOS and Linux one. */
+/* Same sign-in snippets as the docs' McpSetup; personal tokens stay in the setup guide. */
 const SETUP: Record<
   SetupClientName,
-  { id: ClientId; label?: string; note?: 'claude' | 'antigravity'; file: string; code: string }
+  { id: ClientId; label?: string; note?: 'antigravity'; file: string; code: string }
 > = {
   Claude: {
     id: 'claude',
     label: 'Claude Desktop',
-    note: 'claude',
-    file: 'claude_desktop_config.json',
-    code: `{
-  "mcpServers": {
-    "betterlytics": {
-      "command": "npx",
-      "args": [
-        "-y", "mcp-remote", "${SERVER_URL}",
-        "--header", "Authorization:Bearer ${TOKEN}"
-      ]
-    }
-  }
-}`,
+    file: 'Custom connector',
+    code: SERVER_URL,
   },
   'Claude Code': {
     id: 'claude-code',
     file: 'Terminal',
-    code: `claude mcp add --transport http betterlytics ${SERVER_URL} \\
-  --header "Authorization: Bearer ${TOKEN}"`,
+    code: `claude mcp add --transport http betterlytics ${SERVER_URL}
+claude mcp login betterlytics`,
   },
   Cursor: {
     id: 'cursor',
     file: '.cursor/mcp.json',
     code: `{
   "mcpServers": {
-    "betterlytics": {
-      "url": "${SERVER_URL}",
-      "headers": { "Authorization": "Bearer ${TOKEN}" }
-    }
+    "betterlytics": { "url": "${SERVER_URL}" }
   }
 }`,
   },
@@ -80,11 +52,7 @@ const SETUP: Record<
     file: '.vscode/mcp.json',
     code: `{
   "servers": {
-    "betterlytics": {
-      "type": "http",
-      "url": "${SERVER_URL}",
-      "headers": { "Authorization": "Bearer ${TOKEN}" }
-    }
+    "betterlytics": { "type": "http", "url": "${SERVER_URL}" }
   }
 }`,
   },
@@ -93,10 +61,7 @@ const SETUP: Record<
     file: '~/.codeium/windsurf/mcp_config.json',
     code: `{
   "mcpServers": {
-    "betterlytics": {
-      "serverUrl": "${SERVER_URL}",
-      "headers": { "Authorization": "Bearer ${TOKEN}" }
-    }
+    "betterlytics": { "serverUrl": "${SERVER_URL}" }
   }
 }`,
   },
@@ -106,10 +71,7 @@ const SETUP: Record<
     file: '~/.gemini/config/mcp_config.json',
     code: `{
   "mcpServers": {
-    "betterlytics": {
-      "serverUrl": "${SERVER_URL}",
-      "headers": { "Authorization": "Bearer ${TOKEN}" }
-    }
+    "betterlytics": { "serverUrl": "${SERVER_URL}" }
   }
 }`,
   },
@@ -117,8 +79,7 @@ const SETUP: Record<
     id: 'codex',
     file: '~/.codex/config.toml',
     code: `[mcp_servers.betterlytics]
-url = "${SERVER_URL}"
-http_headers = { "Authorization" = "Bearer ${TOKEN}" }`,
+url = "${SERVER_URL}"`,
   },
 };
 
@@ -142,7 +103,7 @@ function Pane({ client, active }: { client: SetupClient; active: boolean }) {
           <span className={styles.file}>{setup.file}</span>
           <CopyButton text={setup.code} label={t('copy')} done={t('copied')} className={styles.copy} />
         </div>
-        <CodeView code={setup.code} mark={TOKEN} label={setup.file} className={styles.snippet} />
+        <CodeView code={setup.code} label={setup.file} className={styles.snippet} />
       </div>
       <div className={styles.footer}>
         {install === 'vs-code' && (

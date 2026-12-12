@@ -39,6 +39,7 @@ export type PlanHighlight =
   | { kind: 'uptime' }
   | { kind: 'statusPages' }
   | { kind: 'replays' }
+  | { kind: 'heatmaps' }
   | {
       kind: 'feature';
       key:

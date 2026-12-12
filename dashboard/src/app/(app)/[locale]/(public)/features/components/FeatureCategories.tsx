@@ -43,6 +43,9 @@ import {
   Send,
   Tag,
   Radio,
+  Sparkles,
+  BotOff,
+  CircleDot,
 } from 'lucide-react';
 
 import { MCPIcon } from '@/components/icons';
@@ -61,21 +64,24 @@ const CATEGORIES = [
       { id: 'visitors', icon: Users },
       { id: 'bounceRate', icon: TrendingDown },
       { id: 'trafficSources', icon: ArrowRightLeft },
+      { id: 'aiTraffic', icon: Sparkles },
       { id: 'location', icon: Globe },
       { id: 'devices', icon: Smartphone },
       { id: 'languages', icon: Languages },
       { id: 'filtering', icon: Filter },
       { id: 'realtimeData', icon: Activity },
-      { id: 'customEvents', icon: MousePointerClick },
+      { id: 'customEvents', icon: CircleDot },
       { id: 'utmTracking', icon: Target },
       { id: 'linkTracking', icon: Link2 },
       { id: 'globalProperties', icon: Tag },
+      { id: 'botFiltering', icon: BotOff },
     ],
   },
   {
     id: 'advancedAnalytics',
     features: [
       { id: 'sessionReplay', icon: Video, href: REPLAY },
+      { id: 'heatmaps', icon: MousePointerClick },
       { id: 'errorTracking', icon: Bug, href: ERRORS },
       { id: 'userJourneys', icon: GitBranch },
       { id: 'funnels', icon: TrendingUp },

@@ -62,8 +62,10 @@ const FEATURE_CATEGORIES: FeatureCategory[] = [
             ? { message: 'perMonth', count: plan.capabilities.sessionReplay.maxReplaysPerMonth }
             : { message: 'custom' },
       },
+      { key: 'heatmaps', value: (plan) => limit('count', plan.capabilities.heatmaps.maxPages) },
       { key: 'errorTracking', value: true },
       { key: 'emailReports', value: (plan) => plan.capabilities.emailReports.emailReportsEnabled },
+      { key: 'mcpServer', value: true },
     ],
   },
   {
