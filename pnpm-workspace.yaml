@@ -4,21 +4,26 @@ packages:
   - docs
 
 overrides:
-  qs@<6.16.0: '>=6.16.0'
-  '@react-email/ui>next': '>=16.4.6 <17'
   postcss@<8.5.10: '>=8.5.10'
   nextra>zod: 4.3.2
   nextra-theme-docs>zod: 4.3.2
-  # speech-rule-engine (via nextra > mathjax) pins 0.9.10 exactly
-  '@xmldom/xmldom@<0.9.12': '>=0.9.12'
+  # @prisma/config pins it exactly: 3.21.0 in Prisma 6, 3.20.0 in Prisma 7
+  effect@<3.22.1: '>=3.22.1 <4'
+  # nextra needs ts-morph 27, whose @ts-morph/common is on minimatch 10.
+  # ts-morph 28 moved to 11; drop this once nextra allows it.
+  '@ts-morph/common>minimatch': '>=11.0.8 <12'
 
 auditConfig:
   ignoreGhsas:
-    # nodemailer raw-option file/URL access bypass: we only send templated
-    # html/text (services/email/transport.ts), never message-level `raw`.
-    # Fixed in nodemailer 9 (major); revisit on the next major bump.
-    - GHSA-p6gq-j5cr-w38f
     # deepmerge-ts <8 stack exhaustion on recursive object graphs: pinned
     # exactly by @prisma/config (Prisma CLI), which only merges our own
     # prisma.config.ts, so no untrusted input. Fixed by the Prisma 7 upgrade.
     - GHSA-ggr8-5vv4-36mx
+    # zod <4.6.6 memory exhaustion on oversized arrays: the only vulnerable copy
+    # is the 4.3.2 pin under nextra, which parses our own docs config, layout
+    # props and _meta files, never request data. Remove with the nextra>zod pin.
+    - GHSA-mrhx-c7xc-m3w5
+    # katex <0.18.2 prototype-pollution gadget: only nextra and its mermaid
+    # plugin pull it in, and our docs render no math or diagrams, so it never
+    # runs. Remove with nextra.
+    - GHSA-238p-pmpm-9mq7
