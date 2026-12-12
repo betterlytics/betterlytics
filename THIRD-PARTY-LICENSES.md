@@ -177,3 +177,12 @@ limitations under the License.
 ```
 
 **Full License Text**: https://www.apache.org/licenses/LICENSE-2.0
+
+---
+
+## World map boundaries
+
+**File**: `dashboard/public/data/countries.geo.json`
+**Source**: [Natural Earth](https://www.naturalearthdata.com/) admin-0 countries at 1:50m, public domain
+**License**: The simplified and composed file is distributed under this project's AGPL-3.0 license. It names its base data and license in a `license` member.
+**Description**: Country outlines for the world map, keyed by ISO 3166-1 alpha-2 code. Generated, not hand-edited.
