@@ -138,3 +138,29 @@ describe('BAFilterSearchParams round trip', () => {
     expect(params.endDate).toBe('2026-09-22');
   });
 });
+
+describe('BAFilterSearchParams default interval', () => {
+  it('opens a URL without a range exactly like ?interval=<default>', () => {
+    const withDefault = BAFilterSearchParams.decode({}, TZ, '90d');
+    const explicit = BAFilterSearchParams.decode({ interval: '90d' }, TZ);
+
+    expect(withDefault.interval).toBe('90d');
+    expect(withDefault.granularity).toBe(explicit.granularity);
+    expect(withDefault.startDate).toEqual(explicit.startDate);
+    expect(withDefault.endDate).toEqual(explicit.endDate);
+  });
+
+  it('lets a range in the URL win over the default', () => {
+    expect(BAFilterSearchParams.decode({ interval: '7d' }, TZ, '90d').interval).toBe('7d');
+  });
+
+  it('falls back to the global default when none is given', () => {
+    expect(decodeParams({}).interval).toBe(BAFilterSearchParams.getDefaultFilters().interval);
+  });
+
+  it('always encodes the range, also when it equals the global default', () => {
+    const encoded = Object.fromEntries(BAFilterSearchParams.encode(BAFilterSearchParams.getDefaultFilters(), TZ));
+
+    expect(encoded.interval).toBe(BAFilterSearchParams.getDefaultFilters().interval);
+  });
+});

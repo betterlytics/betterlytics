@@ -4319,6 +4319,12 @@
           "noteIntro": "Nota: Gravatar è un servizio di terze parti: abilitarlo può condividere l'hash della tua email con i loro server.",
           "terms": "accetti i loro termini"
         },
+        "dashboards": {
+          "title": "Dashboard",
+          "defaultDateRange": "Intervallo di date predefinito",
+          "defaultDateRangeDescription": "Usato quando apri una dashboard",
+          "defaultDateRangeDefault": "Predefinito ({range})"
+        },
         "localization": {
           "title": "Localizzazione",
           "language": "Lingua",

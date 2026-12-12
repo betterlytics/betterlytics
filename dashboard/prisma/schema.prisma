@@ -203,6 +203,7 @@ model UserSettings {
   language String @default("en") // ISO language codes
   timezone String? // IANA zone; null = auto-detect from browser
   avatar AvatarMode @default(default) // "default", "gravatar"
+  defaultDateRange String? // range preset dashboards open on; null = global default
 
   // Email preferences
   emailNotifications Boolean @default(true) // Sign up, login, password reset, reminders, alerts etc.

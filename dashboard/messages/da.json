@@ -4319,6 +4319,12 @@
           "noteIntro": "Bemærk: Gravatar er en tredjepartstjeneste – aktivering kan dele din e-mail-hash med deres servere.",
           "terms": "du accepterer deres vilkår"
         },
+        "dashboards": {
+          "title": "Dashboards",
+          "defaultDateRange": "Standardperiode",
+          "defaultDateRangeDescription": "Bruges når du åbner et dashboard",
+          "defaultDateRangeDefault": "Standard ({range})"
+        },
         "localization": {
           "title": "Lokalisering",
           "language": "Sprog",
