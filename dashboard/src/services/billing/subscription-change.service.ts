@@ -21,6 +21,16 @@ function isProrationLine(line: Stripe.InvoiceLineItem): boolean {
   return Boolean(parent.subscription_item_details?.proration || parent.invoice_item_details?.proration);
 }
 
+// classic billing bills a new interval's full period as a non-proration line; flexible billing prorates it
+function isNewPeriodLine(line: Stripe.InvoiceLineItem): boolean {
+  return !isProrationLine(line) && Boolean(line.parent?.subscription_item_details);
+}
+
+function priceIdOf(line: Stripe.InvoiceLineItem): string | undefined {
+  const price = line.pricing?.price_details?.price;
+  return typeof price === 'string' ? price : price?.id;
+}
+
 const PRORATION_BEHAVIOR = 'always_invoice' as const;
 
 function priceAmountForCurrency(price: Stripe.Price, currencyLower: string): number {
@@ -46,7 +56,7 @@ async function resolvePrice(lookupKey: string): Promise<Stripe.Price> {
 }
 
 async function resolveSubscriptionContext(userId: string, targetPlan: SelectedPlan) {
-  const lookupKey = purchasableLookupKey(targetPlan.planId, targetPlan.eventLimit);
+  const lookupKey = purchasableLookupKey(targetPlan.planId, targetPlan.eventLimit, targetPlan.interval);
   if (!lookupKey) {
     throw new UserException('Selected plan is not available.');
   }
@@ -78,6 +88,13 @@ async function resolveSubscriptionContext(userId: string, targetPlan: SelectedPl
     throw new UserException('This plan is not available in your billing currency. Contact support.');
   }
 
+  const discount = percentDiscountOf(stripeSubscription);
+  const changesInterval = currentItem.price.recurring?.interval !== targetPlan.interval;
+  // Stripe would apply a running coupon to the whole first invoice of the new interval
+  if (changesInterval && discount && (!discount.endsAt || discount.endsAt > new Date())) {
+    throw new UserException('You can switch between monthly and yearly billing once your discount has ended.');
+  }
+
   const isSamePlan =
     currentItem.price.id === newPrice.id ||
     (!!currentItem.price.lookup_key && currentItem.price.lookup_key === newPrice.lookup_key);
@@ -92,7 +109,8 @@ async function resolveSubscriptionContext(userId: string, targetPlan: SelectedPl
     currentPeriodEnd: currentItem.current_period_end,
     newPrice,
     lookupKey,
-    discount: percentDiscountOf(stripeSubscription),
+    discount,
+    changesInterval,
   };
 }
 
@@ -101,10 +119,8 @@ export async function previewSubscriptionChange(
   targetPlan: SelectedPlan,
 ): Promise<SubscriptionChangePreview> {
   try {
-    const { subscriptionId, itemId, currentPeriodEnd, newPrice, discount } = await resolveSubscriptionContext(
-      userId,
-      targetPlan,
-    );
+    const { subscriptionId, itemId, currentPeriodEnd, newPrice, discount, changesInterval } =
+      await resolveSubscriptionContext(userId, targetPlan);
 
     const preview = await stripe.invoices.createPreview({
       subscription: subscriptionId,
@@ -115,26 +131,30 @@ export async function previewSubscriptionChange(
       },
     });
 
-    const proratedSubtotal = preview.lines.data
-      .filter(isProrationLine)
-      .reduce((sum, line) => sum + line.amount, 0);
-
-    const nextRenewalDate = new Date(currentPeriodEnd * 1000);
+    // a new interval moves the renewal, and the new price's line ends there in both billing modes
+    const newPriceLine = preview.lines.data.find((line) => priceIdOf(line) === newPrice.id);
+    const nextRenewalDate = new Date((newPriceLine?.period.end ?? currentPeriodEnd) * 1000);
     const listAmount = priceAmountForCurrency(newPrice, preview.currency);
     const discountedAtRenewal = discount && (!discount.endsAt || discount.endsAt > nextRenewalDate);
 
     return SubscriptionChangePreviewSchema.parse({
       amountDue: preview.amount_due,
+      total: preview.total,
       currency: preview.currency.toUpperCase(),
       nextRenewalAmount: discountedAtRenewal ? applyPercentOff(listAmount, discount.percentOff) : listAmount,
       nextRenewalDate,
-      appliedBalance: Math.max(0, proratedSubtotal - preview.amount_due),
+      appliedBalance: Math.max(0, preview.total - preview.amount_due),
+      // flexible billing folds a discount into proration lines; one Stripe reports apart needs its own row
+      discountAmount: (preview.total_discount_amounts ?? []).reduce((sum, applied) => sum + applied.amount, 0),
       lines: preview.lines.data.map((line) => ({
         description: line.description,
         amount: line.amount,
         proration: isProrationLine(line),
+        newPeriod: isNewPeriodLine(line),
       })),
       discount: discountedAtRenewal ? discount : null,
+      interval: targetPlan.interval,
+      changesInterval,
     });
   } catch (error) {
     if (error instanceof UserException) throw error;

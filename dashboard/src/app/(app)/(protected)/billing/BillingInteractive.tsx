@@ -47,6 +47,7 @@ export function BillingInteractive({ billingData }: BillingInteractiveProps) {
         billingData={billingData}
         defaultCurrency={billingData.subscription.currency ?? 'USD'}
         lockedCurrency={billingData.subscription.currencyLocked ? billingData.subscription.currency : undefined}
+        initialInterval={billingData.subscription.billingInterval}
       />
 
       <div className='mt-6 text-center'>

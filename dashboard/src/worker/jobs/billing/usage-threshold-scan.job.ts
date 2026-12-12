@@ -12,6 +12,7 @@ import { enqueueEmail } from '@/services/email/email.service';
 import { createUserRecipientKey } from '@/services/email/recipient-key.service';
 import { sharedEmailEnv } from '@/lib/env/shared.env';
 import { getPlan } from '@/lib/billing/catalog';
+import { usageWindow } from '@/lib/billing/usage-window';
 
 async function runUsageThresholdScan(): Promise<void> {
   const subs = await getScannableSubscriptions();
@@ -27,6 +28,7 @@ async function runUsageThresholdScan(): Promise<void> {
 
   for (const sub of subs) {
     try {
+      const window = usageWindow(sub);
       const usage = sumUsageForSubscription(sub, bySite);
       const pct = Math.floor((usage / sub.eventLimit) * 100);
       const kind = classifyUsageThreshold(pct);
@@ -35,7 +37,7 @@ async function runUsageThresholdScan(): Promise<void> {
       await enqueueEmail({
         type: 'usage-alert',
         recipientKey: createUserRecipientKey(sub.userId),
-        campaignKey: `usage-alert:${kind}:${sub.currentPeriodStart.toISOString()}`,
+        campaignKey: `usage-alert:${kind}:${window.start.toISOString()}`,
         data: {
           to: sub.userEmail,
           userName: sub.userName,
@@ -43,8 +45,8 @@ async function runUsageThresholdScan(): Promise<void> {
           usageLimit: sub.eventLimit,
           usagePercentage: pct,
           planName: getPlan(sub.planId).name,
-          currentPeriodStart: sub.currentPeriodStart,
-          currentPeriodEnd: sub.currentPeriodEnd,
+          currentPeriodStart: window.start,
+          currentPeriodEnd: window.end,
           upgradeUrl,
         },
       });

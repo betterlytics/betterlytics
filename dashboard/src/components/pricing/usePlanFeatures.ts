@@ -7,6 +7,7 @@ import {
   listedPlans,
   offerFor,
   recommendedPlanFor,
+  type BillingInterval,
   type PlanCurrency,
   type PlanDefinition,
   type PlanOffer,
@@ -117,7 +118,12 @@ export type PlanCard = {
   promo: PlanCardPromo | null;
 };
 
-function useDiscountPricing(discount: CardDiscount | null, currency: PlanCurrency, priceLocale?: string) {
+function useDiscountPricing(
+  discount: CardDiscount | null,
+  currency: PlanCurrency,
+  interval: BillingInterval,
+  priceLocale?: string,
+) {
   const t = useTranslations('promo');
   const locale = useLocale();
 
@@ -136,31 +142,36 @@ function useDiscountPricing(discount: CardDiscount | null, currency: PlanCurrenc
         tag: t('tag', { percent: discount.percentOff }),
         note:
           note?.key === 'then'
-            ? t('then', { months: note.months, price: listLabel })
+            ? t('then', { months: note.months, price: listLabel, interval })
             : note &&
               t('untilThen', {
                 date: note.endsAt.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' }),
                 price: listLabel,
+                interval,
               }),
       };
     },
-    [discount, currency, priceLocale, locale, t],
+    [discount, currency, interval, priceLocale, locale, t],
   );
 }
 
 export function usePlanCards(
   volume: number,
   currency: PlanCurrency,
-  { discount = null, priceLocale }: { discount?: CardDiscount | null; priceLocale?: string } = {},
+  {
+    discount = null,
+    priceLocale,
+    interval = 'month',
+  }: { discount?: CardDiscount | null; priceLocale?: string; interval?: BillingInterval } = {},
 ): PlanCard[] {
   const featuresFor = usePlanFeatures();
   const volumeLabelFor = useOfferVolumeLabel();
-  const promoFor = useDiscountPricing(discount, currency, priceLocale);
+  const promoFor = useDiscountPricing(discount, currency, interval, priceLocale);
 
   return useMemo(() => {
     const recommended = recommendedPlanFor(volume);
     return listedPlans().map((plan) => {
-      const offer = offerFor(plan, volume, currency);
+      const offer = offerFor(plan, volume, currency, interval);
       return {
         plan,
         offer,
@@ -171,5 +182,5 @@ export function usePlanCards(
         promo: promoFor(offer),
       };
     });
-  }, [volume, currency, featuresFor, volumeLabelFor, promoFor]);
+  }, [volume, currency, interval, featuresFor, volumeLabelFor, promoFor]);
 }

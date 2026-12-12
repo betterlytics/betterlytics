@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import * as SliderPrimitive from '@radix-ui/react-slider';
 import { ChevronDown } from 'lucide-react';
 import { VOLUME_STOPS } from '@/lib/billing/catalog';
@@ -13,6 +14,7 @@ interface PricingSliderProps {
   selectedRangeIndex: number;
   onSelectIndex: (index: number) => void;
   suggestedRangeIndex?: number;
+  aside?: ReactNode;
   className?: string;
 }
 
@@ -21,6 +23,7 @@ export function PricingSlider({
   selectedRangeIndex,
   onSelectIndex,
   suggestedRangeIndex,
+  aside,
   className = '',
 }: PricingSliderProps) {
   const t = useTranslations('pricingSlider');
@@ -34,9 +37,17 @@ export function PricingSlider({
 
   return (
     <div className={className}>
-      <div className='mb-3 flex items-baseline justify-center gap-2'>
-        <EventCountFlow className='text-2xl font-semibold tabular-nums' value={currentVolume} />
-        <span className='text-muted-foreground text-sm'>{t('monthlyEvents')}</span>
+      <div
+        className={cn(
+          'mb-3 flex',
+          aside ? 'flex-wrap items-center justify-between gap-x-6 gap-y-2' : 'justify-center',
+        )}
+      >
+        <div className='flex items-baseline gap-2'>
+          <EventCountFlow className='text-2xl font-semibold tabular-nums' value={currentVolume} />
+          <span className='text-muted-foreground text-sm'>{t('monthlyEvents')}</span>
+        </div>
+        {aside}
       </div>
 
       {suggestedRangeIndex !== undefined && (

@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import type { UserBillingData } from '@/entities/billing/billing.entities';
 import { useLocale, useTranslations } from 'next-intl';
 import { getPlan } from '@/lib/billing/catalog';
+import { daysUntil } from '@/lib/billing/usage-window';
 import { useSubscriptionDiscount } from '@/hooks/useSubscriptionDiscount';
 
 interface CurrentPlanCardProps {
@@ -26,7 +27,7 @@ export function CurrentPlanCard({ billingData, showManagementButtons = false }: 
   const { subscription, usage } = billingData;
   const t = useTranslations('components.billing.currentPlan');
   const locale = useLocale();
-  const { monthlyPrice, discountLabel } = useSubscriptionDiscount(subscription);
+  const { price, discountLabel } = useSubscriptionDiscount(subscription);
 
   const planStatus = derivePlanStatus(subscription.status, subscription.cancelAtPeriodEnd);
   const isCanceled = planStatus === 'canceling';
@@ -57,7 +58,9 @@ export function CurrentPlanCard({ billingData, showManagementButtons = false }: 
             <PlanStatusBadge planStatus={planStatus} />
           </div>
           {isCanceled ? (
-            <p className='text-muted-foreground text-sm'>{t('expiresInDays', { days: usage.daysUntilReset })}</p>
+            <p className='text-muted-foreground text-sm'>
+              {t('expiresInDays', { days: daysUntil(subscription.currentPeriodEnd) })}
+            </p>
           ) : (
             <p className='text-muted-foreground text-sm'>{t('description')}</p>
           )}
@@ -71,9 +74,11 @@ export function CurrentPlanCard({ billingData, showManagementButtons = false }: 
             <div className='font-semibold'>{getPlan(subscription.planId).name}</div>
           </div>
           <div className='text-right sm:text-left'>
-            <div className='text-muted-foreground text-sm'>{t('monthlyPrice')}</div>
+            <div className='text-muted-foreground text-sm'>
+              {t(subscription.billingInterval === 'year' ? 'yearlyPrice' : 'monthlyPrice')}
+            </div>
             <div className='font-semibold'>
-              {monthlyPrice === 0 ? t('free') : formatPrice(monthlyPrice, subscription.currency, locale)}
+              {price === 0 ? t('free') : formatPrice(price, subscription.currency, locale)}
             </div>
             {discountLabel && <div className='text-muted-foreground text-xs'>{discountLabel}</div>}
           </div>

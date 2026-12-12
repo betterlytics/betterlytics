@@ -12,8 +12,9 @@ import {
   type VolumeLabel,
 } from '@/components/pricing/usePlanFeatures';
 import { usePromo } from '@/contexts/PromoProvider';
-import { VOLUME_STOPS, type PlanId } from '@/lib/billing/catalog';
+import { BILLING_INTERVALS, VOLUME_STOPS, type BillingInterval, type PlanId } from '@/lib/billing/catalog';
 import { promoCardDiscount } from '@/lib/billing/discount';
+import { promoTerms } from '@/lib/billing/promo';
 import { formatEventCount } from '@/utils/pricing';
 import { buttonStyles } from '@/landing/components/ui/button';
 import { Panel } from '@/landing/components/ui/frame';
@@ -29,8 +30,9 @@ import styles from './pricingPanel.module.css';
 const CURRENCY = 'USD';
 const PRICE_FORMAT = { style: 'currency', currency: CURRENCY, maximumFractionDigits: 0 } as const;
 const PROMO_PRICE_FORMAT = { style: 'currency', currency: CURRENCY } as const;
-// tabular figures give the decimal point a digit's width
-const NARROW_DECIMAL = '[&::part(decimal)]:[font-variant-numeric:proportional-nums]';
+// tabular figures give the decimal and thousands separators a digit's width
+const NARROW_SEPARATORS =
+  '[&::part(decimal)]:[font-variant-numeric:proportional-nums] [&::part(group)]:[font-variant-numeric:proportional-nums]';
 
 function Check() {
   return (
@@ -43,6 +45,44 @@ function Check() {
         strokeLinejoin='round'
       />
     </svg>
+  );
+}
+
+function IntervalToggle({
+  value,
+  onChange,
+}: {
+  value: BillingInterval;
+  onChange: (next: BillingInterval) => void;
+}) {
+  const t = useTranslations('landing.pricing.billingInterval');
+  return (
+    <div
+      role='radiogroup'
+      aria-label={t('label')}
+      className='inline-flex rounded-full border border-rule-10 p-[3px] text-label tracking-ui'
+    >
+      {BILLING_INTERVALS.map((interval) => (
+        <button
+          key={interval}
+          type='button'
+          role='radio'
+          aria-checked={value === interval}
+          onClick={() => onChange(interval)}
+          className={cn(
+            'flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-1 text-muted transition-[color,background-color] duration-200 hover:text-fg',
+            value === interval && 'bg-fg/8 text-fg',
+          )}
+        >
+          {t(interval)}
+          {interval === 'year' && (
+            <span className='rounded-[4px] bg-volt-lift/22 px-1.5 text-[12.5px] leading-[18px] font-medium text-volt-soft'>
+              {t('yearlySaving')}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -129,7 +169,7 @@ function Plan({
           >
             {typeof price === 'number' ? (
               <NumberFlow
-                className={cn(FLUSH, NARROW_DECIMAL)}
+                className={cn(FLUSH, NARROW_SEPARATORS)}
                 value={price / 100}
                 locales={locale}
                 format={promo ? PROMO_PRICE_FORMAT : PRICE_FORMAT}
@@ -183,14 +223,16 @@ export function PricingPanel() {
   const locale = useLocale();
   const promo = usePromo();
   const [rangeIndex, setRangeIndex] = useState(0);
+  const [interval, setBillingInterval] = useState<BillingInterval>('month');
   const sliderRef = useRef<HTMLSpanElement>(null);
   // drives the phone thumb nudge in the module
   const sliderSeen = useInView(sliderRef, 'read');
 
   const events = VOLUME_STOPS[rangeIndex];
   const lastIndex = VOLUME_STOPS.length - 1;
-  const discount = useMemo(() => promo && promoCardDiscount(promo), [promo]);
-  const cards = usePlanCards(events, CURRENCY, { discount });
+  const terms = promoTerms(promo, interval);
+  const discount = useMemo(() => terms && promoCardDiscount(terms), [terms]);
+  const cards = usePlanCards(events, CURRENCY, { discount, interval });
 
   const sales: PlanCta = { label: t('contactCta'), destination: 'contact' };
 
@@ -200,14 +242,23 @@ export function PricingPanel() {
     track.pricingVolume(VOLUME_STOPS[index]);
   };
 
+  const pickInterval = (next: BillingInterval) => {
+    if (next === interval) return;
+    setBillingInterval(next);
+    track.pricingInterval(next);
+  };
+
   return (
     <>
       <div className='mx-auto mb-11 flex w-full max-w-[640px] flex-col items-center gap-3.5'>
-        <div className='flex items-baseline gap-2'>
-          <b className='text-[26px] leading-7 font-medium tracking-[-0.8px] tabular-nums'>
-            <EventCountFlow value={events} className={FLUSH} />
-          </b>
-          <span className='text-label tracking-ui text-muted'>{t('monthlyEvents')}</span>
+        <div className='flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-3'>
+          <div className='flex items-baseline gap-2'>
+            <b className='text-[26px] leading-7 font-medium tracking-[-0.8px] tabular-nums'>
+              <EventCountFlow value={events} className={FLUSH} />
+            </b>
+            <span className='text-label tracking-ui text-muted'>{t('monthlyEvents')}</span>
+          </div>
+          <IntervalToggle value={interval} onChange={pickInterval} />
         </div>
         <Slider.Root
           ref={sliderRef}
@@ -273,9 +324,15 @@ export function PricingPanel() {
               price={
                 cardPromo?.cents ?? (offer.kind === 'paid' ? offer.cents : offer.kind === 'free' ? 0 : t('custom'))
               }
-              promoRow={promo !== null}
+              promoRow={terms !== null}
               promo={cardPromo}
-              period={offer.kind === 'quoted' ? undefined : t('perMonth')}
+              period={
+                offer.kind === 'quoted'
+                  ? undefined
+                  : offer.kind === 'paid' && interval === 'year'
+                    ? t('perYear')
+                    : t('perMonth')
+              }
               volumeLabel={volumeLabel}
               features={features}
               cta={
