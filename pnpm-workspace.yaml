@@ -11,6 +11,8 @@ overrides:
   nextra-theme-docs>zod: 4.3.2
   # speech-rule-engine (via nextra > mathjax) pins 0.9.10 exactly
   '@xmldom/xmldom@<0.9.12': '>=0.9.12'
+  # @prisma/config (Prisma 6) pins 3.21.0 exactly
+  effect@<3.22.1: '>=3.22.1 <4'
 
 auditConfig:
   ignoreGhsas:
