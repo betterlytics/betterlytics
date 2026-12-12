@@ -9,6 +9,9 @@ overrides:
   nextra-theme-docs>zod: 4.3.2
   # @prisma/config pins it exactly: 3.21.0 in Prisma 6, 3.20.0 in Prisma 7
   effect@<3.22.1: '>=3.22.1 <4'
+  # nextra needs ts-morph 27, whose @ts-morph/common is on minimatch 10.
+  # ts-morph 28 moved to 11; drop this once nextra allows it.
+  '@ts-morph/common>minimatch': '>=11.0.8 <12'
 
 auditConfig:
   ignoreGhsas:
