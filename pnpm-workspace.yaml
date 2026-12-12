@@ -27,3 +27,7 @@ auditConfig:
     # is the 4.3.2 pin under nextra, which parses our own docs config, layout
     # props and _meta files, never request data. Remove with the nextra>zod pin.
     - GHSA-mrhx-c7xc-m3w5
+    # katex <0.18.2 prototype-pollution gadget: only nextra and its mermaid
+    # plugin pull it in, and our docs render no math or diagrams, so it never
+    # runs. Remove with nextra.
+    - GHSA-238p-pmpm-9mq7
