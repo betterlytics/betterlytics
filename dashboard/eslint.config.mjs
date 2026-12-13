@@ -32,6 +32,11 @@ const eslintConfig = [
                 "Import loadStripe from '@stripe/stripe-js/pure'. The main entry injects js.stripe.com on import, also on self-hosted instances.",
               allowTypeImports: true,
             },
+            {
+              name: 'next/font/google',
+              message:
+                'Commit the font files under src/fonts and load them with next/font/local. next/font/google downloads from Google during the build.',
+            },
           ],
         },
       ],
