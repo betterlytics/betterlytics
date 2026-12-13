@@ -6,6 +6,7 @@ import { getMessages } from 'next-intl/server';
 import NextTopLoader from 'nextjs-toploader';
 import { StructuredData } from '@/components/StructuredData';
 import { AppTrackingScript } from '@/components/tracking/AppTrackingScript';
+import { OnlyOnHost } from '@/components/tracking/OnlyOnHost';
 import { GlobalPropertiesUpdater } from '@/components/tracking/GlobalPropertiesUpdater';
 import { env } from '@/lib/env';
 import { isFeatureEnabled } from '@/lib/feature-flags';
@@ -42,7 +43,10 @@ export async function LandingDocument({ locale, children }: { locale: string; ch
   return (
     <html lang={locale} className={`${sans.variable} ${mono.variable}`}>
       <head>
-        <AppTrackingScript globalProperties={{ surface: 'app', locale, theme: 'dark' }} />
+        {/* the cached HTML carries the build's tracking settings to every host that runs this image */}
+        <OnlyOnHost host={new URL(env.PUBLIC_BASE_URL).host}>
+          <AppTrackingScript globalProperties={{ surface: 'app', locale, theme: 'dark' }} />
+        </OnlyOnHost>
         {seoConfig && <StructuredData config={seoConfig} />}
       </head>
       <body>

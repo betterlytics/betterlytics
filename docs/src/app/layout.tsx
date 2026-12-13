@@ -8,6 +8,7 @@ import { Footer } from "./components/footer";
 import { getAssetPath } from "@/lib/constants";
 import NextTopLoader from "nextjs-toploader";
 import ExternalLink from "@/shared/ExternalLink";
+import OnlyOnHost from "@/shared/OnlyOnHost";
 import Script from "next/script";
 import { docsTrackingEnabled, env } from "@/lib/env";
 import Logo from "./components/logo";
@@ -118,16 +119,19 @@ export default async function RootLayout({
         />
       </Head>
       <body>
-        {docsTrackingEnabled && (
-          <Script
-            async
-            src={`${env.PUBLIC_ANALYTICS_BASE_URL}/analytics.js`}
-            data-site-id={env.APP_TRACKING_SITE_ID}
-            data-server-url={`${env.PUBLIC_TRACKING_SERVER_ENDPOINT}/event`}
-            data-web-vitals="true"
-            data-outbound-links="full"
-            data-global-properties='{"surface":"docs"}'
-          />
+        {/* static pages carry the build's tracking settings to every host that runs this image */}
+        {docsTrackingEnabled && env.PUBLIC_BASE_URL && (
+          <OnlyOnHost host={new URL(env.PUBLIC_BASE_URL).host}>
+            <Script
+              async
+              src={`${env.PUBLIC_ANALYTICS_BASE_URL}/analytics.js`}
+              data-site-id={env.APP_TRACKING_SITE_ID}
+              data-server-url={`${env.PUBLIC_TRACKING_SERVER_ENDPOINT}/event`}
+              data-web-vitals="true"
+              data-outbound-links="full"
+              data-global-properties='{"surface":"docs"}'
+            />
+          </OnlyOnHost>
         )}
         <Layout
           navbar={navbar}

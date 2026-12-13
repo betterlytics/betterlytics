@@ -7,6 +7,7 @@ export const zStringBoolean = z
   .transform((val: "true" | "false") => val === "true");
 
 const envSchema = z.object({
+  PUBLIC_BASE_URL: z.string().optional(),
   PUBLIC_ANALYTICS_BASE_URL: z.string().optional(),
   PUBLIC_TRACKING_SERVER_ENDPOINT: z.string().optional(),
   ENABLE_APP_TRACKING: zStringBoolean,
