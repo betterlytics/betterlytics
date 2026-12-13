@@ -33,9 +33,10 @@ const nextConfig: NextConfig = {
     webpackMemoryOptimizations: true,
     serverSourceMaps: true,
   },
-  // the daily re-render reads posts from disk, which the standalone trace can't follow on its own
+  // content read from disk at request time, which the standalone trace can't follow on its own
   outputFileTracingIncludes: {
     '/blog/**': ['./src/content/blog/posts/**/*'],
+    '/**': ['./src/content/changelog/items/*.json', './src/content/changelog/merge-dates.json'],
   },
   async redirects() {
     return [

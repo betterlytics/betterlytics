@@ -62,62 +62,6 @@ const v161ChangelogEntryNb: ChangelogEntryData = {
   ],
 };
 
-const v161ChangelogModalNb: ChangelogEntryData = {
-  metadata: v161ChangelogEntryNb.metadata,
-  sections: [
-    {
-      id: 'v161-modal-new-features',
-      title: 'Nye funksjoner',
-      blocks: [
-        {
-          type: 'list',
-          items: ['Du kan nå betale årlig for Plus og Business og få 2 måneder gratis.'],
-        },
-      ],
-    },
-    {
-      id: 'v161-modal-improvements',
-      title: 'Forbedringer',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Verdenskartet viser nå dusinvis av land og områder som manglet før.',
-            'Når du filtrerer på land, vises landene med navn og flagg i stedet for koder.',
-            'Varmekart lagrer nå færre detaljer om hvert klikk.',
-            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v161-modal-fixes',
-      title: 'Rettelser',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'E-postvarsler om forbruk tar utgangspunkt i den nye hendelsesgrensen når du bytter plan.',
-            'In-app-nettlesere på iOS vises med Safari-ikonet i stedet for Chrome-ikonet.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v161-modal-security',
-      title: 'Sikkerhet',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Generelle sikkerhets- og avhengighetsoppdateringer for å holde Betterlytics stabilt og sikkert.',
-          ],
-        },
-      ],
-    },
-  ],
-};
-
 const v160ChangelogEntryNb: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.0',
@@ -145,43 +89,6 @@ const v160ChangelogEntryNb: ChangelogEntryData = {
     },
     {
       id: 'v160-improvements',
-      title: 'Forbedringer',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'MCP-nøkler er nå personlige tilgangsnøkler, og alle medlemmer, også de som bare har lesetilgang, kan opprette sine egne i brukerinnstillingene. En nøkkel kan bare se det samme som personen som opprettet den.',
-            'Du kan endre hvilke dashbord en nøkkel har tilgang til, uten å måtte lage en ny.',
-            'Eksisterende MCP-nøkler tilhører nå medlemmet som opprettet dem, og slutter å virke hvis vedkommende ikke lenger er medlem av dashbordet.',
-            'Eiere og administratorer kan slå av MCP-tilgang for et dashbord og se alle tilkoblinger og nøkler som har tilgang til det.',
-          ],
-        },
-      ],
-    },
-  ],
-};
-
-const v160ChangelogModalNb: ChangelogEntryData = {
-  metadata: v160ChangelogEntryNb.metadata,
-  sections: [
-    {
-      id: 'v160-modal-new-features',
-      title: 'Nye funksjoner',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Varmekart er her. Se hvor de besøkende klikker på hver side, både på desktop, nettbrett og mobil.',
-            'Varmekartet vises oppå et opptak av siden, som du tar direkte fra dashbordet, og du kan bytte mellom tidligere opptak.',
-            'Du bestemmer selv om varmekart skal være slått på, og klikk knyttes ikke til enkeltbesøkende eller sesjoner.',
-            'Koble Claude, Cursor og andre MCP-klienter til Betterlytics bare ved å logge inn, og velg hvilke dashbord de skal ha tilgang til.',
-            'Administrer MCP-tilkoblingene dine under den nye MCP-fanen i brukerinnstillingene.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v160-modal-improvements',
       title: 'Forbedringer',
       blocks: [
         {
@@ -251,53 +158,6 @@ const v154ChangelogEntryNb: ChangelogEntryData = {
   ],
 };
 
-const v154ChangelogModalNb: ChangelogEntryData = {
-  metadata: v154ChangelogEntryNb.metadata,
-  sections: [
-    {
-      id: 'v154-modal-improvements',
-      title: 'Forbedringer',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Bot-filteret fanger nå opp flere automatiserte besøk.',
-            'Ugyldige egenskaper på egendefinerte hendelser håndteres nå bedre.',
-            'Når en besøkende trekker tilbake samtykket til session replay, stopper opptaket nå med en gang, også i andre åpne faner.',
-            'Når du sletter et dashbord, blir adresser og egne domener for statussidene nå frigjort, slik at de kan brukes på nytt.',
-            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v154-modal-fixes',
-      title: 'Rettelser',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Rettet et problem der land med besøkende av og til kunne vises i svart på verdenskartet.',
-            'Nøkkeltallene under Henvisere teller ikke lenger den samme sesjonen flere ganger.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v154-modal-security',
-      title: 'Sikkerhet',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Generelle sikkerhets- og avhengighetsoppdateringer for å holde Betterlytics stabilt og sikkert.',
-          ],
-        },
-      ],
-    },
-  ],
-};
-
 const v153ChangelogEntryNb: ChangelogEntryData = {
   metadata: {
     version: 'v1.5.3',
@@ -337,46 +197,6 @@ const v153ChangelogEntryNb: ChangelogEntryData = {
             'Varselinnstillingene for en monitor viser nå riktig hvem e-postvarslene sendes til.',
             'Filtre på henvisningskilde viser nå riktig kategorinavn, for eksempel «AI» eller «Søk».',
             'Rader merket «Ukjent» i tabellen under Henvisere viser ikke lenger sammenligningsverdien som hører til direkte trafikk.',
-          ],
-        },
-      ],
-    },
-  ],
-};
-
-const v153ChangelogModalNb: ChangelogEntryData = {
-  metadata: v153ChangelogEntryNb.metadata,
-  sections: [
-    {
-      id: 'v153-modal-improvements',
-      title: 'Forbedringer',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'En rød prikk i sidemenyen viser når en monitor er nede.',
-            'Perioder der en monitor ikke ble sjekket, teller ikke lenger med i oppetiden.',
-            'Sletter du en monitor, får du en advarsel hvis den brukes på en statusside.',
-            'Mer pålitelige oppetidssjekker.',
-            'En bølge av henvisningsspam blir nå blokkert.',
-            'Popup-vinduer og filtre på geografikartet skjules ikke lenger.',
-            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v153-modal-fixes',
-      title: 'Rettelser',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Oppetidsprosentene er nå like overalt.',
-            'Besøkende fra Svalbard telles riktig med under Norge.',
-            'Varselinnstillingene for monitorer viser riktig e-postmottaker.',
-            'Filtre på henvisningskilde viser riktig kategorinavn.',
-            'Ukjente henvisninger viser ikke lenger sammenligningsverdien for direkte trafikk.',
           ],
         },
       ],
@@ -444,60 +264,6 @@ const v152ChangelogEntryNb: ChangelogEntryData = {
   ],
 };
 
-const v152ChangelogModalNb: ChangelogEntryData = {
-  metadata: v152ChangelogEntryNb.metadata,
-  sections: [
-    {
-      id: 'v152-modal-new-features',
-      title: 'Nye funksjoner',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Besøk fra AI-assistenter har nå sin egen AI-kategori.',
-            'Session replay registrerer nå raseriklikk.',
-            'Vis eller skjul merknader i oversiktsgrafen.',
-            'Statussider kan bruke en gjennomsiktig header.',
-            'Nytt MCP-verktøy for sesjonsrelaterte måltall, som fluktfrekvens og besøksvarighet.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v152-modal-improvements',
-      title: 'Forbedringer',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Filterforslag viser de vanligste verdiene først.',
-            'Session replay lagrer ikke lenger spørrestrenger eller fragmenter i URL-er.',
-            'Session replay tar opp mer pålitelig ved rask navigering mellom sider.',
-            'Oppfrisket utseende i avspilleren for session replay.',
-            'SSL-varsler oppgir nå nøyaktig hva som er galt med sertifikatet.',
-            'Etter innlogging kommer du tilbake til siden du prøvde å åpne.',
-            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v152-modal-fixes',
-      title: 'Rettelser',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Grafer følger den valgte tidssonen din mer konsekvent.',
-            'Filtre behandler % og _ som vanlige tegn.',
-            'Innsamlede konsollfeil viser den faktiske meldingen med stack trace.',
-          ],
-        },
-      ],
-    },
-  ],
-};
-
 const v151ChangelogEntryNb: ChangelogEntryData = {
   metadata: {
     version: 'v1.5.1',
@@ -553,53 +319,6 @@ const v151ChangelogEntryNb: ChangelogEntryData = {
   ],
 };
 
-const v151ChangelogModalNb: ChangelogEntryData = {
-  metadata: v151ChangelogEntryNb.metadata,
-  sections: [
-    {
-      id: 'v151-modal-improvements',
-      title: 'Forbedringer',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Dialogen Bytt passord viser passordkravene mens du skriver.',
-            'Mindre forbedringer i brukervennlighet på tvers av dashbordet.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v151-modal-fixes',
-      title: 'Rettelser',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Bytter du dashbord mens du ser på en oppetidsmonitor, en statusside eller en feil, havner du ikke lenger på en feilside.',
-            'Session replay tar opp som det skal på nettsteder som også bruker andre analyseskript.',
-            'Utløpte invitasjoner hindrer deg ikke lenger i å invitere den samme personen på nytt.',
-            'Tydeligere feilmeldinger ved innlogging.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v151-modal-security',
-      title: 'Sikkerhet',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Bare eiere og administratorer kan opprette og slette MCP-nøkler.',
-            'Sikkerhetsforbedringer i teaminvitasjoner, innlogging, oppetidsmonitorer og webhooks.',
-          ],
-        },
-      ],
-    },
-  ],
-};
-
 const v150ChangelogEntryNb: ChangelogEntryData = {
   metadata: {
     version: 'v1.5.0',
@@ -646,50 +365,6 @@ const v150ChangelogEntryNb: ChangelogEntryData = {
           items: [
             'Rettet et problem der dashbordet ikke ble lastet inn i de sjeldne tilfellene der nettleseren ikke oppga en tidssone.',
           ],
-        },
-      ],
-    },
-  ],
-};
-
-const v150ChangelogModalNb: ChangelogEntryData = {
-  metadata: v150ChangelogEntryNb.metadata,
-  sections: [
-    {
-      id: 'v150-modal-new-features',
-      title: 'Nye funksjoner',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Tofaktorautentisering kommer nå med reservekoder til engangsbruk.',
-            'Under Innstillinger > Preferanser kan du velge hvilken tidssone dashbordene dine vises i.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v150-modal-improvements',
-      title: 'Forbedringer',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Session replay belaster nå nettstedet ditt mindre.',
-            'Session replay fanger nå pålitelig opp de siste par sekundene før en besøkende forlater siden.',
-            'Opptakene i session replay lastes og kommer i gang raskere.',
-            'Mindre forbedringer i brukervennlighet på tvers av dashbordet.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v150-modal-fixes',
-      title: 'Rettelser',
-      blocks: [
-        {
-          type: 'list',
-          items: ['Dashbordet lastes nå selv når nettleseren ikke oppgir en tidssone.'],
         },
       ],
     },
@@ -768,74 +443,6 @@ const v149ChangelogEntryNb: ChangelogEntryData = {
           items: [
             'Store sikkerhetsoppdateringer i autentisering og kontohåndtering, slik at kontoen og dataene dine forblir trygge.',
           ],
-        },
-      ],
-    },
-  ],
-};
-
-const v149ChangelogModalNb: ChangelogEntryData = {
-  metadata: v149ChangelogEntryNb.metadata,
-  sections: [
-    {
-      id: 'v149-modal-bot-filtering',
-      title: 'Sterkere bot-filtrering',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Den andre bølgen av bot-filtreringsregler er nå aktivert og fjerner navngitte crawlere og scraper-nettverk bak proxyer på private hjemmenettverk som tidligere ble telt som besøkende, inkludert den uforklarlige trafikken mange nettsteder så fra Vietnam, Brasil og Singapore.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v149-modal-new-features',
-      title: 'Nye funksjoner',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Når du legger til et filter ved å klikke i dataene dine, vises nå hva som ble endret, og du kan angre det.',
-            'Teaminvitasjoner kommer nå med en lenke du kan dele.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v149-modal-improvements',
-      title: 'Forbedringer',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Ikoner for nettleser, operativsystem og enhet vises nå i hele filterlinjen og i trakttrinn.',
-            'Mindre forbedringer i design og brukervennlighet på tvers av dashbordet.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v149-modal-fixes',
-      title: 'Rettelser',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Trakttrinn beholder rekkefølgen når en trakt redigeres.',
-            'Innloggede brukere får ikke lenger et glimt av knappene for utloggede brukere i topplinjen mens en side lastes.',
-            'Lastelinjen blir ikke lenger stående og laste i det uendelige etter at du har åpnet en ekstern lenke i en ny fane.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v149-modal-security',
-      title: 'Sikkerhet',
-      blocks: [
-        {
-          type: 'list',
-          items: ['Store sikkerhetsoppdateringer i autentisering og kontohåndtering.'],
         },
       ],
     },
@@ -1183,8 +790,6 @@ const v144ChangelogEntryNb: ChangelogEntryData = {
     },
   ],
 };
-
-export const latestChangelogModalNb = v161ChangelogModalNb;
 
 export const changelogEntriesNb: readonly ChangelogEntryData[] = [
   v161ChangelogEntryNb,

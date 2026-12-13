@@ -42,3 +42,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# changelog dates, written by scripts/changelog-dates.mjs for image builds
+/src/content/changelog/merge-dates.json

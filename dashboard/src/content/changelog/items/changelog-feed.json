@@ -1,0 +1,19 @@
+{
+  "type": "improved",
+  "en": {
+    "title": "A changelog that updates with every change",
+    "body": "New features, improvements and fixes now appear in the changelog as soon as they ship. They're grouped by month, and you can filter them by type. In the dashboard, What's New shows everything since your last visit."
+  },
+  "da": {
+    "title": "Changeloggen opdateres nu løbende",
+    "body": "Nye funktioner, forbedringer og rettelser kommer nu i changeloggen, så snart de er ude. De er samlet efter måned, og du kan filtrere efter type. Under Nyheder i dashboardet ser du alt, der er kommet siden dit sidste besøg."
+  },
+  "nb": {
+    "title": "Endringsloggen oppdateres nå fortløpende",
+    "body": "Nye funksjoner, forbedringer og rettelser dukker nå opp i endringsloggen så snart de er ute. De er samlet per måned, og du kan filtrere etter type. Under Nyheter i dashboardet ser du alt som har kommet siden forrige besøk."
+  },
+  "it": {
+    "title": "Un changelog sempre aggiornato",
+    "body": "Nuove funzionalità, miglioramenti e correzioni ora compaiono nel changelog appena escono. Sono raggruppati per mese e puoi filtrarli per tipo. Nella dashboard, la finestra Novità mostra tutto quello che è cambiato dalla tua ultima visita."
+  }
+}
