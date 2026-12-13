@@ -27,6 +27,13 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Changelog items are dated by the commits that merged them
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Dating changelog items
+        run: node dashboard/scripts/changelog-dates.mjs
 
       - name: Load mock environment variables
         run: |

@@ -156,6 +156,14 @@ jobs:
       IMAGE: ghcr.io/${{ github.repository_owner }}/prod-betterlytics-${{ matrix.image }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Changelog items are dated by the commits that merged them
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Dating changelog items
+        if: matrix.image == 'dashboard'
+        run: node dashboard/scripts/changelog-dates.mjs
 
       - name: Load build environment
         if: matrix.image == 'dashboard' || matrix.image == 'docs'
