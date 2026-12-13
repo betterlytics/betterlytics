@@ -1,0 +1,52 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN     "changelogSeenAt" TIMESTAMP(3);
+
+-- What's new now compares dates, so a seen version becomes the date that release came out
+UPDATE "User"
+SET "changelogSeenAt" = seen."releasedAt"
+FROM (VALUES
+  ('v1.6.1', TIMESTAMP '2026-12-12 00:00:00'),
+  ('v1.6.0', TIMESTAMP '2026-11-29 00:00:00'),
+  ('v1.5.4', TIMESTAMP '2026-11-25 00:00:00'),
+  ('v1.5.3', TIMESTAMP '2026-11-08 00:00:00'),
+  ('v1.5.2', TIMESTAMP '2026-10-28 00:00:00'),
+  ('v1.5.1', TIMESTAMP '2026-10-18 00:00:00'),
+  ('v1.5.0', TIMESTAMP '2026-09-27 00:00:00'),
+  ('v1.4.9', TIMESTAMP '2026-09-06 00:00:00'),
+  ('v1.4.8', TIMESTAMP '2026-08-16 00:00:00'),
+  ('v1.4.7', TIMESTAMP '2026-08-09 00:00:00'),
+  ('v1.4.6', TIMESTAMP '2026-08-02 00:00:00'),
+  ('v1.4.5', TIMESTAMP '2026-07-19 00:00:00'),
+  ('v1.4.4', TIMESTAMP '2026-06-14 00:00:00'),
+  ('v1.4.3', TIMESTAMP '2026-05-24 00:00:00'),
+  ('v1.4.2', TIMESTAMP '2026-05-17 00:00:00'),
+  ('v1.4.1', TIMESTAMP '2026-05-05 00:00:00'),
+  ('v1.4.0', TIMESTAMP '2026-04-19 00:00:00'),
+  ('v1.3.9', TIMESTAMP '2026-03-29 00:00:00'),
+  ('v1.3.8', TIMESTAMP '2026-03-22 00:00:00'),
+  ('v1.3.7', TIMESTAMP '2026-03-08 00:00:00'),
+  ('v1.3.6', TIMESTAMP '2026-03-01 00:00:00'),
+  ('v1.3.5', TIMESTAMP '2026-02-19 00:00:00'),
+  ('v1.3.4', TIMESTAMP '2026-02-08 00:00:00'),
+  ('v1.3.3', TIMESTAMP '2026-01-26 00:00:00'),
+  ('v1.3.2', TIMESTAMP '2026-01-19 00:00:00'),
+  ('v1.3.1', TIMESTAMP '2026-01-11 00:00:00'),
+  ('v1.3.0', TIMESTAMP '2026-01-04 00:00:00'),
+  ('v1.2.9', TIMESTAMP '2025-12-21 00:00:00'),
+  ('v1.2.8', TIMESTAMP '2025-12-14 00:00:00'),
+  ('v1.2.7', TIMESTAMP '2025-12-07 00:00:00'),
+  ('v1.2.6', TIMESTAMP '2025-12-01 00:00:00'),
+  ('v1.2.5', TIMESTAMP '2025-11-24 00:00:00'),
+  ('v1.2.4', TIMESTAMP '2025-11-16 00:00:00'),
+  ('v1.2.3', TIMESTAMP '2025-10-26 00:00:00'),
+  ('v1.2.2', TIMESTAMP '2025-10-20 00:00:00'),
+  ('v1.2.1', TIMESTAMP '2025-09-22 00:00:00'),
+  ('v1.2.0', TIMESTAMP '2025-09-14 00:00:00'),
+  ('v1.1.1', TIMESTAMP '2025-08-24 00:00:00'),
+  ('v1.1.0', TIMESTAMP '2025-08-15 00:00:00'),
+  ('v1.0.2', TIMESTAMP '2025-08-13 00:00:00'),
+  ('v1.0.1', TIMESTAMP '2025-08-11 00:00:00'),
+  ('v1.0.0', TIMESTAMP '2025-08-01 00:00:00'),
+  ('v0.1.0', TIMESTAMP '2025-04-25 00:00:00')
+) AS seen("version", "releasedAt")
+WHERE "User"."changelogVersionSeen" = seen."version";

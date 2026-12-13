@@ -1,16 +1,18 @@
 'use server';
 
+import { z } from 'zod';
 import { withUserAuth } from '@/auth/auth-actions';
-import { setChangelogVersionSeen } from '@/repositories/postgres/user.repository';
-import { ChangelogVersionSchema } from '@/entities/system/changelog.entities';
+import { getLatestChangelogDate } from '@/content/changelog';
+import { setChangelogSeenAt } from '@/repositories/postgres/user.repository';
+import { nextChangelogSeenAt, toSeenDate } from '@/utils/changelog';
 
-export const markChangelogSeenAction = withUserAuth(async (user, version: unknown) => {
-  const normalizedVersion = ChangelogVersionSchema.parse(version);
-  const alreadySeenVersion = user.changelogVersionSeen ?? 'v0';
-
-  if (normalizedVersion === alreadySeenVersion) {
-    return;
+export const markChangelogSeenAction = withUserAuth(async (user, shownUpTo: unknown) => {
+  const seenAt = nextChangelogSeenAt(
+    toSeenDate(user.changelogSeenAt),
+    new Date(z.iso.datetime().parse(shownUpTo)),
+    getLatestChangelogDate(),
+  );
+  if (seenAt) {
+    await setChangelogSeenAt(user.id, seenAt);
   }
-
-  await setChangelogVersionSeen(user.id, normalizedVersion);
 });

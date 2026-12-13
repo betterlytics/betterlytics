@@ -9,7 +9,7 @@ export interface User {
   onboardingCompletedAt?: Date | null;
   termsAcceptedAt?: Date | null;
   termsAcceptedVersion?: number | null;
-  changelogVersionSeen?: string | null;
+  changelogSeenAt?: Date | null;
   createdAt?: Date;
   githubStarPromptState?: string | null;
 }

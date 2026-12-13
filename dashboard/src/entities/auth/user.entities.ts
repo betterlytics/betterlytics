@@ -14,6 +14,7 @@ export const UserSchema = z.object({
   termsAcceptedVersion: z.number().nullable().optional(),
   termsAcceptedAt: z.date().nullable().optional(),
   changelogVersionSeen: z.string().optional().default('v0'),
+  changelogSeenAt: z.date().nullable().optional(),
   onboardingCompletedAt: z.date().nullable().optional(),
   createdAt: z.date(),
   updatedAt: z.date(),

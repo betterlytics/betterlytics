@@ -167,7 +167,7 @@ describe('plugins and providers', () => {
         'onboardingCompletedAt',
         'termsAcceptedAt',
         'termsAcceptedVersion',
-        'changelogVersionSeen',
+        'changelogSeenAt',
         'githubStarPromptState',
       ]),
     );

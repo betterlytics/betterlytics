@@ -187,7 +187,7 @@ export const auth = betterAuth({
       onboardingCompletedAt: { type: 'date', required: false, input: false },
       termsAcceptedAt: { type: 'date', required: false, input: false },
       termsAcceptedVersion: { type: 'number', required: false, input: false },
-      changelogVersionSeen: { type: 'string', required: false, input: false },
+      changelogSeenAt: { type: 'date', required: false, input: false },
       githubStarPromptState: { type: 'string', required: false, input: false },
       disabledAt: { type: 'date', required: false, input: false },
     },

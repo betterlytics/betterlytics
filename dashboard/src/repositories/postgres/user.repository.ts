@@ -416,14 +416,14 @@ export async function findUsersWithoutDashboardsInWindow(
   }
 }
 
-export async function setChangelogVersionSeen(userId: string, version: string): Promise<void> {
+export async function setChangelogSeenAt(userId: string, seenAt: Date): Promise<void> {
   try {
     await prisma.user.update({
       where: { id: userId },
-      data: { changelogVersionSeen: version },
+      data: { changelogSeenAt: seenAt },
     });
   } catch (error) {
-    console.error(`Error updating changelog version for user ${userId}:`, error);
-    throw new Error(`Failed to update changelog version for user ${userId}.`);
+    console.error(`Error updating changelog seen date for user ${userId}:`, error);
+    throw new Error(`Failed to update changelog seen date for user ${userId}.`);
   }
 }

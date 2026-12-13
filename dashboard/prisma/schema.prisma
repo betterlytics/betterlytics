@@ -143,6 +143,7 @@ model User {
   termsAcceptedVersion Int?
   termsAcceptedAt      DateTime?
   changelogVersionSeen String? @default("v0")
+  changelogSeenAt      DateTime?
 
   onboardingCompletedAt DateTime?
 
