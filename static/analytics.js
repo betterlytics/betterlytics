@@ -160,14 +160,11 @@
     var userAgent = navigator.userAgent;
     var screenResolution = window.screen.width + "x" + window.screen.height;
 
-    fetch(serverUrl, {
-      method: "POST",
-      keepalive: true,
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    post(
+      JSON.stringify({
         site_id: siteId,
+        // Not Math.random: a site that seeds it would give every visitor the same ids
+        event_id: crypto.getRandomValues(new Uint32Array(2)).join("-"),
         event_name: eventName,
         is_custom_event: false,
         properties: "{}",
@@ -182,10 +179,44 @@
         }),
         ...overrides,
       }),
-    })
-      .then((res) => res.text())
-      .catch(function () {});
+      true,
+    );
   }
+
+  var pendingRetries = new Set();
+
+  // A failed send goes out once more 20 s later, after a typical backend restart, or as the page
+  // leaves; the backend drops the copy by its event_id when the first one did arrive
+  function post(body, retry) {
+    var sentAt = Date.now();
+    fetch(serverUrl, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body,
+    })
+      .then((res) => {
+        if (res.status >= 500) throw res.status;
+        return res.text();
+      })
+      .catch(() => {
+        if (!retry) return;
+        var sendRetry = () => {
+          // A page frozen in the background resumes late, and the event would count at the wrong time
+          if (pendingRetries.delete(sendRetry) && Date.now() - sentAt < 120000) {
+            post(body);
+          }
+        };
+        pendingRetries.add(sendRetry);
+        setTimeout(sendRetry, 20000);
+      });
+  }
+
+  window.addEventListener("pagehide", () =>
+    pendingRetries.forEach((sendRetry) => sendRetry()),
+  );
 
   var queuedEvents = (window.betterlytics && window.betterlytics.q) || [];
   var queuedGlobalProperties =
