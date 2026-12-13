@@ -75,7 +75,7 @@ export function UptimePage() {
         />
       }
     >
-      <DemoSection href='/demo/monitoring' src='/demo/monitoring' className='pb-2 max-lg:pb-2' />
+      <DemoSection href='/demo/monitoring' className='pb-2 max-lg:pb-2' />
       <Section id='specs' className='pt-0 max-sm:pt-8'>
         <SpecStrip
           specs={[

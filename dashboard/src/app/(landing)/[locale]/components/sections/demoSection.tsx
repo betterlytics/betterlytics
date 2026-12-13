@@ -12,12 +12,13 @@ import { DemoFrame } from './demoFrame';
 
 const URL_HOST = 'betterlytics.io';
 
-type DemoSectionProps = { href?: string; src?: string; className?: string };
+type DemoSectionProps = { href?: string; className?: string };
 
-export async function DemoSection({ href = '/demo', src, className }: DemoSectionProps) {
+/** The frame loads `href`, a `/demo` path that redirects per request to this environment's demo, so cached pages bake in no dashboard ID. */
+export async function DemoSection({ href = '/demo', className }: DemoSectionProps) {
   if (!env.DEMO_DASHBOARD_ID) return null;
   const [locale, t] = await Promise.all([getLocale(), getTranslations('landing.demo')]);
-  const frameSrc = getPathname({ href: src ?? `/share/${env.DEMO_DASHBOARD_ID}`, locale });
+  const frameSrc = getPathname({ href, locale });
 
   return (
     // hidden on phones (too cramped, costly to load); the nav's Demo link covers them
