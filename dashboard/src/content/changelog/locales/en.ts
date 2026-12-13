@@ -1,5 +1,119 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v161ChangelogEntryEn: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.6.1',
+    releasedAt: '2026-12-12',
+    title: 'Yearly Billing & a More Detailed World Map',
+    summary:
+      'Plus and Business plans can now be billed yearly with 2 months free. This release also brings dozens of missing countries and territories to the world map, shows country names in the country filter and fixes a couple of smaller issues.',
+  },
+  sections: [
+    {
+      id: 'v161-new-features',
+      title: 'New Features',
+      blocks: [
+        {
+          type: 'list',
+          items: ['Plus and Business plans can now be billed yearly, with 2 months free.'],
+        },
+      ],
+    },
+    {
+      id: 'v161-improvements',
+      title: 'Improvements',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'The world map has been redrawn in more detail and now includes dozens of countries and territories that were missing, such as Hong Kong, Singapore and many island nations.',
+            'The country filter now shows country names and flags instead of country codes, and you can search for a country by its name.',
+            'Heatmaps now store less detail about each click.',
+            'Various usability improvements across the dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-fixes',
+      title: 'Fixes',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Usage alert emails now follow your new event limit after a plan change.',
+            "Visits from in-app browsers on iOS now show the Safari icon instead of Chrome, and TikTok's in-app browser has its own icon.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-security',
+      title: 'Security',
+      blocks: [
+        {
+          type: 'list',
+          items: ['General security and dependency updates to keep Betterlytics stable and secure.'],
+        },
+      ],
+    },
+  ],
+};
+
+const v161ChangelogModalEn: ChangelogEntryData = {
+  metadata: v161ChangelogEntryEn.metadata,
+  sections: [
+    {
+      id: 'v161-modal-new-features',
+      title: 'New Features',
+      blocks: [
+        {
+          type: 'list',
+          items: ['Plus and Business plans can now be billed yearly, with 2 months free.'],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-improvements',
+      title: 'Improvements',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'The world map includes dozens of countries and territories that were missing.',
+            'The country filter shows country names and flags instead of codes.',
+            'Heatmaps now store less detail about each click.',
+            'Various usability improvements across the dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-fixes',
+      title: 'Fixes',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Usage alerts follow your new event limit after a plan change.',
+            'In-app browsers on iOS show the Safari icon instead of Chrome.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-security',
+      title: 'Security',
+      blocks: [
+        {
+          type: 'list',
+          items: ['General security and dependency updates to keep Betterlytics stable and secure.'],
+        },
+      ],
+    },
+  ],
+};
+
 const v160ChangelogEntryEn: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.0',
@@ -1060,9 +1174,10 @@ const v144ChangelogEntryEn: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalEn = v160ChangelogModalEn;
+export const latestChangelogModalEn = v161ChangelogModalEn;
 
 export const changelogEntriesEn: readonly ChangelogEntryData[] = [
+  v161ChangelogEntryEn,
   v160ChangelogEntryEn,
   v154ChangelogEntryEn,
   v153ChangelogEntryEn,

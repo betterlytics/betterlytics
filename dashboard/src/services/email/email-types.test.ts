@@ -4,6 +4,7 @@ import { createEmailRecipientKey } from '@/services/email/recipient-key.service'
 import { resolveSender } from '@/services/email/transport';
 import { TwoFactorDisabledEmail } from '@/services/email/template/two-factor-disabled-mail';
 import { WeeklyReportEmail } from '@/services/email/template/weekly-report-mail';
+import { SubscriptionRenewalReminderEmail } from '@/services/email/template/subscription-renewal-reminder-mail';
 
 const monitorBase = {
   to: 'owner@example.com',
@@ -230,5 +231,20 @@ describe('off-cloud rendering', () => {
     expect(email.text).toContain('localhost:3000');
     expect(email.text).toContain('user@example.com');
     expect(email.html).not.toContain('src="https://betterlytics.io');
+  });
+});
+
+describe('subscription renewal reminder', () => {
+  it('names the plan, the renewal date and the amount that will be charged', async () => {
+    const email = await renderEmail({
+      type: 'subscription-renewal-reminder',
+      recipientKey: 'k',
+      campaignKey: 'c',
+      data: SubscriptionRenewalReminderEmail.PreviewProps,
+    });
+    expect(email.subject).toBe('Your Betterlytics plan renews on June 15, 2027');
+    expect(email.text).toContain('Plus');
+    expect(email.text).toContain('$90.00');
+    expect(email.text).toContain('June 15, 2027');
   });
 });

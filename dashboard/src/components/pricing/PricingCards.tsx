@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { SelectedPlan } from '@/types/pricing';
 import type { UserBillingData, Currency } from '@/entities/billing/billing.entities';
-import { getPlan, isCurrentOffer } from '@/lib/billing/catalog';
+import { getPlan, isCurrentOffer, type BillingInterval } from '@/lib/billing/catalog';
 import { Dispatch, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
@@ -19,21 +19,29 @@ interface PricingCardsProps {
   discount: CardDiscount | null;
   volume: number;
   currency: Currency;
+  interval: BillingInterval;
   onPlanSelect: Dispatch<SelectedPlan>;
   billingData: UserBillingData;
 }
 
 type BillingPlanCard = PlanCard & { description: string; isCurrent: boolean };
 
-export function PricingCards({ discount, volume, currency, onPlanSelect, billingData }: PricingCardsProps) {
+export function PricingCards({
+  discount,
+  volume,
+  currency,
+  interval,
+  onPlanSelect,
+  billingData,
+}: PricingCardsProps) {
   const t = useTranslations('pricingCards');
   const featuresFor = usePlanFeatures();
-  const planCards = usePlanCards(volume, currency, { discount, priceLocale: 'en-US' });
+  const planCards = usePlanCards(volume, currency, { discount, priceLocale: 'en-US', interval });
 
   const cards: BillingPlanCard[] = useMemo(() => {
     const { subscription } = billingData;
     return planCards.map((card) => {
-      const isCurrent = isCurrentOffer(subscription, card.plan, card.offer, currency);
+      const isCurrent = isCurrentOffer(subscription, card.plan, card.offer, currency, interval);
       return {
         ...card,
         description: t(`descriptions.${card.plan.id}`),
@@ -42,7 +50,7 @@ export function PricingCards({ discount, volume, currency, onPlanSelect, billing
         isCurrent,
       };
     });
-  }, [planCards, billingData, currency, featuresFor, t]);
+  }, [planCards, billingData, currency, interval, featuresFor, t]);
 
   const renderButton = ({ plan, offer, isRecommended, isCurrent }: BillingPlanCard) => {
     const variant = isRecommended ? 'default' : 'outline';
@@ -73,7 +81,7 @@ export function PricingCards({ discount, volume, currency, onPlanSelect, billing
         size='lg'
         className='w-full cursor-pointer'
         variant={variant}
-        onClick={() => onPlanSelect({ planId: plan.id, eventLimit: offer.events, currency })}
+        onClick={() => onPlanSelect({ planId: plan.id, eventLimit: offer.events, currency, interval })}
         disabled={offer.kind === 'free'}
       >
         {label}
@@ -147,7 +155,9 @@ export function PricingCards({ discount, volume, currency, onPlanSelect, billing
                   )}
                 </b>
                 {offer.kind !== 'quoted' && (
-                  <span className='text-muted-foreground text-sm'>{t('periodPerMonth')}</span>
+                  <span className='text-muted-foreground text-sm'>
+                    {offer.kind === 'paid' && interval === 'year' ? t('periodPerYear') : t('periodPerMonth')}
+                  </span>
                 )}
               </div>
               <p className='text-foreground/80 mt-2.5 text-sm'>

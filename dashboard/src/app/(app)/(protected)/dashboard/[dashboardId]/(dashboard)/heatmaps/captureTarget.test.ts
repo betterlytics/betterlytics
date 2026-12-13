@@ -7,38 +7,30 @@ describe('resolveCaptureAddress', () => {
   it('opens a full address on any host, without its fragment', () => {
     expect(resolveCaptureAddress('https://staging.example.net/checkout?step=2#top', origin)).toEqual({
       url: 'https://staging.example.net/checkout?step=2',
-      home: false,
     });
     expect(resolveCaptureAddress('  http://localhost:3000/cart ', origin)).toEqual({
       url: 'http://localhost:3000/cart',
-      home: false,
     });
   });
 
   it('opens a path on the suggested origin', () => {
-    expect(resolveCaptureAddress('/pricing', origin)).toEqual({
-      url: 'https://www.example.com/pricing',
-      home: false,
-    });
+    expect(resolveCaptureAddress('/pricing', origin)).toEqual({ url: 'https://www.example.com/pricing' });
     expect(resolveCaptureAddress('/pricing', undefined)).toEqual({ error: 'invalidUrl' });
   });
 
-  it('opens the home page for a wildcard left in the path, but takes one in the query string', () => {
+  it('asks for the value of a wildcard left in the path, but takes one in the query string', () => {
     expect(resolveCaptureAddress('https://shop.example.com:8443/profile/*/posts?tab=1', origin)).toEqual({
-      url: 'https://shop.example.com:8443/',
-      home: true,
+      error: 'wildcard',
     });
-    expect(resolveCaptureAddress('/profile/*/posts', origin)).toEqual({
-      url: 'https://www.example.com/',
-      home: true,
+    expect(resolveCaptureAddress('/profile/*/posts', origin)).toEqual({ error: 'wildcard' });
+    expect(resolveCaptureAddress('/profile/betterlytics/posts', origin)).toEqual({
+      url: 'https://www.example.com/profile/betterlytics/posts',
     });
     expect(resolveCaptureAddress('https://www.example.com/search?test=*', origin)).toEqual({
       url: 'https://www.example.com/search?test=*',
-      home: false,
     });
     expect(resolveCaptureAddress('https://www.example.com/page#*', origin)).toEqual({
       url: 'https://www.example.com/page',
-      home: false,
     });
   });
 

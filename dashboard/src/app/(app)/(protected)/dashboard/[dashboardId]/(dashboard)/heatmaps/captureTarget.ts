@@ -3,18 +3,17 @@ import {
   HEATMAP_DEVICE_WIDTHS,
   type HeatmapDevice,
 } from '@/entities/analytics/clickHeatmap.entities';
-export type CaptureAddressError = 'empty' | 'invalidUrl';
+export type CaptureAddressError = 'empty' | 'invalidUrl' | 'wildcard';
 
 /**
  * The address the capture window opens: a full http(s) address on any host, or a path on the
- * suggested origin. Any page will do as a start, since the editor can go on to other pages in
- * the window, so a wildcard left in the path opens the home page instead. A `*` in the query
- * string is a value.
+ * suggested origin. A capture lasts for the page it opens on, so a wildcard left in the path needs
+ * its value first. A `*` in the query string is a value.
  */
 export function resolveCaptureAddress(
   address: string,
   defaultOrigin: string | undefined,
-): { url: string; home: boolean } | { error: CaptureAddressError } {
+): { url: string } | { error: CaptureAddressError } {
   const trimmed = address.trim();
   if (trimmed === '') return { error: 'empty' };
   const isPath = trimmed.startsWith('/') && !trimmed.startsWith('//');
@@ -27,9 +26,9 @@ export function resolveCaptureAddress(
     return { error: 'invalidUrl' };
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return { error: 'invalidUrl' };
-  if (url.pathname.includes('*')) return { url: `${url.origin}/`, home: true };
+  if (url.pathname.includes('*')) return { error: 'wildcard' };
   url.hash = '';
-  return { url: url.href, home: false };
+  return { url: url.href };
 }
 
 /** Where the first wildcard in an address's path is, so the dialog can select it, or -1 */

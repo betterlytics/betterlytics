@@ -8,6 +8,7 @@ import { useBannerContext } from '@/contexts/BannerProvider';
 import { useBillingFlow } from '@/contexts/BillingFlowProvider';
 import { getUserBillingData } from '@/actions/billing.action';
 import { baEvent } from '@/lib/ba-event';
+import { headlineTerms } from '@/lib/billing/promo';
 
 interface PromoBannerProps {
   billingDataPromise: ReturnType<typeof getUserBillingData>;
@@ -26,6 +27,7 @@ export default function PromoBanner({ billingDataPromise }: PromoBannerProps) {
     const { isExistingPaidSubscriber, usage } = billingData.data;
     // accounts still setting up already see the verification and integration banners
     if (isExistingPaidSubscriber || usage.current === 0) return;
+    const { percentOff, months } = headlineTerms(promo);
 
     addBanner({
       id: promo.id,
@@ -39,10 +41,8 @@ export default function PromoBanner({ billingDataPromise }: PromoBannerProps) {
             {t('barTag')}
           </span>
           <span className='min-w-0 flex-1 truncate'>
-            <span className='sm:hidden'>{t('banner.short', { percent: promo.percentOff })}</span>
-            <span className='max-sm:hidden'>
-              {t('bar', { percent: promo.percentOff, months: promo.months, date: lastDay })}
-            </span>
+            <span className='sm:hidden'>{t('banner.short', { percent: percentOff })}</span>
+            <span className='max-sm:hidden'>{t('bar', { percent: percentOff, months, date: lastDay })}</span>
           </span>
           <button
             type='button'

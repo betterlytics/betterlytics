@@ -54,6 +54,15 @@ function createStamp(radius: number): HTMLCanvasElement {
   return canvas;
 }
 
+// A point on an element spreads over its whole step, so clicks stored in steps next to each other
+// on a wide or tall element read as one area rather than separate spots
+export function heatRadius(point: HeatmapClickPoint): { x: number; y: number } {
+  return {
+    x: Math.max(HEAT_RADIUS_PX, point.cellWidth ?? 0),
+    y: Math.max(HEAT_RADIUS_PX, point.cellHeight ?? 0),
+  };
+}
+
 export function maxCountOf(points: HeatmapClickPoint[]): number {
   return points.reduce((max, point) => Math.max(max, point.count), 0);
 }
@@ -76,12 +85,14 @@ export function drawHeat(
   ctx.clearRect(0, 0, canvasWidth, canvasHeight);
   if (points.length === 0) return;
 
-  const radius = HEAT_RADIUS_PX * HEAT_RESOLUTION;
-  const stamp = createStamp(radius);
+  const stamp = createStamp(HEAT_RADIUS_PX * HEAT_RESOLUTION);
 
   for (const point of points) {
     ctx.globalAlpha = heatAlpha(point.count, maxCount);
-    ctx.drawImage(stamp, point.x * HEAT_RESOLUTION - radius, point.y * HEAT_RESOLUTION - radius);
+    const radius = heatRadius(point);
+    const rx = radius.x * HEAT_RESOLUTION;
+    const ry = radius.y * HEAT_RESOLUTION;
+    ctx.drawImage(stamp, point.x * HEAT_RESOLUTION - rx, point.y * HEAT_RESOLUTION - ry, rx * 2, ry * 2);
   }
   ctx.globalAlpha = 1;
 

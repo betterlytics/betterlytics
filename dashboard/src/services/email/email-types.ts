@@ -14,6 +14,7 @@ import { createFirstVisitorDetectedEmailTemplate } from '@/services/email/templa
 import type { EmailTemplate } from '@/services/email/types';
 import type { EmailTransportConfig } from '@/services/email/transport';
 import { createSubscriptionEndingSoonEmailTemplate } from './template/subscription-ending-soon-mail';
+import { createSubscriptionRenewalReminderEmailTemplate } from './template/subscription-renewal-reminder-mail';
 import { createSubscriptionPaymentCancelledEmailTemplate } from './template/subscription-payment-cancelled-mail';
 import { createInvitationAcceptedEmailTemplate } from './template/invitation-accepted-mail';
 import { createMemberRemovedEmailTemplate } from './template/member-removed-mail';
@@ -86,6 +87,11 @@ export const EMAIL_TYPES = {
   },
   'subscription-ending-soon': {
     template: createSubscriptionEndingSoonEmailTemplate,
+    saasOnly: true,
+    retry: DEFAULT_RETRY,
+  },
+  'subscription-renewal-reminder': {
+    template: createSubscriptionRenewalReminderEmailTemplate,
     saasOnly: true,
     retry: DEFAULT_RETRY,
   },

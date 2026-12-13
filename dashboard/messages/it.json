@@ -210,7 +210,7 @@
         "li4": "Nessuna informazione viene condivisa con società pubblicitarie.",
         "li5": "Nessuna informazione viene estratta o utilizzata per dedurre tendenze personali o comportamentali.",
         "li6": "Nessuna informazione viene monetizzata.",
-        "finalRemarks1": "Tutti i dati analitici sono aggregati e anonimizzati per impedire l’identificazione dei singoli visitatori. Alcune funzionalità opzionali (come session replay, identificatori personalizzati o tracciamento degli eventi utente) possono consentire ai proprietari dei siti di raccogliere dati aggiuntivi, che potrebbero includere informazioni personali o pseudo-anonime a seconda della configurazione. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile dell’ottenimento del consenso e di garantire la conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
+        "finalRemarks1": "Tutti i dati analitici sono aggregati e anonimizzati per impedire l’identificazione dei singoli visitatori. Alcune funzionalità opzionali (come session replay, heatmap, identificatori personalizzati o tracciamento degli eventi utente) possono consentire ai proprietari dei siti di raccogliere dati aggiuntivi, che potrebbero includere informazioni personali o pseudo-anonime a seconda della configurazione. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile dell’ottenimento del consenso e di garantire la conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
         "finalRemarks2": "Sebbene Betterlytics sia progettato per raccogliere solo dati anonimizzati per impostazione predefinita, è possibile che dati personali vengano trasmessi accidentalmente dai proprietari dei siti — ad esempio, tramite percorsi URL, parametri di query o dati di eventi personalizzati. In tali casi, Betterlytics agisce come responsabile del trattamento dei dati ricevuti e li elabora esclusivamente secondo le nostre procedure standard. I proprietari dei siti rimangono i titolari del trattamento e sono responsabili della mascheratura o rimozione dei dati personali e di garantire la conformità alle leggi sulla privacy applicabili (come GDPR o CCPA). Incoraggiamo i proprietari dei siti a seguire le best practice per evitare l’invio accidentale di dati personali. Per ulteriori informazioni sulle responsabilità relative all’uso di Betterlytics e delle funzionalità opzionali, consulta i nostri Termini di Servizio.",
         "finalRemarks3": "Quando trattiamo dati dei visitatori del sito che includono informazioni personali o pseudo-anonime per conto dei nostri clienti, Betterlytics agisce come responsabile del trattamento ai sensi del GDPR, e il proprietario del sito agisce come titolare del trattamento, responsabile di determinare la base giuridica per il trattamento e di garantirne la conformità."
       },
@@ -345,7 +345,7 @@
         "title": "Uso Accettabile",
         "intro": "Betterlytics è progettato per analisi legittime dei siti web ed è costruito come progetto open source per la trasparenza. Accetti di non utilizzare il nostro servizio per:",
         "li1": "Tracciare i visitatori senza la loro conoscenza o in violazione delle leggi sulla privacy",
-        "li2": "Raccogliere o trattare informazioni personali identificabili (PII) a meno che tu non abbia una base giuridica per farlo ai sensi delle leggi sulla privacy applicabili (come un valido consenso dell’utente). Per impostazione predefinita, Betterlytics è progettato per evitare la raccolta di PII. Alcune funzionalità opzionali — come session replay, identificatori personalizzati o tracciamento di eventi utente — o l’inclusione accidentale di dati personali in URL, parametri di query o payload degli eventi, possono comportare la raccolta di informazioni personali o pseudo-anonime. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile della mascheratura, dell’ottenimento del consenso e della conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
+        "li2": "Raccogliere o trattare informazioni personali identificabili (PII) a meno che tu non abbia una base giuridica per farlo ai sensi delle leggi sulla privacy applicabili (come un valido consenso dell’utente). Per impostazione predefinita, Betterlytics è progettato per evitare la raccolta di PII. Alcune funzionalità opzionali — come session replay, heatmap, identificatori personalizzati o tracciamento di eventi utente — o l’inclusione accidentale di dati personali in URL, parametri di query o payload degli eventi, possono comportare la raccolta di informazioni personali o pseudo-anonime. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile della mascheratura, dell’ottenimento del consenso e della conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
         "li3": "Generare traffico artificiale o bot per gonfiare le statistiche o abusare della nostra infrastruttura",
         "li4": "Tracciare siti web che non possiedi senza esplicita autorizzazione",
         "li5": "Abusare dell’infrastruttura del nostro servizio, bypassare i limiti di frequenza o inviare dati malformati che potrebbero danneggiare i nostri sistemi",
@@ -394,7 +394,7 @@
         "yourRightsTitle": "I tuoi diritti sui dati",
         "yourRightsBody": "Tu possiedi il 100% dei tuoi dati analitici. Non rivendichiamo alcun diritto di proprietà intellettuale sui dati del tuo sito web e non li venderemo mai né li condivideremo con terze parti.",
         "anonymousDataTitle": "Analisi anonime",
-        "anonymousDataBody": "Per impostazione predefinita, i dati analitici raccolti tramite Betterlytics sono anonimizzati e progettati per prevenire l’identificazione dei singoli visitatori. Le informazioni personali non vengono raccolte o archiviate a meno che i clienti non abilitino funzionalità specifiche (ad es. session replay, identificatori personalizzati) che possono comportare dati pseudo-anonimi o personali. Quando gestiamo dati personali o pseudo-anonimi che fornisci (ad es. in funzionalità come session replay), agiamo come responsabile del trattamento. Tu sei il titolare del trattamento e devi garantire la conformità al GDPR, CCPA o ad altre leggi applicabili sui dati (ad es. ottenere il consenso, indicarlo nella tua informativa sulla privacy).",
+        "anonymousDataBody": "Per impostazione predefinita, i dati analitici raccolti tramite Betterlytics sono anonimizzati e progettati per prevenire l’identificazione dei singoli visitatori. Le informazioni personali non vengono raccolte o archiviate a meno che i clienti non abilitino funzionalità specifiche (ad es. session replay, heatmap, identificatori personalizzati) che possono comportare dati pseudo-anonimi o personali. Quando gestiamo dati personali o pseudo-anonimi che fornisci (ad es. in funzionalità come session replay o heatmap), agiamo come responsabile del trattamento. Tu sei il titolare del trattamento e devi garantire la conformità al GDPR, CCPA o ad altre leggi applicabili sui dati (ad es. ottenere il consenso, indicarlo nella tua informativa sulla privacy).",
         "dpaTitle": "Accordo sul Trattamento dei Dati (DPA)",
         "dpaBodyPrefix": "Per i clienti enterprise e la conformità al GDPR, il nostro completo Accordo sul Trattamento dei Dati (DPA) è disponibile su",
         "dpaBodySuffix": ". Il DPA fa parte di questi Termini di Servizio e disciplina il modo in cui trattiamo i dati per tuo conto.",
@@ -475,7 +475,7 @@
         "body": "Questo Accordo sul Trattamento dei Dati (“DPA”) fa parte dei Termini di Servizio di Betterlytics e disciplina il trattamento dei dati quando utilizzi il servizio cloud ospitato Betterlytics disponibile su betterlytics.io e sui nostri domini ufficiali. Questo DPA non si applica alle installazioni self-hosted del nostro software open source; se esegui il self-hosting di Betterlytics, sei responsabile dei tuoi accordi sul trattamento dei dati e della conformità alle leggi applicabili.",
         "appliesTo": "Questo DPA si applica al trattamento dei dati dei visitatori del sito web raccolti tramite gli script di analisi Betterlytics, includendo sia:",
         "li1": "Dati anonimi (analitiche predefinite e anonimizzate), e",
-        "li2": "Dati personali o pseudo-anonimi (funzionalità opzionali o qualsiasi inclusione accidentale di dati personali o pseudo-anonimi in URL, parametri di query o payload degli eventi), ad es. session replay, identificatori personalizzati o eventi personalizzati."
+        "li2": "Dati personali o pseudo-anonimi (funzionalità opzionali o qualsiasi inclusione accidentale di dati personali o pseudo-anonimi in URL, parametri di query o payload degli eventi), ad es. session replay, heatmap, identificatori personalizzati o eventi personalizzati."
       },
       "definitions": {
         "title": "Definizioni",
@@ -509,6 +509,7 @@
         "pdLi1": "Dati di session replay contenenti dettagli sulle interazioni dell’utente",
         "pdLi2": "Dati di eventi personalizzati contenenti identificatori utente o PII",
         "pdLi3": "Identificatori dei visitatori o identificatori personalizzati",
+        "pdHeatmapClicks": "Dati dei clic per le heatmap (posizione nella pagina, selettore dell’elemento e dispositivo), non collegati a un visitatore o a una sessione",
         "pdLi4": "Potenziali dati personali/pseudo-anonimi (tramite funzionalità opzionali o inclusioni accidentali nel tracciamento predefinito)"
       },
       "dataController": {
@@ -544,7 +545,7 @@
       "rights": {
         "title": "Diritti degli interessati",
         "li1": "Per i dati anonimi: I diritti degli interessati non si applicano, poiché gli individui non possono essere identificati.",
-        "li2": "Quando vengono raccolti dati personali o pseudo-anonimi — tramite funzionalità opzionali (ad es., session replay, identificatori personalizzati, eventi personalizzati) o inclusi accidentalmente nel tracciamento predefinito (URL, parametri di query o payload degli eventi) — Betterlytics assisterà il Titolare del trattamento nel soddisfare i diritti degli interessati previsti dal GDPR. Ciò include richieste di accesso, correzione, cancellazione, limitazione del trattamento o opposizione, ove applicabile."
+        "li2": "Quando vengono raccolti dati personali o pseudo-anonimi — tramite funzionalità opzionali (ad es., session replay, heatmap, identificatori personalizzati, eventi personalizzati) o inclusi accidentalmente nel tracciamento predefinito (URL, parametri di query o payload degli eventi) — Betterlytics assisterà il Titolare del trattamento nel soddisfare i diritti degli interessati previsti dal GDPR. Ciò include richieste di accesso, correzione, cancellazione, limitazione del trattamento o opposizione, ove applicabile."
       },
       "breach": {
         "title": "Notifica di violazione dei dati",
@@ -1335,7 +1336,14 @@
           "tagline": "Per progetti personali e piccoli siti."
         }
       },
-      "cta": "Inizia"
+      "cta": "Inizia",
+      "perYear": "/anno",
+      "billingInterval": {
+        "label": "Periodo di fatturazione",
+        "month": "Mensile",
+        "year": "Annuale",
+        "yearlySaving": "2 mesi gratis"
+      }
     },
     "pricingPage": {
       "compareTitle": "Confronta tutte le funzionalità",
@@ -2766,6 +2774,15 @@
     },
     "labels": {
       "custom": "Personalizzato"
+    },
+    "periodPerYear": "/anno",
+    "billingInterval": {
+      "label": "Periodo di fatturazione",
+      "month": "Mensile",
+      "year": "Annuale",
+      "yearlySaving": "2 mesi gratis",
+      "lockedByDiscount": "Potrai passare tra fatturazione mensile e annuale quando il tuo sconto scade il {date}.",
+      "lockedByDiscountForever": "Con il tuo sconto non puoi passare tra fatturazione mensile e annuale. Contattaci se vuoi cambiare."
     }
   },
   "pricingComparison": {
@@ -3564,7 +3581,7 @@
           },
           "annualBilling": {
             "q": "Offrite la fatturazione annuale?",
-            "a": "Attualmente offriamo solo fatturazione mensile. La fatturazione annuale con sconti arriverà presto!"
+            "a": "Sì. La fatturazione annuale costa 10 volte il prezzo mensile, quindi hai 2 mesi gratis. Scegli Annuale sopra i piani quando passi a un piano a pagamento. Se paghi già mensilmente, per cambiare scegli la versione annuale del tuo piano nella selezione dei piani."
           },
           "freeOption": {
             "q": "Esiste un'opzione gratuita?",
@@ -3607,8 +3624,8 @@
         "title": "Conferma cambio piano",
         "description": "Rivedi gli addebiti proporzionali prima di confermare.",
         "resumeNote": "Il tuo abbonamento è programmato per essere annullato: confermando questa modifica rimarrà attivo e la fatturazione riprenderà.",
-        "summaryCharge": "Passerai a {tier} ({events} eventi / mese) immediatamente. {amount} verranno addebitati ora per il resto del periodo, poi {nextAmount}/mese a partire dal {date}.",
-        "summaryCredit": "Passerai a {tier} ({events} eventi / mese). {amount} di credito per il tempo non utilizzato sarà applicato alla prossima fattura di {nextAmount}/mese il {date}.",
+        "summaryCharge": "Passerai a {tier} ({events} eventi / mese) immediatamente. {amount} verranno addebitati ora per il resto del periodo, poi {nextAmount}/{interval, select, year {anno} other {mese}} a partire dal {date}.",
+        "summaryCredit": "Passerai a {tier} ({events} eventi / mese). {amount} di credito per il tempo non utilizzato sarà applicato alla prossima fattura di {nextAmount}/{interval, select, year {anno} other {mese}} il {date}.",
         "loading": "Calcolo della proporzione in corso…",
         "error": "Impossibile calcolare la proporzione. Riprova.",
         "newPlanCharge": "Addebito proporzionale del nuovo piano",
@@ -3634,7 +3651,10 @@
           "unexpected": "Qualcosa è andato storto. Riprova."
         },
         "discountUntil": "Il tuo sconto del {percent}% resta valido fino al {date}.",
-        "discountForever": "Il tuo sconto del {percent}% resta valido."
+        "discountForever": "Il tuo sconto del {percent}% resta valido.",
+        "summaryIntervalCharge": "Passerai a {tier} ({events} eventi / mese) con fatturazione {interval, select, year {annuale} other {mensile}} immediatamente. {amount} verranno addebitati ora, poi {nextAmount}/{interval, select, year {anno} other {mese}} a partire dal {date}.",
+        "newPeriodCharge": "Nuovo periodo di fatturazione",
+        "discountApplied": "Sconto"
       },
       "creditBalance": {
         "label": "Credito sul conto",
@@ -3657,7 +3677,8 @@
         "cancel": "Annulla abbonamento",
         "pastDueBannerTitle": "Pagamento scaduto",
         "pastDueBannerBody": "Non è stato possibile elaborare il tuo ultimo pagamento. Aggiorna il metodo di pagamento per mantenere attivo il tuo abbonamento.",
-        "updatePayment": "Aggiorna metodo di pagamento"
+        "updatePayment": "Aggiorna metodo di pagamento",
+        "yearlyPrice": "Prezzo annuale"
       },
       "planStatus": {
         "active": "Attivo",
@@ -3841,7 +3862,7 @@
         "url": "URL",
         "domain": "Hostname",
         "device_type": "Tipo di dispositivo",
-        "country_code": "Prefisso internazionale",
+        "country_code": "Paese",
         "subdivision_code": "Regione",
         "city": "Città",
         "browser": "Browser",
@@ -4099,16 +4120,16 @@
         "learnMore": "Scopri di più",
         "pageLabel": "Pagina",
         "pagePlaceholder": "https://...",
-        "wildcardHint": "Digita il valore di *, oppure parti dalla home page.",
         "offDomainWarning": "Questa pagina non è su {domain}. Apri solo siti di cui ti fidi.",
         "hideText": "Attiva il mascheramento della privacy",
         "errors": {
           "empty": "Inserisci l'indirizzo della pagina da aprire.",
           "invalidUrl": "Inserisci un indirizzo completo che inizia con https:// o http://.",
+          "wildcard": "Digita il valore di * nell'indirizzo.",
           "originFailed": "Impossibile trovare l'indirizzo del sito. Inserisci l'indirizzo completo della pagina."
         },
         "open": "Apri pagina",
-        "openHome": "Apri la home page",
+        "openAgain": "Apri di nuovo",
         "cancel": "Annulla",
         "close": "Chiudi",
         "waiting": "In attesa della cattura",
@@ -4398,7 +4419,8 @@
           "endsOn": "L'abbonamento termina il {date}",
           "upgrade": "Aggiorna",
           "changePlan": "Cambia piano",
-          "pastDue": "Pagamento scaduto"
+          "pastDue": "Pagamento scaduto",
+          "pricePerYear": "{price} / anno"
         },
         "usage": {
           "title": "Utilizzo",
@@ -6071,8 +6093,8 @@
       "short": "{percent}% di sconto su Plus e Business",
       "action": "Vedi i piani"
     },
-    "then": "Per i primi {months} mesi, poi {price}/mese",
-    "untilThen": "Fino al {date}, poi {price}/mese",
+    "then": "Per i primi {months} mesi, poi {price}/{interval, select, year {anno} other {mese}}",
+    "untilThen": "Fino al {date}, poi {price}/{interval, select, year {anno} other {mese}}",
     "barTag": "Black Friday",
     "tag": "−{percent}%",
     "until": "fino al {date}"

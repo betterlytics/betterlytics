@@ -8,10 +8,6 @@
   }
   window.__betterlytics_capture_started__ = true;
 
-  // isCaptureMode() in analytics.js reads this key too, for the link's token and expires
-  var CAPTURE_STORAGE_KEY = "betterlytics:capture";
-  // As long as the dashboard's capture link lives
-  var CAPTURE_LINK_TTL_MS = 15 * 60 * 1000;
   var capture = takeCaptureLink();
   if (!capture) {
     return;
@@ -71,6 +67,13 @@
   // The page is scrolled through first, so lazy content loads and anything that opens on
   // scroll can be closed by the editor before capturing
   function prepare() {
+    // A router that takes the panel's link without a page load leaves the capture link in the
+    // address, and analytics.js doesn't run again to take it out
+    if (window.location.hash.indexOf("#bl-capture=") === 0) {
+      try {
+        history.replaceState(history.state, "", window.location.pathname + window.location.search);
+      } catch (e) {}
+    }
     phase = "preparing";
     preparedPath = window.location.pathname;
     panel.show("working", "Loading the whole page...");
@@ -83,8 +86,8 @@
         panel.show(
           "ready",
           capture.hideText
-            ? "Set the page up the way visitors see it, then capture it. You can go to another page first. Text is hidden and form fields are masked."
-            : "Set the page up the way visitors see it, then capture it. You can go to another page first. Text and images are kept as you see them; form fields are masked.",
+            ? "Set the page up the way visitors see it, then capture it. If the page reloads, open it again from the dashboard. Text is hidden and form fields are masked."
+            : "Set the page up the way visitors see it, then capture it. If the page reloads, open it again from the dashboard. Text and images are kept as you see them; form fields are masked.",
           check.warning,
           check.jump
         );
@@ -106,13 +109,14 @@
     var warning = "This page isn't one of the pages the heatmap " + capture.page + " covers.";
     var jump = coveredPage(current);
     if (jump) return { warning: warning, jump: jump };
-    return { warning: warning + " Go to one of those, or capture this page anyway." };
+    return { warning: warning + " Open one of those from the dashboard, or capture this page anyway." };
   }
 
   // The heatmap's page with its wildcards filled in from this page's address, when the two share
   // the text before each of them, such as /dashboard/abc/pages from /dashboard/abc/settings. Filled
   // like fillPagePath in the dashboard, except that every wildcard needs a value. Anyone can make a
   // capture link with any page path, so only a path on this origin is offered, as the panel shows it.
+  // The capture link goes along in its fragment, so that page takes it up like one from the dashboard.
   function coveredPage(current) {
     var parts = capture.page.split("*");
     var currentParts = current.split("*");
@@ -129,7 +133,7 @@
     try {
       var url = new URL(path, window.location.href);
       url.search = "";
-      url.hash = "";
+      url.hash = config.hash;
       return url.origin === window.location.origin ? url : null;
     } catch (e) {
       return null;
@@ -188,9 +192,6 @@
 
   function finish(state, message) {
     phase = "finished";
-    try {
-      sessionStorage.removeItem(CAPTURE_STORAGE_KEY);
-    } catch (e) {}
     panel.show(state, message);
   }
 
@@ -590,34 +591,18 @@
   }
 
   // analytics.js has already taken the link out of the address bar, so it isn't shared or
-  // bookmarked. It is kept for this tab until the link expires, so a reload (a consent banner's,
-  // say) or going on to other pages continues the capture instead of tracking a visit.
+  // bookmarked. It lives in this page only: a reload or another page load ends the capture.
   function takeCaptureLink() {
-    var hash = config.hash;
-    if (hash.indexOf("#bl-capture=") === 0) {
-      var params = new URLSearchParams(hash.slice(1));
-      var token = params.get("bl-capture");
-      if (!token) return null;
-      // Anyone can send a visitor a link like this, so only a page path is shown in the panel
-      var page = params.get("bl-page") || "";
-      var link = {
-        token: token,
-        hideText: params.get("bl-hide-text") === "1",
-        page: /^\/\S{0,2047}$/.test(page) ? page : "",
-        expires: Date.now() + CAPTURE_LINK_TTL_MS,
-      };
-      try {
-        sessionStorage.setItem(CAPTURE_STORAGE_KEY, JSON.stringify(link));
-      } catch (e) {}
-      return link;
-    }
-    try {
-      var stored = JSON.parse(sessionStorage.getItem(CAPTURE_STORAGE_KEY));
-      if (stored && stored.token && stored.expires > Date.now()) {
-        return stored;
-      }
-      if (stored) sessionStorage.removeItem(CAPTURE_STORAGE_KEY);
-    } catch (e) {}
-    return null;
+    if (config.hash.indexOf("#bl-capture=") !== 0) return null;
+    var params = new URLSearchParams(config.hash.slice(1));
+    var token = params.get("bl-capture");
+    if (!token) return null;
+    // Anyone can send a visitor a link like this, so only a page path is shown in the panel
+    var page = params.get("bl-page") || "";
+    return {
+      token: token,
+      hideText: params.get("bl-hide-text") === "1",
+      page: /^\/\S{0,2047}$/.test(page) ? page : "",
+    };
   }
 })();
