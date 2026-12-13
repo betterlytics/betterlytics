@@ -5,8 +5,9 @@ import { useBARouter } from '@/hooks/use-ba-router';
 import { useQueryFiltersContext } from '@/contexts/QueryFiltersContextProvider';
 import { useTimeRangeContext } from '@/contexts/TimeRangeContextProvider';
 import { useUserJourneyFilter } from '@/contexts/UserJourneyFilterContextProvider';
+import type { TimeRangePresetValue } from '@/utils/timeRanges';
 
-export function useSyncURLFilters() {
+export function useSyncURLFilters(defaultInterval: TimeRangePresetValue) {
   const searchParams = useSearchParams();
   const applyingFromUrlRef = useRef<boolean>(false);
 
@@ -43,7 +44,7 @@ export function useSyncURLFilters() {
 
       const encoded = Object.fromEntries(encodedFilterEntries);
 
-      const filters = BAFilterSearchParams.decode(encoded, timeZone);
+      const filters = BAFilterSearchParams.decode(encoded, timeZone, defaultInterval);
 
       if (filters.startDate && filters.endDate) {
         setPeriod(filters.startDate, filters.endDate);
@@ -138,8 +139,10 @@ export function useSyncURLFilters() {
 
       if (nextParams.toString() === currentParamsString) return;
 
+      // Filling in the range on a URL that had none is not a navigation, so it adds no history entry
+      const updateHistory = searchParams?.get('interval') ? window.history.pushState : window.history.replaceState;
       const updateRouteTimeout = setTimeout(
-        () => window.history.pushState(null, '', `?${nextParams.toString()}`),
+        () => updateHistory.call(window.history, null, '', `?${nextParams.toString()}`),
         10,
       );
       return () => clearTimeout(updateRouteTimeout);
