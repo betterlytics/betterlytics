@@ -186,3 +186,22 @@ limitations under the License.
 **Source**: [Natural Earth](https://www.naturalearthdata.com/) admin-0 countries at 1:50m, public domain
 **License**: The simplified and composed file is distributed under this project's AGPL-3.0 license. It names its base data and license in a `license` member.
 **Description**: Country outlines for the world map, keyed by ISO 3166-1 alpha-2 code. Generated, not hand-edited.
+
+---
+
+## Fonts
+
+**Files**: `dashboard/src/fonts/` (Inter, Inter Tight, Schibsted Grotesk and IBM Plex Mono, each family's `OFL.txt` next to its files)  
+**Source**: [Google Fonts](https://fonts.google.com/), the subset files it serves, unmodified  
+**Version**: Inter 4.001, Inter Tight 3.004, Schibsted Grotesk 1.100, IBM Plex Mono 2.3  
+**License**: SIL Open Font License 1.1  
+**Copyright**:
+
+- Inter: Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+- Inter Tight: Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
+- Schibsted Grotesk: Copyright 2023 The Schibsted-Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
+- IBM Plex Mono: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+
+**Description**: The dashboard's typefaces, self-hosted through `next/font/local`.
+
+**Full License Text**: each family's `OFL.txt`, or https://openfontlicense.org/open-font-license-official-text/
