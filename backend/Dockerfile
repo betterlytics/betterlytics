@@ -12,9 +12,9 @@ WORKDIR /app
 
 COPY . .
 
-RUN cargo fetch
+RUN cargo fetch --locked
 
-RUN cargo build --release
+RUN cargo build --release --locked
 
 # --------------------
 
