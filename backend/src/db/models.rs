@@ -314,6 +314,7 @@ mod tests {
             error_exceptions: None,
             global_properties: None,
             page_duration_seconds: None,
+            event_id: None,
         };
 
         ProcessedEvent {

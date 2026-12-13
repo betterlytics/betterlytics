@@ -49,6 +49,9 @@ pub struct RawTrackingEvent {
     pub automation: bool,
     /// Duration for engagement events
     pub page_duration_seconds: Option<u32>,
+    /// Random per-event id; the tracker's retry of a failed send repeats it. Older trackers send none
+    #[serde(default)]
+    pub event_id: Option<String>,
 }
 
 /// The main analytics event type that includes server-side data

@@ -27,6 +27,7 @@ pub struct MetricsCollector {
     events_rejected_total: IntCounterVec,
     bot_events_detected_total: IntCounterVec,
     events_dropped_total: IntCounterVec,
+    events_deduplicated_total: IntCounter,
     validation_duration: Histogram,
 
     // Ingest pipeline pressure
@@ -136,6 +137,11 @@ impl MetricsCollector {
             ),
             &["reason", "table"],
         )?;
+
+        let events_deduplicated_total = IntCounter::with_opts(Opts::new(
+            "analytics_events_deduplicated_total",
+            "Retried analytics events dropped because their event id was already accepted",
+        ))?;
 
         let ingest_channel_depth = Gauge::with_opts(Opts::new(
             "analytics_ingest_channel_depth",
@@ -327,6 +333,7 @@ impl MetricsCollector {
         registry.register(Box::new(events_rejected_total.clone()))?;
         registry.register(Box::new(bot_events_detected_total.clone()))?;
         registry.register(Box::new(events_dropped_total.clone()))?;
+        registry.register(Box::new(events_deduplicated_total.clone()))?;
         registry.register(Box::new(ingest_channel_depth.clone()))?;
         registry.register(Box::new(inserter_batch_rows.clone()))?;
         registry.register(Box::new(inserter_retry_attempts.clone()))?;
@@ -375,6 +382,7 @@ impl MetricsCollector {
             events_rejected_total,
             bot_events_detected_total,
             events_dropped_total,
+            events_deduplicated_total,
             ingest_channel_depth,
             inserter_batch_rows,
             inserter_retry_attempts,
@@ -484,6 +492,10 @@ impl MetricsCollector {
         self.events_dropped_total
             .with_label_values(&[reason, table])
             .inc_by(count);
+    }
+
+    pub fn increment_events_deduplicated(&self) {
+        self.events_deduplicated_total.inc();
     }
 
     pub fn record_validation_duration(&self, duration: Duration) {

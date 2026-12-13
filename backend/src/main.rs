@@ -21,6 +21,7 @@ mod client_request;
 mod config;
 mod db;
 mod error_fingerprint;
+mod event_dedup;
 mod geoip;
 mod geoip_updater;
 mod heatmap;
@@ -569,6 +570,14 @@ async fn track_event(
     }
 
     debug!("validation passed");
+
+    if event_dedup::is_duplicate(&validated_event.raw.site_id, validated_event.raw.event_id.as_deref()) {
+        debug!("dropping a retried copy of an accepted event");
+        if let Some(metrics_collector) = &metrics {
+            metrics_collector.increment_events_deduplicated();
+        }
+        return Ok(StatusCode::OK);
+    }
 
     let event = AnalyticsEvent::new(
         validated_event.raw,
