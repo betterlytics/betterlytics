@@ -124,6 +124,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@react-email/ui": "6.9.1",
+    "@seriousme/openapi-schema-validator": "^2.12.0",
     "@tailwindcss/postcss": "^4",
     "@tanstack/eslint-plugin-query": "^5.73.3",
     "@types/bcrypt": "^5.0.2",
@@ -154,6 +155,7 @@
     "tw-animate-css": "^1.2.8",
     "typescript": "^5",
     "vite": "^6.4.6",
-    "vitest": "4.1.12"
+    "vitest": "4.1.12",
+    "zod-openapi": "^6.0.3"
   }
 }

@@ -22,6 +22,7 @@ const meta = {
   "email-reports": "Email Reports",
   mcp: "MCP Server",
   "stats-api": "Stats API",
+  "stats-api-reference": "Stats API Reference",
   filtering: "Filtering",
   "metrics-glossary": "Metrics Glossary",
 };
