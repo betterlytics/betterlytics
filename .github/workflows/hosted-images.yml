@@ -5,7 +5,7 @@ on:
     branches: [main]
   release:
     types: [released]
-  # By hand on main: rebuilds every image, for changes git does not see, such as a base image update
+  # By hand on main: rebuilds every image, for changes git does not see, such as a base image update or the BUILD_ENV secret
   workflow_dispatch:
 
 permissions: {}
@@ -75,12 +75,14 @@ jobs:
             paths+=(.github/workflows/hosted-images.yml)
           }
 
-          # Waits until no run of this workflow for commit $1 is still going, as one may still be pushing its images
+          # Waits until no run of this workflow for commit $1 is still going, as one may still be pushing its images.
+          # Fails once this step has run 20 minutes, or if the runs can't be listed, so the image gets built instead.
           settle() {
             local running
             while :; do
-              running=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow hosted-images.yml --commit "$1" --json status --jq 'map(select(.status != "completed")) | length')
+              running=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow hosted-images.yml --commit "$1" --json status --jq 'map(select(.status != "completed")) | length') || return 1
               [ "$running" = 0 ] && return
+              [ "$SECONDS" -lt 1200 ] || return 1
               echo "waiting for the run of $1 to finish"
               sleep 30
             done
@@ -117,7 +119,10 @@ jobs:
                     echo "$image: $(wc -l <<< "$changed") files changed since $commit"
                     break
                   fi
-                  settle "$commit"
+                  if ! settle "$commit"; then
+                    echo "$image: can't confirm the run of $commit finished, building"
+                    break
+                  fi
                   found=$(digest "$image" "sha-$commit")
                   if [ -n "$found" ]; then
                     echo "$image: unchanged since $commit, reusing $found"
@@ -142,6 +147,7 @@ jobs:
       matrix:
         image: ${{ fromJSON(needs.plan.outputs.build) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: image-build
     permissions:
       contents: read
@@ -198,6 +204,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.reuse) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       packages: write
     env:
