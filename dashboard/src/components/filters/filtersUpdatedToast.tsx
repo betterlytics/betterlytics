@@ -1,13 +1,19 @@
 'use client';
 
 import { useCallback, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { FilterDescription } from '@/components/filters/FilterDescription';
 import { useQueryFiltersContext } from '@/contexts/QueryFiltersContextProvider';
-import { diffQueryFilters, undoQueryFilterDiff, type QueryFilter } from '@/entities/analytics/filter.entities';
+import {
+  diffQueryFilters,
+  MAX_FILTER_ROWS,
+  undoQueryFilterDiff,
+  type QueryFilter,
+} from '@/entities/analytics/filter.entities';
 import { generateTempId } from '@/utils/temporaryId';
 
 const FILTER_TOAST_DURATION_MS = 10000;
@@ -39,6 +45,7 @@ export function showFiltersUpdatedToast(props: FilterChanges & { onUndo: () => v
 
 export function useNotifyFiltersUpdated() {
   const { setQueryFilters } = useQueryFiltersContext();
+  const t = useTranslations('components.filters');
   return useCallback(
     (prev: QueryFilter[], next: QueryFilter[], options?: Pick<FilterChanges, 'summarised'>) => {
       const { added, removed } = diffQueryFilters(prev, next);
@@ -47,10 +54,21 @@ export function useNotifyFiltersUpdated() {
         added,
         removed,
         summarised: options?.summarised,
-        onUndo: () => setQueryFilters((fs) => undoQueryFilterDiff(fs, { added, removed })),
+        onUndo: () => {
+          // Filters changed elsewhere since the toast can leave no room for everything it removed
+          let overCap = false;
+          flushSync(() =>
+            setQueryFilters((fs) => {
+              const undone = undoQueryFilterDiff(fs, { added, removed });
+              overCap = undone.length > MAX_FILTER_ROWS;
+              return undone.slice(0, MAX_FILTER_ROWS);
+            }),
+          );
+          if (overCap) toast.warning(t('selector.maxFiltersReachedToast', { max: MAX_FILTER_ROWS }));
+        },
       });
     },
-    [setQueryFilters],
+    [setQueryFilters, t],
   );
 }
 

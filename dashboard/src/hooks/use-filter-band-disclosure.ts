@@ -55,7 +55,7 @@ export function useFilterBandDisclosure(bandRef: RefObject<HTMLElement | null>) 
         setState('collapsing');
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || inEditor(event.target)) return;
+      if (event.key !== 'Escape' || event.defaultPrevented || inEditor(event.target)) return;
       const focused = document.activeElement;
       const top = band?.querySelector<HTMLElement>('[data-filter-pill]')?.offsetTop;
       const staysInView =

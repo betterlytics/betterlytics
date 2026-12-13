@@ -51,7 +51,8 @@ export default function QueryFiltersSelector({ anchor, ...props }: QueryFiltersS
     filters.setQueryFilters(initOrDefault(contextQueryFilters));
   }, [contextQueryFilters]);
 
-  const draftFull = filters.queryFilters.length >= MAX_FILTER_ROWS;
+  const draftFull =
+    filters.queryFilters.length >= MAX_FILTER_ROWS && filters.queryFilters.at(-1)?.values.length !== 0;
   useEffect(() => setDraftFull(draftFull), [draftFull, setDraftFull]);
 
   const applyFilters = useCallback(
@@ -120,8 +121,14 @@ export default function QueryFiltersSelector({ anchor, ...props }: QueryFiltersS
           : null;
       const opener = openerRef.current instanceof HTMLElement ? openerRef.current : null;
       const reachable = (element: HTMLElement | null) =>
-        element?.isConnected && !element.closest('[inert]') && !element.matches(':disabled') ? element : null;
-      const next = reachable(section) ?? reachable(opener) ?? band ?? triggerRef.current;
+        element?.isConnected &&
+        element !== document.body &&
+        !element.closest('[inert]') &&
+        !element.matches(':disabled')
+          ? element
+          : null;
+      const bandButton = band?.querySelector<HTMLElement>('[data-band-editor]');
+      const next = reachable(section) ?? reachable(opener) ?? bandButton ?? triggerRef.current;
       if (!next) return;
       e.preventDefault();
       next.focus({ preventScroll: true });
@@ -151,7 +158,7 @@ export default function QueryFiltersSelector({ anchor, ...props }: QueryFiltersS
       role='combobox'
       data-query-filters-trigger=''
       className={
-        'border-input dark:bg-input/30 dark:hover:bg-input/50 hover:bg-accent min-w-[200px] cursor-pointer justify-between border bg-transparent shadow-xs transition-[color,box-shadow]'
+        'border-input dark:bg-input/30 dark:hover:bg-input/50 hover:bg-accent min-w-[200px] cursor-pointer scroll-mt-[calc(var(--topbar-height)+1rem)] justify-between border bg-transparent shadow-xs transition-[color,box-shadow]'
       }
     >
       <div className='flex flex-1 items-center gap-2'>

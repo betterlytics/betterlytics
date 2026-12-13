@@ -12,6 +12,8 @@ type FilterBandProps = {
   pills: ReactNode[];
   // Any value that changes exactly when the pills do
   pillsKey: unknown;
+  // Filters that apply on this page, which can be fewer than the pills
+  activeCount: number;
   label: string;
   onClearAll: MouseEventHandler<HTMLElement>;
   editorOpen: boolean;
@@ -30,6 +32,7 @@ const BAND_SURFACE =
 export function FilterBand({
   pills,
   pillsKey,
+  activeCount,
   label,
   onClearAll,
   editorOpen,
@@ -54,7 +57,10 @@ export function FilterBand({
 
   const handleBandClick = (event: MouseEvent<HTMLElement>) => {
     if (!toggleable) return;
-    if (event.target instanceof Element && event.target.closest('button, [data-band-control]')) return;
+    const { target, currentTarget } = event;
+    // A click in a portaled tooltip bubbles here through React without being inside the band
+    if (!(target instanceof Element) || !currentTarget.contains(target)) return;
+    if (target.closest('button, [data-band-control]')) return;
     toggle();
   };
 
@@ -105,7 +111,7 @@ export function FilterBand({
           'cursor-pointer hover:not-has-[:is(button:not([data-band-toggle]),[data-band-control]):hover]:bg-(--band-hover)',
       )}
     >
-      <BandEditorButton count={count} open={editorOpen} onToggle={onToggleEditor} />
+      <BandEditorButton count={activeCount} open={editorOpen} onToggle={onToggleEditor} />
       <div
         ref={rowRef}
         className={cn(
@@ -134,7 +140,7 @@ export function FilterBand({
       <div className='ml-0.75 flex shrink-0 flex-col items-end justify-between gap-1 self-stretch [--ring:var(--primary-foreground)]'>
         <div className='flex items-center'>
           {action && (
-            <span data-band-control='' className='flex'>
+            <span data-band-control='' title='' className='flex'>
               {action}
             </span>
           )}

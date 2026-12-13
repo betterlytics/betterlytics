@@ -46,7 +46,10 @@ export default function DashboardFilters({
         {isMobile && children && <div className='grid grid-cols-2 gap-2'>{children}</div>}
         {hasPills && showBand && (
           <div className='pointer-events-none fixed top-(--topbar-height) right-(--removed-body-scroll-bar-size,0px) left-(--sidebar-offset) z-40 container mx-auto w-auto px-2 pt-2 sm:px-10 md:transition-[left] md:duration-200 md:ease-linear'>
-            <div ref={setBand} className='pointer-events-auto'>
+            <div
+              ref={setBand}
+              className="pointer-events-auto in-[body[style*='pointer-events:_none']]:pointer-events-none"
+            >
               <ActiveQueryFilters variant='band' />
             </div>
           </div>

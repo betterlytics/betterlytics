@@ -1,5 +1,5 @@
 'use client';
-import { useRef, type MouseEvent } from 'react';
+import { useMemo, useRef, type MouseEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { PlusIcon } from 'lucide-react';
 import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
@@ -10,6 +10,8 @@ import { FilterBand } from '@/components/filters/FilterBand';
 import { FilterBandButton } from '@/components/filters/FilterBandButton';
 import { FilterPill } from '@/components/filters/FilterPill';
 import { useNotifyFiltersUpdated } from '@/components/filters/filtersUpdatedToast';
+import { useAllowedQueryFilters } from '@/hooks/use-is-filter-column-allowed';
+import { filterEmptyQueryFilters } from '@/utils/queryFilters';
 
 type ActiveQueryFiltersProps = {
   variant?: 'row' | 'band';
@@ -22,6 +24,8 @@ export function ActiveQueryFilters({ variant = 'row' }: ActiveQueryFiltersProps)
   const { openEditor, isOpen: editorOpen, setIsOpen: setEditorOpen, draftFull } = useQueryFiltersEditor();
   const { isDemo } = useDashboardAuth();
   const band = variant === 'band';
+  const nonEmptyFilters = useMemo(() => filterEmptyQueryFilters(queryFilters), [queryFilters]);
+  const activeCount = useAllowedQueryFilters(nonEmptyFilters).length;
 
   // Pills present on first render (e.g. from the URL) must not replay the entrance pulse.
   const initialIdsRef = useRef<Set<string> | null>(null);
@@ -31,15 +35,15 @@ export function ActiveQueryFilters({ variant = 'row' }: ActiveQueryFiltersProps)
     return null;
   }
 
-  // Keeps focus off <body> once the pills unmount
-  const focusFiltersTrigger = (from: HTMLElement) =>
-    from
+  // Keeps focus off <body> once the pills unmount; only a keyboard press scrolls the trigger into view
+  const focusFiltersTrigger = ({ currentTarget, detail }: MouseEvent<HTMLElement>) =>
+    currentTarget
       .closest('[data-slot=dashboard-filters]')
       ?.querySelector<HTMLElement>('[data-query-filters-trigger]')
-      ?.focus({ preventScroll: true });
+      ?.focus({ preventScroll: detail !== 0 });
 
   const clearAll = (event: MouseEvent<HTMLElement>) => {
-    focusFiltersTrigger(event.currentTarget);
+    focusFiltersTrigger(event);
     setQueryFilters([]);
     notifyFiltersUpdated(queryFilters, [], { summarised: true });
   };
@@ -51,7 +55,7 @@ export function ActiveQueryFilters({ variant = 'row' }: ActiveQueryFiltersProps)
       variant={variant}
       isNew={!initialIds.has(filter.id)}
       onRemove={(event) => {
-        if (queryFilters.length === 1) focusFiltersTrigger(event.currentTarget);
+        if (queryFilters.length === 1) focusFiltersTrigger(event);
         removeQueryFilter(filter.id);
       }}
     />
@@ -65,6 +69,7 @@ export function ActiveQueryFilters({ variant = 'row' }: ActiveQueryFiltersProps)
     <FilterBand
       pills={pills}
       pillsKey={queryFilters}
+      activeCount={activeCount}
       label={t('activeFilters')}
       onClearAll={clearAll}
       editorOpen={editorOpen}
