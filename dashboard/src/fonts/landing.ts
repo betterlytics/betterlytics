@@ -3,13 +3,13 @@ import './schibsted-grotesk/subsets.css';
 import './ibm-plex-mono/subsets.css';
 
 // next/font/local takes one unicode-range per font, so only the preloaded Latin subset is declared here; each
-// subsets.css adds the family's other subsets, which load only for text in their range
+// subsets.css adds the other subsets, which load only for text in their range. They share the family next/font
+// names after the export, since `next dev` (Turbopack) ignores a font-family declaration.
 export const schibstedGrotesk = localFont({
   src: './schibsted-grotesk/schibsted-grotesk-latin.woff2',
   weight: '400 600',
   variable: '--font-landing-sans',
   declarations: [
-    { prop: 'font-family', value: 'Schibsted Grotesk' },
     {
       prop: 'unicode-range',
       value:
@@ -25,7 +25,6 @@ export const ibmPlexMono = localFont({
   ],
   variable: '--font-landing-mono',
   declarations: [
-    { prop: 'font-family', value: 'IBM Plex Mono' },
     {
       prop: 'unicode-range',
       value:

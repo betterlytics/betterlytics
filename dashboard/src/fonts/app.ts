@@ -3,13 +3,13 @@ import './inter/subsets.css';
 import './inter-tight/subsets.css';
 
 // next/font/local takes one unicode-range per font, so only the preloaded Latin subset is declared here; each
-// subsets.css adds the family's other subsets, which load only for text in their range
+// subsets.css adds the other subsets, which load only for text in their range. They share the family next/font
+// names after the export, since `next dev` (Turbopack) ignores a font-family declaration.
 export const inter = localFont({
   src: './inter/inter-400-latin.woff2',
   weight: '400',
   variable: '--font-roboto-sans',
   declarations: [
-    { prop: 'font-family', value: 'Inter' },
     {
       prop: 'unicode-range',
       value:
@@ -23,7 +23,6 @@ export const interTight = localFont({
   weight: '100 900',
   variable: '--font-roboto-mono',
   declarations: [
-    { prop: 'font-family', value: 'Inter Tight' },
     {
       prop: 'unicode-range',
       value:
