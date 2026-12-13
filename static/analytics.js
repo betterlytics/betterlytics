@@ -185,8 +185,8 @@
 
   var pendingRetries = new Set();
 
-  // A failed send goes out once more 20 s later, after a typical backend restart, or as the page
-  // leaves; the backend drops the copy by its event_id when the first one did arrive
+  // A failed send goes out once more 30 s later, once a deploy's backend restart is over, or as the
+  // page leaves; the backend drops the copy by its event_id when the first one did arrive
   function post(body, retry) {
     var sentAt = Date.now();
     fetch(serverUrl, {
@@ -210,7 +210,7 @@
           }
         };
         pendingRetries.add(sendRetry);
-        setTimeout(sendRetry, 20000);
+        setTimeout(sendRetry, 30000);
       });
   }
 
