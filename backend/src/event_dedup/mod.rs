@@ -1,3 +1,6 @@
+//! Ids live in this process only: with several backends, a retry must reach the same one (route
+//! `/event` by client IP) or the ids must move to a shared store.
+
 use moka::policy::EvictionPolicy;
 use moka::sync::Cache;
 use once_cell::sync::Lazy;
