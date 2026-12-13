@@ -1,0 +1,27 @@
+name: Changelog
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  changelog-item:
+    runs-on: ubuntu-latest
+    steps:
+      # The merge commit and its base are enough to see what the PR changes
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Checking for a changelog item
+        env:
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: node dashboard/scripts/check-changelog-item.mjs
