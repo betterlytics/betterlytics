@@ -1,0 +1,12 @@
+.feed[data-filter='new'] [data-entry]:not([data-types~='new']),
+.feed[data-filter='improved'] [data-entry]:not([data-types~='improved']),
+.feed[data-filter='fixed'] [data-entry]:not([data-types~='fixed']),
+.feed[data-filter='new'] [data-section]:not([data-type='new']),
+.feed[data-filter='improved'] [data-section]:not([data-type='improved']),
+.feed[data-filter='fixed'] [data-section]:not([data-type='fixed']),
+.feed[data-filter='new'] [data-month]:not(:has([data-types~='new'])),
+.feed[data-filter='improved'] [data-month]:not(:has([data-types~='improved'])),
+.feed[data-filter='fixed'] [data-month]:not(:has([data-types~='fixed'])),
+.feed:not([data-filter='all']) [data-summary] {
+  display: none;
+}

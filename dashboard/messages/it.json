@@ -162,14 +162,16 @@
         "description": "Leggi tutte le note di rilascio di Betterlytics in un unico posto. Segui nuove funzionalità, correzioni di affidabilità e novità della roadmap."
       },
       "hero": {
-        "eyebrow": "Storico delle versioni",
+        "eyebrow": "Aggiornamenti del prodotto",
         "title": "Changelog Betterlytics",
-        "lead": "Scopri le novità di Betterlytics! Dalle nuove funzionalità alle correzioni di performance, segui il nostro percorso e scopri come migliorare la tua esperienza di analytics."
+        "lead": "Tutte le nuove funzionalità, i miglioramenti e le correzioni di Betterlytics, appena escono."
       },
-      "feed": {
-        "subhead": "Le nuove versioni vengono rilasciate ogni mese. Scorri in ordine cronologico per rivedere ogni iterazione.",
-        "loadMore": "Continua a scorrere. Le versioni più recenti si caricheranno automaticamente.",
-        "end": "Sei completamente aggiornato. Altri miglioramenti sono in arrivo."
+      "filters": {
+        "label": "Filtra per tipo",
+        "all": "Tutti",
+        "new": "Novità",
+        "improved": "Miglioramenti",
+        "fixed": "Correzioni"
       }
     },
     "privacy": {
@@ -4756,12 +4758,19 @@
     },
     "changelog": {
       "title": "Novità",
+      "sinceLastVisit": "Aggiornamenti dalla tua ultima visita",
+      "latest": "Ultimi aggiornamenti",
+      "types": {
+        "new": "Novità",
+        "improved": "Miglioramento",
+        "fixed": "Correzione"
+      },
       "haveFeedback": "Hai dei feedback? Facci sapere così il prossimo aggiornamento sarà ancora migliore.",
       "viewAll": "Vedi tutti gli aggiornamenti",
       "gotIt": "Ho capito",
       "badgeNew": "Nuovo",
       "tooltipWhatsNew": "Visualizza le novità",
-      "openButtonAria": "Visualizza le novità nella versione {version}"
+      "openButtonAria": "Visualizza le novità"
     },
     "themeToggle": {
       "light": "Passa alla modalità chiara",

@@ -162,14 +162,16 @@
         "description": "Read every Betterlytics release note in one place. Follow new features, reliability fixes and roadmap highlights as they ship."
       },
       "hero": {
-        "eyebrow": "Release history",
+        "eyebrow": "Product updates",
         "title": "Betterlytics changelog",
-        "lead": "See what's new in Betterlytics! From fresh features to performance fixes, follow our journey and discover how your analytics experience keeps getting better."
+        "lead": "Every new feature, improvement and fix in Betterlytics, as it ships."
       },
-      "feed": {
-        "subhead": "Fresh releases ship monthly. Scroll chronologically to revisit every iteration.",
-        "loadMore": "Keep scrolling. Newer releases will load automatically.",
-        "end": "Thanks for reading all the way back. You've reached the beginning of the Betterlytics changelog."
+      "filters": {
+        "label": "Filter by type",
+        "all": "All",
+        "new": "New",
+        "improved": "Improved",
+        "fixed": "Fixed"
       }
     },
     "privacy": {
@@ -4756,12 +4758,19 @@
     },
     "changelog": {
       "title": "What's New",
+      "sinceLastVisit": "Updates since your last visit",
+      "latest": "Latest updates",
+      "types": {
+        "new": "New",
+        "improved": "Improved",
+        "fixed": "Fixed"
+      },
       "haveFeedback": "Have feedback? Tell us so the next release is even better.",
       "viewAll": "View all updates",
       "gotIt": "Got it",
       "badgeNew": "New",
       "tooltipWhatsNew": "View what's new",
-      "openButtonAria": "View what's new in version {version}"
+      "openButtonAria": "View what's new"
     },
     "themeToggle": {
       "light": "Switch to light mode",

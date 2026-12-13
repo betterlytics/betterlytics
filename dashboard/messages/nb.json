@@ -162,14 +162,16 @@
         "description": "Les alle Betterlytics-utgivelsesnotater på ett sted. Følg nye funksjoner, stabilitetsforbedringer og høydepunkter fra veikartet etter hvert som de lanseres."
       },
       "hero": {
-        "eyebrow": "Utgivelseshistorikk",
+        "eyebrow": "Produktoppdateringer",
         "title": "Betterlytics endringslogg",
-        "lead": "Se hva som er nytt i Betterlytics! Fra nye funksjoner til ytelsesforbedringer — følg reisen vår og oppdag hvordan analyseopplevelsen din stadig blir bedre."
+        "lead": "Alle nye funksjoner, forbedringer og rettelser i Betterlytics, så snart de er ute."
       },
-      "feed": {
-        "subhead": "Nye utgivelser kommer månedlig. Bla kronologisk for å gå gjennom hver iterasjon.",
-        "loadMore": "Fortsett å bla. Nyere utgivelser lastes automatisk.",
-        "end": "Takk for at du leste helt tilbake. Du har nådd starten av Betterlytics-endringsloggen."
+      "filters": {
+        "label": "Filtrer etter type",
+        "all": "Alle",
+        "new": "Nyheter",
+        "improved": "Forbedringer",
+        "fixed": "Rettelser"
       }
     },
     "privacy": {
@@ -4756,12 +4758,19 @@
     },
     "changelog": {
       "title": "Nyheter",
+      "sinceLastVisit": "Oppdateringer siden forrige besøk",
+      "latest": "Siste oppdateringer",
+      "types": {
+        "new": "Nyhet",
+        "improved": "Forbedring",
+        "fixed": "Rettelse"
+      },
       "haveFeedback": "Har du tilbakemelding? Si gjerne ifra, så blir neste utgivelse enda bedre.",
       "viewAll": "Se alle oppdateringer",
       "gotIt": "Forstått",
       "badgeNew": "Ny",
       "tooltipWhatsNew": "Se hva som er nytt",
-      "openButtonAria": "Se hva som er nytt i versjon {version}"
+      "openButtonAria": "Se hva som er nytt"
     },
     "themeToggle": {
       "light": "Bytt til lyst tema",
