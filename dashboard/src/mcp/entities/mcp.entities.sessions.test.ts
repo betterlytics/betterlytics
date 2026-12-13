@@ -4,7 +4,15 @@ import { McpQueryInputSchema, McpQuerySessionsInputSchema } from '@/mcp/entities
 describe('McpQuerySessionsInputSchema', () => {
   it('accepts valid input with all fields', () => {
     const result = McpQuerySessionsInputSchema.safeParse({
-      metrics: ['sessions', 'visitors', 'pageviews', 'bounce_rate', 'avg_visit_duration', 'pages_per_session'],
+      metrics: [
+        'sessions',
+        'visitors',
+        'pageviews',
+        'engagement_rate',
+        'bounce_rate',
+        'avg_visit_duration',
+        'pages_per_session',
+      ],
       dimensions: ['entry_page', 'utm_campaign'],
       filters: [{ column: 'device_type', operator: '=', values: ['mobile'] }],
       timeRange: '28d',
@@ -97,6 +105,7 @@ describe('McpQuerySessionsInputSchema', () => {
       });
 
     expect(parse({ orderBy: 'sessions' }).success).toBe(true);
+    expect(parse({ metrics: ['engagement_rate'], orderBy: 'engagement_rate' }).success).toBe(true);
     expect(parse({ dimensions: ['exit_page'], orderBy: 'exit_page' }).success).toBe(true);
 
     const notRequested = parse({ orderBy: 'bounce_rate' });

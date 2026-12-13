@@ -171,9 +171,26 @@ describe('getSchemaDescription', () => {
       expect(metric.description.length).toBeGreaterThan(0);
     }
     expect(querySessions.metrics.find((m) => m.key === 'bounce_rate')?.unit).toContain('percent');
+    expect(querySessions.metrics.find((m) => m.key === 'engagement_rate')).toMatchObject({
+      unit: 'percent (0 to 100, one decimal)',
+      description: 'Share of sessions with more than one pageview.',
+    });
     expect(querySessions.metrics.find((m) => m.key === 'avg_visit_duration')?.unit).toContain('seconds');
     expect(querySessions.dimensions.map((d) => d.key)).toEqual([...SESSION_DIMENSION_KEYS]);
     expect(querySessions.filterColumns.extraColumns.map((c) => c.key)).toEqual(['entry_page', 'exit_page']);
+  });
+
+  it('lists engagement_rate right before bounce_rate', () => {
+    const keys = getSchemaDescription(ALL_ENABLED).querySessions.metrics.map((m) => m.key);
+
+    expect(keys.indexOf('bounce_rate') - keys.indexOf('engagement_rate')).toBe(1);
+  });
+
+  it('points to query_sessions for engagement rate and bounce rate', () => {
+    const querySessions = getSchemaDescription(ALL_ENABLED).tools.find((t) => t.name === 'query_sessions');
+
+    expect(querySessions?.description).toContain('engagement rate');
+    expect(querySessions?.description).toContain('bounce rate');
   });
 
   it('documents query_sessions semantics', () => {
