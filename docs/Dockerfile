@@ -12,6 +12,7 @@ FROM base as builder
 
 WORKDIR /app
 
+# Keep the paths copied here in step with inputs() in .github/workflows/hosted-images.yml
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY dashboard/package.json ./dashboard/
 COPY backend/package.json ./backend/

@@ -5,7 +5,7 @@ on:
     branches: [main]
   release:
     types: [released]
-  # By hand on main: rebuilds every image, for changes git does not see, such as a base image update or the BUILD_ENV secret
+  # By hand on main: rebuilds every image, for changes git does not see, such as a base image update
   workflow_dispatch:
 
 permissions: {}
@@ -194,6 +194,7 @@ jobs:
     if: needs.plan.outputs.reuse != '[]'
     name: reuse (${{ matrix.image }})
     strategy:
+      fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.reuse) }}
     runs-on: ubuntu-latest

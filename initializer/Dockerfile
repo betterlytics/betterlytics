@@ -12,6 +12,7 @@ WORKDIR /app
 
 RUN pnpm install -g prisma@6.19.3
 
+# Keep the paths copied here in step with inputs() in .github/workflows/hosted-images.yml
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY dashboard/package.json ./dashboard/
 COPY backend/package.json ./backend/
