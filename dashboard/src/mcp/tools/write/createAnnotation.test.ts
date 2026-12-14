@@ -7,10 +7,10 @@ vi.mock('@/lib/env', () => ({ env: { PUBLIC_BASE_URL: 'https://app.example.com' 
 vi.mock('@/services/dashboard/annotations.service', () => ({ createDashboardAnnotation }));
 
 import { writeToolContract } from '@/mcp/test-utils/writeToolContract';
-import { CreateAnnotationInputSchema, createAnnotationTool } from '@/mcp/tools/write/createAnnotation';
+import { CREATE_ANNOTATION_TOOL, CreateAnnotationInputSchema } from '@/mcp/tools/write/createAnnotation';
 import type { WriteTarget } from '@/mcp/tools/write/types';
 
-writeToolContract(createAnnotationTool, { label: 'Deploy v2.3', timezone: 'UTC' });
+writeToolContract(CREATE_ANNOTATION_TOOL, { label: 'Deploy v2.3', timezone: 'UTC' });
 
 const TARGET: WriteTarget = {
   userId: 'user-42',
@@ -41,7 +41,7 @@ describe('create_annotation', () => {
     vi.useRealTimers();
   });
 
-  const create = (args: Record<string, unknown>) => createAnnotationTool.execute(args, TARGET);
+  const create = (args: Record<string, unknown>) => CREATE_ANNOTATION_TOOL.execute(args, TARGET);
 
   it("adds the annotation to the overview chart as the credential's user, and links to the dashboard", async () => {
     const result = await create({
@@ -64,7 +64,7 @@ describe('create_annotation', () => {
     expect(result).toEqual({
       id: 'annotation-1',
       date: '2026-12-01T09:30:00.000Z',
-      dashboard_url: 'https://app.example.com/dashboard/dash-1',
+      url: 'https://app.example.com/dashboard/dash-1',
     });
   });
 

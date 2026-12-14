@@ -90,11 +90,11 @@ async function createAnnotation(params: unknown, target: WriteTarget) {
   return {
     id: annotation.id,
     date: annotation.date.toISOString(),
-    dashboard_url: dashboardUrl(target.dashboardId),
+    url: dashboardUrl(target.dashboardId),
   };
 }
 
-export const createAnnotationTool: WriteTool = {
+export const CREATE_ANNOTATION_TOOL: WriteTool = {
   name: 'create_annotation',
   title: 'Add annotation',
   description: DESCRIPTION,
