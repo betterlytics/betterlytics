@@ -15,13 +15,28 @@ import type { ToolCall, ToolCallOutcome } from '@/mcp/run-tool';
 import { createMcpAuditLogEntries, findMcpCredentialName } from '@/repositories/postgres/mcpAuditLog.repository';
 
 const MAX_AUDIT_ERROR_LENGTH = 1_000;
+// a dashboard's own id is 25 characters, but the agent may send any string
+const MAX_AUDIT_DASHBOARD_ID_LENGTH = 64;
+
+/** Postgres stores no NUL character, and no half of a surrogate pair in JSON, so either fails the whole insert. */
+function storableText(text: string): string {
+  return text.toWellFormed().replaceAll('\u0000', '�');
+}
+
+function storableJson(_key: string, value: unknown): unknown {
+  if (typeof value === 'string') return storableText(value);
+  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [storableText(key), item]));
+  }
+  return value;
+}
 
 /** The value as stored: whole, or the start of its JSON when that is too long. */
 export function cappedJson(value: unknown): Prisma.InputJsonValue | null {
-  const json = JSON.stringify(value);
+  const json = JSON.stringify(value, storableJson);
   if (json === undefined) return null;
   if (json.length > MAX_AUDIT_JSON_LENGTH) {
-    return { truncated: true, json: json.slice(0, MAX_AUDIT_JSON_LENGTH) } satisfies TruncatedJson;
+    return { truncated: true, json: storableText(json.slice(0, MAX_AUDIT_JSON_LENGTH)) } satisfies TruncatedJson;
   }
   return JSON.parse(json) as Prisma.InputJsonValue;
 }
@@ -38,7 +53,8 @@ function auditedDashboard(call: ToolCall): { dashboardId: string | null; domain:
     const { dashboardId, domain } = resolveDashboard(call.context, call.dashboardId);
     return { dashboardId, domain };
   } catch {
-    return { dashboardId: call.dashboardId ?? null, domain: null };
+    const asked = call.dashboardId?.slice(0, MAX_AUDIT_DASHBOARD_ID_LENGTH);
+    return { dashboardId: asked === undefined ? null : storableText(asked), domain: null };
   }
 }
 
@@ -60,7 +76,7 @@ async function writeRecords(context: McpContext, calls: ToolCall[], outcome: Too
       access: call.access,
       outcome: outcome.outcome,
       refusalReason: outcome.outcome === 'refused' ? outcome.reason : null,
-      error: outcome.outcome === 'success' ? null : outcome.error.slice(0, MAX_AUDIT_ERROR_LENGTH),
+      error: outcome.outcome === 'success' ? null : storableText(outcome.error.slice(0, MAX_AUDIT_ERROR_LENGTH)),
       durationMs: outcome.durationMs,
       args: cappedJson(call.args ?? {}) ?? {},
       result: call.access === 'write' && outcome.outcome === 'success' ? cappedJson(outcome.result) : null,

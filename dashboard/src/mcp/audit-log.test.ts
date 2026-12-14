@@ -172,6 +172,24 @@ describe('recordToolCall', () => {
     expect(record!.error).toHaveLength(1_000);
   });
 
+  it('cuts the id asked for, which the agent may make any length', async () => {
+    await recordToolCall(
+      { context: CONTEXT, tool: 'query', access: 'read', dashboardId: 'd'.repeat(5_000), args: {} },
+      { outcome: 'error', error: 'Dashboard not found', durationMs: 1 },
+    );
+
+    expect(recorded()[0]).toMatchObject({ dashboardId: 'd'.repeat(64), domain: null });
+  });
+
+  it('keeps an error Postgres could not store as text', async () => {
+    await recordToolCall(
+      { context: CONTEXT, tool: 'query', access: 'read', dashboardId: 'dash-shop', args: {} },
+      { outcome: 'error', error: 'Unknown filter value a\u0000b', durationMs: 1 },
+    );
+
+    expect(recorded()[0]!.error).toBe('Unknown filter value a�b');
+  });
+
   it('never rejects when the write fails, and counts the failure', async () => {
     mocks.createMcpAuditLogEntries.mockRejectedValue(new Error('relation "McpAuditLog" does not exist'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -276,5 +294,21 @@ describe('cappedJson', () => {
     expect(cappedJson({ a: [1, 2] })).toEqual({ a: [1, 2] });
     expect(cappedJson(undefined)).toBeNull();
     expect(cappedJson('y'.repeat(4_100))).toEqual({ truncated: true, json: `"${'y'.repeat(3_999)}` });
+  });
+
+  it("replaces the characters Postgres can't store in JSON, in values and keys", () => {
+    expect(cappedJson({ 'k\u0000ey': 'a\u0000b', lone: 'x\uD83D', pair: '\u{1F600}' })).toEqual({
+      'k�ey': 'a�b',
+      lone: 'x�',
+      pair: '\u{1F600}',
+    });
+  });
+
+  it('never ends a cut halfway through a character', () => {
+    // the emoji's two halves sit at 3,999 and 4,000, so the cut keeps only the first
+    expect(cappedJson(`${'y'.repeat(3_998)}\u{1F600}z`)).toEqual({
+      truncated: true,
+      json: `"${'y'.repeat(3_998)}�`,
+    });
   });
 });
