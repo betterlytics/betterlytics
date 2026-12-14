@@ -7,9 +7,6 @@ const service = vi.hoisted(() => ({
 
 vi.mock('@/lib/env', () => ({ env: { PUBLIC_BASE_URL: 'https://app.example.com' } }));
 vi.mock('@/services/analytics/errors.service', () => service);
-// The other families' tools and their services stay out of this test
-vi.mock('@/mcp/tools/write/funnels', () => ({ FUNNEL_WRITE_TOOLS: [] }));
-vi.mock('@/mcp/tools/write/annotations', () => ({ ANNOTATION_WRITE_TOOLS: [] }));
 
 import { writeToolContract } from '@/mcp/test-utils/writeToolContract';
 import type { WriteTarget } from '@/mcp/tools/write/types';
@@ -76,6 +73,14 @@ describe('update_error_status', () => {
 
     expect(service.bulkUpsertErrorGroupForSite).toHaveBeenCalledWith('dash-1', [KNOWN], 'ignored');
     expect(result).toMatchObject({ updated: [KNOWN], not_found: [TYPO] });
+  });
+
+  it('accepts 50 fingerprints, one full page of list_errors', async () => {
+    const fingerprints = Array.from({ length: 50 }, (_, i) => i.toString(16).padStart(32, '0'));
+
+    await run({ fingerprints, status: 'resolved' });
+
+    expect(service.getErrorGroupTimestampsForSite).toHaveBeenCalledWith(expect.anything(), fingerprints);
   });
 
   it('writes nothing when no fingerprint is recorded', async () => {

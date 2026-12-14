@@ -10,7 +10,7 @@ const MAX_FINGERPRINTS = 50;
 const MAX_FINGERPRINT_LENGTH = 64;
 
 const DESCRIPTION =
-  "Set the status of one or more error groups: resolved, ignored, or unresolved to reopen them, like the status actions on the dashboard's Errors page. Pass up to 50 fingerprints from list_errors. Fingerprints with no recorded errors on the site are skipped and returned in not_found. Only the status changes; error events are never changed or deleted.";
+  "Set the status of one or more error groups: resolved, ignored, or unresolved to reopen them, like the status actions on the dashboard's Errors page. Pass up to 50 fingerprints from list_errors. The tool skips fingerprints the site has no errors for and returns them in not_found. It changes only the status and never changes or deletes error events.";
 
 const FINGERPRINTS_DESCRIPTION =
   'Fingerprints of the error groups to change, as returned by list_errors. 1 to 50 per call.';
@@ -35,7 +35,7 @@ export const UPDATE_ERROR_STATUS_TOOL: WriteTool = {
   describe: {
     description: DESCRIPTION,
     inputs: [
-      { name: 'fingerprints', type: 'array', required: true, description: FINGERPRINTS_DESCRIPTION },
+      { name: 'fingerprints', type: 'string[]', required: true, description: FINGERPRINTS_DESCRIPTION },
       { name: 'status', type: 'string', required: true, description: STATUS_DESCRIPTION },
     ],
   },
