@@ -1,9 +1,9 @@
-use std::io::Read;
+use std::io::{self, Read};
 use std::sync::Arc;
 
 use bytes::Bytes;
 use chrono::NaiveDate;
-use flate2::read::GzDecoder;
+use flate2::read::{GzDecoder, MultiGzDecoder};
 use once_cell::sync::Lazy;
 use tokio::sync::Semaphore;
 
@@ -29,6 +29,15 @@ impl std::fmt::Display for StoreError {
         match self {
             Self::InvalidPayload(msg) => write!(f, "invalid payload: {}", msg),
             Self::Storage(e) => write!(f, "storage failure: {}", e),
+        }
+    }
+}
+
+impl From<GunzipError> for StoreError {
+    fn from(e: GunzipError) -> Self {
+        match e {
+            GunzipError::Invalid(msg) => Self::InvalidPayload(msg.to_string()),
+            GunzipError::TooLarge => Self::InvalidPayload("decompressed payload too large".to_string()),
         }
     }
 }
@@ -80,7 +89,7 @@ impl SegmentStore {
             if full {
                 decode_segment(&decode_bytes, gzip).map(Some)
             } else {
-                check_segment_prefix(&decode_bytes, gzip).map(|_| None)
+                check_segment(&decode_bytes, gzip).map(|_| None)
             }
         })
         .await
@@ -129,12 +138,7 @@ impl SegmentStore {
 
 fn decode_segment(bytes: &[u8], gzip: bool) -> Result<String, StoreError> {
     let data = if gzip {
-        gunzip_capped(bytes, MAX_DECOMPRESSED_BYTES).map_err(|e| match e {
-            GunzipError::Invalid(msg) => StoreError::InvalidPayload(msg.to_string()),
-            GunzipError::TooLarge => {
-                StoreError::InvalidPayload("decompressed payload too large".to_string())
-            }
-        })?
+        gunzip_capped(bytes, MAX_DECOMPRESSED_BYTES)?
     } else {
         String::from_utf8(bytes.to_vec())
             .map_err(|_| StoreError::InvalidPayload("not valid UTF-8".to_string()))?
@@ -145,9 +149,9 @@ fn decode_segment(bytes: &[u8], gzip: bool) -> Result<String, StoreError> {
     Ok(data)
 }
 
-fn check_segment_prefix(bytes: &[u8], gzip: bool) -> Result<(), StoreError> {
+fn check_segment(bytes: &[u8], gzip: bool) -> Result<(), StoreError> {
     let prefix = if gzip {
-        read_gzip(bytes, PEEK_BYTES).map_err(|_| StoreError::InvalidPayload("invalid gzip".to_string()))?
+        gunzip_prefix_capped(bytes, MAX_DECOMPRESSED_BYTES)?
     } else {
         bytes[..bytes.len().min(PEEK_BYTES as usize)].to_vec()
     };
@@ -179,6 +183,19 @@ pub(crate) fn gunzip_capped(bytes: &[u8], cap: u64) -> Result<String, GunzipErro
         return Err(GunzipError::TooLarge);
     }
     String::from_utf8(out).map_err(|_| GunzipError::Invalid("not valid UTF-8"))
+}
+
+// S3 stores the uploaded bytes as they are, so every gzip member a reader could inflate counts.
+fn gunzip_prefix_capped(bytes: &[u8], cap: u64) -> Result<Vec<u8>, GunzipError> {
+    let invalid = |_: io::Error| GunzipError::Invalid("invalid gzip");
+    let mut decoder = MultiGzDecoder::new(bytes).take(cap + 1);
+    let mut prefix = Vec::new();
+    decoder.by_ref().take(PEEK_BYTES).read_to_end(&mut prefix).map_err(invalid)?;
+    let rest = io::copy(&mut decoder, &mut io::sink()).map_err(invalid)?;
+    if prefix.len() as u64 + rest > cap {
+        return Err(GunzipError::TooLarge);
+    }
+    Ok(prefix)
 }
 
 #[cfg(test)]
@@ -236,28 +253,57 @@ mod tests {
     }
 
     #[test]
-    fn prefix_check_accepts_oversized_array_gzip() {
-        let big = vec![b'['; (MAX_DECOMPRESSED_BYTES + 1) as usize];
-        let compressed = gzip(&big);
-        assert!(check_segment_prefix(&compressed, true).is_ok());
+    fn check_segment_accepts_gzip_up_to_the_cap() {
+        let tracker_sized = vec![b'['; 256 * 1024];
+        assert!(check_segment(&gzip(&tracker_sized), true).is_ok());
+        let at_cap = vec![b'['; MAX_DECOMPRESSED_BYTES as usize];
+        assert!(check_segment(&gzip(&at_cap), true).is_ok());
     }
 
     #[test]
-    fn prefix_check_rejects_non_array_gzip() {
+    fn check_segment_rejects_oversized_gzip() {
+        let big = vec![b'['; (MAX_DECOMPRESSED_BYTES + 1) as usize];
+        assert!(matches!(
+            check_segment(&gzip(&big), true),
+            Err(StoreError::InvalidPayload(msg)) if msg == "decompressed payload too large"
+        ));
+    }
+
+    #[test]
+    fn check_segment_counts_every_gzip_member() {
+        let big = vec![b'['; MAX_DECOMPRESSED_BYTES as usize];
+        let two_members = [gzip(b"[1]"), gzip(&big)].concat();
+        assert!(matches!(
+            check_segment(&two_members, true),
+            Err(StoreError::InvalidPayload(msg)) if msg == "decompressed payload too large"
+        ));
+    }
+
+    #[test]
+    fn check_segment_rejects_truncated_gzip() {
+        let compressed = gzip(&vec![b'['; 64 * 1024]);
+        assert!(matches!(
+            check_segment(&compressed[..compressed.len() - 4], true),
+            Err(StoreError::InvalidPayload(msg)) if msg == "invalid gzip"
+        ));
+    }
+
+    #[test]
+    fn check_segment_rejects_non_array_gzip() {
         let compressed = gzip(br#"{"type":4}"#);
         assert!(matches!(
-            check_segment_prefix(&compressed, true),
+            check_segment(&compressed, true),
             Err(StoreError::InvalidPayload(_))
         ));
     }
 
     #[test]
-    fn prefix_check_rejects_non_array_raw() {
+    fn check_segment_rejects_non_array_raw() {
         assert!(matches!(
-            check_segment_prefix(br#"  {"type":4}"#, false),
+            check_segment(br#"  {"type":4}"#, false),
             Err(StoreError::InvalidPayload(_))
         ));
-        assert!(check_segment_prefix(b"  [1]", false).is_ok());
+        assert!(check_segment(b"  [1]", false).is_ok());
     }
 
     #[test]
