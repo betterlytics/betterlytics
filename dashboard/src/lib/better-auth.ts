@@ -40,7 +40,8 @@ import {
   deleteUserResetTokens,
   findResetTokenUserId,
 } from '@/repositories/postgres/resetToken.repository';
-import { isMcpOAuthEnabled, MCP_CONSENT_PATH, MCP_READ_SCOPE, MCP_RESOURCE } from '@/mcp/auth/oauth';
+import { isMcpOAuthEnabled, MCP_CONSENT_PATH, MCP_RESOURCE } from '@/mcp/auth/oauth';
+import { MCP_READ_SCOPE, MCP_WRITE_SCOPES, OFFLINE_ACCESS_SCOPE } from '@/mcp/auth/scopes';
 import { acceptMcpRedirectUri } from '@/mcp/auth/redirect-uri';
 import { withMcpAuthorizationDefaults } from '@/mcp/auth/authorize-request';
 import { withoutDpopClientMetadata, withoutDpopInput } from '@/mcp/auth/dpop';
@@ -84,7 +85,10 @@ function mcpOAuthPlugins() {
       resource: MCP_RESOURCE,
       loginPage: '/signin',
       consentPage: MCP_CONSENT_PATH,
-      scopes: [MCP_READ_SCOPE, 'offline_access'],
+      scopes: [MCP_READ_SCOPE, ...MCP_WRITE_SCOPES, OFFLINE_ACCESS_SCOPE],
+      // Spec-following clients ask for every advertised scope on first connect, so only reading is advertised. Write
+      // scopes are ticked on the consent page or asked for by a client stepping up after a 403.
+      advertisedMetadata: { scopes_supported: [MCP_READ_SCOPE, OFFLINE_ACCESS_SCOPE] },
       grantTypes: ['authorization_code', 'refresh_token'],
       allowDynamicClientRegistration: true,
       allowUnauthenticatedClientRegistration: true,

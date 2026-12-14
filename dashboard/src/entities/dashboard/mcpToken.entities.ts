@@ -26,6 +26,8 @@ export const McpTokenCredentialSchema = z.object({
   createdBy: z.string(),
   expiresAt: z.date().nullable(),
   dashboardIds: z.array(z.string()),
+  // its write scopes as stored; none means read-only
+  scopes: z.array(z.string()),
 });
 
 export const DashboardMcpTokenSchema = McpTokenSchema.extend({

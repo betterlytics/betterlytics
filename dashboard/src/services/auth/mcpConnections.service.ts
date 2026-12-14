@@ -11,7 +11,7 @@ import {
   clientTrust,
   urlHost,
 } from '@/mcp/auth/client-identity';
-import { MCP_READ_SCOPE } from '@/mcp/auth/oauth';
+import { MCP_READ_SCOPE } from '@/mcp/auth/scopes';
 import { findUserMemberships } from '@/repositories/postgres/dashboard.repository';
 import {
   deleteAllMcpConnections,

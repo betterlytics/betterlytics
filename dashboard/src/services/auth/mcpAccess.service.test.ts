@@ -52,6 +52,23 @@ const withAiAccessOff = (dashboardId: string) =>
   MEMBERSHIPS.map((m) => (m.dashboardId === dashboardId ? { ...m, aiAccessEnabled: false } : m));
 
 const ISSUED_AT = 1_795_000_000;
+// what every connection consented to before write scopes, and what its access tokens carry
+const READ = ['dashboards:read', 'offline_access'];
+
+const connectionContext = (rest: object) => ({
+  userId: 'user-1',
+  credentialKind: 'oauth',
+  credentialId: 'oauth-consent:consent-1',
+  writeScopes: [],
+  ...rest,
+});
+const tokenContext = (rest: object) => ({
+  userId: 'user-1',
+  credentialKind: 'token',
+  credentialId: 'mcp-token:token-1',
+  writeScopes: [],
+  ...rest,
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -98,28 +115,40 @@ describe('resolveOAuthMcpContext', () => {
   it("keys the context on the consent and lists the grant's dashboards", async () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      scopes: READ,
       grant: { allDashboards: false, dashboardIds: ['dash-a'] },
     });
 
-    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT)).toEqual({
-      credentialId: 'oauth-consent:consent-1',
-      dashboards: [A],
-      aiAccessDisabledDashboardIds: [],
-    });
+    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, READ)).toEqual(
+      connectionContext({ dashboards: [A], aiAccessDisabledDashboardIds: [] }),
+    );
     expect(mocks.findMcpConsentGrant).toHaveBeenCalledWith('user-1', 'client-1');
+  });
+
+  it('writes only with a scope on both the access token and the current consent', async () => {
+    mocks.findMcpConsentGrant.mockResolvedValue({
+      consentId: 'consent-1',
+      // reconnected without annotations, and with errors the token was issued before
+      scopes: [...READ, 'funnels:write', 'errors:write'],
+      grant: { allDashboards: false, dashboardIds: ['dash-a'] },
+    });
+    const tokenScopes = ['dashboards:read', 'annotations:write', 'funnels:write', 'offline_access'];
+
+    expect((await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, tokenScopes))?.writeScopes).toEqual([
+      'funnels:write',
+    ]);
   });
 
   it('stays valid with an empty list when the user left every picked dashboard', async () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      scopes: READ,
       grant: { allDashboards: false, dashboardIds: ['dash-left'] },
     });
 
-    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT)).toEqual({
-      credentialId: 'oauth-consent:consent-1',
-      dashboards: [],
-      aiAccessDisabledDashboardIds: [],
-    });
+    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, READ)).toEqual(
+      connectionContext({ dashboards: [], aiAccessDisabledDashboardIds: [] }),
+    );
   });
 
   it.each([
@@ -130,7 +159,7 @@ describe('resolveOAuthMcpContext', () => {
     mocks.findMcpConsentGrant.mockResolvedValue(consent);
     mocks.findUserById.mockResolvedValue({ id: 'user-1', ...user });
 
-    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT)).toBeNull();
+    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, READ)).toBeNull();
     expect(mocks.touchMcpGrantLastUsed).not.toHaveBeenCalled();
   });
 
@@ -138,10 +167,11 @@ describe('resolveOAuthMcpContext', () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-2',
       createdAt: new Date((ISSUED_AT + 1) * 1000),
+      scopes: READ,
       grant: { allDashboards: true, dashboardIds: [] },
     });
 
-    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT)).toBeNull();
+    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, READ)).toBeNull();
     expect(mocks.touchMcpGrantLastUsed).not.toHaveBeenCalled();
   });
 
@@ -149,58 +179,56 @@ describe('resolveOAuthMcpContext', () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
       createdAt: new Date(ISSUED_AT * 1000),
+      scopes: READ,
       grant: { allDashboards: true, dashboardIds: [] },
     });
 
-    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT)).toEqual({
-      credentialId: 'oauth-consent:consent-1',
-      dashboards: [NEW, A],
-      aiAccessDisabledDashboardIds: [],
-    });
+    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, READ)).toEqual(
+      connectionContext({ dashboards: [NEW, A], aiAccessDisabledDashboardIds: [] }),
+    );
   });
 
   it('stays valid and names the dashboard whose AI access is off instead of reading it', async () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      scopes: READ,
       grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: [] },
     });
     mocks.findUserMemberships.mockResolvedValue(withAiAccessOff('dash-a'));
 
-    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT)).toEqual({
-      credentialId: 'oauth-consent:consent-1',
-      dashboards: [NEW],
-      aiAccessDisabledDashboardIds: ['dash-a'],
-    });
+    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, READ)).toEqual(
+      connectionContext({ dashboards: [NEW], aiAccessDisabledDashboardIds: ['dash-a'] }),
+    );
   });
 
   it('reads the dashboard again on the next call once AI access is back on', async () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      scopes: READ,
       grant: { allDashboards: false, dashboardIds: ['dash-a'], excludedDashboardIds: [] },
     });
     mocks.findUserMemberships.mockResolvedValueOnce(withAiAccessOff('dash-a'));
 
-    expect((await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT))?.dashboards).toEqual([]);
-    expect((await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT))?.dashboards).toEqual([A]);
+    expect((await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, READ))?.dashboards).toEqual([]);
+    expect((await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, READ))?.dashboards).toEqual([A]);
   });
 
   it('reads no dashboard an owner removed from an All dashboards connection, and keeps the others', async () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      scopes: READ,
       grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: ['dash-a'] },
     });
 
-    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT)).toEqual({
-      credentialId: 'oauth-consent:consent-1',
-      dashboards: [NEW],
-      aiAccessDisabledDashboardIds: [],
-    });
+    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, READ)).toEqual(
+      connectionContext({ dashboards: [NEW], aiAccessDisabledDashboardIds: [] }),
+    );
   });
 
   it('records the use on the consent it authorized', async () => {
-    mocks.findMcpConsentGrant.mockResolvedValue({ consentId: 'consent-1', grant: null });
+    mocks.findMcpConsentGrant.mockResolvedValue({ consentId: 'consent-1', scopes: READ, grant: null });
 
-    await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT);
+    await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, READ);
 
     expect(mocks.touchMcpGrantLastUsed).toHaveBeenCalledWith('consent-1');
   });
@@ -209,40 +237,50 @@ describe('resolveOAuthMcpContext', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      scopes: READ,
       grant: { allDashboards: true, dashboardIds: [] },
     });
     mocks.touchMcpGrantLastUsed.mockRejectedValue(new Error('database down'));
 
-    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT)).toEqual({
-      credentialId: 'oauth-consent:consent-1',
-      dashboards: [NEW, A],
-      aiAccessDisabledDashboardIds: [],
-    });
+    expect(await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, READ)).toEqual(
+      connectionContext({ dashboards: [NEW, A], aiAccessDisabledDashboardIds: [] }),
+    );
   });
 });
 
 describe('resolveTokenMcpContext', () => {
-  const TOKEN = { id: 'token-1', createdBy: 'user-1', expiresAt: null, dashboardIds: ['dash-a', 'dash-left'] };
+  const TOKEN = {
+    id: 'token-1',
+    createdBy: 'user-1',
+    expiresAt: null,
+    dashboardIds: ['dash-a', 'dash-left'],
+    scopes: [],
+  };
 
   it("reads the picked dashboards the creator is still a member of, with the creator's current role", async () => {
-    expect(await resolveTokenMcpContext(TOKEN)).toEqual({
-      credentialId: 'mcp-token:token-1',
-      dashboards: [A],
-      aiAccessDisabledDashboardIds: [],
-    });
+    expect(await resolveTokenMcpContext(TOKEN)).toEqual(
+      tokenContext({ dashboards: [A], aiAccessDisabledDashboardIds: [] }),
+    );
     expect(mocks.findUserMemberships).toHaveBeenCalledWith('user-1');
     expect(mocks.updateMcpTokenLastUsed).toHaveBeenCalledWith('token-1');
+  });
+
+  it('writes only with the scopes it was created with, never one only connections can hold', async () => {
+    const context = await resolveTokenMcpContext({
+      ...TOKEN,
+      scopes: ['annotations:write', 'dashboards:create', 'funnels:write', 'unknown:write'],
+    });
+
+    expect(context.writeScopes).toEqual(['funnels:write', 'annotations:write']);
   });
 
   it('still authorizes the call when recording the use fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     mocks.updateMcpTokenLastUsed.mockRejectedValue(new Error('database down'));
 
-    expect(await resolveTokenMcpContext(TOKEN)).toEqual({
-      credentialId: 'mcp-token:token-1',
-      dashboards: [A],
-      aiAccessDisabledDashboardIds: [],
-    });
+    expect(await resolveTokenMcpContext(TOKEN)).toEqual(
+      tokenContext({ dashboards: [A], aiAccessDisabledDashboardIds: [] }),
+    );
   });
 
   it("follows the creator's role on the next call", async () => {
@@ -264,11 +302,9 @@ describe('resolveTokenMcpContext', () => {
 
   it('names a picked dashboard whose AI access is off instead of reading it, until it is back on', async () => {
     mocks.findUserMemberships.mockResolvedValueOnce(withAiAccessOff('dash-a'));
-    expect(await resolveTokenMcpContext(TOKEN)).toEqual({
-      credentialId: 'mcp-token:token-1',
-      dashboards: [],
-      aiAccessDisabledDashboardIds: ['dash-a'],
-    });
+    expect(await resolveTokenMcpContext(TOKEN)).toEqual(
+      tokenContext({ dashboards: [], aiAccessDisabledDashboardIds: ['dash-a'] }),
+    );
 
     expect((await resolveTokenMcpContext(TOKEN)).dashboards).toEqual([A]);
   });

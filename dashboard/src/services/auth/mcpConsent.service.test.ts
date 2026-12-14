@@ -54,7 +54,12 @@ beforeEach(() => {
     discovered: false,
     disabled: false,
   });
-  vi.mocked(findMcpConsentGrant).mockResolvedValue({ consentId: 'consent-1', createdAt: null, grant: null });
+  vi.mocked(findMcpConsentGrant).mockResolvedValue({
+    consentId: 'consent-1',
+    createdAt: null,
+    scopes: ['dashboards:read', 'offline_access'],
+    grant: null,
+  });
   vi.mocked(auth.api.oauth2Consent).mockImplementation(
     async () => Response.json({ url: 'http://127.0.0.1:4000/callback?code=x' }) as never,
   );
@@ -114,7 +119,12 @@ describe('tokens left from a revoked connection', () => {
   it('deletes them when connecting a client the user had no consent for, before the code leaves', async () => {
     vi.mocked(findMcpConsentGrant)
       .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ consentId: 'consent-2', createdAt: new Date(), grant: null });
+      .mockResolvedValueOnce({
+        consentId: 'consent-2',
+        createdAt: new Date(),
+        scopes: ['dashboards:read', 'offline_access'],
+        grant: null,
+      });
 
     expect(await allowMcpConsent('user-1', QUERY, ALL, new Headers())).toBe(
       'http://127.0.0.1:4000/callback?code=x',

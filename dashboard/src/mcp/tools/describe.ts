@@ -6,13 +6,16 @@ import { FILTER_COLUMNS, FILTER_OPERATORS } from '@/entities/analytics/filter.en
 import { getFilterColumnDescription } from '@/mcp/registry/filterColumns';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import { MCP_GRANULARITIES } from '@/mcp/entities/mcp.entities';
-import { DASHBOARD_ID_DESCRIPTION } from '@/mcp/context';
+import { DASHBOARD_ID_DESCRIPTION, WRITE_DASHBOARD_ID_DESCRIPTION } from '@/mcp/context';
+import type { McpWriteScope } from '@/mcp/auth/scopes';
+import type { WriteTool } from '@/mcp/tools/write/types';
 
-type ToolInput = { name: string; type: string; required: boolean; description: string };
-type ToolDescription = { name: string; description: string; inputs: ToolInput[] };
+export type ToolInput = { name: string; type: string; required: boolean; description: string };
+// scope: the permission a write tool needs on top of reading
+export type ToolDescription = { name: string; description: string; scope?: McpWriteScope; inputs: ToolInput[] };
 export type ToolAvailability = { uptimeMonitoring: boolean; publicStatusPages: boolean };
 
-const TIMEZONE_INPUT: ToolInput = {
+export const TIMEZONE_INPUT: ToolInput = {
   name: 'timezone',
   type: 'string',
   required: true,
@@ -25,6 +28,8 @@ const DASHBOARD_ID_INPUT: ToolInput = {
   required: false,
   description: DASHBOARD_ID_DESCRIPTION,
 };
+
+const WRITE_DASHBOARD_ID_INPUT: ToolInput = { ...DASHBOARD_ID_INPUT, description: WRITE_DASHBOARD_ID_DESCRIPTION };
 
 const LIST_DASHBOARDS_TOOL: ToolDescription = {
   name: 'list_dashboards',
@@ -49,7 +54,7 @@ type SchemaDescription = {
   order: { validValues: string[]; default: string };
   timezone: { format: string; examples: string[]; unknown: string };
   querySessions: QuerySessionsDescription;
-  tools: { name: string; description: string; inputs: ToolInput[] }[];
+  tools: ToolDescription[];
 };
 
 type QuerySessionsDescription = {
@@ -63,7 +68,10 @@ type QuerySessionsDescription = {
   timeSeries: string;
 };
 
-export function getSchemaDescription(available: ToolAvailability): SchemaDescription {
+export function getSchemaDescription(
+  available: ToolAvailability,
+  writeTools: readonly Pick<WriteTool, 'name' | 'scope' | 'describe'>[] = [],
+): SchemaDescription {
   const schema = describeDashboardSchema(available);
   return {
     dashboards: {
@@ -74,6 +82,12 @@ export function getSchemaDescription(available: ToolAvailability): SchemaDescrip
     tools: [
       LIST_DASHBOARDS_TOOL,
       ...schema.tools.map((tool) => ({ ...tool, inputs: [...tool.inputs, DASHBOARD_ID_INPUT] })),
+      ...writeTools.map((tool) => ({
+        name: tool.name,
+        description: tool.describe.description,
+        scope: tool.scope,
+        inputs: [...tool.describe.inputs, WRITE_DASHBOARD_ID_INPUT],
+      })),
     ],
   };
 }

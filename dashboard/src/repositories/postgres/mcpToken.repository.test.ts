@@ -34,15 +34,22 @@ describe('findMcpTokenByHash', () => {
         deletedAt: null,
         user: { deletedAt: null, disabledAt: null },
       },
-      select: { id: true, createdBy: true, expiresAt: true, dashboards: { select: { dashboardId: true } } },
+      select: {
+        id: true,
+        createdBy: true,
+        expiresAt: true,
+        scopes: true,
+        dashboards: { select: { dashboardId: true } },
+      },
     });
   });
 
-  it('returns the picked dashboard ids', async () => {
+  it('returns the picked dashboard ids and write scopes', async () => {
     prismaMock.mcpToken.findFirst.mockResolvedValue({
       id: 'token-1',
       createdBy: 'user-1',
       expiresAt: null,
+      scopes: ['funnels:write'],
       dashboards: [{ dashboardId: 'dash-1' }, { dashboardId: 'dash-2' }],
     });
 
@@ -50,6 +57,7 @@ describe('findMcpTokenByHash', () => {
       id: 'token-1',
       createdBy: 'user-1',
       expiresAt: null,
+      scopes: ['funnels:write'],
       dashboardIds: ['dash-1', 'dash-2'],
     });
   });

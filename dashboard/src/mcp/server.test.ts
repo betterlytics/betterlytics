@@ -3,6 +3,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { z } from 'zod';
 import type { McpContext, McpDashboard } from '@/mcp/context';
+import type { WriteTool } from '@/mcp/tools/write/types';
 
 const execute = vi.hoisted(() => ({
   executeQuery: vi.fn(),
@@ -29,7 +30,28 @@ vi.mock('@/services/analytics/monitoring.service', () => ({}));
 vi.mock('@/services/analytics/statusPage.service', () => ({}));
 vi.mock('@/services/analytics/publicStatusPage.service', () => ({}));
 vi.mock('@/services/analytics/statusPageIncident.service', () => ({}));
+vi.mock('@/services/dashboard/annotations.service', () => ({}));
 vi.mock('@/repositories/clickhouse/globalProperties.repository', () => ({}));
+// A stand-in next to the real write tools, so the write path is covered whichever tools exist
+vi.mock('@/mcp/tools/write', async (importOriginal) => {
+  const { z } = await import('zod');
+  const { CREATE_ONLY } = await import('@/mcp/tools/write/types');
+  const actual = await importOriginal<typeof import('@/mcp/tools/write')>();
+  const stub: WriteTool = {
+    name: 'test_write',
+    title: 'Test write',
+    description: 'Creates a test record.',
+    inputSchema: z.object({ name: z.string() }),
+    scope: 'funnels:write',
+    annotations: CREATE_ONLY,
+    describe: {
+      description: 'Creates a test record.',
+      inputs: [{ name: 'name', type: 'string', required: true, description: 'Its name.' }],
+    },
+    execute: async () => ({ created: true }),
+  };
+  return { ...actual, WRITE_TOOLS: [...actual.WRITE_TOOLS, stub] };
+});
 vi.mock('@/mcp/tools/query', () => ({ executeQuery: execute.executeQuery }));
 vi.mock('@/mcp/tools/querySessions', () => ({ executeQuerySessions: execute.executeQuerySessions }));
 vi.mock('@/mcp/tools/userJourneys', async (importOriginal) => ({
@@ -64,8 +86,14 @@ vi.mock('@/mcp/tools/statusPages', async (importOriginal) => ({
   executeListIncidentSuggestions: execute.executeListIncidentSuggestions,
 }));
 
-import { createMcpServer, dashboardToolNames } from '@/mcp/server';
+import { createMcpServer, dashboardToolNames, writeToolScopes } from '@/mcp/server';
 import { rateLimitKeys } from '@/mcp/rate-limit';
+import { WRITE_TOOLS } from '@/mcp/tools/write';
+import { testMcpContext } from '@/mcp/test-utils/mcpContext';
+import { writeToolContract } from '@/mcp/test-utils/writeToolContract';
+
+const WRITE_TOOL_NAMES = WRITE_TOOLS.map((tool) => tool.name);
+const TEST_WRITE = WRITE_TOOLS.find((tool) => tool.name === 'test_write')!;
 
 const SHOP: McpDashboard = {
   dashboardId: 'dash-shop',
@@ -151,12 +179,8 @@ beforeEach(() => {
 });
 
 describe('createMcpServer', () => {
-  const several: McpContext = {
-    credentialId: 'mcp-token:2',
-    dashboards: [SHOP, BLOG],
-    aiAccessDisabledDashboardIds: [],
-  };
-  const single: McpContext = { credentialId: 'mcp-token:1', dashboards: [SHOP], aiAccessDisabledDashboardIds: [] };
+  const several = testMcpContext({ credentialId: 'mcp-token:2', dashboards: [SHOP, BLOG] });
+  const single = testMcpContext({ credentialId: 'mcp-token:1', dashboards: [SHOP] });
 
   it('registers every dashboard-scoped tool with an optional dashboardId that points to list_dashboards', async () => {
     const client = await connect(single);
@@ -164,9 +188,14 @@ describe('createMcpServer', () => {
 
     const names = tools.map((t) => t.name);
     expect(names).toEqual(
-      expect.arrayContaining(['describe', 'list_dashboards', ...DASHBOARD_TOOLS.map((t) => t.name)]),
+      expect.arrayContaining([
+        'describe',
+        'list_dashboards',
+        ...DASHBOARD_TOOLS.map((t) => t.name),
+        ...WRITE_TOOL_NAMES,
+      ]),
     );
-    expect(tools).toHaveLength(DASHBOARD_TOOLS.length + 2);
+    expect(tools).toHaveLength(DASHBOARD_TOOLS.length + WRITE_TOOLS.length + 2);
     expect(tools.find((t) => t.name === 'list_dashboards')!.description).toContain('dashboardId');
 
     for (const tool of tools) {
@@ -195,7 +224,7 @@ describe('createMcpServer', () => {
 
     // Includes list_dashboards and the tools only registered when monitoring or status pages are enabled.
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ['describe', 'list_dashboards', ...DASHBOARD_TOOLS.map((t) => t.name)].sort(),
+      ['describe', 'list_dashboards', ...DASHBOARD_TOOLS.map((t) => t.name), ...WRITE_TOOL_NAMES].sort(),
     );
     for (const tool of tools) {
       expect(tool.title?.trim(), tool.name).toBeTruthy();
@@ -205,17 +234,46 @@ describe('createMcpServer', () => {
     }
   });
 
-  it('marks every tool read-only, non-destructive and closed-world', async () => {
+  it('marks every read tool read-only, non-destructive and closed-world', async () => {
     const client = await connect(single);
     const { tools } = await client.listTools();
 
-    for (const tool of tools) {
+    for (const tool of tools.filter((t) => !WRITE_TOOL_NAMES.includes(t.name))) {
       expect(tool.annotations, tool.name).toMatchObject({
         readOnlyHint: true,
         destructiveHint: false,
         openWorldHint: false,
       });
     }
+  });
+
+  it('marks every write tool as changing data, and names the scope each needs', async () => {
+    const client = await connect(single);
+    const { tools } = await client.listTools();
+
+    for (const tool of tools.filter((t) => WRITE_TOOL_NAMES.includes(t.name))) {
+      expect(tool.annotations, tool.name).toMatchObject({ readOnlyHint: false, openWorldHint: false });
+      expect(typeof tool.annotations?.idempotentHint, tool.name).toBe('boolean');
+    }
+    expect([...writeToolScopes()]).toEqual(WRITE_TOOLS.map((tool) => [tool.name, tool.scope]));
+  });
+
+  it('describes the write tools with their scope and dashboardId', async () => {
+    const client = await connect(single);
+
+    const { tools } = JSON.parse(text(await client.callTool({ name: 'describe', arguments: {} })));
+    const described = tools.find((t: { name: string }) => t.name === 'test_write');
+    expect(described).toMatchObject({ scope: 'funnels:write', description: 'Creates a test record.' });
+    expect(described.inputs.map((i: { name: string }) => i.name)).toEqual(['name', 'dashboardId']);
+  });
+
+  it('charges a write call to the site it changes', async () => {
+    const keys = await rateLimitKeys(
+      several,
+      dashboardToolNames(),
+      toolCallRequest('test_write', { name: 'x', dashboardId: 'dash-blog' }),
+    );
+    expect(keys).toEqual(['site-blog']);
   });
 
   it('keeps the refinements out of the published schema of a refined tool', async () => {
@@ -420,3 +478,6 @@ describe('createMcpServer', () => {
     });
   });
 });
+
+// Each real write tool runs the same contract in its own test file, with its own valid arguments
+writeToolContract(TEST_WRITE, { name: 'Signup' });

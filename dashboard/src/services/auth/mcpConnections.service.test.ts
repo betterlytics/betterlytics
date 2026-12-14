@@ -12,7 +12,6 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn(async () => (key: string) => key) }));
-vi.mock('@/mcp/auth/oauth', () => ({ MCP_READ_SCOPE: 'dashboards:read' }));
 vi.mock('@/repositories/postgres/mcpGrant.repository', () => ({
   findMcpConnections: mocks.findMcpConnections,
   findMcpConsentGrant: mocks.findMcpConsentGrant,

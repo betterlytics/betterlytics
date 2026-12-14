@@ -27,8 +27,8 @@ import {
   executeListIncidentSuggestions,
   McpListIncidentSuggestionsInputBaseSchema,
 } from '@/mcp/tools/statusPages';
-import { mcpToolCallsTotal, mcpToolDurationSeconds } from '@/mcp/metrics';
 import { isFeatureEnabled } from '@/lib/feature-flags';
+import type { McpWriteScope } from '@/mcp/auth/scopes';
 import {
   DashboardIdInputSchema,
   listDashboards,
@@ -36,32 +36,11 @@ import {
   type McpContext,
   type McpDashboard,
 } from '@/mcp/context';
+import { runTool } from '@/mcp/run-tool';
+import { WRITE_TOOLS } from '@/mcp/tools/write';
+import { registerWriteTool } from '@/mcp/tools/write/register';
 
-type ToolResult = {
-  content: { type: 'text'; text: string }[];
-  isError?: boolean;
-};
-
-function errorMessage(error: unknown): string {
-  if (error instanceof z.ZodError) return error.issues.map((issue) => issue.message).join('; ');
-  return error instanceof Error ? error.message : 'Unknown error';
-}
-
-async function runTool(toolName: string, fn: () => Promise<unknown> | unknown): Promise<ToolResult> {
-  const endTimer = mcpToolDurationSeconds.startTimer({ tool: toolName });
-  try {
-    const result = await fn();
-    endTimer({ status: 'ok' });
-    mcpToolCallsTotal.inc({ tool: toolName, status: 'ok' });
-    return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
-  } catch (error) {
-    endTimer({ status: 'error' });
-    mcpToolCallsTotal.inc({ tool: toolName, status: 'error' });
-    return { content: [{ type: 'text', text: `Error: ${errorMessage(error)}` }], isError: true };
-  }
-}
-
-// Every tool only reads the caller's own Betterlytics data.
+// The read tools only read the caller's own Betterlytics data. Each write tool declares its own annotations.
 const READ_ONLY: ToolAnnotations = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 
 type DashboardTool = {
@@ -193,7 +172,12 @@ function dashboardTools(available: ToolAvailability): DashboardTool[] {
 }
 
 export function dashboardToolNames(): ReadonlySet<string> {
-  return new Set(dashboardTools(toolAvailability()).map((tool) => tool.name));
+  return new Set([...dashboardTools(toolAvailability()), ...WRITE_TOOLS].map((tool) => tool.name));
+}
+
+/** The scope each write tool needs, so the route can refuse a connection's call before the transport runs it. */
+export function writeToolScopes(): ReadonlyMap<string, McpWriteScope> {
+  return new Map(WRITE_TOOLS.map((tool) => [tool.name, tool.scope]));
 }
 
 export function createMcpServer(context: McpContext): McpServer {
@@ -212,7 +196,7 @@ export function createMcpServer(context: McpContext): McpServer {
         'Returns available metrics, dimensions, filter columns, time ranges, and granularities. Call this first to understand what you can query.',
       annotations: READ_ONLY,
     },
-    () => runTool('describe', () => getSchemaDescription(available)),
+    () => runTool('describe', () => getSchemaDescription(available, WRITE_TOOLS)),
   );
 
   server.registerTool(
@@ -238,6 +222,10 @@ export function createMcpServer(context: McpContext): McpServer {
       ({ dashboardId, ...params }: { dashboardId?: string }) =>
         runTool(tool.name, () => tool.execute(params, resolveDashboard(context, dashboardId))),
     );
+  }
+
+  for (const tool of WRITE_TOOLS) {
+    registerWriteTool(server, context, tool);
   }
 
   return server;

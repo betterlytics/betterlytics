@@ -73,7 +73,13 @@ export async function findMcpTokenByHash(tokenHash: string): Promise<McpTokenCre
       deletedAt: null,
       user: { deletedAt: null, disabledAt: null },
     },
-    select: { id: true, createdBy: true, expiresAt: true, dashboards: { select: { dashboardId: true } } },
+    select: {
+      id: true,
+      createdBy: true,
+      expiresAt: true,
+      scopes: true,
+      dashboards: { select: { dashboardId: true } },
+    },
   });
 
   if (!row) return null;

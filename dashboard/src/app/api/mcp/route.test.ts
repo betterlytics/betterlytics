@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import type { McpContext } from '@/mcp/context';
+import type { McpWriteScope } from '@/mcp/auth/scopes';
+import type { McpContext, McpDashboard } from '@/mcp/context';
+import { testMcpContext } from '@/mcp/test-utils/mcpContext';
 
 const RESOURCE_METADATA = vi.hoisted(
   () => 'https://betterlytics.example/.well-known/oauth-protected-resource/api/mcp',
@@ -11,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   validateOAuthToken: vi.fn(),
   oauthEnabled: false,
   executeQuery: vi.fn(async () => ({ ok: true })),
+  executeWrite: vi.fn(async () => ({ created: true })),
 }));
 
 vi.mock('@/mcp/auth/token', () => ({ validateToken: mocks.validateToken }));
@@ -29,9 +32,27 @@ vi.mock('@/services/analytics/monitoring.service', () => ({}));
 vi.mock('@/services/analytics/statusPage.service', () => ({}));
 vi.mock('@/services/analytics/publicStatusPage.service', () => ({}));
 vi.mock('@/services/analytics/statusPageIncident.service', () => ({}));
+vi.mock('@/services/dashboard/annotations.service', () => ({}));
 vi.mock('@/repositories/clickhouse/globalProperties.repository', () => ({}));
 vi.mock('@/mcp/tools/query', () => ({ executeQuery: mocks.executeQuery }));
 vi.mock('@/mcp/tools/querySessions', () => ({ executeQuerySessions: vi.fn() }));
+// A write tool needing funnels:write, next to the real ones
+vi.mock('@/mcp/tools/write', async (importOriginal) => {
+  const { z } = await import('zod');
+  const { CREATE_ONLY } = await import('@/mcp/tools/write/types');
+  const actual = await importOriginal<typeof import('@/mcp/tools/write')>();
+  const stub = {
+    name: 'test_write',
+    title: 'Test write',
+    description: 'Creates a test record.',
+    inputSchema: z.object({ name: z.string() }),
+    scope: 'funnels:write' as const,
+    annotations: CREATE_ONLY,
+    describe: { description: 'Creates a test record.', inputs: [] },
+    execute: mocks.executeWrite,
+  };
+  return { ...actual, WRITE_TOOLS: [...actual.WRITE_TOOLS, stub] };
+});
 
 import { POST } from '@/app/api/mcp/route';
 
@@ -40,14 +61,13 @@ const QUERY_ARGS = { timeRange: '7d', timezone: 'UTC', metrics: ['visitors'] };
 
 // The limiter is per process, so each test gets its own credential and sites.
 function severalDashboards(name: string): McpContext {
-  return {
+  return testMcpContext({
     credentialId: `credential-${name}`,
     dashboards: [
       { dashboardId: 'dash-a', siteId: `site-a-${name}`, domain: 'a.example.com', role: 'owner' },
       { dashboardId: 'dash-b', siteId: `site-b-${name}`, domain: 'b.example.com', role: 'viewer' },
     ],
-    aiAccessDisabledDashboardIds: [],
-  };
+  });
 }
 
 const toolCall = (name: string, args: Record<string, unknown>, id = 1) => ({
@@ -162,11 +182,7 @@ describe('POST /api/mcp', () => {
     const { dashboards } = severalDashboards('single-invalid');
     mocks.validateToken.mockResolvedValue({
       valid: true,
-      context: {
-        credentialId: 'credential-single-invalid',
-        dashboards: [dashboards[0]!],
-        aiAccessDisabledDashboardIds: [],
-      },
+      context: testMcpContext({ credentialId: 'credential-single-invalid', dashboards: [dashboards[0]!] }),
     });
     await exhaust('query', { ...QUERY_ARGS, metrics: [] });
 
@@ -177,11 +193,7 @@ describe('POST /api/mcp', () => {
     const { dashboards } = severalDashboards('single');
     mocks.validateToken.mockResolvedValue({
       valid: true,
-      context: {
-        credentialId: 'credential-single',
-        dashboards: [dashboards[0]!],
-        aiAccessDisabledDashboardIds: [],
-      },
+      context: testMcpContext({ credentialId: 'credential-single', dashboards: [dashboards[0]!] }),
     });
     await exhaust('describe');
 
@@ -207,12 +219,12 @@ describe('POST /api/mcp authentication', () => {
       mocks.oauthEnabled = true;
     });
 
-    it('points a call without a token to the protected resource metadata', async () => {
+    it('points a call without a token to the protected resource metadata and the read scope', async () => {
       const response = await post(LIST, null);
 
       expect(response.status).toBe(401);
       expect(response.headers.get('WWW-Authenticate')).toBe(
-        `Bearer realm="betterlytics-mcp", resource_metadata="${RESOURCE_METADATA}"`,
+        `Bearer realm="betterlytics-mcp", resource_metadata="${RESOURCE_METADATA}", scope="dashboards:read"`,
       );
     });
 
@@ -258,7 +270,7 @@ describe('POST /api/mcp authentication', () => {
 
         expect(response.status).toBe(401);
         expect(response.headers.get('WWW-Authenticate')).toBe(
-          `Bearer realm="betterlytics-mcp", resource_metadata="${RESOURCE_METADATA}"`,
+          `Bearer realm="betterlytics-mcp", resource_metadata="${RESOURCE_METADATA}", scope="dashboards:read"`,
         );
         expect(mocks.validateToken).not.toHaveBeenCalled();
         expect(mocks.validateOAuthToken).not.toHaveBeenCalled();
@@ -272,7 +284,7 @@ describe('POST /api/mcp authentication', () => {
 
       expect(response.status).toBe(401);
       expect(response.headers.get('WWW-Authenticate')).toBe(
-        `Bearer realm="betterlytics-mcp", resource_metadata="${RESOURCE_METADATA}", error="invalid_token", error_description="Access has been revoked"`,
+        `Bearer realm="betterlytics-mcp", resource_metadata="${RESOURCE_METADATA}", scope="dashboards:read", error="invalid_token", error_description="Access has been revoked"`,
       );
     });
   });
@@ -312,5 +324,143 @@ describe('POST /api/mcp authentication', () => {
         'Bearer realm="betterlytics-mcp", error="invalid_token", error_description="Invalid MCP token"',
       );
     });
+  });
+});
+
+describe('POST /api/mcp write tools', () => {
+  const MISSING_FUNNELS =
+    "This connection doesn't have the Create funnels permission (funnels:write). Approve it when your agent asks, or reconnect Betterlytics in your agent and tick Create funnels.";
+  const WRITE = toolCall('test_write', { name: 'Signup' });
+
+  // its own site per test, as the limiter is per process
+  const dashboard = (name: string, role: McpDashboard['role'] = 'editor'): McpDashboard => ({
+    dashboardId: 'dash-edit',
+    siteId: `site-write-${name}`,
+    domain: 'edit.example.com',
+    role,
+  });
+  const connection = (name: string, writeScopes: McpWriteScope[] = [], role?: McpDashboard['role']) =>
+    testMcpContext({
+      credentialKind: 'oauth',
+      credentialId: `oauth-consent:${name}`,
+      writeScopes,
+      dashboards: [dashboard(name, role)],
+    });
+
+  async function toolResult(response: Response) {
+    const body = await response.json();
+    return { isError: body.result.isError, text: body.result.content[0].text };
+  }
+
+  beforeEach(() => {
+    mocks.oauthEnabled = true;
+    mocks.executeWrite.mockClear();
+  });
+  afterEach(() => {
+    mocks.oauthEnabled = false;
+  });
+
+  it('answers a connection without the scope with a 403 step-up challenge, before any tool runs', async () => {
+    mocks.validateOAuthToken.mockResolvedValue({ valid: true, context: connection('step-up') });
+
+    const response = await post(WRITE, 'Bearer eyJ.oauth.token');
+
+    expect(response.status).toBe(403);
+    expect(response.headers.get('WWW-Authenticate')).toBe(
+      `Bearer realm="betterlytics-mcp", error="insufficient_scope", scope="dashboards:read funnels:write", resource_metadata="${RESOURCE_METADATA}", error_description="${MISSING_FUNNELS}"`,
+    );
+    expect(await response.json()).toEqual({
+      jsonrpc: '2.0',
+      error: { code: -32003, message: MISSING_FUNNELS },
+      id: null,
+    });
+    expect(mocks.executeWrite).not.toHaveBeenCalled();
+  });
+
+  it('asks for the write scopes the connection has along with the missing one', async () => {
+    mocks.validateOAuthToken.mockResolvedValue({
+      valid: true,
+      context: connection('keep', ['annotations:write']),
+    });
+
+    const response = await post(WRITE, 'Bearer eyJ.oauth.token');
+
+    expect(response.status).toBe(403);
+    expect(response.headers.get('WWW-Authenticate')).toContain(
+      'scope="dashboards:read funnels:write annotations:write"',
+    );
+  });
+
+  it('refuses a whole batch when one of its calls lacks the scope', async () => {
+    mocks.validateOAuthToken.mockResolvedValue({ valid: true, context: connection('batch') });
+
+    const response = await post(
+      [toolCall('query', QUERY_ARGS, 1), toolCall('test_write', { name: 'x' }, 2)],
+      'Bearer eyJ.oauth.token',
+    );
+
+    expect(response.status).toBe(403);
+    expect(mocks.executeQuery).not.toHaveBeenCalled();
+    expect(mocks.executeWrite).not.toHaveBeenCalled();
+  });
+
+  it('runs the call of a connection with the scope', async () => {
+    mocks.validateOAuthToken.mockResolvedValue({ valid: true, context: connection('granted', ['funnels:write']) });
+
+    const response = await post(WRITE, 'Bearer eyJ.oauth.token');
+
+    expect(response.status).toBe(200);
+    expect((await toolResult(response)).isError).toBeFalsy();
+    expect(mocks.executeWrite).toHaveBeenCalledWith(
+      { name: 'Signup' },
+      {
+        userId: 'user-1',
+        dashboardId: 'dash-edit',
+        siteId: 'site-write-granted',
+        domain: 'edit.example.com',
+        role: 'editor',
+      },
+    );
+  });
+
+  it('answers a personal token without the scope with a tool error saying how to get one', async () => {
+    mocks.validateToken.mockResolvedValue({
+      valid: true,
+      context: testMcpContext({ credentialId: 'mcp-token:write', dashboards: [dashboard('token')] }),
+    });
+
+    const response = await post(WRITE, 'Bearer btl_personal');
+
+    expect(response.status).toBe(200);
+    expect(await toolResult(response)).toEqual({
+      isError: true,
+      text: "Error: This token doesn't have the Create funnels permission (funnels:write). Create a token with Create funnels ticked under Account settings > MCP.",
+    });
+    expect(mocks.executeWrite).not.toHaveBeenCalled();
+  });
+
+  it('answers a viewer with a tool error, since a new consent would not help', async () => {
+    mocks.validateOAuthToken.mockResolvedValue({
+      valid: true,
+      context: connection('viewer', ['funnels:write'], 'viewer'),
+    });
+
+    const response = await post(WRITE, 'Bearer eyJ.oauth.token');
+
+    expect(response.status).toBe(200);
+    expect(await toolResult(response)).toEqual({
+      isError: true,
+      text: "Error: Your role on edit.example.com is Viewer, which can't create funnels. An owner or admin can make you an Editor.",
+    });
+    expect(mocks.executeWrite).not.toHaveBeenCalled();
+  });
+
+  it("leaves a connection's read calls alone", async () => {
+    mocks.validateOAuthToken.mockResolvedValue({ valid: true, context: connection('read') });
+
+    const response = await post(toolCall('query', QUERY_ARGS), 'Bearer eyJ.oauth.token');
+
+    expect(response.status).toBe(200);
+    expect(mocks.executeQuery).toHaveBeenCalled();
   });
 });

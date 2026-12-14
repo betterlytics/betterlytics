@@ -4,6 +4,7 @@ import { METRIC_KEYS } from '@/mcp/registry/metrics';
 import { DIMENSION_KEYS } from '@/mcp/registry/dimensions';
 import { SESSION_METRIC_KEYS } from '@/mcp/registry/sessionMetrics';
 import { SESSION_DIMENSION_KEYS } from '@/mcp/registry/sessionDimensions';
+import { WRITE_DASHBOARD_ID_DESCRIPTION } from '@/mcp/context';
 
 const ALL_ENABLED: ToolAvailability = { uptimeMonitoring: true, publicStatusPages: true };
 
@@ -208,6 +209,30 @@ describe('getSchemaDescription', () => {
       expect(input, tool.name).toMatchObject({ type: 'string', required: false });
       expect(input?.description).toContain('list_dashboards');
     }
+  });
+
+  it('lists write tools after the read tools, with their scope and the dashboard they change', () => {
+    const write = {
+      name: 'create_funnel',
+      scope: 'funnels:write' as const,
+      describe: {
+        description: 'Save a funnel.',
+        inputs: [{ name: 'name', type: 'string', required: true, description: 'Funnel name.' }],
+      },
+    };
+
+    const { tools } = getSchemaDescription(ALL_ENABLED, [write]);
+
+    expect(tools.at(-1)).toEqual({
+      name: 'create_funnel',
+      description: 'Save a funnel.',
+      scope: 'funnels:write',
+      inputs: [
+        { name: 'name', type: 'string', required: true, description: 'Funnel name.' },
+        { name: 'dashboardId', type: 'string', required: false, description: WRITE_DASHBOARD_ID_DESCRIPTION },
+      ],
+    });
+    expect(tools.filter((t) => t.scope)).toHaveLength(1);
   });
 
   it('explains how to pick a dashboard', () => {

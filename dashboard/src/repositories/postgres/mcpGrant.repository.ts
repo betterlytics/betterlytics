@@ -63,6 +63,7 @@ export async function findMcpConsentGrant(userId: string, clientId: string): Pro
     select: {
       id: true,
       createdAt: true,
+      scopes: true,
       grant: { select: GRANT_FIELDS },
     },
   });
@@ -71,6 +72,7 @@ export async function findMcpConsentGrant(userId: string, clientId: string): Pro
   return McpConsentGrantSchema.parse({
     consentId: consent.id,
     createdAt: consent.createdAt,
+    scopes: consent.scopes,
     grant: consent.grant && grantRecord(consent.grant),
   });
 }

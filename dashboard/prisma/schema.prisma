@@ -734,6 +734,8 @@ model McpToken {
   lastUsedAt DateTime?
   expiresAt  DateTime?
   deletedAt  DateTime?
+  // write scopes only; empty means read-only
+  scopes     String[]            @default([])
   dashboards McpTokenDashboard[]
 
   @@index([tokenHash])

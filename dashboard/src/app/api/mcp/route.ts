@@ -3,7 +3,10 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import { validateToken } from '@/mcp/auth/token';
 import { validateOAuthToken } from '@/mcp/auth/oauth-token';
 import { isMcpOAuthEnabled, MCP_RESOURCE_METADATA_URL } from '@/mcp/auth/oauth';
-import { createMcpServer, dashboardToolNames } from '@/mcp/server';
+import { MCP_READ_SCOPE, MCP_WRITE_SCOPES, type McpWriteScope } from '@/mcp/auth/scopes';
+import { connectionMissingScopesMessage, missingWriteScopes } from '@/mcp/auth/write-access';
+import type { McpContext } from '@/mcp/context';
+import { createMcpServer, dashboardToolNames, writeToolScopes } from '@/mcp/server';
 import { checkMcpRateLimit, rateLimitKeys } from '@/mcp/rate-limit';
 import { mcpRateLimitHitsTotal } from '@/mcp/metrics';
 
@@ -26,9 +29,12 @@ function extractToken(req: NextRequest): string | null {
   return auth.startsWith(PERSONAL_TOKEN_PREFIX) && !/\s/.test(auth) ? auth : null;
 }
 
+// A connection starts with reading only; write scopes come through consent or a 403 step-up
 function challenge(error?: string) {
   const params = [`realm="${MCP_REALM}"`];
-  if (isMcpOAuthEnabled()) params.push(`resource_metadata="${MCP_RESOURCE_METADATA_URL}"`);
+  if (isMcpOAuthEnabled()) {
+    params.push(`resource_metadata="${MCP_RESOURCE_METADATA_URL}"`, `scope="${MCP_READ_SCOPE}"`);
+  }
   if (error) params.push('error="invalid_token"', `error_description="${error}"`);
   return `Bearer ${params.join(', ')}`;
 }
@@ -37,6 +43,28 @@ function unauthorized(message: string, error?: string) {
   return Response.json(
     { jsonrpc: '2.0', error: { code: -32001, message }, id: null },
     { status: 401, headers: { 'WWW-Authenticate': challenge(error) } },
+  );
+}
+
+/**
+ * A connection calling a write tool without its scope. The challenge names the scopes it has plus the missing ones,
+ * so a client that steps up asks the user for all of them at once.
+ */
+function insufficientScope(context: McpContext, missing: McpWriteScope[]) {
+  const message = connectionMissingScopesMessage(missing);
+  const scopes = MCP_WRITE_SCOPES.filter(
+    (scope) => context.writeScopes.includes(scope) || missing.includes(scope),
+  );
+  const params = [
+    `realm="${MCP_REALM}"`,
+    'error="insufficient_scope"',
+    `scope="${[MCP_READ_SCOPE, ...scopes].join(' ')}"`,
+    `resource_metadata="${MCP_RESOURCE_METADATA_URL}"`,
+    `error_description="${message}"`,
+  ];
+  return Response.json(
+    { jsonrpc: '2.0', error: { code: -32003, message }, id: null },
+    { status: 403, headers: { 'WWW-Authenticate': `Bearer ${params.join(', ')}` } },
   );
 }
 
@@ -67,6 +95,13 @@ export async function POST(req: NextRequest) {
       { jsonrpc: '2.0', error: { code: -32005, message: 'Rate limit exceeded' }, id: null },
       { status: 429, headers: { 'Retry-After': String(Math.ceil(retryAfterMs / 1000)) } },
     );
+  }
+
+  // A tool can only answer 200, so the route refuses the whole request. A personal token can't step up: its call
+  // reaches the tool, whose guard explains how to get a token with the scope.
+  if (context.credentialKind === 'oauth') {
+    const missing = await missingWriteScopes(context, writeToolScopes(), req);
+    if (missing.length > 0) return insufficientScope(context, missing);
   }
 
   const server = createMcpServer(context);

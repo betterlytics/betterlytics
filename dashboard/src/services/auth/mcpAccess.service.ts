@@ -3,6 +3,7 @@ import 'server-only';
 import type { DashboardMembership, McpGrantSelection } from '@/entities/dashboard/mcpOAuth.entities';
 import { getTranslations } from 'next-intl/server';
 import { UserException } from '@/lib/exceptions';
+import { TOKEN_WRITE_SCOPES, writeScopesIn } from '@/mcp/auth/scopes';
 import type { McpContext, McpDashboard } from '@/mcp/context';
 import { findUserMemberships } from '@/repositories/postgres/dashboard.repository';
 import { findMcpConsentGrant, touchMcpGrantLastUsed } from '@/repositories/postgres/mcpGrant.repository';
@@ -29,10 +30,12 @@ export function grantCovers(grant: Grant | null, dashboardId: string): boolean {
     : grant.dashboardIds.includes(dashboardId);
 }
 
+type McpCredential = Pick<McpContext, 'userId' | 'credentialKind' | 'credentialId' | 'writeScopes'>;
+
 /** What a call may read: the granted dashboards with AI access on. The others are named only to refuse them. */
-function mcpContext(credentialId: string, granted: DashboardMembership[]): McpContext {
+function mcpContext(credential: McpCredential, granted: DashboardMembership[]): McpContext {
   return {
-    credentialId,
+    ...credential,
     dashboards: granted
       .filter((dashboard) => dashboard.aiAccessEnabled)
       .map(({ dashboardId, siteId, domain, role }): McpDashboard => ({ dashboardId, siteId, domain, role })),
@@ -75,12 +78,13 @@ export function grantableDashboards(memberships: DashboardMembership[]): {
  * Checked on every MCP call, so a deleted or disabled user, a revoked consent or a left dashboard takes effect
  * before the access token expires. Null when the connection no longer authorizes anything.
  * `issuedAt` is the token's `iat` in seconds: access tokens aren't stored, so a token issued before a revoke would
- * otherwise work again once the client reconnects.
+ * otherwise work again once the client reconnects. `tokenScopes` are the token's `scope` claim.
  */
 export async function resolveOAuthMcpContext(
   userId: string,
   clientId: string,
   issuedAt: number,
+  tokenScopes: readonly string[],
 ): Promise<McpContext | null> {
   const [user, consent, memberships] = await Promise.all([
     findUserById(userId),
@@ -96,7 +100,16 @@ export async function resolveOAuthMcpContext(
     console.error('Failed to record MCP connection use:', { consentId: consent.consentId, error });
   });
 
-  return mcpContext(`oauth-consent:${consent.consentId}`, grantedDashboards(consent.grant, memberships));
+  return mcpContext(
+    {
+      userId,
+      credentialKind: 'oauth',
+      credentialId: `oauth-consent:${consent.consentId}`,
+      // a refresh can't add scopes, but reconnecting can remove some from the consent, which older tokens still carry
+      writeScopes: writeScopesIn(tokenScopes).filter((scope) => consent.scopes.includes(scope)),
+    },
+    grantedDashboards(consent.grant, memberships),
+  );
 }
 
 /**
@@ -112,7 +125,13 @@ export async function resolveTokenMcpContext(token: McpTokenCredential): Promise
   const memberships = await findUserMemberships(token.createdBy);
 
   return mcpContext(
-    `mcp-token:${token.id}`,
+    {
+      userId: token.createdBy,
+      credentialKind: 'token',
+      credentialId: `mcp-token:${token.id}`,
+      // never a scope only connections can hold, whatever the row says
+      writeScopes: TOKEN_WRITE_SCOPES.filter((scope) => token.scopes.includes(scope)),
+    },
     grantedDashboards({ allDashboards: false, dashboardIds: token.dashboardIds }, memberships),
   );
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { checkMcpRateLimit, rateLimitKeys } from '@/mcp/rate-limit';
-import type { McpContext } from '@/mcp/context';
+import { testMcpContext } from '@/mcp/test-utils/mcpContext';
 
 const SHOP = { dashboardId: 'dash-shop', siteId: 'site-shop', domain: 'shop.example.com', role: 'owner' as const };
 const BLOG = {
@@ -10,12 +10,8 @@ const BLOG = {
   role: 'viewer' as const,
 };
 
-const single: McpContext = { credentialId: 'mcp-token:1', dashboards: [SHOP], aiAccessDisabledDashboardIds: [] };
-const several: McpContext = {
-  credentialId: 'mcp-token:2',
-  dashboards: [SHOP, BLOG],
-  aiAccessDisabledDashboardIds: [],
-};
+const single = testMcpContext({ credentialId: 'mcp-token:1', dashboards: [SHOP] });
+const several = testMcpContext({ credentialId: 'mcp-token:2', dashboards: [SHOP, BLOG] });
 
 const DASHBOARD_TOOLS = new Set(['query']);
 const QUERY_ARGS = { metrics: ['visitors'] };
