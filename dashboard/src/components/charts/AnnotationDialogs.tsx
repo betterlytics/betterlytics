@@ -28,7 +28,12 @@ import {
   DEFAULT_ANNOTATION_COLOR_TOKEN,
   resolveAnnotationColor,
 } from '@/utils/chartAnnotations';
-import { AnnotationColorToken, type ChartAnnotation } from '@/entities/dashboard/annotation.entities';
+import {
+  ANNOTATION_DESCRIPTION_INPUT_MAX_LENGTH,
+  ANNOTATION_LABEL_INPUT_MAX_LENGTH,
+  AnnotationColorToken,
+  type ChartAnnotation,
+} from '@/entities/dashboard/annotation.entities';
 
 interface AnnotationDialogsProps {
   onAddAnnotation?: (annotation: Omit<ChartAnnotation, 'id'>) => void;
@@ -207,7 +212,7 @@ const AnnotationDialogs = forwardRef<AnnotationDialogsRef, AnnotationDialogsProp
                   }
                 }}
                 autoFocus
-                maxLength={20}
+                maxLength={ANNOTATION_LABEL_INPUT_MAX_LENGTH}
                 className='text-sm placeholder:text-xs sm:text-base sm:placeholder:text-sm'
               />
               <div>
@@ -216,7 +221,7 @@ const AnnotationDialogs = forwardRef<AnnotationDialogsRef, AnnotationDialogsProp
                   placeholder={t('descriptionPlaceholder')}
                   value={createForm.description}
                   onChange={(e) => setCreateForm((prev) => ({ ...prev, description: e.target.value }))}
-                  maxLength={200}
+                  maxLength={ANNOTATION_DESCRIPTION_INPUT_MAX_LENGTH}
                   className='mt-1.5 text-sm placeholder:text-xs sm:text-base sm:placeholder:text-sm'
                 />
               </div>
@@ -280,7 +285,7 @@ const AnnotationDialogs = forwardRef<AnnotationDialogsRef, AnnotationDialogsProp
                     }
                   }}
                   autoFocus
-                  maxLength={20}
+                  maxLength={ANNOTATION_LABEL_INPUT_MAX_LENGTH}
                   className='mt-1.5 text-sm placeholder:text-xs sm:text-base sm:placeholder:text-sm'
                 />
               </div>
@@ -290,7 +295,7 @@ const AnnotationDialogs = forwardRef<AnnotationDialogsRef, AnnotationDialogsProp
                   placeholder={t('descriptionPlaceholder')}
                   value={editForm.description}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))}
-                  maxLength={200}
+                  maxLength={ANNOTATION_DESCRIPTION_INPUT_MAX_LENGTH}
                   className='mt-1.5 text-sm placeholder:text-xs sm:text-base sm:placeholder:text-sm'
                 />
               </div>
