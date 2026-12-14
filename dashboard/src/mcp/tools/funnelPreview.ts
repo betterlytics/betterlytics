@@ -20,7 +20,9 @@ const McpFunnelStepSchema = z.object({
 export const McpFunnelStepsSchema = z
   .array(McpFunnelStepSchema)
   .min(2, 'At least 2 funnel steps are required')
-  .describe('Ordered funnel steps. Each step is a filter condition (e.g. url = "/pricing").');
+  .describe(
+    'Ordered funnel steps (min 2). Each step has a name and filters, e.g. { "name": "Pricing", "filters": [{ "column": "url", "operator": "=", "values": ["/pricing"] }] }.',
+  );
 
 export const McpFunnelIsStrictSchema = z
   .boolean()

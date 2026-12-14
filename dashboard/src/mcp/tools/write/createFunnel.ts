@@ -35,7 +35,7 @@ export const CREATE_FUNNEL_TOOL: WriteTool = {
         type: 'array',
         required: true,
         description:
-          'Ordered funnel steps (min 2), as in funnel_preview. Each: { name, filters: [{ column, operator, values }] } using filterColumns and filterOperators above. A step matches when all its filters match. Values cannot be empty.',
+          'Ordered funnel steps (min 2). Each: { name, filters: [{ column, operator, values }] } using filterColumns and filterOperators above. A step matches when all its filters match. Values cannot be empty.',
       },
       {
         name: 'isStrict',
