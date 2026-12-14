@@ -17,3 +17,8 @@ export const mcpRateLimitHitsTotal = new Counter({
   name: 'mcp_rate_limit_hits_total',
   help: 'Total number of MCP requests rejected by the per-site rate limiter',
 });
+
+export const mcpAuditLogFailuresTotal = new Counter({
+  name: 'mcp_audit_log_failures_total',
+  help: 'Total number of MCP tool calls the audit log failed to record',
+});

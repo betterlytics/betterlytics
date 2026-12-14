@@ -3,6 +3,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { z } from 'zod';
 import type { McpContext, McpDashboard } from '@/mcp/context';
+import type { RecordToolCall } from '@/mcp/run-tool';
 import type { WriteTool } from '@/mcp/tools/write/types';
 
 const execute = vi.hoisted(() => ({
@@ -481,3 +482,50 @@ describe('createMcpServer', () => {
 
 // Each real write tool runs the same contract in its own test file, with its own valid arguments
 writeToolContract(TEST_WRITE, { name: 'Signup' });
+
+describe('createMcpServer with the audit log', () => {
+  const context = testMcpContext({ writeScopes: ['funnels:write'], dashboards: [SHOP, BLOG] });
+
+  async function callRecorded(name: string, args?: Record<string, unknown>) {
+    const record = vi.fn<RecordToolCall>(async () => {});
+    const server = createMcpServer(context, record);
+    const client = new Client({ name: 'test', version: '1.0.0' });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+    await client.callTool({ name, arguments: args });
+    return record;
+  }
+
+  it('records a read with the dashboardId it was given and its arguments', async () => {
+    const record = await callRecorded('list_funnels', { ...RANGE, dashboardId: 'dash-blog' });
+
+    expect(record).toHaveBeenCalledWith(
+      {
+        context,
+        tool: 'list_funnels',
+        access: 'read',
+        dashboardId: 'dash-blog',
+        args: expect.objectContaining({ ...RANGE, dashboardId: 'dash-blog' }),
+      },
+      expect.objectContaining({ outcome: 'success' }),
+    );
+  });
+
+  it.each(['describe', 'list_dashboards'])('records %s on no dashboard', async (name) => {
+    const record = await callRecorded(name);
+
+    expect(record).toHaveBeenCalledWith(
+      { context, tool: name, access: 'read', dashboardId: null },
+      expect.objectContaining({ outcome: 'success' }),
+    );
+  });
+
+  it('records a write with its result', async () => {
+    const record = await callRecorded('test_write', { name: 'Signup', dashboardId: 'dash-shop' });
+
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({ tool: 'test_write', access: 'write', dashboardId: 'dash-shop' }),
+      expect.objectContaining({ outcome: 'success', result: { created: true } }),
+    );
+  });
+});

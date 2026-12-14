@@ -9,6 +9,7 @@ import type { McpContext } from '@/mcp/context';
 import { createMcpServer, dashboardToolNames, writeToolScopes } from '@/mcp/server';
 import { checkMcpRateLimit, rateLimitKeys } from '@/mcp/rate-limit';
 import { mcpRateLimitHitsTotal } from '@/mcp/metrics';
+import { recordScopeRefusals, recordToolCall } from '@/mcp/audit-log';
 
 export const runtime = 'nodejs';
 
@@ -100,11 +101,15 @@ export async function POST(req: NextRequest) {
   // A tool can only answer 200, so the route refuses the whole request. A personal token can't step up: its call
   // reaches the tool, whose guard explains how to get a token with the scope.
   if (context.credentialKind === 'oauth') {
-    const missing = await missingWriteScopes(context, writeToolScopes(), req);
-    if (missing.length > 0) return insufficientScope(context, missing);
+    const toolScopes = writeToolScopes();
+    const missing = await missingWriteScopes(context, toolScopes, req);
+    if (missing.length > 0) {
+      void recordScopeRefusals(context, toolScopes, missing, req);
+      return insufficientScope(context, missing);
+    }
   }
 
-  const server = createMcpServer(context);
+  const server = createMcpServer(context, recordToolCall);
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
 
   try {

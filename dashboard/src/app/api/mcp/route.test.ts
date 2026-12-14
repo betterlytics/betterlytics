@@ -53,6 +53,11 @@ vi.mock('@/mcp/tools/write', async (importOriginal) => {
   };
   return { ...actual, WRITE_TOOLS: [...actual.WRITE_TOOLS, stub] };
 });
+const audit = vi.hoisted(() => ({
+  recordToolCall: vi.fn().mockResolvedValue(undefined),
+  recordScopeRefusals: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock('@/mcp/audit-log', () => audit);
 
 import { POST } from '@/app/api/mcp/route';
 
@@ -462,5 +467,71 @@ describe('POST /api/mcp write tools', () => {
 
     expect(response.status).toBe(200);
     expect(mocks.executeQuery).toHaveBeenCalled();
+  });
+});
+
+describe('POST /api/mcp audit log', () => {
+  beforeEach(() => {
+    audit.recordToolCall.mockClear();
+    audit.recordScopeRefusals.mockClear();
+  });
+  afterEach(() => {
+    mocks.oauthEnabled = false;
+  });
+
+  it('records each tool call with the credential behind it', async () => {
+    const context = severalDashboards('audit-call');
+    mocks.validateToken.mockResolvedValue({ valid: true, context });
+
+    await callTool('query', { ...QUERY_ARGS, dashboardId: 'dash-a' });
+
+    expect(audit.recordToolCall).toHaveBeenCalledWith(
+      {
+        context,
+        tool: 'query',
+        access: 'read',
+        dashboardId: 'dash-a',
+        args: expect.objectContaining({ ...QUERY_ARGS, dashboardId: 'dash-a' }),
+      },
+      expect.objectContaining({ outcome: 'success' }),
+    );
+  });
+
+  it("records a connection's write calls the route refuses for their scope, and runs nothing", async () => {
+    mocks.oauthEnabled = true;
+    const context = testMcpContext({
+      credentialKind: 'oauth',
+      credentialId: 'oauth-consent:audit-refused',
+      dashboards: [
+        { dashboardId: 'dash-a', siteId: 'site-audit-refused', domain: 'a.example.com', role: 'owner' },
+      ],
+    });
+    mocks.validateOAuthToken.mockResolvedValue({ valid: true, context });
+
+    const response = await post(toolCall('test_write', { name: 'Signup' }), 'Bearer eyJ.oauth.token');
+
+    expect(response.status).toBe(403);
+    expect(audit.recordScopeRefusals).toHaveBeenCalledWith(
+      context,
+      expect.any(Map),
+      ['funnels:write'],
+      expect.any(Request),
+    );
+    const toolScopes = audit.recordScopeRefusals.mock.calls[0]![1] as ReadonlyMap<string, string>;
+    expect(toolScopes.get('test_write')).toBe('funnels:write');
+    expect(audit.recordToolCall).not.toHaveBeenCalled();
+  });
+
+  it('records nothing for a request without a valid token or over its rate limit', async () => {
+    mocks.validateToken.mockResolvedValue({ valid: false, reason: 'Invalid MCP token' });
+    expect((await callTool('query', QUERY_ARGS)).status).toBe(401);
+
+    mocks.validateToken.mockResolvedValue({ valid: true, context: severalDashboards('audit-limited') });
+    await exhaust('query', { ...QUERY_ARGS, dashboardId: 'dash-a' });
+    audit.recordToolCall.mockClear();
+    expect((await callTool('query', { ...QUERY_ARGS, dashboardId: 'dash-a' })).status).toBe(429);
+
+    expect(audit.recordToolCall).not.toHaveBeenCalled();
+    expect(audit.recordScopeRefusals).not.toHaveBeenCalled();
   });
 });
