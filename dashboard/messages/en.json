@@ -692,7 +692,7 @@
         "title": "Welcome back",
         "lede": "One account for analytics, session replay, errors and uptime.",
         "connectTitle": "Sign in to connect {client}",
-        "connectLede": "Next, you choose which dashboards {client} can read.",
+        "connectLede": "Next, you choose which dashboards {client} can use.",
         "forgotPassword": "Forgot your password?",
         "submit": "Sign in",
         "submitting": "Signing in…",

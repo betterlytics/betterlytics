@@ -692,7 +692,7 @@
         "title": "Bentornato",
         "lede": "Un solo account per analytics, session replay, errori e uptime.",
         "connectTitle": "Accedi per connettere {client}",
-        "connectLede": "Poi scegli quali dashboard {client} può leggere.",
+        "connectLede": "Poi scegli quali dashboard {client} può usare.",
         "forgotPassword": "Password dimenticata?",
         "submit": "Accedi",
         "submitting": "Accesso in corso…",

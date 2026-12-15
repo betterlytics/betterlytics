@@ -692,7 +692,7 @@
         "title": "Velkommen tilbage",
         "lede": "Én konto til analyse, session replay, fejl og oppetid.",
         "connectTitle": "Log ind for at forbinde {client}",
-        "connectLede": "Bagefter vælger du, hvilke dashboards {client} kan læse.",
+        "connectLede": "Bagefter vælger du, hvilke dashboards {client} kan bruge.",
         "forgotPassword": "Glemt din adgangskode?",
         "submit": "Log ind",
         "submitting": "Logger ind…",
