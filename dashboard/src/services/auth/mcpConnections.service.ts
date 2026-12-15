@@ -11,7 +11,7 @@ import {
   clientTrust,
   urlHost,
 } from '@/mcp/auth/client-identity';
-import { MCP_READ_SCOPE } from '@/mcp/auth/scopes';
+import { MCP_READ_SCOPE, writeScopesIn, type McpScope } from '@/mcp/auth/scopes';
 import { findUserMemberships } from '@/repositories/postgres/dashboard.repository';
 import {
   deleteAllMcpConnections,
@@ -30,17 +30,14 @@ import {
   selectionKeepingExclusions,
 } from '@/services/auth/mcpAccess.service';
 
-// Each scope gets its own label, so a later write scope doesn't read as "Read analytics"
-const SCOPE_LABELS = { [MCP_READ_SCOPE]: 'readAnalytics' } as const;
-export type McpScopeLabel = (typeof SCOPE_LABELS)[keyof typeof SCOPE_LABELS];
-
 export type McpConnection = {
   clientId: string;
   name: string;
   // the client_id host for a CIMD client, which vouches for it; the first redirect host for a DCR client
   host: string | null;
   trust: ClientTrust;
-  scopes: McpScopeLabel[];
+  // what its consent allows, offline_access and unknown scopes left out
+  scopes: McpScope[];
   allDashboards: boolean;
   // the granted dashboards the user is still a member of, including ones with AI access off
   dashboards: { id: string; domain: string; aiAccessEnabled: boolean }[];
@@ -72,10 +69,6 @@ async function connectionNotFound(): Promise<UserException> {
   return new UserException(t('notFound'));
 }
 
-function hasScopeLabel(scope: string): scope is keyof typeof SCOPE_LABELS {
-  return Object.hasOwn(SCOPE_LABELS, scope);
-}
-
 function clientName(client: {
   clientId: string;
   name: string | null;
@@ -95,13 +88,14 @@ export async function listMcpConnections(userId: string): Promise<McpConnections
 
   const connections = records.map((record): McpConnection => {
     const { name, host } = clientName(record.client);
+    const read: McpScope[] = record.scopes.includes(MCP_READ_SCOPE) ? [MCP_READ_SCOPE] : [];
 
     return {
       clientId: record.client.clientId,
       name,
       host,
       trust: clientTrust(record.client),
-      scopes: [...new Set(record.scopes.filter(hasScopeLabel).map((scope) => SCOPE_LABELS[scope]))],
+      scopes: [...read, ...writeScopesIn(record.scopes)],
       allDashboards: record.grant?.allDashboards ?? false,
       dashboards: grantedDashboards(record.grant, memberships)
         .map(({ dashboardId, domain, aiAccessEnabled }) => ({ id: dashboardId, domain, aiAccessEnabled }))

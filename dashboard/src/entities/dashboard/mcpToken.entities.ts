@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MCP_WRITE_SCOPES } from '@/mcp/auth/scopes';
 
 export const MCP_TOKEN_LIFETIME_DAYS = { '30d': 30, '90d': 90, '180d': 180 } as const;
 export const McpTokenLifetimeSchema = z.enum(['30d', '90d', '180d', 'never']);
@@ -16,9 +17,10 @@ export const McpTokenSchema = z.object({
   expiresAt: z.date().nullable(),
 });
 
-// the picked dashboards as stored, before they are checked against the creator's memberships
+// the picked dashboards and write scopes as stored, before they are checked against the creator's memberships
 export const PersonalMcpTokenRecordSchema = McpTokenSchema.extend({
   dashboardIds: z.array(z.string()),
+  scopes: z.array(z.string()),
 });
 
 export const McpTokenCredentialSchema = z.object({
@@ -37,10 +39,13 @@ export const DashboardMcpTokenSchema = McpTokenSchema.extend({
   }),
 });
 
+export const McpTokenWriteScopesSchema = z.array(z.enum(MCP_WRITE_SCOPES)).max(MCP_WRITE_SCOPES.length);
+
 export const CreateMcpTokenSchema = z.object({
   name: McpTokenNameSchema,
   createdBy: z.string(),
   dashboardIds: McpTokenDashboardIdsSchema,
+  scopes: McpTokenWriteScopesSchema,
   expiresAt: z.date().nullable(),
 });
 

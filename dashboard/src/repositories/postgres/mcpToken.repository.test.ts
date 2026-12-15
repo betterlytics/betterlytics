@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
+  createMcpToken,
   deletePersonalMcpToken,
   findDashboardMcpTokens,
   findMcpTokenByHash,
@@ -9,7 +10,7 @@ import {
 
 const prismaMock = vi.hoisted(() => {
   const mock = {
-    mcpToken: { findFirst: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
+    mcpToken: { create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
     mcpTokenDashboard: { deleteMany: vi.fn(), createMany: vi.fn() },
     $transaction: vi.fn(),
   };
@@ -21,6 +22,35 @@ vi.mock('@/lib/postgres', () => ({ default: prismaMock }));
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+describe('createMcpToken', () => {
+  it('stores each picked dashboard and write scope once, and refuses a scope that is not a write scope', async () => {
+    prismaMock.mcpToken.create.mockResolvedValue({
+      id: 'token-1',
+      name: 'CI',
+      createdAt: new Date(),
+      lastUsedAt: null,
+      expiresAt: null,
+    });
+    const data = {
+      name: 'CI',
+      createdBy: 'user-1',
+      dashboardIds: ['dash-1', 'dash-1'],
+      scopes: ['funnels:write' as const, 'funnels:write' as const],
+      expiresAt: null,
+    };
+
+    await createMcpToken(data, 'hash-1');
+
+    expect(prismaMock.mcpToken.create.mock.calls[0]![0].data).toMatchObject({
+      scopes: ['funnels:write'],
+      dashboards: { createMany: { data: [{ dashboardId: 'dash-1' }] } },
+    });
+    await expect(
+      createMcpToken({ ...data, scopes: ['dashboards:read'] as unknown as typeof data.scopes }, 'hash-2'),
+    ).rejects.toThrow();
+  });
 });
 
 describe('findMcpTokenByHash', () => {

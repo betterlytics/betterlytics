@@ -29,6 +29,7 @@ import {
   updatePersonalMcpTokenDashboardsAction,
 } from '@/app/actions/account/mcpTokens.action';
 import type { PersonalMcpToken, PersonalMcpTokensOverview } from '@/services/dashboard/mcpToken.service';
+import { useMcpPermissionsLine } from '@/hooks/use-mcp-permissions-line';
 import { formatLocalDateTime } from '@/utils/dateFormatters';
 
 const MCP_TOKENS_QUERY_KEY = ['personalMcpTokens'] as const;
@@ -167,6 +168,7 @@ export default function PersonalMcpTokensSection({ onCloseDialog }: PersonalMcpT
       {isCreating && data && (
         <CreateMcpTokenDialog
           dashboards={data.dashboards}
+          writeScopes={data.writeScopes}
           onCreated={refresh}
           onClose={() => setIsCreating(false)}
           onCloseDialog={onCloseDialog}
@@ -207,6 +209,7 @@ function TokenRow({ token, disabled, onEdit, onDelete }: TokenRowProps) {
     formatLocalDateTime(date, locale, { year: 'numeric', month: 'short', day: 'numeric' }) ?? '';
 
   const aiAccessOff = aiAccessOffDomains(token.dashboards);
+  const permissions = useMcpPermissionsLine(token.scopes);
   const expired = token.expiresAt !== null && token.expiresAt < new Date();
   const expiry = (
     <p
@@ -238,7 +241,7 @@ function TokenRow({ token, disabled, onEdit, onDelete }: TokenRowProps) {
             ...(aiAccessOff.length > 0
               ? [{ label: tAccess('details.aiAccessOff'), value: aiAccessOff.join(', ') }]
               : []),
-            { label: tAccess('details.permissions'), value: tAccess('scopes.readAnalytics') },
+            { label: tAccess('details.permissions'), value: permissions, wrap: true },
             {
               label: tAccess('columns.lastUsed'),
               value: token.lastUsedAt ? formatDate(token.lastUsedAt) : tAccess('details.never'),
@@ -259,7 +262,7 @@ function TokenRow({ token, disabled, onEdit, onDelete }: TokenRowProps) {
       </TableCell>
       <TableCell className='hidden py-3 lg:table-cell'>
         <DashboardsSummary dashboards={token.dashboards} />
-        <p className='text-muted-foreground truncate text-xs'>{tAccess('scopes.readAnalytics')}</p>
+        <p className='text-muted-foreground text-xs whitespace-normal'>{permissions}</p>
       </TableCell>
       <TableCell className='hidden py-3 lg:table-cell'>
         {token.lastUsedAt ? (

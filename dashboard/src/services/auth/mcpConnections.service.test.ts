@@ -79,7 +79,7 @@ beforeEach(() => {
 });
 
 describe('listMcpConnections', () => {
-  it('names a CIMD client by its client_id host, verified for a known host, with a label per known scope', async () => {
+  it('names a CIMD client by its client_id host, verified for a known host, with its known scopes', async () => {
     mocks.findMcpConnections.mockResolvedValue([record()]);
 
     const { connections } = await listMcpConnections('user-1');
@@ -90,7 +90,7 @@ describe('listMcpConnections', () => {
         name: 'Claude',
         host: 'claude.ai',
         trust: 'verified',
-        scopes: ['readAnalytics'],
+        scopes: ['dashboards:read'],
         allDashboards: true,
         dashboards: [
           { id: 'dash-a', domain: 'a.example.com', aiAccessEnabled: true },
@@ -102,6 +102,16 @@ describe('listMcpConnections', () => {
       },
     ]);
     expect(mocks.findMcpConnections).toHaveBeenCalledWith('user-1');
+  });
+
+  it('lists the write permissions its consent allows after reading, in registry order', async () => {
+    mocks.findMcpConnections.mockResolvedValue([
+      record({ scopes: ['offline_access', 'errors:write', 'dashboards:read', 'funnels:write', 'unknown:write'] }),
+    ]);
+
+    const [connection] = (await listMcpConnections('user-1')).connections;
+
+    expect(connection!.scopes).toEqual(['dashboards:read', 'funnels:write', 'errors:write']);
   });
 
   it('shows a DCR client self-registered, under its first redirect host, and named by it when it gave no name', async () => {

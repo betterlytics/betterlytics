@@ -25,6 +25,8 @@ vi.mock('@/repositories/postgres/dashboard.repository', () => ({
 }));
 vi.mock('@/repositories/postgres/mcpGrant.repository', () => ({}));
 vi.mock('@/repositories/postgres/user.repository', () => ({}));
+// tools need creating dashboards and funnels; the other write scopes stay hidden
+vi.mock('@/mcp/tools/write', () => ({ offeredWriteScopes: () => ['dashboards:create', 'funnels:write'] }));
 
 import {
   createPersonalMcpToken,
@@ -68,7 +70,7 @@ beforeEach(() => {
 
 describe('createPersonalMcpToken', () => {
   it('lets a viewer create a token for their dashboard and stores only its hash', async () => {
-    const created = await createPersonalMcpToken('user-1', 'CI', ['dash-b'], '90d');
+    const created = await createPersonalMcpToken('user-1', 'CI', ['dash-b'], [], '90d');
 
     expect(created.plainToken).toMatch(/^btl_[0-9a-f]{32}$/);
     const [data, tokenHash] = mocks.createMcpToken.mock.calls[0]!;
@@ -77,25 +79,42 @@ describe('createPersonalMcpToken', () => {
       name: 'CI',
       createdBy: 'user-1',
       dashboardIds: ['dash-b'],
+      scopes: [],
       expiresAt: expect.any(Date),
     });
     const days = (data.expiresAt.getTime() - Date.now()) / 86_400_000;
     expect(Math.round(days)).toBe(90);
   });
 
+  it('stores the ticked write permissions', async () => {
+    await createPersonalMcpToken('user-1', 'CI', ['dash-a'], ['funnels:write'], '90d');
+    expect(mocks.createMcpToken.mock.calls[0]![0].scopes).toEqual(['funnels:write']);
+  });
+
+  it('refuses a permission only connections can hold, or one no tool needs', async () => {
+    for (const scope of ['dashboards:create', 'annotations:write'] as const) {
+      await expect(createPersonalMcpToken('user-1', 'CI', ['dash-a'], [scope], '90d')).rejects.toThrow(
+        "Tokens can't have this permission.",
+      );
+    }
+    expect(mocks.createMcpToken).not.toHaveBeenCalled();
+  });
+
   it('stores no expiry for a token that never expires', async () => {
-    await createPersonalMcpToken('user-1', 'CI', ['dash-a'], 'never');
+    await createPersonalMcpToken('user-1', 'CI', ['dash-a'], [], 'never');
     expect(mocks.createMcpToken.mock.calls[0]![0].expiresAt).toBeNull();
   });
 
   it('refuses a dashboard whose AI access is off', async () => {
     mocks.findUserMemberships.mockResolvedValue([{ ...MEMBERSHIPS[0]!, aiAccessEnabled: false }]);
-    await expect(createPersonalMcpToken('user-1', 'CI', ['dash-b'], '90d')).rejects.toThrow('aiAccessDisabled');
+    await expect(createPersonalMcpToken('user-1', 'CI', ['dash-b'], [], '90d')).rejects.toThrow(
+      'aiAccessDisabled',
+    );
     expect(mocks.createMcpToken).not.toHaveBeenCalled();
   });
 
   it('refuses a dashboard the user is not a member of', async () => {
-    await expect(createPersonalMcpToken('user-1', 'CI', ['dash-a', 'dash-other'], '30d')).rejects.toThrow(
+    await expect(createPersonalMcpToken('user-1', 'CI', ['dash-a', 'dash-other'], [], '30d')).rejects.toThrow(
       'dashboardUnavailable',
     );
     expect(mocks.createMcpToken).not.toHaveBeenCalled();
@@ -105,7 +124,7 @@ describe('createPersonalMcpToken', () => {
 describe('listPersonalMcpTokens', () => {
   it('shows only the picked dashboards the user is still a member of, by domain', async () => {
     mocks.findPersonalMcpTokens.mockResolvedValue([
-      { ...CREATED, dashboardIds: ['dash-b', 'dash-left', 'dash-a'] },
+      { ...CREATED, dashboardIds: ['dash-b', 'dash-left', 'dash-a'], scopes: [] },
     ]);
 
     expect(await listPersonalMcpTokens('user-1')).toEqual({
@@ -116,13 +135,26 @@ describe('listPersonalMcpTokens', () => {
             { id: 'dash-a', domain: 'a.example.com', aiAccessEnabled: true },
             { id: 'dash-b', domain: 'b.example.com', aiAccessEnabled: true },
           ],
+          scopes: ['dashboards:read'],
         },
       ],
       dashboards: [
         { id: 'dash-a', domain: 'a.example.com', role: 'owner', aiAccessEnabled: true },
         { id: 'dash-b', domain: 'b.example.com', role: 'viewer', aiAccessEnabled: true },
       ],
+      // creating dashboards stays with connections
+      writeScopes: ['funnels:write'],
     });
+  });
+
+  it('shows the write permissions a token works with, never one only connections can hold', async () => {
+    mocks.findPersonalMcpTokens.mockResolvedValue([
+      { ...CREATED, dashboardIds: ['dash-a'], scopes: ['errors:write', 'dashboards:create', 'funnels:write'] },
+    ]);
+
+    const [token] = (await listPersonalMcpTokens('user-1')).tokens;
+
+    expect(token!.scopes).toEqual(['dashboards:read', 'funnels:write', 'errors:write']);
   });
 });
 

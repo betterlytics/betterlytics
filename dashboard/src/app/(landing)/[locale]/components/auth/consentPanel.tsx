@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import * as Checkbox from '@radix-ui/react-checkbox';
-import { User } from 'lucide-react';
+import { ChevronDown, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { DashboardRole } from '@prisma/client';
@@ -13,6 +13,13 @@ import { GravatarImage } from '@/components/ui/gravatar-image';
 import { useDashboardGrantPicker } from '@/hooks/use-dashboard-grant-picker';
 import { authClient } from '@/lib/auth-client';
 import { MCP_CONSENT_REQUEST_INVALID } from '@/constants/auth';
+import {
+  groupWriteScopes,
+  MCP_WRITE_SCOPE_DEFINITIONS,
+  MCP_WRITE_SCOPE_GROUPS,
+  type McpWriteScope,
+  type McpWriteScopeGroup,
+} from '@/mcp/auth/scopes';
 import type { McpConsentRequest } from '@/services/auth/mcpConsent.service';
 import { Corners } from '@/landing/components/ui/frame';
 import frame from '@/landing/components/ui/frame.module.css';
@@ -110,6 +117,10 @@ export function ConsentPanel({
   const [pending, setPending] = useState<'allow' | 'cancel' | 'switch' | null>(null);
   const [failed, setFailed] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [writeScopes, setWriteScopes] = useState<McpWriteScope[]>(request.tickedWriteScopes);
+
+  const toggleWriteScopes = (scopes: McpWriteScope[], on: boolean) =>
+    setWriteScopes((current) => [...current.filter((ticked) => !scopes.includes(ticked)), ...(on ? scopes : [])]);
 
   const busy = pending !== null;
   const warnSelfRegistered = request.trust === 'selfRegistered';
@@ -122,9 +133,12 @@ export function ConsentPanel({
     if (busy || !canAllow || termsPending) return;
     setPending('allow');
     setFailed(false);
-    const result = await allowMcpConsentAction(oauthQuery, selection, requireTerms && acceptedTerms).catch(
-      () => null,
-    );
+    const result = await allowMcpConsentAction(
+      oauthQuery,
+      selection,
+      writeScopes,
+      requireTerms && acceptedTerms,
+    ).catch(() => null);
     if (result?.success) {
       window.location.assign(result.data.url);
       return;
@@ -241,12 +255,7 @@ export function ConsentPanel({
             <legend className={styles.sectionTitle}>{t('permissions.title', { client })}</legend>
             <div className={styles.group}>
               <div className={styles.row}>
-                <Checkbox.Root
-                  className={styles.checkbox}
-                  checked
-                  disabled
-                  aria-label={t('permissions.read')}
-                >
+                <Checkbox.Root className={styles.checkbox} checked disabled aria-label={t('permissions.read')}>
                   <CheckMark />
                 </Checkbox.Root>
                 <div className={styles.rowMain}>
@@ -254,6 +263,25 @@ export function ConsentPanel({
                   <p className={styles.rowText}>{t('permissions.readDescription')}</p>
                 </div>
               </div>
+              {groupWriteScopes(request.writeScopes).map((entry) =>
+                entry.kind === 'scope' ? (
+                  <WriteScopeRow
+                    key={entry.scope}
+                    scope={entry.scope}
+                    ticked={writeScopes.includes(entry.scope)}
+                    onTick={(on) => toggleWriteScopes([entry.scope], on)}
+                  />
+                ) : (
+                  <WriteScopeGroup
+                    key={entry.group}
+                    group={entry.group}
+                    scopes={entry.scopes}
+                    ticked={writeScopes}
+                    requested={request.requestedWriteScopes}
+                    onTick={toggleWriteScopes}
+                  />
+                ),
+              )}
               <p className={styles.noteRow}>
                 <Icon name='info' />
                 {t('permissions.roleNote')}
@@ -399,6 +427,91 @@ export function ConsentPanel({
         </div>
       </div>
     </InkFrame>
+  );
+}
+
+function WriteScopeRow({
+  scope,
+  ticked,
+  onTick,
+}: {
+  scope: McpWriteScope;
+  ticked: boolean;
+  onTick: (on: boolean) => void;
+}) {
+  return (
+    <label className={cn(styles.row, styles.rowToggle)}>
+      <Checkbox.Root className={styles.checkbox} checked={ticked} onCheckedChange={(on) => onTick(on === true)}>
+        <CheckMark />
+      </Checkbox.Root>
+      <span className={styles.rowMain}>
+        <span className={styles.rowTitle}>{MCP_WRITE_SCOPE_DEFINITIONS[scope].label}</span>
+        <span className={styles.rowText}>{MCP_WRITE_SCOPE_DEFINITIONS[scope].description}</span>
+      </span>
+    </label>
+  );
+}
+
+function WriteScopeGroup({
+  group,
+  scopes,
+  ticked,
+  requested,
+  onTick,
+}: {
+  group: McpWriteScopeGroup;
+  scopes: McpWriteScope[];
+  ticked: McpWriteScope[];
+  requested: McpWriteScope[];
+  onTick: (scopes: McpWriteScope[], on: boolean) => void;
+}) {
+  const listId = useId();
+  // a step-up shows the permission it asks for without a click
+  const [open, setOpen] = useState(() => scopes.some((scope) => requested.includes(scope)));
+  const { label, description } = MCP_WRITE_SCOPE_GROUPS[group];
+  const count = scopes.filter((scope) => ticked.includes(scope)).length;
+
+  return (
+    <>
+      <div className={cn(styles.row, styles.rowToggle)}>
+        <Checkbox.Root
+          className={styles.checkbox}
+          checked={count === 0 ? false : count === scopes.length ? true : 'indeterminate'}
+          onCheckedChange={(on) => onTick(scopes, on === true)}
+          aria-label={label}
+        >
+          <CheckMark />
+        </Checkbox.Root>
+        <button
+          type='button'
+          className={styles.groupToggle}
+          aria-expanded={open}
+          aria-controls={listId}
+          onClick={() => setOpen(!open)}
+        >
+          <span className={styles.rowMain}>
+            <span className={styles.rowTitle}>{label}</span>
+            <span className={styles.rowText}>{description}</span>
+          </span>
+          {count > 0 ? (
+            <span className={styles.groupCount}>
+              {count} of {scopes.length}
+            </span>
+          ) : null}
+          <ChevronDown aria-hidden className={styles.chevron} />
+        </button>
+      </div>
+      <div id={listId} className={styles.nested} hidden={!open}>
+        {scopes.map((scope) => (
+          <WriteScopeRow
+            key={scope}
+            scope={scope}
+            ticked={ticked.includes(scope)}
+            onTick={(on) => onTick([scope], on)}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 

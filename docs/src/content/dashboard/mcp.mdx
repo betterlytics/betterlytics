@@ -15,10 +15,11 @@ On Betterlytics Cloud, you connect an agent by adding the server URL to it and s
 
 1. Add `https://betterlytics.io/api/mcp` to your agent
 2. Sign in, or create an account if you're new
-3. Pick the dashboards the agent can read
-4. Click **Connect**
+3. Tick what the agent may change, if anything (see [Permissions](#permissions))
+4. Pick the dashboards the agent can use
+5. Click **Connect**
 
-Your client's tab below shows how to add the URL, and your browser then opens Betterlytics for the other steps. **All dashboards** also covers dashboards you add later, and the agent reads each dashboard with your role on it.
+Your client's tab below shows how to add the URL, and your browser then opens Betterlytics for the other steps. **All dashboards** also covers dashboards you add later, and the agent uses each dashboard with your role on it.
 
 <div style={{ textAlign: "center", margin: "20px 0" }}>
   ![MCP consent page](/images/dashboard/mcp-consent.webp)
@@ -36,17 +37,41 @@ Self-hosting? Sign-in is only available on Betterlytics Cloud, so a self-hosted 
 
 ## Personal Access Tokens
 
-Use a personal access token for scripts and CI, for a client that can't sign in, or on a self-hosted instance. A token acts as you: it reads the dashboards you pick, with your current role on each, for as long as you're a member. Any member can create one, viewers included. Don't share it.
+Use a personal access token for scripts and CI, for a client that can't sign in, or on a self-hosted instance. A token acts as you: it uses the dashboards you pick, with your current role on each, for as long as you're a member. Any member can create one, viewers included. Don't share it.
 
 1. Open your **Account settings** and go to the **MCP** tab
 2. Under **Personal access tokens**, click **Create token**
 3. Enter a name for your token (e.g. "CI reports")
-4. Pick the dashboards it can read
-5. Choose an expiration: 30, 90, or 180 days (default 90), or no expiry
-6. Click **Create token**
-7. Copy the token immediately, it is only shown once
+4. Pick the dashboards it can use
+5. Tick what it may change, if anything (see [Permissions](#permissions))
+6. Choose an expiration: 30, 90, or 180 days (default 90), or no expiry
+7. Click **Create token**
+8. Copy the token immediately, it is only shown once
 
-Tokens are read-only. Send the token as a bearer token (`Authorization: Bearer btl_...`); a token sent without the `Bearer ` prefix works too. To get a client's setup with the token filled in, click **Use a personal token instead** on its tab above and paste the token there.
+A token without a ticked permission only reads. Send the token as a bearer token (`Authorization: Bearer btl_...`); a token sent without the `Bearer ` prefix works too. To get a client's setup with the token filled in, click **Use a personal token instead** on its tab above and paste the token there.
+
+## Permissions
+
+Every agent and token can read the dashboards picked for it. To change anything, it needs a permission that you tick when you connect the agent or create the token. The permissions come in two groups: tick a group for all of its permissions, or open it to tick them one by one.
+
+**Make changes inside dashboards** covers changes on the dashboards you pick:
+
+| Permission | What the agent can do |
+|---|---|
+| Create funnels | Save new funnels on the dashboards you pick |
+| Add annotations | Mark events on the charts of the dashboards you pick |
+| Change error status | Resolve, ignore or reopen errors on the dashboards you pick |
+
+**Make changes outside dashboards** covers changes that show up beyond them:
+
+| Permission | What the agent can do |
+|---|---|
+| Create dashboards | Add new dashboards to your account. Connected agents only, not tokens |
+| Post status page incidents | Post incidents and updates on the status pages of the dashboards you pick |
+
+An agent changes a dashboard with your role on it, so it can't change a dashboard where you're a viewer.
+
+If a connected agent tries a change it has no permission for, clients that support it open the consent page with that permission ticked. Approve it, and the agent can retry. In other clients, such as Cursor, remove Betterlytics and add it back, then tick the permission when you connect. A token's permissions are set when you create it: for a different set, create a new token.
 
 ## What You Can Ask About
 
@@ -132,14 +157,14 @@ Here are some questions you can try:
 
 ## Managing Connected Agents
 
-On Betterlytics Cloud, agents you connected by signing in are listed under **Account settings > MCP**, in **Connected agents**. Each shows the dashboards it can read, when it connected, and when it was last used.
+On Betterlytics Cloud, agents you connected by signing in are listed under **Account settings > MCP**, in **Connected agents**. Each shows the dashboards it can use, its permissions, when it connected, and when it was last used.
 
-- **Edit dashboards** changes which dashboards an agent can read. It takes effect on the agent's next request, without reconnecting.
+- **Edit dashboards** changes which dashboards an agent can use. It takes effect on the agent's next request, without reconnecting.
 - **Revoke** ends the agent's access right away. To use it again, connect it again from the client.
 
 ## Managing Tokens
 
-Personal access tokens are listed under **Account settings > MCP**, in **Personal access tokens**. Each token shows the dashboards it can read, its creation date, when it was last used, and when it expires (or that it never does). Use **Edit dashboards** to change which dashboards a token can read without changing the token itself. You can delete tokens at any time. Deleted tokens are immediately revoked.
+Personal access tokens are listed under **Account settings > MCP**, in **Personal access tokens**. Each token shows the dashboards it can use, its permissions, its creation date, when it was last used, and when it expires (or that it never does). Use **Edit dashboards** to change which dashboards a token can use without changing the token itself. You can delete tokens at any time. Deleted tokens are immediately revoked.
 
 Expired tokens stop authenticating and remain in the list so you can spot and delete them. A token's expiration can't be changed after creation; to extend access, create a new token.
 
@@ -147,16 +172,16 @@ Expired tokens stop authenticating and remain in the list so you can spot and de
 
 Every dashboard has an **MCP** page under **Dashboard > Settings > MCP**, with the Server URL and an **Allow AI agent access** switch. Every member can see the switch; only owners and admins can change it.
 
-- **Off:** no agent or token can read the dashboard. It's left out of `list_dashboards`, calls to it return an error, and members can't pick it for a new agent or token. Agents and tokens keep their other dashboards.
-- **On again:** agents and tokens can read the dashboard again from their next request, without reconnecting.
+- **Off:** no agent or token can read or change the dashboard. It's left out of `list_dashboards`, calls to it return an error, and members can't pick it for a new agent or token. Agents and tokens keep their other dashboards.
+- **On again:** agents and tokens can use the dashboard again from their next request, without reconnecting.
 
 Owners and admins also see every member's agents and tokens that can read the dashboard, and can remove the dashboard from any of them. Nothing is revoked: the agent or token keeps its other dashboards, and the member can tick this one again under **Account settings > MCP**, where it shows as removed. To stop every agent, turn AI access off instead.
 
 ## Security
 
-- Connected agents and tokens are read-only
-- An agent or token reads only the dashboards picked for it, with your current role on each
-- No agent or token can read a dashboard while its AI access is off
+- Agents and tokens only read, unless you ticked a [permission](#permissions) that lets them change something
+- An agent or token uses only the dashboards picked for it, with your current role on each. It can't change a dashboard where you're a viewer
+- No agent or token can read or change a dashboard while its AI access is off
 - If you leave a dashboard, your agents and tokens lose it on their next request. If your account is deleted or disabled, they stop working
 - Changing or resetting your password disconnects the agents you connected by signing in. Personal access tokens keep working until you delete them or they expire
 - Requests are rate-limited to 60 per minute per site

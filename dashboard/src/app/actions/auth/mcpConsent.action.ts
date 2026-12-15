@@ -1,12 +1,14 @@
 'use server';
 
 import { headers } from 'next/headers';
+import { z } from 'zod';
 import { withUserAuth } from '@/auth/auth-actions';
 import { McpGrantSelectionSchema, type McpGrantSelection } from '@/entities/dashboard/mcpOAuth.entities';
 import { CURRENT_TERMS_VERSION, hasPendingTerms } from '@/constants/legal';
 import { UserException } from '@/lib/exceptions';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { isMcpOAuthEnabled } from '@/mcp/auth/oauth';
+import { MCP_WRITE_SCOPES, type McpWriteScope } from '@/mcp/auth/scopes';
 import { acceptUserTerms } from '@/services/auth/user.service';
 import { allowMcpConsent, denyMcpConsent } from '@/services/auth/mcpConsent.service';
 
@@ -19,6 +21,7 @@ export const allowMcpConsentAction = withUserAuth(
     user,
     oauthQuery: string,
     selection: McpGrantSelection,
+    writeScopes: McpWriteScope[],
     acceptedTerms?: boolean,
   ): Promise<{ url: string }> => {
     requireMcpOAuth();
@@ -32,6 +35,7 @@ export const allowMcpConsentAction = withUserAuth(
       user.id,
       oauthQuery,
       McpGrantSelectionSchema.parse(selection),
+      z.array(z.enum(MCP_WRITE_SCOPES)).parse(writeScopes),
       new Headers(await headers()),
     );
     return { url };

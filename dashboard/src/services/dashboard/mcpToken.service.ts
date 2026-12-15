@@ -4,6 +4,8 @@ import { createHash, randomBytes } from 'crypto';
 import type { DashboardRole } from '@prisma/client';
 import { getTranslations } from 'next-intl/server';
 import { UserException } from '@/lib/exceptions';
+import { MCP_READ_SCOPE, TOKEN_WRITE_SCOPES, type McpScope, type McpWriteScope } from '@/mcp/auth/scopes';
+import { offeredWriteScopes } from '@/mcp/tools/write';
 import {
   createMcpToken,
   deletePersonalMcpToken,
@@ -28,13 +30,22 @@ import {
 export type PersonalMcpToken = McpToken & {
   // the picked dashboards the creator is still a member of, including ones with AI access off
   dashboards: { id: string; domain: string; aiAccessEnabled: boolean }[];
+  // reading, plus the write scopes it was created with
+  scopes: McpScope[];
 };
 
 export type PersonalMcpTokensOverview = {
   tokens: PersonalMcpToken[];
   // every dashboard the user can pick, for creating or editing a token
   dashboards: { id: string; domain: string; role: DashboardRole; aiAccessEnabled: boolean }[];
+  // the write permissions a new token can be given
+  writeScopes: McpWriteScope[];
 };
+
+/** Those a tool needs, except the ones only connections can hold. */
+function tokenWriteScopes(): McpWriteScope[] {
+  return offeredWriteScopes().filter((scope) => TOKEN_WRITE_SCOPES.includes(scope));
+}
 
 function generateMcpToken(): string {
   return `btl_${randomBytes(16).toString('hex')}`;
@@ -60,13 +71,18 @@ export async function createPersonalMcpToken(
   userId: string,
   name: string,
   dashboardIds: string[],
+  scopes: McpWriteScope[],
   lifetime: McpTokenLifetime,
 ): Promise<McpToken & { plainToken: string }> {
+  const offered = tokenWriteScopes();
+  if (!scopes.every((scope) => offered.includes(scope))) {
+    throw new UserException("Tokens can't have this permission.");
+  }
   await assertPickedDashboardsAvailable(userId, { allDashboards: false, dashboardIds });
 
   const plainToken = generateMcpToken();
   const row = await createMcpToken(
-    { name, createdBy: userId, dashboardIds, expiresAt: expiresAtFromLifetime(lifetime) },
+    { name, createdBy: userId, dashboardIds, scopes, expiresAt: expiresAtFromLifetime(lifetime) },
     hashToken(plainToken),
   );
   return { ...row, plainToken };
@@ -75,14 +91,16 @@ export async function createPersonalMcpToken(
 export async function listPersonalMcpTokens(userId: string): Promise<PersonalMcpTokensOverview> {
   const [records, memberships] = await Promise.all([findPersonalMcpTokens(userId), findUserMemberships(userId)]);
 
-  const tokens = records.map(({ dashboardIds, ...token }): PersonalMcpToken => ({
+  const tokens = records.map(({ dashboardIds, scopes, ...token }): PersonalMcpToken => ({
     ...token,
     dashboards: grantedDashboards({ allDashboards: false, dashboardIds }, memberships)
       .map(({ dashboardId, domain, aiAccessEnabled }) => ({ id: dashboardId, domain, aiAccessEnabled }))
       .sort((a, b) => a.domain.localeCompare(b.domain)),
+    // as the MCP endpoint reads them
+    scopes: [MCP_READ_SCOPE, ...TOKEN_WRITE_SCOPES.filter((scope) => scopes.includes(scope))],
   }));
 
-  return { tokens, dashboards: grantableDashboards(memberships) };
+  return { tokens, dashboards: grantableDashboards(memberships), writeScopes: tokenWriteScopes() };
 }
 
 /** Takes effect on the token's next call; the token string doesn't change. */

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  groupWriteScopes,
   isMcpWriteScope,
   MCP_READ_SCOPE,
   MCP_WRITE_SCOPE_DEFINITIONS,
@@ -41,5 +42,23 @@ describe('writeScopesIn', () => {
         'offline_access',
       ]),
     ).toEqual(['funnels:write', 'errors:write']);
+  });
+});
+
+describe('groupWriteScopes', () => {
+  it('lists the changes inside dashboards first, then those outside, in registry order', () => {
+    expect(groupWriteScopes(MCP_WRITE_SCOPES)).toEqual([
+      { kind: 'group', group: 'inside', scopes: ['funnels:write', 'annotations:write', 'errors:write'] },
+      { kind: 'group', group: 'outside', scopes: ['dashboards:create', 'statuspage:write'] },
+    ]);
+  });
+
+  it('shows a group of one as a plain row and leaves out an empty group', () => {
+    expect(groupWriteScopes(TOKEN_WRITE_SCOPES)).toEqual([
+      { kind: 'group', group: 'inside', scopes: ['funnels:write', 'annotations:write', 'errors:write'] },
+      { kind: 'scope', scope: 'statuspage:write' },
+    ]);
+    expect(groupWriteScopes(['annotations:write'])).toEqual([{ kind: 'scope', scope: 'annotations:write' }]);
+    expect(groupWriteScopes([])).toEqual([]);
   });
 });
