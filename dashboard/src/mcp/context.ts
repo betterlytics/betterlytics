@@ -32,17 +32,17 @@ export const DASHBOARD_NOT_FOUND = 'Dashboard not found';
 export const AI_ACCESS_DISABLED =
   "AI access to this dashboard is turned off by the dashboard's owners or admins, so no agent or token can read or change it. One of them can turn it back on under the dashboard's Settings > MCP.";
 export const AI_ACCESS_DISABLED_ALL =
-  "AI access is turned off by their owners or admins on every dashboard this connection can read. One of them can turn it back on under the dashboard's Settings > MCP.";
+  "AI access is turned off by their owners or admins on every dashboard this connection can use. One of them can turn it back on under the dashboard's Settings > MCP.";
 export const DASHBOARD_ID_REQUIRED =
-  'This connection can read several dashboards, so pass dashboardId. Call list_dashboards to see their ids.';
+  'This connection can use several dashboards, so pass dashboardId. Call list_dashboards to see their ids.';
 
 export const DASHBOARD_ID_DESCRIPTION =
-  'Id of the dashboard to read, as returned by list_dashboards (also the id in the dashboard URL). May be left out when the connection can read only one dashboard.';
+  'Id of the dashboard to read, as returned by list_dashboards (also the id in the dashboard URL). May be left out when the connection can use only one dashboard.';
 
 export const DashboardIdInputSchema = z.string().optional().describe(DASHBOARD_ID_DESCRIPTION);
 
 export const WRITE_DASHBOARD_ID_DESCRIPTION =
-  'Id of the dashboard to change, as returned by list_dashboards (also the id in the dashboard URL). May be left out when the connection can read only one dashboard.';
+  'Id of the dashboard to change, as returned by list_dashboards (also the id in the dashboard URL). May be left out when the connection can use only one dashboard.';
 
 export const WriteDashboardIdInputSchema = z.string().optional().describe(WRITE_DASHBOARD_ID_DESCRIPTION);
 

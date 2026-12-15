@@ -1159,7 +1159,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Chiedi a Claude, Cursor o a un altro assistente AI del tuo traffico, dei funnel, degli errori e dell'uptime. Ti colleghi con un semplice accesso e scegli quali dashboard può leggere."
+          "description": "Chiedi a Claude, Cursor o a un altro assistente AI del tuo traffico, dei funnel, degli errori e dell'uptime. Ti colleghi con un semplice accesso e scegli quali dashboard può usare."
         },
         "emailSupport": {
           "title": "Supporto Email",
@@ -2694,7 +2694,7 @@
           },
           "scope": {
             "title": "Decidi tu cosa vede",
-            "body": "Quando accedi, scegli le dashboard che il tuo agente può leggere."
+            "body": "Quando accedi, scegli le dashboard che il tuo agente può usare."
           },
           "revoke": {
             "title": "Revoca quando vuoi",
@@ -2710,7 +2710,7 @@
         "items": {
           "what": {
             "q": "Cos’è MCP?",
-            "a": "MCP, il Model Context Protocol, è uno standard aperto che permette agli agenti AI di usare strumenti di altre app. Con Betterlytics MCP, agenti come Claude, Cursor e Codex possono leggere traffico, errori, uptime e pagine di stato del tuo sito, così rispondono con i tuoi numeri reali."
+            "a": "MCP, il Model Context Protocol, è uno standard aperto che permette agli agenti AI di usare strumenti di altre app. Con Betterlytics MCP, agenti come Claude, Cursor e Codex possono leggere traffico, errori, uptime e pagine di stato del tuo sito, così rispondono con i tuoi numeri reali. Se lo consenti, possono anche salvare funnel, aggiungere annotazioni e risolvere errori."
           },
           "free": {
             "q": "MCP ha un costo aggiuntivo?",
@@ -2730,7 +2730,7 @@
           },
           "sites": {
             "q": "Posso collegare più di un sito?",
-            "a": "Sì. Quando accedi, scegli le dashboard che il tuo agente può leggere, o tutte. Puoi modificarle in seguito in Impostazioni dell’account > MCP."
+            "a": "Sì. Quando accedi, scegli le dashboard che il tuo agente può usare, o tutte. Puoi modificarle in seguito in Impostazioni dell’account > MCP."
           },
           "revoke": {
             "q": "Come revoco l’accesso?",
@@ -4597,7 +4597,7 @@
         "revoke": "Revoca",
         "revokeDialog": {
           "title": "Revocare l'accesso a {name}?",
-          "description": "{name} perde subito l'accesso e dovrà collegarsi di nuovo per leggere le tue statistiche.",
+          "description": "{name} perde subito l'accesso e dovrà collegarsi di nuovo per usare le tue dashboard.",
           "cancel": "Annulla",
           "confirm": "Revoca accesso"
         },
@@ -5419,7 +5419,7 @@
       "title": "Chi ha accesso",
       "description": "I collegamenti agli agenti e i token dei membri che possono usare questa dashboard.",
       "descriptionOff": "L'accesso AI è disattivato, quindi nessuno di questi può usare questa dashboard finché non viene riattivato.",
-      "empty": "Nessun collegamento o token può leggere questa dashboard.",
+      "empty": "Nessun collegamento o token può usare questa dashboard.",
       "kind": {
         "connection": "Collegamento",
         "token": "Token"
@@ -5436,8 +5436,8 @@
     },
     "removeDialog": {
       "title": "Rimuovere {name} da questa dashboard?",
-      "connectionDescription": "{name} smette di leggere questa dashboard dalla prossima richiesta. Resta collegato alle altre dashboard del membro, che può aggiungere di nuovo questa nelle impostazioni dell'account.",
-      "tokenDescription": "{name} smette di leggere questa dashboard dalla prossima richiesta. Continua a funzionare sulle altre dashboard, e chi l'ha creato può aggiungere di nuovo questa nelle impostazioni dell'account.",
+      "connectionDescription": "{name} perde l'accesso a questa dashboard dalla prossima richiesta. Resta collegato alle altre dashboard del membro, che può aggiungere di nuovo questa nelle impostazioni dell'account.",
+      "tokenDescription": "{name} perde l'accesso a questa dashboard dalla prossima richiesta. Continua a funzionare sulle altre dashboard, e chi l'ha creato può aggiungere di nuovo questa nelle impostazioni dell'account.",
       "cancel": "Annulla",
       "confirm": "Rimuovi"
     },

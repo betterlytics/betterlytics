@@ -1159,7 +1159,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Ask Claude, Cursor or another AI assistant about your traffic, funnels, errors and uptime. Connect by signing in and choose which dashboards it can read."
+          "description": "Ask Claude, Cursor or another AI assistant about your traffic, funnels, errors and uptime. Connect by signing in and choose which dashboards it can use."
         },
         "emailSupport": {
           "title": "Email Support",
@@ -2694,7 +2694,7 @@
           },
           "scope": {
             "title": "You choose what it sees",
-            "body": "When you sign in, you pick the dashboards your agent can read."
+            "body": "When you sign in, you pick the dashboards your agent can use."
           },
           "revoke": {
             "title": "Yours to revoke",
@@ -2710,7 +2710,7 @@
         "items": {
           "what": {
             "q": "What is MCP?",
-            "a": "MCP, the Model Context Protocol, is an open standard that lets AI agents call tools in other apps. With Betterlytics MCP, agents like Claude, Cursor and Codex can read your traffic, errors, uptime and status pages, so they answer with your real numbers."
+            "a": "MCP, the Model Context Protocol, is an open standard that lets AI agents call tools in other apps. With Betterlytics MCP, agents like Claude, Cursor and Codex can read your traffic, errors, uptime and status pages, so they answer with your real numbers. If you allow it, they can also save funnels, add annotations and resolve errors."
           },
           "free": {
             "q": "Does MCP cost extra?",
@@ -2730,7 +2730,7 @@
           },
           "sites": {
             "q": "Can I connect more than one site?",
-            "a": "Yes. When you sign in, you pick the dashboards your agent can read, or all of them. You can change them later under Account settings > MCP."
+            "a": "Yes. When you sign in, you pick the dashboards your agent can use, or all of them. You can change them later under Account settings > MCP."
           },
           "revoke": {
             "q": "How do I take access away?",
@@ -4597,7 +4597,7 @@
         "revoke": "Revoke",
         "revokeDialog": {
           "title": "Revoke access for {name}?",
-          "description": "{name} loses access right away and has to connect again to read your analytics.",
+          "description": "{name} loses access right away and has to connect again to use your dashboards.",
           "cancel": "Cancel",
           "confirm": "Revoke access"
         },
@@ -5419,7 +5419,7 @@
       "title": "Who has access",
       "description": "Members' agent connections and tokens that can use this dashboard.",
       "descriptionOff": "AI access is off, so none of these can use this dashboard until it's back on.",
-      "empty": "No connections or tokens can read this dashboard.",
+      "empty": "No connections or tokens can use this dashboard.",
       "kind": {
         "connection": "Connection",
         "token": "Token"
@@ -5436,8 +5436,8 @@
     },
     "removeDialog": {
       "title": "Remove {name} from this dashboard?",
-      "connectionDescription": "{name} stops reading this dashboard on its next request. It stays connected to the member's other dashboards, and they can add this one back in account settings.",
-      "tokenDescription": "{name} stops reading this dashboard on its next request. It keeps working on its other dashboards, and its creator can add this one back in account settings.",
+      "connectionDescription": "{name} loses access to this dashboard on its next request. It stays connected to the member's other dashboards, and they can add this one back in account settings.",
+      "tokenDescription": "{name} loses access to this dashboard on its next request. It keeps working on its other dashboards, and its creator can add this one back in account settings.",
       "cancel": "Cancel",
       "confirm": "Remove"
     },

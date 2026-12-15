@@ -1159,7 +1159,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Spørg Claude, Cursor eller en anden AI-assistent om din trafik, dine funnels, fejl og oppetid. Forbind ved at logge ind, og vælg hvilke dashboards den må læse."
+          "description": "Spørg Claude, Cursor eller en anden AI-assistent om din trafik, dine funnels, fejl og oppetid. Forbind ved at logge ind, og vælg hvilke dashboards den må bruge."
         },
         "emailSupport": {
           "title": "E-mail-support",
@@ -2694,7 +2694,7 @@
           },
           "scope": {
             "title": "Du bestemmer, hvad den ser",
-            "body": "Når du logger ind, vælger du de dashboards, din agent kan læse."
+            "body": "Når du logger ind, vælger du de dashboards, din agent kan bruge."
           },
           "revoke": {
             "title": "Tilbagekald, når du vil",
@@ -2710,7 +2710,7 @@
         "items": {
           "what": {
             "q": "Hvad er MCP?",
-            "a": "MCP, Model Context Protocol, er en åben standard, der lader AI-agenter bruge værktøjer i andre apps. Med Betterlytics MCP kan agenter som Claude, Cursor og Codex læse trafik, fejl, oppetid og statussider for dit website, så de svarer ud fra dine rigtige tal."
+            "a": "MCP, Model Context Protocol, er en åben standard, der lader AI-agenter bruge værktøjer i andre apps. Med Betterlytics MCP kan agenter som Claude, Cursor og Codex læse trafik, fejl, oppetid og statussider for dit website, så de svarer ud fra dine rigtige tal. Hvis du tillader det, kan de også gemme funnels, tilføje annotationer og løse fejl."
           },
           "free": {
             "q": "Koster MCP ekstra?",
@@ -2730,7 +2730,7 @@
           },
           "sites": {
             "q": "Kan jeg forbinde mere end ét website?",
-            "a": "Ja. Når du logger ind, vælger du de dashboards, din agent kan læse, eller dem alle. Du kan ændre dem senere under Kontoindstillinger > MCP."
+            "a": "Ja. Når du logger ind, vælger du de dashboards, din agent kan bruge, eller dem alle. Du kan ændre dem senere under Kontoindstillinger > MCP."
           },
           "revoke": {
             "q": "Hvordan fjerner jeg adgangen igen?",
@@ -4597,7 +4597,7 @@
         "revoke": "Tilbagekald",
         "revokeDialog": {
           "title": "Tilbagekald adgang for {name}?",
-          "description": "{name} mister adgangen med det samme og skal forbindes igen for at læse din statistik.",
+          "description": "{name} mister adgangen med det samme og skal forbindes igen for at bruge dine dashboards.",
           "cancel": "Annullér",
           "confirm": "Tilbagekald adgang"
         },
@@ -5419,7 +5419,7 @@
       "title": "Hvem har adgang",
       "description": "Medlemmers agentforbindelser og tokens, der kan bruge dette dashboard.",
       "descriptionOff": "AI-adgang er slået fra, så ingen af disse kan bruge dette dashboard, før den er slået til igen.",
-      "empty": "Ingen forbindelser eller tokens kan læse dette dashboard.",
+      "empty": "Ingen forbindelser eller tokens kan bruge dette dashboard.",
       "kind": {
         "connection": "Forbindelse",
         "token": "Token"
@@ -5436,8 +5436,8 @@
     },
     "removeDialog": {
       "title": "Fjern {name} fra dette dashboard?",
-      "connectionDescription": "{name} holder op med at læse dette dashboard fra næste forespørgsel. Den er stadig forbundet til medlemmets andre dashboards, og medlemmet kan tilføje dette igen i kontoindstillingerne.",
-      "tokenDescription": "{name} holder op med at læse dette dashboard fra næste forespørgsel. Den virker stadig på sine andre dashboards, og opretteren kan tilføje dette igen i kontoindstillingerne.",
+      "connectionDescription": "{name} mister adgangen til dette dashboard fra næste forespørgsel. Den er stadig forbundet til medlemmets andre dashboards, og medlemmet kan tilføje dette igen i kontoindstillingerne.",
+      "tokenDescription": "{name} mister adgangen til dette dashboard fra næste forespørgsel. Den virker stadig på sine andre dashboards, og opretteren kan tilføje dette igen i kontoindstillingerne.",
       "cancel": "Annuller",
       "confirm": "Fjern"
     },

@@ -1159,7 +1159,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Spør Claude, Cursor eller en annen AI-assistent om trafikk, trakter, feil og oppetid. Koble til ved å logge inn, og velg hvilke dashbord den kan lese."
+          "description": "Spør Claude, Cursor eller en annen AI-assistent om trafikk, trakter, feil og oppetid. Koble til ved å logge inn, og velg hvilke dashbord den kan bruke."
         },
         "emailSupport": {
           "title": "E-postsupport",
@@ -2694,7 +2694,7 @@
           },
           "scope": {
             "title": "Du bestemmer hva den ser",
-            "body": "Når du logger inn, velger du hvilke dashbord agenten din kan lese."
+            "body": "Når du logger inn, velger du hvilke dashbord agenten din kan bruke."
           },
           "revoke": {
             "title": "Trekk tilbake når du vil",
@@ -2710,7 +2710,7 @@
         "items": {
           "what": {
             "q": "Hva er MCP?",
-            "a": "MCP, Model Context Protocol, er en åpen standard som lar AI-agenter bruke verktøy i andre apper. Med Betterlytics MCP kan agenter som Claude, Cursor og Codex lese trafikk, feil, oppetid og statussider for nettstedet ditt, så de svarer med de faktiske tallene dine."
+            "a": "MCP, Model Context Protocol, er en åpen standard som lar AI-agenter bruke verktøy i andre apper. Med Betterlytics MCP kan agenter som Claude, Cursor og Codex lese trafikk, feil, oppetid og statussider for nettstedet ditt, så de svarer med de faktiske tallene dine. Hvis du tillater det, kan de også lagre trakter, legge til merknader og løse feil."
           },
           "free": {
             "q": "Koster MCP ekstra?",
@@ -2730,7 +2730,7 @@
           },
           "sites": {
             "q": "Kan jeg koble til mer enn ett nettsted?",
-            "a": "Ja. Når du logger inn, velger du hvilke dashbord agenten din kan lese, eller alle. Du kan endre dem senere under Kontoinnstillinger > MCP."
+            "a": "Ja. Når du logger inn, velger du hvilke dashbord agenten din kan bruke, eller alle. Du kan endre dem senere under Kontoinnstillinger > MCP."
           },
           "revoke": {
             "q": "Hvordan fjerner jeg tilgangen?",
@@ -4597,7 +4597,7 @@
         "revoke": "Tilbakekall",
         "revokeDialog": {
           "title": "Tilbakekalle tilgangen for {name}?",
-          "description": "{name} mister tilgangen umiddelbart og må kobles til på nytt for å lese statistikken din.",
+          "description": "{name} mister tilgangen umiddelbart og må kobles til på nytt for å bruke dashbordene dine.",
           "cancel": "Avbryt",
           "confirm": "Tilbakekall tilgang"
         },
@@ -5419,7 +5419,7 @@
       "title": "Hvem har tilgang",
       "description": "Medlemmers agenttilkoblinger og nøkler som kan bruke dette dashbordet.",
       "descriptionOff": "AI-tilgang er slått av, så ingen av disse kan bruke dette dashbordet før den er slått på igjen.",
-      "empty": "Ingen tilkoblinger eller nøkler kan lese dette dashbordet.",
+      "empty": "Ingen tilkoblinger eller nøkler kan bruke dette dashbordet.",
       "kind": {
         "connection": "Tilkobling",
         "token": "Nøkkel"
@@ -5436,8 +5436,8 @@
     },
     "removeDialog": {
       "title": "Fjerne {name} fra dette dashbordet?",
-      "connectionDescription": "{name} slutter å lese dette dashbordet fra neste forespørsel. Den er fortsatt koblet til medlemmets andre dashbord, og medlemmet kan legge til dette igjen i kontoinnstillingene.",
-      "tokenDescription": "{name} slutter å lese dette dashbordet fra neste forespørsel. Den virker fortsatt på de andre dashbordene sine, og den som opprettet den kan legge til dette igjen i kontoinnstillingene.",
+      "connectionDescription": "{name} mister tilgangen til dette dashbordet fra neste forespørsel. Den er fortsatt koblet til medlemmets andre dashbord, og medlemmet kan legge til dette igjen i kontoinnstillingene.",
+      "tokenDescription": "{name} mister tilgangen til dette dashbordet fra neste forespørsel. Den virker fortsatt på de andre dashbordene sine, og den som opprettet den kan legge til dette igjen i kontoinnstillingene.",
       "cancel": "Avbryt",
       "confirm": "Fjern"
     },
