@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MCP_WRITE_SCOPES } from '@/mcp/auth/scopes';
+import { McpWriteScopesSchema } from '@/mcp/auth/scopes';
 
 export const MCP_TOKEN_LIFETIME_DAYS = { '30d': 30, '90d': 90, '180d': 180 } as const;
 export const McpTokenLifetimeSchema = z.enum(['30d', '90d', '180d', 'never']);
@@ -39,13 +39,11 @@ export const DashboardMcpTokenSchema = McpTokenSchema.extend({
   }),
 });
 
-export const McpTokenWriteScopesSchema = z.array(z.enum(MCP_WRITE_SCOPES)).max(MCP_WRITE_SCOPES.length);
-
 export const CreateMcpTokenSchema = z.object({
   name: McpTokenNameSchema,
   createdBy: z.string(),
   dashboardIds: McpTokenDashboardIdsSchema,
-  scopes: McpTokenWriteScopesSchema,
+  scopes: McpWriteScopesSchema,
   expiresAt: z.date().nullable(),
 });
 

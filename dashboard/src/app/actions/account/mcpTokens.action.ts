@@ -10,9 +10,8 @@ import {
   McpTokenLifetime,
   McpTokenLifetimeSchema,
   McpTokenNameSchema,
-  McpTokenWriteScopesSchema,
 } from '@/entities/dashboard/mcpToken.entities';
-import type { McpWriteScope } from '@/mcp/auth/scopes';
+import { McpWriteScopesSchema, type McpWriteScope } from '@/mcp/auth/scopes';
 import {
   createPersonalMcpToken,
   listPersonalMcpTokens,
@@ -39,7 +38,7 @@ export const createPersonalMcpTokenAction = withUserAuth(
       user.id,
       McpTokenNameSchema.parse(name),
       McpTokenDashboardIdsSchema.parse(dashboardIds),
-      McpTokenWriteScopesSchema.parse(scopes),
+      McpWriteScopesSchema.parse(scopes),
       McpTokenLifetimeSchema.parse(lifetime),
     );
     revalidatePath(DASHBOARD_MCP_PAGE_ROUTE, 'page');

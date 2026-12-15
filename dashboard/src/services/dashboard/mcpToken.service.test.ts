@@ -143,7 +143,7 @@ describe('listPersonalMcpTokens', () => {
         { id: 'dash-b', domain: 'b.example.com', role: 'viewer', aiAccessEnabled: true },
       ],
       // creating dashboards stays with connections
-      writeScopes: ['funnels:write'],
+      offeredWriteScopes: ['funnels:write'],
     });
   });
 

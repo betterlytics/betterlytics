@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 /** Every MCP credential has it: reading the dashboards it was granted. */
 export const MCP_READ_SCOPE = 'dashboards:read';
 export const OFFLINE_ACCESS_SCOPE = 'offline_access';
@@ -12,6 +14,9 @@ export const MCP_WRITE_SCOPES = [
 ] as const;
 
 export type McpWriteScope = (typeof MCP_WRITE_SCOPES)[number];
+
+/** Write scopes as an action receives them from the consent page or the token dialog. */
+export const McpWriteScopesSchema = z.array(z.enum(MCP_WRITE_SCOPES)).max(MCP_WRITE_SCOPES.length);
 
 /** What a connection or token may do, as settings list it. */
 export type McpScope = typeof MCP_READ_SCOPE | McpWriteScope;

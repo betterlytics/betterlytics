@@ -45,7 +45,7 @@ const COPY_BUTTON_CLASSES =
 
 interface CreateMcpTokenDialogProps {
   dashboards: PersonalMcpTokensOverview['dashboards'];
-  writeScopes: PersonalMcpTokensOverview['writeScopes'];
+  offeredWriteScopes: PersonalMcpTokensOverview['offeredWriteScopes'];
   onCreated: () => Promise<unknown>;
   onClose: () => void;
   onCloseDialog: () => void;
@@ -53,7 +53,7 @@ interface CreateMcpTokenDialogProps {
 
 export default function CreateMcpTokenDialog({
   dashboards,
-  writeScopes,
+  offeredWriteScopes,
   onCreated,
   onClose,
   onCloseDialog,
@@ -74,7 +74,7 @@ export default function CreateMcpTokenDialog({
   const endpointUrl = `${PUBLIC_BASE_URL}/api/mcp`;
   const canCreate = name.trim().length > 0 && picker.picked.size > 0;
   // the translated copy says read-only, which holds until some tool writes; the English below is translated later
-  const writable = writeScopes.length > 0;
+  const writable = offeredWriteScopes.length > 0;
 
   const toggleScopes = (toggled: McpWriteScope[], on: boolean) =>
     setScopes((current) => [...current.filter((picked) => !toggled.includes(picked)), ...(on ? toggled : [])]);
@@ -195,7 +195,7 @@ export default function CreateMcpTokenDialog({
                         </span>
                       </span>
                     </label>
-                    {groupWriteScopes(writeScopes).map((entry) =>
+                    {groupWriteScopes(offeredWriteScopes).map((entry) =>
                       entry.kind === 'scope' ? (
                         <ScopeRow
                           key={entry.scope}
@@ -241,7 +241,7 @@ export default function CreateMcpTokenDialog({
                       ? "This token acts as you, with your role on each picked dashboard, for as long as you're a member. Don't share it."
                       : t('actsAsYou')}
                   </p>
-                  {scopes.length === 0 && <p className='text-muted-foreground'>{t('readOnly')}</p>}
+                  {!writable && <p className='text-muted-foreground'>{t('readOnly')}</p>}
                 </div>
               </div>
             </fieldset>

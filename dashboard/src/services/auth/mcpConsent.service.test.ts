@@ -160,7 +160,7 @@ describe('write permissions', () => {
     expect(
       await getMcpConsentRequest('user-1', asking('dashboards:read funnels:write offline_access')),
     ).toMatchObject({
-      writeScopes: ['funnels:write', 'annotations:write'],
+      offeredWriteScopes: ['funnels:write', 'annotations:write'],
       tickedWriteScopes: ['funnels:write'],
       requestedWriteScopes: ['funnels:write'],
     });
@@ -184,11 +184,14 @@ describe('write permissions', () => {
     const readOnly = `${QUERY}&scope=${encodeURIComponent('dashboards:read offline_access funnels:write')}`;
 
     expect(await getMcpConsentRequest('user-1', readOnly)).toMatchObject({
-      writeScopes: ['funnels:write'],
+      offeredWriteScopes: ['funnels:write'],
       tickedWriteScopes: [],
       requestedWriteScopes: [],
     });
-    expect(await getMcpConsentRequest('user-1', QUERY)).toMatchObject({ writeScopes: [], tickedWriteScopes: [] });
+    expect(await getMcpConsentRequest('user-1', QUERY)).toMatchObject({
+      offeredWriteScopes: [],
+      tickedWriteScopes: [],
+    });
   });
 
   it('grants reading plus exactly the ticked permissions', async () => {

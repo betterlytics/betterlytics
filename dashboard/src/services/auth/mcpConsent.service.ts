@@ -55,7 +55,7 @@ export type McpConsentRequest = {
   previous: McpGrantSelection | null;
   // the permissions offered on top of reading, and those ticked at first: what the client asks for and what the
   // connection already has, so a plain reconnect keeps them
-  writeScopes: McpWriteScope[];
+  offeredWriteScopes: McpWriteScope[];
   tickedWriteScopes: McpWriteScope[];
   // what the client asks for, which the page shows without a click
   requestedWriteScopes: McpWriteScope[];
@@ -219,7 +219,7 @@ export async function getMcpConsentRequest(userId: string, oauthQuery: string): 
       }
     : null;
 
-  const writeScopes = grantableWriteScopes(params);
+  const offered = grantableWriteScopes(params);
   const asked = wordsOf(params, REQUESTED_SCOPE_PARAM);
 
   return {
@@ -232,9 +232,9 @@ export async function getMcpConsentRequest(userId: string, oauthQuery: string): 
     onlyLoopbackRedirects: client.redirectUris.length > 0 && client.redirectUris.every(isLoopbackRedirect),
     dashboards: grantableDashboards(memberships),
     previous,
-    writeScopes,
-    tickedWriteScopes: writeScopes.filter((scope) => asked.includes(scope) || consent?.scopes.includes(scope)),
-    requestedWriteScopes: writeScopes.filter((scope) => asked.includes(scope)),
+    offeredWriteScopes: offered,
+    tickedWriteScopes: offered.filter((scope) => asked.includes(scope) || consent?.scopes.includes(scope)),
+    requestedWriteScopes: offered.filter((scope) => asked.includes(scope)),
     authorizeUrl: authorizeUrl(params),
   };
 }

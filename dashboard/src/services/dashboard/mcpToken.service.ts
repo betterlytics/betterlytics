@@ -39,7 +39,7 @@ export type PersonalMcpTokensOverview = {
   // every dashboard the user can pick, for creating or editing a token
   dashboards: { id: string; domain: string; role: DashboardRole; aiAccessEnabled: boolean }[];
   // the write permissions a new token can be given
-  writeScopes: McpWriteScope[];
+  offeredWriteScopes: McpWriteScope[];
 };
 
 /** Those a tool needs, except the ones only connections can hold. */
@@ -100,7 +100,7 @@ export async function listPersonalMcpTokens(userId: string): Promise<PersonalMcp
     scopes: [MCP_READ_SCOPE, ...TOKEN_WRITE_SCOPES.filter((scope) => scopes.includes(scope))],
   }));
 
-  return { tokens, dashboards: grantableDashboards(memberships), writeScopes: tokenWriteScopes() };
+  return { tokens, dashboards: grantableDashboards(memberships), offeredWriteScopes: tokenWriteScopes() };
 }
 
 /** Takes effect on the token's next call; the token string doesn't change. */

@@ -117,10 +117,10 @@ export function ConsentPanel({
   const [pending, setPending] = useState<'allow' | 'cancel' | 'switch' | null>(null);
   const [failed, setFailed] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [writeScopes, setWriteScopes] = useState<McpWriteScope[]>(request.tickedWriteScopes);
+  const [ticked, setTicked] = useState<McpWriteScope[]>(request.tickedWriteScopes);
 
   const toggleWriteScopes = (scopes: McpWriteScope[], on: boolean) =>
-    setWriteScopes((current) => [...current.filter((ticked) => !scopes.includes(ticked)), ...(on ? scopes : [])]);
+    setTicked((current) => [...current.filter((scope) => !scopes.includes(scope)), ...(on ? scopes : [])]);
 
   const busy = pending !== null;
   const warnSelfRegistered = request.trust === 'selfRegistered';
@@ -133,12 +133,9 @@ export function ConsentPanel({
     if (busy || !canAllow || termsPending) return;
     setPending('allow');
     setFailed(false);
-    const result = await allowMcpConsentAction(
-      oauthQuery,
-      selection,
-      writeScopes,
-      requireTerms && acceptedTerms,
-    ).catch(() => null);
+    const result = await allowMcpConsentAction(oauthQuery, selection, ticked, requireTerms && acceptedTerms).catch(
+      () => null,
+    );
     if (result?.success) {
       window.location.assign(result.data.url);
       return;
@@ -263,12 +260,12 @@ export function ConsentPanel({
                   <p className={styles.rowText}>{t('permissions.readDescription')}</p>
                 </div>
               </div>
-              {groupWriteScopes(request.writeScopes).map((entry) =>
+              {groupWriteScopes(request.offeredWriteScopes).map((entry) =>
                 entry.kind === 'scope' ? (
                   <WriteScopeRow
                     key={entry.scope}
                     scope={entry.scope}
-                    ticked={writeScopes.includes(entry.scope)}
+                    ticked={ticked.includes(entry.scope)}
                     onTick={(on) => toggleWriteScopes([entry.scope], on)}
                   />
                 ) : (
@@ -276,7 +273,7 @@ export function ConsentPanel({
                     key={entry.group}
                     group={entry.group}
                     scopes={entry.scopes}
-                    ticked={writeScopes}
+                    ticked={ticked}
                     requested={request.requestedWriteScopes}
                     onTick={toggleWriteScopes}
                   />

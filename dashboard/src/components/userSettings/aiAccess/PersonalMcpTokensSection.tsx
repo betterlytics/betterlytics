@@ -168,7 +168,7 @@ export default function PersonalMcpTokensSection({ onCloseDialog }: PersonalMcpT
       {isCreating && data && (
         <CreateMcpTokenDialog
           dashboards={data.dashboards}
-          writeScopes={data.writeScopes}
+          offeredWriteScopes={data.offeredWriteScopes}
           onCreated={refresh}
           onClose={() => setIsCreating(false)}
           onCloseDialog={onCloseDialog}
