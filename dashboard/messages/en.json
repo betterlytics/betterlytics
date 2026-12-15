@@ -755,7 +755,7 @@
             },
             "annotations:write": {
               "label": "Add annotations",
-              "description": "Mark events on the charts of the dashboards you pick."
+              "description": "Add notes to the charts of the dashboards you pick."
             },
             "errors:write": {
               "label": "Change error status",
@@ -4531,7 +4531,7 @@
       },
       "aiAccess": {
         "title": "Connected agents",
-        "description": "Agents connected to your account and the dashboards each can read.",
+        "description": "Agents connected to your account and the dashboards each can use.",
         "loadError": "Could not load your connected agents.",
         "empty": "No agents connected. <link>Read the setup guide</link>",
         "columns": {
@@ -4555,7 +4555,7 @@
           },
           "annotations:write": {
             "label": "Add annotations",
-            "description": "Mark events on the charts of the dashboards you pick."
+            "description": "Add notes to the charts of the dashboards you pick."
           },
           "errors:write": {
             "label": "Change error status",
@@ -4603,7 +4603,7 @@
         },
         "toast": {
           "revoked": "Revoked access for {name}.",
-          "dashboardsUpdated": "Updated the dashboards {name} can read."
+          "dashboardsUpdated": "Updated the dashboards {name} can use."
         },
         "editDialog": {
           "title": "Dashboards for {name}",
@@ -5389,8 +5389,8 @@
     "connect": {
       "title": "Connect an AI agent",
       "description": "Ask AI agents about this dashboard's analytics over the Model Context Protocol (MCP).",
-      "body": "Point your agent at the server URL and sign in when it asks, or use a personal access token from your account settings. Agents read only what you can. <link>Setup guides for each client</link>",
-      "tokenBody": "Create a personal access token in your account settings, then add it and the server URL to your agent. Agents read only what you can. <link>Setup guides for each client</link>",
+      "body": "Point your agent at the server URL and sign in when it asks, or use a personal access token from your account settings. Agents can never do more than your role allows. <link>Setup guides for each client</link>",
+      "tokenBody": "Create a personal access token in your account settings, then add it and the server URL to your agent. Agents can never do more than your role allows. <link>Setup guides for each client</link>",
       "manageTokens": "Manage your tokens",
       "endpointLabel": "Server URL",
       "endpointHint": "If your MCP client asks for a token, send a personal access token as a bearer token.",
@@ -5417,8 +5417,8 @@
     },
     "access": {
       "title": "Who has access",
-      "description": "Members' agent connections and tokens that can read this dashboard.",
-      "descriptionOff": "AI access is off, so none of these can read this dashboard until it's back on.",
+      "description": "Members' agent connections and tokens that can use this dashboard.",
+      "descriptionOff": "AI access is off, so none of these can use this dashboard until it's back on.",
       "empty": "No connections or tokens can read this dashboard.",
       "kind": {
         "connection": "Connection",

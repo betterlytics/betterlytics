@@ -755,7 +755,7 @@
             },
             "annotations:write": {
               "label": "Tilføje annotationer",
-              "description": "Markere begivenheder i diagrammerne på de dashboards, du vælger."
+              "description": "Tilføje noter til diagrammerne på de dashboards, du vælger."
             },
             "errors:write": {
               "label": "Ændre fejlstatus",
@@ -4531,7 +4531,7 @@
       },
       "aiAccess": {
         "title": "Forbundne agenter",
-        "description": "Agenter forbundet til din konto og de dashboards, hver af dem kan læse.",
+        "description": "Agenter forbundet til din konto og de dashboards, hver af dem kan bruge.",
         "loadError": "Dine forbundne agenter kunne ikke indlæses.",
         "empty": "Ingen agenter forbundet. <link>Læs opsætningsguiden</link>",
         "columns": {
@@ -4555,7 +4555,7 @@
           },
           "annotations:write": {
             "label": "Tilføje annotationer",
-            "description": "Markere begivenheder i diagrammerne på de dashboards, du vælger."
+            "description": "Tilføje noter til diagrammerne på de dashboards, du vælger."
           },
           "errors:write": {
             "label": "Ændre fejlstatus",
@@ -4603,7 +4603,7 @@
         },
         "toast": {
           "revoked": "Adgangen for {name} er tilbagekaldt.",
-          "dashboardsUpdated": "De dashboards, {name} kan læse, er opdateret."
+          "dashboardsUpdated": "De dashboards, {name} kan bruge, er opdateret."
         },
         "editDialog": {
           "title": "Dashboards for {name}",
@@ -5389,8 +5389,8 @@
     "connect": {
       "title": "Forbind en AI-agent",
       "description": "Spørg AI-agenter om dette dashboards statistik via Model Context Protocol (MCP).",
-      "body": "Peg din agent mod server-URL'en, og log ind, når den beder om det, eller brug en personlig adgangstoken fra dine kontoindstillinger. Agenter læser kun det, du selv kan. <link>Opsætningsguides til hver klient</link>",
-      "tokenBody": "Opret en personlig adgangstoken i dine kontoindstillinger, og tilføj tokenen og server-URL'en til din agent. Agenter læser kun det, du selv kan. <link>Opsætningsguides til hver klient</link>",
+      "body": "Peg din agent mod server-URL'en, og log ind, når den beder om det, eller brug en personlig adgangstoken fra dine kontoindstillinger. Agenter kan aldrig mere, end din rolle tillader. <link>Opsætningsguides til hver klient</link>",
+      "tokenBody": "Opret en personlig adgangstoken i dine kontoindstillinger, og tilføj tokenen og server-URL'en til din agent. Agenter kan aldrig mere, end din rolle tillader. <link>Opsætningsguides til hver klient</link>",
       "manageTokens": "Administrer dine tokens",
       "endpointLabel": "Server-URL",
       "endpointHint": "Hvis din MCP-klient beder om en token, så send en personlig adgangstoken som bearer-token.",
@@ -5417,8 +5417,8 @@
     },
     "access": {
       "title": "Hvem har adgang",
-      "description": "Medlemmers agentforbindelser og tokens, der kan læse dette dashboard.",
-      "descriptionOff": "AI-adgang er slået fra, så ingen af disse kan læse dette dashboard, før den er slået til igen.",
+      "description": "Medlemmers agentforbindelser og tokens, der kan bruge dette dashboard.",
+      "descriptionOff": "AI-adgang er slået fra, så ingen af disse kan bruge dette dashboard, før den er slået til igen.",
       "empty": "Ingen forbindelser eller tokens kan læse dette dashboard.",
       "kind": {
         "connection": "Forbindelse",

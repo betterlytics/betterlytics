@@ -755,7 +755,7 @@
             },
             "annotations:write": {
               "label": "Aggiungere annotazioni",
-              "description": "Segnare avvenimenti sui grafici delle dashboard che scegli."
+              "description": "Aggiungere note ai grafici delle dashboard che scegli."
             },
             "errors:write": {
               "label": "Modificare lo stato degli errori",
@@ -4531,7 +4531,7 @@
       },
       "aiAccess": {
         "title": "Agenti collegati",
-        "description": "Gli agenti collegati al tuo account e le dashboard che ognuno può leggere.",
+        "description": "Gli agenti collegati al tuo account e le dashboard che ognuno può usare.",
         "loadError": "Impossibile caricare gli agenti collegati.",
         "empty": "Nessun agente collegato. <link>Leggi la guida alla configurazione</link>",
         "columns": {
@@ -4555,7 +4555,7 @@
           },
           "annotations:write": {
             "label": "Aggiungere annotazioni",
-            "description": "Segnare avvenimenti sui grafici delle dashboard che scegli."
+            "description": "Aggiungere note ai grafici delle dashboard che scegli."
           },
           "errors:write": {
             "label": "Modificare lo stato degli errori",
@@ -4603,7 +4603,7 @@
         },
         "toast": {
           "revoked": "Accesso revocato a {name}.",
-          "dashboardsUpdated": "Dashboard leggibili da {name} aggiornate."
+          "dashboardsUpdated": "Dashboard utilizzabili da {name} aggiornate."
         },
         "editDialog": {
           "title": "Dashboard per {name}",
@@ -5389,8 +5389,8 @@
     "connect": {
       "title": "Collega un agente AI",
       "description": "Fai domande agli agenti AI sulle statistiche di questa dashboard tramite il Model Context Protocol (MCP).",
-      "body": "Configura il tuo agente con l'URL del server e accedi quando lo chiede, oppure usa un token di accesso personale dalle impostazioni dell'account. Gli agenti leggono solo ciò che puoi leggere tu. <link>Guide di configurazione per ogni client</link>",
-      "tokenBody": "Crea un token di accesso personale nelle impostazioni dell'account, poi aggiungi il token e l'URL del server al tuo agente. Gli agenti leggono solo ciò che puoi leggere tu. <link>Guide di configurazione per ogni client</link>",
+      "body": "Configura il tuo agente con l'URL del server e accedi quando lo chiede, oppure usa un token di accesso personale dalle impostazioni dell'account. Gli agenti non possono mai fare più di quanto consente il tuo ruolo. <link>Guide di configurazione per ogni client</link>",
+      "tokenBody": "Crea un token di accesso personale nelle impostazioni dell'account, poi aggiungi il token e l'URL del server al tuo agente. Gli agenti non possono mai fare più di quanto consente il tuo ruolo. <link>Guide di configurazione per ogni client</link>",
       "manageTokens": "Gestisci i tuoi token",
       "endpointLabel": "URL del server",
       "endpointHint": "Se il tuo client MCP chiede un token, invia un token di accesso personale come bearer token.",
@@ -5417,8 +5417,8 @@
     },
     "access": {
       "title": "Chi ha accesso",
-      "description": "I collegamenti agli agenti e i token dei membri che possono leggere questa dashboard.",
-      "descriptionOff": "L'accesso AI è disattivato, quindi nessuno di questi può leggere questa dashboard finché non viene riattivato.",
+      "description": "I collegamenti agli agenti e i token dei membri che possono usare questa dashboard.",
+      "descriptionOff": "L'accesso AI è disattivato, quindi nessuno di questi può usare questa dashboard finché non viene riattivato.",
       "empty": "Nessun collegamento o token può leggere questa dashboard.",
       "kind": {
         "connection": "Collegamento",
