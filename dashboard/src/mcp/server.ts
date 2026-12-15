@@ -210,7 +210,7 @@ export function createMcpServer(context: McpContext, record?: RecordToolCall): M
     {
       title: 'List dashboards',
       description:
-        "List the dashboards this connection can read, newest membership first, with each dashboard's id, domain and your role on it. Pass an id as dashboardId to any other tool to read that dashboard.",
+        "List the dashboards this connection can read, newest membership first, with each dashboard's id, domain and your role on it. Pass an id as dashboardId to any other tool to work on that dashboard.",
       annotations: READ_ONLY,
     },
     (extra) =>
