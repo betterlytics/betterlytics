@@ -80,7 +80,7 @@ const ANALYTICS_TOOLS: DashboardTool[] = [
     name: 'funnel_preview',
     title: 'Preview funnel',
     description:
-      'Run an ad-hoc funnel analysis. Define ordered steps (each a filter condition like url = "/pricing") to see how many visitors progress through each step. Use describe first to see available filter columns.',
+      'Run an ad-hoc funnel analysis. Define ordered steps, each with a name and filters like url = "/pricing", to see how many visitors progress through each step. Use describe first to see available filter columns. create_funnel saves a funnel with the same steps.',
     inputSchema: McpFunnelPreviewInputSchema,
     execute: (params, d) => executeFunnelPreview(params, d.siteId),
   },
