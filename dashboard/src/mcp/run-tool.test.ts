@@ -110,4 +110,19 @@ describe('runTool', () => {
     }
     await vi.waitFor(() => expect(repository.createMcpAuditLogEntries).toHaveBeenCalledTimes(2));
   });
+
+  it('answers the same when the recorder throws instead of rejecting', async () => {
+    const throwing = vi.fn<RecordToolCall>(() => {
+      throw new Error('recorder broke');
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fail = () => {
+      throw new Error('Dashboard not found');
+    };
+
+    for (const fn of [() => ({ ok: true }), fail]) {
+      await expect(runTool(CALL, fn, throwing)).resolves.toEqual(await runTool(CALL, fn));
+    }
+    expect(throwing).toHaveBeenCalledTimes(2);
+  });
 });

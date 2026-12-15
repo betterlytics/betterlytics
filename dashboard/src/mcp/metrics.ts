@@ -20,5 +20,5 @@ export const mcpRateLimitHitsTotal = new Counter({
 
 export const mcpAuditLogFailuresTotal = new Counter({
   name: 'mcp_audit_log_failures_total',
-  help: 'Total number of MCP tool calls the audit log failed to record',
+  help: 'Total number of MCP audit log writes that failed',
 });

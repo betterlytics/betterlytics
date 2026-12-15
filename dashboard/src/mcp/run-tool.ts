@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { RequestId } from '@modelcontextprotocol/sdk/types.js';
 import type { McpRefusalReason, McpToolAccess } from '@prisma/client';
 import type { McpContext } from '@/mcp/context';
-import { mcpToolCallsTotal, mcpToolDurationSeconds } from '@/mcp/metrics';
+import { mcpAuditLogFailuresTotal, mcpToolCallsTotal, mcpToolDurationSeconds } from '@/mcp/metrics';
 
 export type ToolResult = {
   content: { type: 'text'; text: string }[];
@@ -39,6 +39,16 @@ export type ToolCallOutcome = { durationMs: number | null } & (
 /** Takes a finished call to the audit log. Never rejects: a failed write is the recorder's to count. */
 export type RecordToolCall = (call: ToolCall, outcome: ToolCallOutcome) => Promise<void>;
 
+/** Hands the call to the recorder. A recorder that throws loses the row, never the call's answer. */
+function keep(record: RecordToolCall | undefined, call: ToolCall, outcome: ToolCallOutcome): void {
+  try {
+    void record?.(call, outcome);
+  } catch (error) {
+    mcpAuditLogFailuresTotal.inc();
+    console.error('Failed to record an MCP tool call in the audit log:', error);
+  }
+}
+
 function errorMessage(error: unknown): string {
   if (error instanceof z.ZodError) return error.issues.map((issue) => issue.message).join('; ');
   return error instanceof Error ? error.message : 'Unknown error';
@@ -58,13 +68,14 @@ export async function runTool(
     const text = JSON.stringify(result, null, 2);
     endTimer({ status: 'ok' });
     mcpToolCallsTotal.inc({ tool: call.tool, status: 'ok' });
-    void record?.(call, { outcome: 'success', result, durationMs: durationMs() });
+    keep(record, call, { outcome: 'success', result, durationMs: durationMs() });
     return { content: [{ type: 'text', text }] };
   } catch (error) {
     endTimer({ status: 'error' });
     mcpToolCallsTotal.inc({ tool: call.tool, status: 'error' });
     const message = errorMessage(error);
-    void record?.(
+    keep(
+      record,
       call,
       error instanceof ToolRefusal
         ? { outcome: 'refused', reason: error.reason, error: message, durationMs: durationMs() }
