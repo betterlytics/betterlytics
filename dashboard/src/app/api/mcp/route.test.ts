@@ -56,6 +56,7 @@ vi.mock('@/mcp/tools/write', async (importOriginal) => {
 const audit = vi.hoisted(() => ({
   recordToolCall: vi.fn().mockResolvedValue(undefined),
   recordScopeRefusals: vi.fn().mockResolvedValue(undefined),
+  recordRejectedCall: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('@/mcp/audit-log', () => audit);
 
@@ -474,6 +475,7 @@ describe('POST /api/mcp audit log', () => {
   beforeEach(() => {
     audit.recordToolCall.mockClear();
     audit.recordScopeRefusals.mockClear();
+    audit.recordRejectedCall.mockClear();
   });
   afterEach(() => {
     mocks.oauthEnabled = false;
@@ -492,8 +494,64 @@ describe('POST /api/mcp audit log', () => {
         access: 'read',
         dashboardId: 'dash-a',
         args: expect.objectContaining({ ...QUERY_ARGS, dashboardId: 'dash-a' }),
+        requestId: 1,
       },
       expect.objectContaining({ outcome: 'success' }),
+    );
+    expect(audit.recordRejectedCall).not.toHaveBeenCalled();
+  });
+
+  it('records a call to an unknown tool with the answer the agent got', async () => {
+    const context = severalDashboards('audit-unknown');
+    mocks.validateToken.mockResolvedValue({ valid: true, context });
+
+    const answer = await (await callTool('drop_tables', { dashboardId: 'dash-a' })).json();
+
+    expect(answer.result).toEqual({
+      content: [{ type: 'text', text: 'MCP error -32602: Tool drop_tables not found' }],
+      isError: true,
+    });
+    expect(audit.recordRejectedCall).toHaveBeenCalledWith(
+      context,
+      { tool: 'drop_tables', access: 'read', args: { dashboardId: 'dash-a' } },
+      answer,
+    );
+    expect(audit.recordToolCall).not.toHaveBeenCalled();
+  });
+
+  it("records a call whose arguments the tool's schema rejects, as a write for a write tool", async () => {
+    const context = severalDashboards('audit-invalid');
+    mocks.validateToken.mockResolvedValue({ valid: true, context });
+    mocks.executeWrite.mockClear();
+
+    const answer = await (await callTool('test_write', { name: 5, dashboardId: 'dash-a' })).json();
+
+    expect(answer.result.content[0].text).toContain('Input validation error');
+    expect(audit.recordRejectedCall).toHaveBeenCalledWith(
+      context,
+      { tool: 'test_write', access: 'write', args: { name: 5, dashboardId: 'dash-a' } },
+      answer,
+    );
+    expect(mocks.executeWrite).not.toHaveBeenCalled();
+    expect(audit.recordToolCall).not.toHaveBeenCalled();
+  });
+
+  it('tells the calls of one request apart by their ids', async () => {
+    const context = severalDashboards('audit-batch');
+    mocks.validateToken.mockResolvedValue({ valid: true, context });
+
+    const answers = await (await post([toolCall('describe', {}, 7), toolCall('drop_tables', {}, 8)])).json();
+
+    expect(audit.recordToolCall).toHaveBeenCalledTimes(1);
+    expect(audit.recordToolCall).toHaveBeenCalledWith(
+      expect.objectContaining({ tool: 'describe', requestId: 7 }),
+      expect.objectContaining({ outcome: 'success' }),
+    );
+    expect(audit.recordRejectedCall).toHaveBeenCalledTimes(1);
+    expect(audit.recordRejectedCall).toHaveBeenCalledWith(
+      context,
+      { tool: 'drop_tables', access: 'read', args: {} },
+      answers.find((answer: { id: number }) => answer.id === 8),
     );
   });
 

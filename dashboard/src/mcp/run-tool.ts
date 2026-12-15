@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { RequestId } from '@modelcontextprotocol/sdk/types.js';
 import type { McpRefusalReason, McpToolAccess } from '@prisma/client';
 import type { McpContext } from '@/mcp/context';
 import { mcpToolCallsTotal, mcpToolDurationSeconds } from '@/mcp/metrics';
@@ -25,6 +26,8 @@ export type ToolCall = {
   // a dashboard tool's dashboardId as given, undefined for the credential's only dashboard; null for a tool on none
   dashboardId: string | undefined | null;
   args?: Record<string, unknown>;
+  // the call's JSON-RPC id, which tells the route the calls that reached a tool from those the SDK answered itself
+  requestId?: RequestId;
 };
 
 export type ToolCallOutcome = { durationMs: number | null } & (

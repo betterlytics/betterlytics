@@ -506,6 +506,7 @@ describe('createMcpServer with the audit log', () => {
         access: 'read',
         dashboardId: 'dash-blog',
         args: expect.objectContaining({ ...RANGE, dashboardId: 'dash-blog' }),
+        requestId: expect.anything(),
       },
       expect.objectContaining({ outcome: 'success' }),
     );
@@ -515,7 +516,7 @@ describe('createMcpServer with the audit log', () => {
     const record = await callRecorded(name);
 
     expect(record).toHaveBeenCalledWith(
-      { context, tool: name, access: 'read', dashboardId: null },
+      { context, tool: name, access: 'read', dashboardId: null, requestId: expect.anything() },
       expect.objectContaining({ outcome: 'success' }),
     );
   });

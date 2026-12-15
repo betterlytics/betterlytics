@@ -25,7 +25,7 @@ vi.mock('@/repositories/postgres/dashboard.repository', () => ({
   findUserMemberships: mocks.findUserMemberships,
 }));
 
-import { cappedJson, recordScopeRefusals, recordToolCall } from '@/mcp/audit-log';
+import { cappedJson, recordRejectedCall, recordScopeRefusals, recordToolCall } from '@/mcp/audit-log';
 import { connectionMissingScopesMessage } from '@/mcp/auth/write-access';
 import type { McpContext, McpDashboard } from '@/mcp/context';
 import { mcpAuditLogFailuresTotal } from '@/mcp/metrics';
@@ -286,6 +286,70 @@ describe('recordScopeRefusals', () => {
     await expect(
       recordScopeRefusals(connection, toolScopes, ['funnels:write'], toolCallRequest(call('create_funnel', {}))),
     ).resolves.toBeUndefined();
+  });
+});
+
+describe('recordRejectedCall', () => {
+  const toolError = (text: string) => ({
+    jsonrpc: '2.0' as const,
+    id: 1,
+    result: { content: [{ type: 'text', text }], isError: true },
+  });
+
+  it('keeps the call as an error with the answer the agent got, and the dashboard it asked for', async () => {
+    const answer = toolError('MCP error -32602: Input validation error: Invalid arguments for tool query');
+
+    await recordRejectedCall(
+      CONTEXT,
+      { tool: 'query', access: 'read', args: { dashboardId: 'dash-shop', metrics: 'nope' } },
+      answer,
+    );
+
+    expect(recorded()).toEqual([
+      expect.objectContaining({
+        tool: 'query',
+        access: 'read',
+        outcome: 'error',
+        refusalReason: null,
+        error: 'MCP error -32602: Input validation error: Invalid arguments for tool query',
+        durationMs: null,
+        dashboardId: 'dash-shop',
+        domain: 'shop.example.com',
+        args: { dashboardId: 'dash-shop', metrics: 'nope' },
+        result: null,
+      }),
+    ]);
+  });
+
+  it('cuts and cleans a tool name the agent made up, and keeps no dashboard when it named none', async () => {
+    const name = `x\u0000${'y'.repeat(4_998)}`;
+
+    await recordRejectedCall(
+      CONTEXT,
+      { tool: name, access: 'read', args: {} },
+      toolError(`Tool ${name} not found`),
+    );
+
+    expect(recorded()[0]).toMatchObject({ tool: `x�${'y'.repeat(62)}`, dashboardId: null, domain: null });
+  });
+
+  it("keeps a JSON-RPC error's message", async () => {
+    const answer = { jsonrpc: '2.0' as const, id: 1, error: { code: -32602, message: 'Invalid params' } };
+
+    await recordRejectedCall(CONTEXT, { tool: 'query', access: 'read', args: {} }, answer);
+
+    expect(recorded()[0]).toMatchObject({ error: 'Invalid params' });
+  });
+
+  it('never rejects when the write fails, and counts the failure', async () => {
+    mocks.createMcpAuditLogEntries.mockRejectedValue(new Error('db down'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const before = await failures();
+
+    await expect(
+      recordRejectedCall(CONTEXT, { tool: 'drop_tables', access: 'read', args: {} }, toolError('Tool not found')),
+    ).resolves.toBeUndefined();
+    expect(await failures()).toBe(before + 1);
   });
 });
 

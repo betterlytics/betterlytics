@@ -1,7 +1,13 @@
 import 'server-only';
 
-import { CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import type { Prisma } from '@prisma/client';
+import {
+  CallToolRequestSchema,
+  CallToolResultSchema,
+  isJSONRPCErrorResponse,
+  isJSONRPCResultResponse,
+  type JSONRPCMessage,
+} from '@modelcontextprotocol/sdk/types.js';
+import type { McpToolAccess, Prisma } from '@prisma/client';
 import {
   MAX_AUDIT_JSON_LENGTH,
   type McpAuditRecord,
@@ -15,8 +21,9 @@ import type { ToolCall, ToolCallOutcome } from '@/mcp/run-tool';
 import { createMcpAuditLogEntries, findMcpCredentialName } from '@/repositories/postgres/mcpAuditLog.repository';
 
 const MAX_AUDIT_ERROR_LENGTH = 1_000;
-// a dashboard's own id is 25 characters, but the agent may send any string
+// a dashboard's own id is 25 characters and a tool's name is short, but the agent may send any string for either
 const MAX_AUDIT_DASHBOARD_ID_LENGTH = 64;
+const MAX_AUDIT_TOOL_LENGTH = 64;
 
 /** Postgres stores no NUL character, and no half of a surrogate pair in JSON, so either fails the whole insert. */
 function storableText(text: string): string {
@@ -72,7 +79,7 @@ async function writeRecords(context: McpContext, calls: ToolCall[], outcome: Too
       credentialId: context.credentialId,
       credentialName,
       ...auditedDashboard(call),
-      tool: call.tool,
+      tool: storableText(call.tool.slice(0, MAX_AUDIT_TOOL_LENGTH)),
       access: call.access,
       outcome: outcome.outcome,
       refusalReason: outcome.outcome === 'refused' ? outcome.reason : null,
@@ -93,6 +100,35 @@ function countFailure(error: unknown): void {
 export async function recordToolCall(call: ToolCall, outcome: ToolCallOutcome): Promise<void> {
   try {
     await writeRecords(call.context, [call], outcome);
+  } catch (error) {
+    countFailure(error);
+  }
+}
+
+/** What the agent was told: a tool error's text, or a JSON-RPC error's message. */
+function answerText(answer: JSONRPCMessage): string {
+  if (isJSONRPCErrorResponse(answer)) return answer.error.message;
+  const result = isJSONRPCResultResponse(answer) ? CallToolResultSchema.safeParse(answer.result) : null;
+  if (!result?.success) return 'Unknown error';
+  return result.data.content.flatMap((part) => (part.type === 'text' ? [part.text] : [])).join('\n');
+}
+
+/**
+ * Keeps a call the SDK answered without running a tool, such as an unknown tool or arguments the tool's schema
+ * rejects, as an error with the answer the agent got. Never rejects.
+ */
+export async function recordRejectedCall(
+  context: McpContext,
+  call: { tool: string; access: McpToolAccess; args: Record<string, unknown> },
+  answer: JSONRPCMessage,
+): Promise<void> {
+  try {
+    const dashboardId = typeof call.args.dashboardId === 'string' ? call.args.dashboardId : null;
+    await writeRecords(context, [{ context, ...call, dashboardId }], {
+      outcome: 'error',
+      error: answerText(answer),
+      durationMs: null,
+    });
   } catch (error) {
     countFailure(error);
   }

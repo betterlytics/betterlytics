@@ -197,9 +197,9 @@ export function createMcpServer(context: McpContext, record?: RecordToolCall): M
         'Returns available metrics, dimensions, filter columns, time ranges, and granularities. Call this first to understand what you can query.',
       annotations: READ_ONLY,
     },
-    () =>
+    (extra) =>
       runTool(
-        { context, tool: 'describe', access: 'read', dashboardId: null },
+        { context, tool: 'describe', access: 'read', dashboardId: null, requestId: extra.requestId },
         () => getSchemaDescription(available, WRITE_TOOLS),
         record,
       ),
@@ -213,9 +213,9 @@ export function createMcpServer(context: McpContext, record?: RecordToolCall): M
         "List the dashboards this connection can read, newest membership first, with each dashboard's id, domain and your role on it. Pass an id as dashboardId to any other tool to read that dashboard.",
       annotations: READ_ONLY,
     },
-    () =>
+    (extra) =>
       runTool(
-        { context, tool: 'list_dashboards', access: 'read', dashboardId: null },
+        { context, tool: 'list_dashboards', access: 'read', dashboardId: null, requestId: extra.requestId },
         () => listDashboards(context),
         record,
       ),
@@ -230,10 +230,10 @@ export function createMcpServer(context: McpContext, record?: RecordToolCall): M
         inputSchema: { ...tool.inputSchema.shape, dashboardId: DashboardIdInputSchema },
         annotations: READ_ONLY,
       },
-      (args: { dashboardId?: string }) => {
+      (args: { dashboardId?: string }, extra) => {
         const { dashboardId, ...params } = args;
         return runTool(
-          { context, tool: tool.name, access: 'read', dashboardId, args },
+          { context, tool: tool.name, access: 'read', dashboardId, args, requestId: extra.requestId },
           () => tool.execute(params, resolveDashboard(context, dashboardId)),
           record,
         );

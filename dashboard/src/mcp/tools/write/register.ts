@@ -38,10 +38,10 @@ export function registerWriteTool(
       inputSchema: { ...tool.inputSchema.shape, dashboardId: WriteDashboardIdInputSchema },
       annotations: tool.annotations,
     },
-    (args: { dashboardId?: string }) => {
+    (args: { dashboardId?: string }, extra) => {
       const { dashboardId, ...params } = args;
       return runTool(
-        { context, tool: tool.name, access: 'write', dashboardId, args },
+        { context, tool: tool.name, access: 'write', dashboardId, args, requestId: extra.requestId },
         () => tool.execute(params, writeTarget(context, dashboardId, tool)),
         record,
       );
