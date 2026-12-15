@@ -58,9 +58,12 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unknown error';
 }
 
-/** Refusals, things not found and invalid input, which tools raise on purpose for the agent to read. */
+/**
+ * Refusals, things not found and invalid input, which tools raise on purpose for the agent to read. A bare ZodError
+ * is a failed check on our own data, so it stays hidden like any other bug.
+ */
 function isMeantForAgent(error: unknown): boolean {
-  return error instanceof ToolRefusal || error instanceof UserException || error instanceof z.ZodError;
+  return error instanceof ToolRefusal || error instanceof UserException;
 }
 
 /** Runs a tool call with metrics and the audit log, and answers anything it throws as a tool error. */

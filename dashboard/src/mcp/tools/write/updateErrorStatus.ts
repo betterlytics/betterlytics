@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ErrorGroupStatusValueSchema } from '@/entities/analytics/errors.entities';
 import type { WriteTool } from '@/mcp/tools/write/types';
 import { dashboardUrl } from '@/mcp/utils/dashboardUrl';
+import { parseToolInput } from '@/mcp/utils/parseToolInput';
 import { bulkUpsertErrorGroupForSite, getErrorGroupTimestampsForSite } from '@/services/analytics/errors.service';
 
 // One full page of list_errors
@@ -40,7 +41,7 @@ export const UPDATE_ERROR_STATUS_TOOL: WriteTool = {
     ],
   },
   async execute(params, target) {
-    const input = UpdateErrorStatusInputSchema.parse(params);
+    const input = parseToolInput(UpdateErrorStatusInputSchema, params);
     const fingerprints = [...new Set(input.fingerprints)];
 
     // Only fingerprints the site has recorded get a status, so a typo creates no row

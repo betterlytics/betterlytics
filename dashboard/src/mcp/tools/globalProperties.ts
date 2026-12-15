@@ -8,6 +8,7 @@ import {
 } from '@/repositories/clickhouse/globalProperties.repository';
 import { FilterColumnSchema } from '@/entities/analytics/filter.entities';
 import { PROPERTY_SOURCES } from '@/entities/analytics/propertySources';
+import { parseToolInput } from '@/mcp/utils/parseToolInput';
 
 const GP_PREFIX = PROPERTY_SOURCES.gp.prefix;
 
@@ -39,7 +40,7 @@ export const McpListGlobalPropertiesInputSchema = McpListGlobalPropertiesInputBa
   });
 
 export async function executeListGlobalProperties(rawInput: unknown, siteId: string) {
-  const input = McpListGlobalPropertiesInputSchema.parse(rawInput);
+  const input = parseToolInput(McpListGlobalPropertiesInputSchema, rawInput);
   const timeRange = resolveTimeRange(input);
 
   const siteQuery = buildSiteQuery({ siteId, timeRange, timezone: input.timezone });

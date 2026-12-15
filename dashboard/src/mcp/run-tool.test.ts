@@ -18,6 +18,7 @@ import {
   type ToolCall,
 } from '@/mcp/run-tool';
 import { testMcpContext } from '@/mcp/test-utils/mcpContext';
+import { parseToolInput } from '@/mcp/utils/parseToolInput';
 
 const CALL: ToolCall = {
   context: testMcpContext(),
@@ -87,10 +88,31 @@ describe('runTool', () => {
 
   it('answers the messages of invalid input', async () => {
     const result = await runTool(CALL, () =>
-      z.object({ metrics: z.array(z.string()).min(1, 'Pick a metric') }).parse({ metrics: [] }),
+      parseToolInput(z.object({ metrics: z.array(z.string()).min(1, 'Pick a metric') }), { metrics: [] }),
     );
 
     expect(result).toEqual({ content: [{ type: 'text', text: 'Error: Pick a metric' }], isError: true });
+  });
+
+  it('hides a failed check on our own data and records its messages', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const result = await runTool(
+      CALL,
+      () => z.object({ visitors: z.number('Expected a number') }).parse({ visitors: '12' }),
+      record,
+    );
+
+    expect(result).toEqual({
+      content: [{ type: 'text', text: `Error: ${UNEXPECTED_ERROR_MESSAGE}` }],
+      isError: true,
+    });
+    expect(record).toHaveBeenCalledWith(CALL, {
+      outcome: 'error',
+      error: 'Expected a number',
+      durationMs: expect.any(Number),
+    });
+    expect(logged).toHaveBeenCalledWith('MCP tool query failed:', expect.any(z.ZodError));
   });
 
   it('answers a refusal like any error and records it as refused, with its reason', async () => {

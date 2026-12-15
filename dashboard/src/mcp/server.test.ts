@@ -87,6 +87,7 @@ vi.mock('@/mcp/tools/statusPages', async (importOriginal) => ({
   executeListIncidentSuggestions: execute.executeListIncidentSuggestions,
 }));
 
+import { UserException } from '@/lib/exceptions';
 import { createMcpServer, dashboardToolNames, writeToolScopes } from '@/mcp/server';
 import { rateLimitKeys } from '@/mcp/rate-limit';
 import { WRITE_TOOLS } from '@/mcp/tools/write';
@@ -475,7 +476,7 @@ describe('createMcpServer', () => {
   describe.each(INVALID_ARGS)('$name with invalid arguments', ({ load, cases }) => {
     it.each(cases)('the tool refuses it before reading: %j', async (args) => {
       const executeTool = (await load()) as (input: unknown, ...ids: string[]) => Promise<unknown>;
-      await expect(executeTool(args, 'site-blog', 'dash-blog')).rejects.toBeInstanceOf(z.ZodError);
+      await expect(executeTool(args, 'site-blog', 'dash-blog')).rejects.toBeInstanceOf(UserException);
     });
   });
 });

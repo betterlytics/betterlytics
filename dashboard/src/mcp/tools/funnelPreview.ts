@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { McpDateRangeSchema, customDateRangeRefinement, dateOrderRefinement } from '@/mcp/entities/mcp.entities';
 import { FilterColumnSchema, FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
+import { parseToolInput } from '@/mcp/utils/parseToolInput';
 import { resolveTimeRange } from '@/mcp/utils/resolveTimeRange';
 import { getFunnelPreviewData } from '@/services/analytics/funnels.service';
 
@@ -40,7 +41,7 @@ export const McpFunnelPreviewInputSchema = McpFunnelPreviewInputBaseSchema
   .refine(dateOrderRefinement.check, dateOrderRefinement);
 
 export async function executeFunnelPreview(rawInput: unknown, siteId: string) {
-  const input = McpFunnelPreviewInputSchema.parse(rawInput);
+  const input = parseToolInput(McpFunnelPreviewInputSchema, rawInput);
   const { start, end } = resolveTimeRange(input);
 
   const funnelSteps = input.steps.map((step, i) => ({

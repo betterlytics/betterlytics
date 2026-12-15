@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { McpDateRangeSchema, McpFiltersSchema, customDateRangeRefinement, dateOrderRefinement } from '@/mcp/entities/mcp.entities';
 import { resolveTimeRange } from '@/mcp/utils/resolveTimeRange';
 import { buildSiteQuery } from '@/mcp/utils/buildSiteQuery';
+import { parseToolInput } from '@/mcp/utils/parseToolInput';
 import { getUserJourneyForSankeyDiagram } from '@/services/analytics/userJourney.service';
 
 const McpUserJourneysInputBaseSchema = McpDateRangeSchema.extend({
@@ -29,7 +30,7 @@ export const McpUserJourneysInputSchema = McpUserJourneysInputBaseSchema
   .refine(dateOrderRefinement.check, dateOrderRefinement);
 
 export async function executeUserJourneys(rawInput: unknown, siteId: string) {
-  const input = McpUserJourneysInputSchema.parse(rawInput);
+  const input = parseToolInput(McpUserJourneysInputSchema, rawInput);
   const timeRange = resolveTimeRange(input);
 
   const filters = (input.filters ?? []).map((f, i) => ({ ...f, id: `mcp_filter_${i}` }));

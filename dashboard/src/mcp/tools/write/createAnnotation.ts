@@ -9,6 +9,7 @@ import { McpDateRangeSchema } from '@/mcp/entities/mcp.entities';
 import { TIMEZONE_INPUT } from '@/mcp/tools/describe';
 import { CREATE_ONLY, type WriteTarget, type WriteTool } from '@/mcp/tools/write/types';
 import { dashboardUrl } from '@/mcp/utils/dashboardUrl';
+import { parseToolInput } from '@/mcp/utils/parseToolInput';
 import { createDashboardAnnotation } from '@/services/dashboard/annotations.service';
 import { DEFAULT_ANNOTATION_COLOR_TOKEN } from '@/utils/chartAnnotations';
 import { isValidDayKey, parseDayKey } from '@/utils/timezone';
@@ -76,7 +77,7 @@ export const CreateAnnotationInputSchema = CreateAnnotationInputBaseSchema.trans
 });
 
 async function createAnnotation(params: unknown, target: WriteTarget) {
-  const input = CreateAnnotationInputSchema.parse(params);
+  const input = parseToolInput(CreateAnnotationInputSchema, params);
   const annotation = await createDashboardAnnotation({
     dashboardId: target.dashboardId,
     chartId: 'overview',

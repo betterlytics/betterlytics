@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { env } from '@/lib/env';
 import { UserException } from '@/lib/exceptions';
 import { isFeatureEnabled } from '@/lib/feature-flags';
+import { parseToolInput } from '@/mcp/utils/parseToolInput';
 import { floorUptime } from '@/mcp/utils/round';
 import { statusPagePublicUrl } from '@/entities/analytics/statusPage/statusPage.helpers';
 import type { StatusPageListItem } from '@/entities/analytics/statusPage/statusPage.entities';
@@ -84,7 +85,7 @@ function formatStatusPage(page: StatusPageListItem, payload: StatusPagePreviewPa
 export async function executeListStatusPages(rawInput: unknown, dashboardId: string) {
   assertStatusPagesEnabled();
 
-  const input = McpListStatusPagesInputBaseSchema.parse(rawInput);
+  const input = parseToolInput(McpListStatusPagesInputBaseSchema, rawInput);
   const pages = await getStatusPagesForDashboard(dashboardId);
   const selected = scopeToStatusPage(pages, input.statusPageId);
 
@@ -117,7 +118,7 @@ function formatSuggestion(suggestion: DetectedOutageSuggestion) {
 export async function executeListIncidentSuggestions(rawInput: unknown, dashboardId: string) {
   assertStatusPagesEnabled();
 
-  const input = McpListIncidentSuggestionsInputBaseSchema.parse(rawInput);
+  const input = parseToolInput(McpListIncidentSuggestionsInputBaseSchema, rawInput);
   const pages = await getStatusPagesForDashboard(dashboardId);
   const selected = scopeToStatusPage(pages, input.statusPageId);
 

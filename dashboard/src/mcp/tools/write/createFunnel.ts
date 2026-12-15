@@ -3,6 +3,7 @@ import { CreateFunnelSchema } from '@/entities/analytics/funnels.entities';
 import { McpFunnelIsStrictSchema, McpFunnelStepsSchema } from '@/mcp/tools/funnelPreview';
 import { CREATE_ONLY, type WriteTool } from '@/mcp/tools/write/types';
 import { dashboardUrl } from '@/mcp/utils/dashboardUrl';
+import { parseToolInput } from '@/mcp/utils/parseToolInput';
 import { createFunnelForDashboard } from '@/services/analytics/funnels.service';
 
 export const McpCreateFunnelInputSchema = z.object({
@@ -47,9 +48,9 @@ export const CREATE_FUNNEL_TOOL: WriteTool = {
     ],
   },
   async execute(params, target) {
-    const { name, steps, isStrict } = McpCreateFunnelInputSchema.parse(params);
+    const { name, steps, isStrict } = parseToolInput(McpCreateFunnelInputSchema, params);
     const funnel = await createFunnelForDashboard(
-      CreateFunnelSchema.parse({ name, dashboardId: target.dashboardId, isStrict, funnelSteps: steps }),
+      parseToolInput(CreateFunnelSchema, { name, dashboardId: target.dashboardId, isStrict, funnelSteps: steps }),
     );
     return {
       id: funnel.id,
