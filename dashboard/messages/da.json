@@ -743,7 +743,40 @@
           "title": "Hvad {client} kan",
           "read": "Læse statistik",
           "readDescription": "Trafik, hændelser, tragte og fejl på de dashboards, du vælger.",
-          "roleNote": "Den kan aldrig mere, end din rolle tillader."
+          "roleNote": "Den kan aldrig mere, end din rolle tillader.",
+          "writeScopes": {
+            "dashboards:create": {
+              "label": "Oprette dashboards",
+              "description": "Tilføje nye dashboards til din konto."
+            },
+            "funnels:write": {
+              "label": "Oprette tragte",
+              "description": "Gemme nye tragte på de dashboards, du vælger."
+            },
+            "annotations:write": {
+              "label": "Tilføje annotationer",
+              "description": "Markere begivenheder i diagrammerne på de dashboards, du vælger."
+            },
+            "errors:write": {
+              "label": "Ændre fejlstatus",
+              "description": "Løse, ignorere eller genåbne fejl på de dashboards, du vælger."
+            },
+            "statuspage:write": {
+              "label": "Oprette hændelser på statussider",
+              "description": "Oprette hændelser og opdateringer på statussiderne for de dashboards, du vælger."
+            }
+          },
+          "writeScopeGroups": {
+            "inside": {
+              "label": "Foretage ændringer i dashboards",
+              "description": "Tragte, annotationer og fejlstatus."
+            },
+            "outside": {
+              "label": "Foretage ændringer uden for dashboards",
+              "description": "Nye dashboards og offentlige hændelser på statussider."
+            }
+          },
+          "groupCount": "{count} af {total}"
         },
         "dashboards": {
           "title": "Vælg dashboards",
@@ -2656,8 +2689,8 @@
         "cta": "Læs opsætningsguiden",
         "trust": {
           "read": {
-            "title": "Kun læseadgang",
-            "body": "Alle 14 værktøjer kan kun læse. Din agent kan ikke ændre indstillinger, slette data eller oprette hændelser."
+            "title": "Kun læseadgang som standard",
+            "body": "Din agent kan kun læse, indtil du tillader mere, f.eks. at gemme en funnel. Den kan stadig ikke ændre indstillinger, slette data eller oprette hændelser."
           },
           "scope": {
             "title": "Du bestemmer, hvad den ser",
@@ -4511,6 +4544,38 @@
         "scopes": {
           "readAnalytics": "Læse statistik"
         },
+        "writeScopes": {
+          "dashboards:create": {
+            "label": "Oprette dashboards",
+            "description": "Tilføje nye dashboards til din konto."
+          },
+          "funnels:write": {
+            "label": "Oprette tragte",
+            "description": "Gemme nye tragte på de dashboards, du vælger."
+          },
+          "annotations:write": {
+            "label": "Tilføje annotationer",
+            "description": "Markere begivenheder i diagrammerne på de dashboards, du vælger."
+          },
+          "errors:write": {
+            "label": "Ændre fejlstatus",
+            "description": "Løse, ignorere eller genåbne fejl på de dashboards, du vælger."
+          },
+          "statuspage:write": {
+            "label": "Oprette hændelser på statussider",
+            "description": "Oprette hændelser og opdateringer på statussiderne for de dashboards, du vælger."
+          }
+        },
+        "writeScopeGroups": {
+          "inside": {
+            "label": "Foretage ændringer i dashboards",
+            "description": "Tragte, annotationer og fejlstatus."
+          },
+          "outside": {
+            "label": "Foretage ændringer uden for dashboards",
+            "description": "Nye dashboards og offentlige hændelser på statussider."
+          }
+        },
         "allDashboards": "Alle dashboards",
         "allDashboardsExcept": "Alle undtagen {count, plural, one {# dashboard} other {# dashboards}}",
         "removedDashboards": "Fjernet af ejere eller administratorer: {domains}",
@@ -4590,10 +4655,12 @@
           },
           "createDialog": {
             "title": "Opret en personlig adgangstoken",
-            "description": "Vælg de dashboards, tokenen kan læse. Du kan ændre dem senere.",
+            "description": "Vælg de dashboards, tokenen kan bruge. Du kan ændre dem senere.",
             "nameLabel": "Navn",
             "namePlaceholder": "f.eks. Claude Desktop",
             "dashboardsLabel": "Dashboards",
+            "readDescription": "Trafik, hændelser, tragte og fejl på de dashboards, du vælger.",
+            "groupCount": "{count} af {total}",
             "expirationLabel": "Udløb",
             "lifetime": {
               "30d": "30 dage",
@@ -4601,7 +4668,7 @@
               "180d": "180 dage",
               "never": "Intet udløb"
             },
-            "actsAsYou": "Denne token handler som dig: den læser de valgte dashboards med din rolle på hvert af dem, så længe du er medlem. Del den ikke.",
+            "actsAsYou": "Denne token handler som dig, med din rolle på hvert valgt dashboard, så længe du er medlem. Del den ikke.",
             "readOnly": "Kun læseadgang: den kan læse statistik, men ikke ændre noget.",
             "cancel": "Annuller",
             "create": "Opret token",
@@ -4881,7 +4948,8 @@
       "aiAccessDisabled": "AI-adgang til {domain} er slået fra af dets ejere eller administratorer."
     },
     "mcpTokens": {
-      "notFound": "Denne token findes ikke længere."
+      "notFound": "Denne token findes ikke længere.",
+      "permissionUnavailable": "Tokens kan ikke have denne tilladelse."
     },
     "heatmapCaptures": {
       "storageNotConfigured": "Heatmap-optagelser kræver lagerplads: serveren er sat til at gemme replays i S3, men S3 er ikke konfigureret. Konfigurer S3, eller sæt REPLAY_STORAGE=clickhouse."
@@ -5333,7 +5401,7 @@
     "aiAccess": {
       "title": "Tillad adgang for AI-agenter",
       "on": "Medlemmer kan forbinde agenter og tokens til dette dashboard.",
-      "off": "Slået fra: ingen agent eller token kan læse dette dashboard.",
+      "off": "Slået fra: ingen agent eller token kan læse eller ændre dette dashboard.",
       "toast": {
         "on": "AI-adgang slået til.",
         "off": "AI-adgang slået fra.",

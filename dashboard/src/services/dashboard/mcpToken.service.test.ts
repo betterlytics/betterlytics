@@ -94,7 +94,7 @@ describe('createPersonalMcpToken', () => {
   it('refuses a permission only connections can hold, or one no tool needs', async () => {
     for (const scope of ['dashboards:create', 'annotations:write'] as const) {
       await expect(createPersonalMcpToken('user-1', 'CI', ['dash-a'], [scope], '90d')).rejects.toThrow(
-        "Tokens can't have this permission.",
+        'permissionUnavailable',
       );
     }
     expect(mocks.createMcpToken).not.toHaveBeenCalled();

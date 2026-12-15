@@ -743,7 +743,40 @@
           "title": "Hva {client} kan gjøre",
           "read": "Lese statistikk",
           "readDescription": "Trafikk, hendelser, trakter og feil på dashbordene du velger.",
-          "roleNote": "Den kan aldri gjøre mer enn rollen din tillater."
+          "roleNote": "Den kan aldri gjøre mer enn rollen din tillater.",
+          "writeScopes": {
+            "dashboards:create": {
+              "label": "Opprette dashbord",
+              "description": "Legge til nye dashbord i kontoen din."
+            },
+            "funnels:write": {
+              "label": "Opprette trakter",
+              "description": "Lagre nye trakter på dashbordene du velger."
+            },
+            "annotations:write": {
+              "label": "Legge til merknader",
+              "description": "Markere begivenheter i diagrammene på dashbordene du velger."
+            },
+            "errors:write": {
+              "label": "Endre feilstatus",
+              "description": "Løse, ignorere eller gjenåpne feil på dashbordene du velger."
+            },
+            "statuspage:write": {
+              "label": "Legge ut hendelser på statussider",
+              "description": "Legge ut hendelser og oppdateringer på statussidene til dashbordene du velger."
+            }
+          },
+          "writeScopeGroups": {
+            "inside": {
+              "label": "Gjøre endringer i dashbord",
+              "description": "Trakter, merknader og feilstatus."
+            },
+            "outside": {
+              "label": "Gjøre endringer utenfor dashbord",
+              "description": "Nye dashbord og offentlige hendelser på statussider."
+            }
+          },
+          "groupCount": "{count} av {total}"
         },
         "dashboards": {
           "title": "Velg dashbord",
@@ -2656,8 +2689,8 @@
         "cta": "Les oppsettsguiden",
         "trust": {
           "read": {
-            "title": "Kun lesetilgang",
-            "body": "Alle de 14 verktøyene kan bare lese. Agenten din kan ikke endre innstillinger, slette data eller legge ut driftsmeldinger."
+            "title": "Kun lesetilgang som standard",
+            "body": "Agenten din kan bare lese til du tillater mer, for eksempel å lagre en trakt. Den kan fortsatt ikke endre innstillinger, slette data eller legge ut driftsmeldinger."
           },
           "scope": {
             "title": "Du bestemmer hva den ser",
@@ -4511,6 +4544,38 @@
         "scopes": {
           "readAnalytics": "Lese statistikk"
         },
+        "writeScopes": {
+          "dashboards:create": {
+            "label": "Opprette dashbord",
+            "description": "Legge til nye dashbord i kontoen din."
+          },
+          "funnels:write": {
+            "label": "Opprette trakter",
+            "description": "Lagre nye trakter på dashbordene du velger."
+          },
+          "annotations:write": {
+            "label": "Legge til merknader",
+            "description": "Markere begivenheter i diagrammene på dashbordene du velger."
+          },
+          "errors:write": {
+            "label": "Endre feilstatus",
+            "description": "Løse, ignorere eller gjenåpne feil på dashbordene du velger."
+          },
+          "statuspage:write": {
+            "label": "Legge ut hendelser på statussider",
+            "description": "Legge ut hendelser og oppdateringer på statussidene til dashbordene du velger."
+          }
+        },
+        "writeScopeGroups": {
+          "inside": {
+            "label": "Gjøre endringer i dashbord",
+            "description": "Trakter, merknader og feilstatus."
+          },
+          "outside": {
+            "label": "Gjøre endringer utenfor dashbord",
+            "description": "Nye dashbord og offentlige hendelser på statussider."
+          }
+        },
         "allDashboards": "Alle dashbord",
         "allDashboardsExcept": "Alle unntatt {count, plural, one {# dashbord} other {# dashbord}}",
         "removedDashboards": "Fjernet av eiere eller administratorer: {domains}",
@@ -4590,10 +4655,12 @@
           },
           "createDialog": {
             "title": "Opprett en personlig tilgangsnøkkel",
-            "description": "Velg dashbordene nøkkelen kan lese. Du kan endre dem senere.",
+            "description": "Velg dashbordene nøkkelen kan bruke. Du kan endre dem senere.",
             "nameLabel": "Navn",
             "namePlaceholder": "f.eks. Claude Desktop",
             "dashboardsLabel": "Dashbord",
+            "readDescription": "Trafikk, hendelser, trakter og feil på dashbordene du velger.",
+            "groupCount": "{count} av {total}",
             "expirationLabel": "Utløp",
             "lifetime": {
               "30d": "30 dager",
@@ -4601,7 +4668,7 @@
               "180d": "180 dager",
               "never": "Utløper ikke"
             },
-            "actsAsYou": "Denne nøkkelen handler som deg: den leser de valgte dashbordene med din rolle på hvert av dem, så lenge du er medlem. Ikke del den.",
+            "actsAsYou": "Denne nøkkelen handler som deg, med rollen din på hvert valgt dashbord, så lenge du er medlem. Ikke del den.",
             "readOnly": "Kun lesetilgang: den kan lese statistikk, men ikke endre noe.",
             "cancel": "Avbryt",
             "create": "Opprett nøkkel",
@@ -4881,7 +4948,8 @@
       "aiAccessDisabled": "AI-tilgang til {domain} er slått av av eierne eller administratorene."
     },
     "mcpTokens": {
-      "notFound": "Denne nøkkelen finnes ikke lenger."
+      "notFound": "Denne nøkkelen finnes ikke lenger.",
+      "permissionUnavailable": "Nøkler kan ikke ha denne tillatelsen."
     },
     "heatmapCaptures": {
       "storageNotConfigured": "Heatmap-opptak trenger lagring: serveren er satt til å lagre replays i S3, men S3 er ikke konfigurert. Konfigurer S3, eller sett REPLAY_STORAGE=clickhouse."
@@ -5333,7 +5401,7 @@
     "aiAccess": {
       "title": "Tillat tilgang for AI-agenter",
       "on": "Medlemmer kan koble agenter og nøkler til dette dashbordet.",
-      "off": "Av: ingen agent eller nøkkel kan lese dette dashbordet.",
+      "off": "Av: ingen agent eller nøkkel kan lese eller endre dette dashbordet.",
       "toast": {
         "on": "AI-tilgang slått på.",
         "off": "AI-tilgang slått av.",

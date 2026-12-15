@@ -13,13 +13,7 @@ import { GravatarImage } from '@/components/ui/gravatar-image';
 import { useDashboardGrantPicker } from '@/hooks/use-dashboard-grant-picker';
 import { authClient } from '@/lib/auth-client';
 import { MCP_CONSENT_REQUEST_INVALID } from '@/constants/auth';
-import {
-  groupWriteScopes,
-  MCP_WRITE_SCOPE_DEFINITIONS,
-  MCP_WRITE_SCOPE_GROUPS,
-  type McpWriteScope,
-  type McpWriteScopeGroup,
-} from '@/mcp/auth/scopes';
+import { groupWriteScopes, type McpWriteScope, type McpWriteScopeGroup } from '@/mcp/auth/scopes';
 import type { McpConsentRequest } from '@/services/auth/mcpConsent.service';
 import { Corners } from '@/landing/components/ui/frame';
 import frame from '@/landing/components/ui/frame.module.css';
@@ -436,14 +430,15 @@ function WriteScopeRow({
   ticked: boolean;
   onTick: (on: boolean) => void;
 }) {
+  const t = useTranslations('public.auth.consent.permissions');
   return (
     <label className={cn(styles.row, styles.rowToggle)}>
       <Checkbox.Root className={styles.checkbox} checked={ticked} onCheckedChange={(on) => onTick(on === true)}>
         <CheckMark />
       </Checkbox.Root>
       <span className={styles.rowMain}>
-        <span className={styles.rowTitle}>{MCP_WRITE_SCOPE_DEFINITIONS[scope].label}</span>
-        <span className={styles.rowText}>{MCP_WRITE_SCOPE_DEFINITIONS[scope].description}</span>
+        <span className={styles.rowTitle}>{t(`writeScopes.${scope}.label`)}</span>
+        <span className={styles.rowText}>{t(`writeScopes.${scope}.description`)}</span>
       </span>
     </label>
   );
@@ -462,10 +457,11 @@ function WriteScopeGroup({
   requested: McpWriteScope[];
   onTick: (scopes: McpWriteScope[], on: boolean) => void;
 }) {
+  const t = useTranslations('public.auth.consent.permissions');
   const listId = useId();
   // a step-up shows the permission it asks for without a click
   const [open, setOpen] = useState(() => scopes.some((scope) => requested.includes(scope)));
-  const { label, description } = MCP_WRITE_SCOPE_GROUPS[group];
+  const label = t(`writeScopeGroups.${group}.label`);
   const count = scopes.filter((scope) => ticked.includes(scope)).length;
 
   return (
@@ -488,12 +484,10 @@ function WriteScopeGroup({
         >
           <span className={styles.rowMain}>
             <span className={styles.rowTitle}>{label}</span>
-            <span className={styles.rowText}>{description}</span>
+            <span className={styles.rowText}>{t(`writeScopeGroups.${group}.description`)}</span>
           </span>
           {count > 0 ? (
-            <span className={styles.groupCount}>
-              {count} of {scopes.length}
-            </span>
+            <span className={styles.groupCount}>{t('groupCount', { count, total: scopes.length })}</span>
           ) : null}
           <ChevronDown aria-hidden className={styles.chevron} />
         </button>

@@ -743,7 +743,40 @@
           "title": "What {client} can do",
           "read": "Read analytics",
           "readDescription": "Traffic, events, funnels and errors on the dashboards you pick.",
-          "roleNote": "It can never do more than your role allows."
+          "roleNote": "It can never do more than your role allows.",
+          "writeScopes": {
+            "dashboards:create": {
+              "label": "Create dashboards",
+              "description": "Add new dashboards to your account."
+            },
+            "funnels:write": {
+              "label": "Create funnels",
+              "description": "Save new funnels on the dashboards you pick."
+            },
+            "annotations:write": {
+              "label": "Add annotations",
+              "description": "Mark events on the charts of the dashboards you pick."
+            },
+            "errors:write": {
+              "label": "Change error status",
+              "description": "Resolve, ignore or reopen errors on the dashboards you pick."
+            },
+            "statuspage:write": {
+              "label": "Post status page incidents",
+              "description": "Post incidents and updates on the status pages of the dashboards you pick."
+            }
+          },
+          "writeScopeGroups": {
+            "inside": {
+              "label": "Make changes inside dashboards",
+              "description": "Funnels, annotations and error status."
+            },
+            "outside": {
+              "label": "Make changes outside dashboards",
+              "description": "New dashboards and public status page incidents."
+            }
+          },
+          "groupCount": "{count} of {total}"
         },
         "dashboards": {
           "title": "Select dashboards",
@@ -2656,8 +2689,8 @@
         "cta": "Read the setup guide",
         "trust": {
           "read": {
-            "title": "Reads only",
-            "body": "All 14 tools only read. Your agent can't change settings, delete data or post incidents."
+            "title": "Read-only by default",
+            "body": "Your agent only reads until you allow more, like saving a funnel. It still can't change settings, delete data or post incidents."
           },
           "scope": {
             "title": "You choose what it sees",
@@ -4511,6 +4544,38 @@
         "scopes": {
           "readAnalytics": "Read analytics"
         },
+        "writeScopes": {
+          "dashboards:create": {
+            "label": "Create dashboards",
+            "description": "Add new dashboards to your account."
+          },
+          "funnels:write": {
+            "label": "Create funnels",
+            "description": "Save new funnels on the dashboards you pick."
+          },
+          "annotations:write": {
+            "label": "Add annotations",
+            "description": "Mark events on the charts of the dashboards you pick."
+          },
+          "errors:write": {
+            "label": "Change error status",
+            "description": "Resolve, ignore or reopen errors on the dashboards you pick."
+          },
+          "statuspage:write": {
+            "label": "Post status page incidents",
+            "description": "Post incidents and updates on the status pages of the dashboards you pick."
+          }
+        },
+        "writeScopeGroups": {
+          "inside": {
+            "label": "Make changes inside dashboards",
+            "description": "Funnels, annotations and error status."
+          },
+          "outside": {
+            "label": "Make changes outside dashboards",
+            "description": "New dashboards and public status page incidents."
+          }
+        },
         "allDashboards": "All dashboards",
         "allDashboardsExcept": "All but {count, plural, one {# dashboard} other {# dashboards}}",
         "removedDashboards": "Removed by owners or admins: {domains}",
@@ -4590,10 +4655,12 @@
           },
           "createDialog": {
             "title": "Create a personal access token",
-            "description": "Pick the dashboards the token can read. You can change them later.",
+            "description": "Pick the dashboards the token can use. You can change them later.",
             "nameLabel": "Name",
             "namePlaceholder": "e.g. Claude Desktop",
             "dashboardsLabel": "Dashboards",
+            "readDescription": "Traffic, events, funnels and errors on the dashboards you pick.",
+            "groupCount": "{count} of {total}",
             "expirationLabel": "Expiration",
             "lifetime": {
               "30d": "30 days",
@@ -4601,7 +4668,7 @@
               "180d": "180 days",
               "never": "No expiry"
             },
-            "actsAsYou": "This token acts as you: it reads the picked dashboards with your role on each, for as long as you're a member. Don't share it.",
+            "actsAsYou": "This token acts as you, with your role on each picked dashboard, for as long as you're a member. Don't share it.",
             "readOnly": "Read-only: it can read analytics but not change anything.",
             "cancel": "Cancel",
             "create": "Create token",
@@ -4881,7 +4948,8 @@
       "aiAccessDisabled": "AI access to {domain} is turned off by its owners or admins."
     },
     "mcpTokens": {
-      "notFound": "This token no longer exists."
+      "notFound": "This token no longer exists.",
+      "permissionUnavailable": "Tokens can't have this permission."
     },
     "heatmapCaptures": {
       "storageNotConfigured": "Heatmap captures need storage: this server is set to store replays in S3, but S3 is not configured. Configure S3 or set REPLAY_STORAGE=clickhouse."
@@ -5333,7 +5401,7 @@
     "aiAccess": {
       "title": "Allow AI agent access",
       "on": "Members can connect agents and tokens to this dashboard.",
-      "off": "Off: no agent or token can read this dashboard.",
+      "off": "Off: no agent or token can read or change this dashboard.",
       "toast": {
         "on": "AI access turned on.",
         "off": "AI access turned off.",

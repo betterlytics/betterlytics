@@ -743,7 +743,40 @@
           "title": "Cosa può fare {client}",
           "read": "Leggere le statistiche",
           "readDescription": "Traffico, eventi, funnel ed errori sulle dashboard che scegli.",
-          "roleNote": "Non può mai fare più di quanto consente il tuo ruolo."
+          "roleNote": "Non può mai fare più di quanto consente il tuo ruolo.",
+          "writeScopes": {
+            "dashboards:create": {
+              "label": "Creare dashboard",
+              "description": "Aggiungere nuove dashboard al tuo account."
+            },
+            "funnels:write": {
+              "label": "Creare funnel",
+              "description": "Salvare nuovi funnel sulle dashboard che scegli."
+            },
+            "annotations:write": {
+              "label": "Aggiungere annotazioni",
+              "description": "Segnare avvenimenti sui grafici delle dashboard che scegli."
+            },
+            "errors:write": {
+              "label": "Modificare lo stato degli errori",
+              "description": "Risolvere, ignorare o riaprire gli errori sulle dashboard che scegli."
+            },
+            "statuspage:write": {
+              "label": "Pubblicare incidenti sulle pagine di stato",
+              "description": "Pubblicare incidenti e aggiornamenti sulle pagine di stato delle dashboard che scegli."
+            }
+          },
+          "writeScopeGroups": {
+            "inside": {
+              "label": "Apportare modifiche nelle dashboard",
+              "description": "Funnel, annotazioni e stato degli errori."
+            },
+            "outside": {
+              "label": "Apportare modifiche fuori dalle dashboard",
+              "description": "Nuove dashboard e incidenti pubblici sulle pagine di stato."
+            }
+          },
+          "groupCount": "{count} di {total}"
         },
         "dashboards": {
           "title": "Seleziona le dashboard",
@@ -2656,8 +2689,8 @@
         "cta": "Leggi la guida alla configurazione",
         "trust": {
           "read": {
-            "title": "Sola lettura",
-            "body": "Tutti i 14 strumenti sono in sola lettura. Il tuo agente non può modificare impostazioni, eliminare dati o pubblicare incidenti."
+            "title": "Sola lettura di default",
+            "body": "Il tuo agente può solo leggere finché non gli permetti altro, come salvare un funnel. Non può comunque modificare impostazioni, eliminare dati o pubblicare incidenti."
           },
           "scope": {
             "title": "Decidi tu cosa vede",
@@ -4511,6 +4544,38 @@
         "scopes": {
           "readAnalytics": "Leggere le statistiche"
         },
+        "writeScopes": {
+          "dashboards:create": {
+            "label": "Creare dashboard",
+            "description": "Aggiungere nuove dashboard al tuo account."
+          },
+          "funnels:write": {
+            "label": "Creare funnel",
+            "description": "Salvare nuovi funnel sulle dashboard che scegli."
+          },
+          "annotations:write": {
+            "label": "Aggiungere annotazioni",
+            "description": "Segnare avvenimenti sui grafici delle dashboard che scegli."
+          },
+          "errors:write": {
+            "label": "Modificare lo stato degli errori",
+            "description": "Risolvere, ignorare o riaprire gli errori sulle dashboard che scegli."
+          },
+          "statuspage:write": {
+            "label": "Pubblicare incidenti sulle pagine di stato",
+            "description": "Pubblicare incidenti e aggiornamenti sulle pagine di stato delle dashboard che scegli."
+          }
+        },
+        "writeScopeGroups": {
+          "inside": {
+            "label": "Apportare modifiche nelle dashboard",
+            "description": "Funnel, annotazioni e stato degli errori."
+          },
+          "outside": {
+            "label": "Apportare modifiche fuori dalle dashboard",
+            "description": "Nuove dashboard e incidenti pubblici sulle pagine di stato."
+          }
+        },
         "allDashboards": "Tutte le dashboard",
         "allDashboardsExcept": "Tutte tranne {count, plural, one {# dashboard} other {# dashboard}}",
         "removedDashboards": "Rimosse da proprietari o amministratori: {domains}",
@@ -4590,10 +4655,12 @@
           },
           "createDialog": {
             "title": "Crea un token di accesso personale",
-            "description": "Scegli le dashboard che il token può leggere. Puoi modificarle in seguito.",
+            "description": "Scegli le dashboard che il token può usare. Puoi modificarle in seguito.",
             "nameLabel": "Nome",
             "namePlaceholder": "es. Claude Desktop",
             "dashboardsLabel": "Dashboard",
+            "readDescription": "Traffico, eventi, funnel ed errori sulle dashboard che scegli.",
+            "groupCount": "{count} di {total}",
             "expirationLabel": "Scadenza",
             "lifetime": {
               "30d": "30 giorni",
@@ -4601,7 +4668,7 @@
               "180d": "180 giorni",
               "never": "Nessuna scadenza"
             },
-            "actsAsYou": "Questo token agisce come te: legge le dashboard scelte con il tuo ruolo su ciascuna, finché ne sei membro. Non condividerlo.",
+            "actsAsYou": "Questo token agisce come te, con il tuo ruolo su ciascuna dashboard scelta, finché ne sei membro. Non condividerlo.",
             "readOnly": "Sola lettura: può leggere le statistiche ma non modificare nulla.",
             "cancel": "Annulla",
             "create": "Crea token",
@@ -4881,7 +4948,8 @@
       "aiAccessDisabled": "L'accesso AI a {domain} è stato disattivato dai suoi proprietari o amministratori."
     },
     "mcpTokens": {
-      "notFound": "Questo token non esiste più."
+      "notFound": "Questo token non esiste più.",
+      "permissionUnavailable": "I token non possono avere questo permesso."
     },
     "heatmapCaptures": {
       "storageNotConfigured": "Le acquisizioni per le heatmap richiedono uno spazio di archiviazione: questo server è impostato per salvare i replay su S3, ma S3 non è configurato. Configura S3 oppure imposta REPLAY_STORAGE=clickhouse."
@@ -5333,7 +5401,7 @@
     "aiAccess": {
       "title": "Consenti l'accesso agli agenti AI",
       "on": "I membri possono collegare agenti e token a questa dashboard.",
-      "off": "Disattivato: nessun agente o token può leggere questa dashboard.",
+      "off": "Disattivato: nessun agente o token può leggere o modificare questa dashboard.",
       "toast": {
         "on": "Accesso AI attivato.",
         "off": "Accesso AI disattivato.",
