@@ -25,6 +25,15 @@ const MAX_AUDIT_ERROR_LENGTH = 1_000;
 const MAX_AUDIT_DASHBOARD_ID_LENGTH = 64;
 const MAX_AUDIT_TOOL_LENGTH = 64;
 
+const CUT_MARK = ' … ';
+
+/** A long error keeps its start and its end: a database error names its cause last, after the failing call. */
+function cappedError(text: string): string {
+  if (text.length <= MAX_AUDIT_ERROR_LENGTH) return text;
+  const kept = Math.floor((MAX_AUDIT_ERROR_LENGTH - CUT_MARK.length) / 2);
+  return `${text.slice(0, kept)}${CUT_MARK}${text.slice(-kept)}`;
+}
+
 /** Postgres stores no NUL character, and no half of a surrogate pair in JSON, so either fails the whole insert. */
 function storableText(text: string): string {
   return text.toWellFormed().replaceAll('\u0000', '�');
@@ -83,7 +92,7 @@ async function writeRecords(context: McpContext, calls: ToolCall[], outcome: Too
       access: call.access,
       outcome: outcome.outcome,
       refusalReason: outcome.outcome === 'refused' ? outcome.reason : null,
-      error: outcome.outcome === 'success' ? null : storableText(outcome.error.slice(0, MAX_AUDIT_ERROR_LENGTH)),
+      error: outcome.outcome === 'success' ? null : storableText(cappedError(outcome.error)),
       durationMs: outcome.durationMs,
       args: cappedJson(call.args ?? {}) ?? {},
       result: call.access === 'write' && outcome.outcome === 'success' ? cappedJson(outcome.result) : null,

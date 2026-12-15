@@ -169,7 +169,24 @@ describe('recordToolCall', () => {
 
     const [record] = recorded();
     expect(record!.args).toEqual({ truncated: true, json: JSON.stringify({ name }).slice(0, 4_000) });
-    expect(record!.error).toHaveLength(1_000);
+    expect(record!.error!.length).toBeLessThanOrEqual(1_000);
+  });
+
+  it('keeps the end of a long error, where a database error names its cause', async () => {
+    const cause = 'new row for relation "ErrorGroup" violates check constraint "status_check"';
+    await recordToolCall(
+      { context: CONTEXT, tool: 'update_error_status', access: 'write', dashboardId: 'dash-shop', args: {} },
+      {
+        outcome: 'error',
+        error: `Invalid \`prisma.$transaction()\` invocation:\n${'code '.repeat(400)}\n${cause}`,
+        durationMs: 1,
+      },
+    );
+
+    const [record] = recorded();
+    expect(record!.error).toMatch(/^Invalid `prisma\.\$transaction\(\)` invocation:/);
+    expect(record!.error).toContain(' … ');
+    expect(record!.error!.endsWith(cause)).toBe(true);
   });
 
   it('cuts the id asked for, which the agent may make any length', async () => {
