@@ -16,9 +16,8 @@ export function checkMcpRateLimit(keys: readonly string[]): RateLimitResult {
 }
 
 // Each message of a request counts, so a batch costs what its calls would cost one at a time. A credential
-// with one dashboard counts them all against its site, as before multi-dashboard support. With several, a
-// call to a dashboard tool counts against the site of the allowed dashboard it names, and anything else
-// counts against the credential.
+// with one dashboard counts them all against its site. With several, a call to a dashboard tool counts
+// against the site of the allowed dashboard it names, and anything else counts against the credential.
 export async function rateLimitKeys(
   context: McpContext,
   dashboardTools: ReadonlySet<string>,
