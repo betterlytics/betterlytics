@@ -1,0 +1,49 @@
+import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import type { McpActivityFilter } from '@/entities/dashboard/mcpAuditLog.entities';
+
+const TABS: Array<{ filter: McpActivityFilter; label: string }> = [
+  { filter: 'all', label: 'All' },
+  { filter: 'reads', label: 'Reads' },
+  { filter: 'writes', label: 'Writes' },
+  { filter: 'refusals', label: 'Refusals' },
+];
+
+type ActivityFilterTabsProps = {
+  active: McpActivityFilter;
+  search?: string;
+};
+
+export function ActivityFilterTabs({ active, search }: ActivityFilterTabsProps) {
+  const hrefFor = (filter: McpActivityFilter) => {
+    const params = new URLSearchParams();
+    if (filter !== 'all') params.set('filter', filter);
+    if (search) params.set('search', search);
+    const query = params.toString();
+    return query ? `/admin/mcp-activity?${query}` : '/admin/mcp-activity';
+  };
+
+  return (
+    <nav
+      aria-label='Filter MCP activity'
+      className='bg-muted/50 inline-flex self-start rounded-md border p-0.5 sm:self-auto'
+    >
+      {TABS.map(({ filter, label }) => {
+        const isActive = filter === active;
+        return (
+          <Link
+            key={filter}
+            href={hrefFor(filter)}
+            aria-current={isActive ? 'page' : undefined}
+            className={cn(
+              'rounded px-3 py-1 text-sm font-medium transition-colors',
+              isActive ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

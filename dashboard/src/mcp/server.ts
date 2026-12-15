@@ -36,7 +36,7 @@ import {
   type McpContext,
   type McpDashboard,
 } from '@/mcp/context';
-import { runTool } from '@/mcp/run-tool';
+import { runTool, type RecordToolCall } from '@/mcp/run-tool';
 import { WRITE_TOOLS } from '@/mcp/tools/write';
 import { registerWriteTool } from '@/mcp/tools/write/register';
 
@@ -180,7 +180,8 @@ export function writeToolScopes(): ReadonlyMap<string, McpWriteScope> {
   return new Map(WRITE_TOOLS.map((tool) => [tool.name, tool.scope]));
 }
 
-export function createMcpServer(context: McpContext): McpServer {
+/** Every tool for one request's credential. With `record`, each call also goes to the audit log. */
+export function createMcpServer(context: McpContext, record?: RecordToolCall): McpServer {
   const server = new McpServer({
     name: 'betterlytics',
     version: '0.1.0',
@@ -196,7 +197,12 @@ export function createMcpServer(context: McpContext): McpServer {
         'Returns available metrics, dimensions, filter columns, time ranges, and granularities. Call this first to understand what you can query.',
       annotations: READ_ONLY,
     },
-    () => runTool('describe', () => getSchemaDescription(available, WRITE_TOOLS)),
+    (extra) =>
+      runTool(
+        { context, tool: 'describe', access: 'read', dashboardId: null, requestId: extra.requestId },
+        () => getSchemaDescription(available, WRITE_TOOLS),
+        record,
+      ),
   );
 
   server.registerTool(
@@ -207,7 +213,12 @@ export function createMcpServer(context: McpContext): McpServer {
         "List the dashboards this connection can read, newest membership first, with each dashboard's id, domain and your role on it. Pass an id as dashboardId to any other tool to read that dashboard.",
       annotations: READ_ONLY,
     },
-    () => runTool('list_dashboards', () => listDashboards(context)),
+    (extra) =>
+      runTool(
+        { context, tool: 'list_dashboards', access: 'read', dashboardId: null, requestId: extra.requestId },
+        () => listDashboards(context),
+        record,
+      ),
   );
 
   for (const tool of dashboardTools(available)) {
@@ -219,13 +230,19 @@ export function createMcpServer(context: McpContext): McpServer {
         inputSchema: { ...tool.inputSchema.shape, dashboardId: DashboardIdInputSchema },
         annotations: READ_ONLY,
       },
-      ({ dashboardId, ...params }: { dashboardId?: string }) =>
-        runTool(tool.name, () => tool.execute(params, resolveDashboard(context, dashboardId))),
+      (args: { dashboardId?: string }, extra) => {
+        const { dashboardId, ...params } = args;
+        return runTool(
+          { context, tool: tool.name, access: 'read', dashboardId, args, requestId: extra.requestId },
+          () => tool.execute(params, resolveDashboard(context, dashboardId)),
+          record,
+        );
+      },
     );
   }
 
   for (const tool of WRITE_TOOLS) {
-    registerWriteTool(server, context, tool);
+    registerWriteTool(server, context, tool, record);
   }
 
   return server;

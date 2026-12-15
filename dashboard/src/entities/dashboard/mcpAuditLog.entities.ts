@@ -1,0 +1,74 @@
+import { z } from 'zod';
+import { McpCredentialKind, McpRefusalReason, McpToolAccess, McpToolOutcome, type Prisma } from '@prisma/client';
+
+export const MCP_AUDIT_RETENTION = {
+  readDays: 90,
+  writeMonths: 12,
+} as const;
+
+// Arguments and results whose JSON is longer are stored as its start
+export const MAX_AUDIT_JSON_LENGTH = 4_000;
+
+export type TruncatedJson = { truncated: true; json: string };
+
+export function isTruncatedJson(value: unknown): value is TruncatedJson {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (value as TruncatedJson).truncated === true &&
+    typeof (value as TruncatedJson).json === 'string'
+  );
+}
+
+/** One tool call as the audit log stores it. */
+export type McpAuditRecord = {
+  userId: string;
+  credentialKind: McpCredentialKind;
+  credentialId: string;
+  credentialName: string | null;
+  dashboardId: string | null;
+  domain: string | null;
+  tool: string;
+  access: McpToolAccess;
+  outcome: McpToolOutcome;
+  refusalReason: McpRefusalReason | null;
+  error: string | null;
+  durationMs: number | null;
+  args: Prisma.InputJsonValue;
+  result: Prisma.InputJsonValue | null;
+};
+
+export const MCP_ACTIVITY_FILTERS = ['all', 'reads', 'writes', 'refusals'] as const;
+
+export const McpActivityFilterSchema = z.enum(MCP_ACTIVITY_FILTERS);
+
+export type McpActivityFilter = z.infer<typeof McpActivityFilterSchema>;
+
+export const McpActivityQuerySchema = z.object({
+  search: z.string().trim().max(254).optional(),
+  filter: McpActivityFilterSchema.default('all'),
+  page: z.number().int().min(1).default(1),
+});
+
+export type McpActivityQuery = z.infer<typeof McpActivityQuerySchema>;
+
+export const McpActivityEntrySchema = z.object({
+  id: z.string(),
+  createdAt: z.date(),
+  userId: z.string(),
+  userEmail: z.string(),
+  credentialKind: z.nativeEnum(McpCredentialKind),
+  credentialName: z.string().nullable(),
+  dashboardId: z.string().nullable(),
+  domain: z.string().nullable(),
+  tool: z.string(),
+  access: z.nativeEnum(McpToolAccess),
+  outcome: z.nativeEnum(McpToolOutcome),
+  refusalReason: z.nativeEnum(McpRefusalReason).nullable(),
+  error: z.string().nullable(),
+  durationMs: z.number().int().nullable(),
+  args: z.unknown(),
+  result: z.unknown(),
+});
+
+export type McpActivityEntry = z.infer<typeof McpActivityEntrySchema>;

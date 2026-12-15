@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import Link from 'next/link';
-import { Bug, ChevronLeft, ScrollText, Users } from 'lucide-react';
+import { Bot, Bug, ChevronLeft, ScrollText, Users } from 'lucide-react';
 import {
   Sidebar,
   SidebarFooter,
@@ -20,6 +20,7 @@ import { AdminNavLink } from './AdminNavLink';
 const SECTION_ICONS: Record<AdminSectionKey, ReactElement> = {
   users: <Users size={16} />,
   'audit-log': <ScrollText size={16} />,
+  'mcp-activity': <Bot size={16} />,
   'bug-reports': <Bug size={16} />,
 };
 

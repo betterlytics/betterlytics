@@ -1,5 +1,12 @@
 import { NextRequest } from 'next/server';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
+import {
+  CallToolRequestSchema,
+  isJSONRPCRequest,
+  type CallToolRequest,
+  type RequestId,
+} from '@modelcontextprotocol/sdk/types.js';
 import { validateToken } from '@/mcp/auth/token';
 import { validateOAuthToken } from '@/mcp/auth/oauth-token';
 import { isMcpOAuthEnabled, MCP_RESOURCE_METADATA_URL } from '@/mcp/auth/oauth';
@@ -9,6 +16,8 @@ import type { McpContext } from '@/mcp/context';
 import { createMcpServer, dashboardToolNames, writeToolScopes } from '@/mcp/server';
 import { checkMcpRateLimit, rateLimitKeys } from '@/mcp/rate-limit';
 import { mcpRateLimitHitsTotal } from '@/mcp/metrics';
+import { recordRejectedCall, recordScopeRefusals, recordToolCall } from '@/mcp/audit-log';
+import type { RecordToolCall } from '@/mcp/run-tool';
 
 export const runtime = 'nodejs';
 
@@ -68,6 +77,42 @@ function insufficientScope(context: McpContext, missing: McpWriteScope[]) {
   );
 }
 
+/**
+ * The recorder for one request's tool calls. It also keeps the calls the SDK answers without running a tool, such as
+ * an unknown tool or arguments the tool's schema rejects, by watching the transport: every message goes on unchanged.
+ */
+function auditRecorder(
+  context: McpContext,
+  transport: Transport,
+  writeTools: ReadonlySet<string>,
+): RecordToolCall {
+  const asked = new Map<RequestId, CallToolRequest['params']>();
+  const ran = new Set<RequestId>();
+
+  const receive = transport.onmessage;
+  transport.onmessage = (message, extra) => {
+    const call = CallToolRequestSchema.safeParse(message);
+    if (call.success && isJSONRPCRequest(message)) asked.set(message.id, call.data.params);
+    receive?.(message, extra);
+  };
+
+  const send = transport.send.bind(transport);
+  transport.send = (message, options) => {
+    const answerId = 'result' in message || 'error' in message ? message.id : undefined;
+    const call = answerId === undefined || ran.has(answerId) ? undefined : asked.get(answerId);
+    if (call) {
+      const access = writeTools.has(call.name) ? 'write' : 'read';
+      void recordRejectedCall(context, { tool: call.name, access, args: call.arguments ?? {} }, message);
+    }
+    return send(message, options);
+  };
+
+  return (call, outcome) => {
+    if (call.requestId !== undefined) ran.add(call.requestId);
+    return recordToolCall(call, outcome);
+  };
+}
+
 export async function POST(req: NextRequest) {
   const token = extractToken(req);
   if (!token) {
@@ -99,13 +144,17 @@ export async function POST(req: NextRequest) {
 
   // A tool can only answer 200, so the route refuses the whole request. A personal token can't step up: its call
   // reaches the tool, whose guard explains how to get a token with the scope.
+  const toolScopes = writeToolScopes();
   if (context.credentialKind === 'oauth') {
-    const missing = await missingWriteScopes(context, writeToolScopes(), req);
-    if (missing.length > 0) return insufficientScope(context, missing);
+    const missing = await missingWriteScopes(context, toolScopes, req);
+    if (missing.length > 0) {
+      void recordScopeRefusals(context, toolScopes, missing, req);
+      return insufficientScope(context, missing);
+    }
   }
 
-  const server = createMcpServer(context);
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
+  const server = createMcpServer(context, auditRecorder(context, transport, new Set(toolScopes.keys())));
 
   try {
     await server.connect(transport);

@@ -68,6 +68,27 @@ enum AdminAuditStatus {
   failed
 }
 
+enum McpCredentialKind {
+  oauth
+  token
+}
+
+enum McpToolAccess {
+  read
+  write
+}
+
+enum McpToolOutcome {
+  success
+  error
+  refused
+}
+
+enum McpRefusalReason {
+  missing_scope
+  role
+}
+
 enum GithubStarPromptState {
   pending
   dismissed
@@ -163,6 +184,7 @@ model User {
   oauthConsents OauthConsent[]
   heatmapCaptureLinks HeatmapCaptureLink[]
   heatmapCaptures HeatmapCapture[]
+  mcpAuditLogs McpAuditLog[]
 
   lastActiveAt DateTime?
   disabledAt   DateTime?
@@ -792,6 +814,37 @@ model AdminAuditLog {
 
   @@index([actorUserId])
   @@index([createdAt])
+}
+
+// One MCP tool call. Writes are kept 12 months and reads 90 days; the user's rows go with their account.
+model McpAuditLog {
+  id             String            @id @default(cuid())
+  userId         String
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialKind McpCredentialKind
+  credentialId   String
+  // as it was named when the call was made
+  credentialName String?
+  // no relation, so the row keeps the domain after the dashboard is deleted
+  dashboardId    String?
+  domain         String?
+  tool           String
+  access         McpToolAccess
+  outcome        McpToolOutcome
+  refusalReason  McpRefusalReason?
+  // what the agent was told when the call failed or was refused
+  error          String?
+  // none when the request was refused before the tool ran
+  durationMs     Int?
+  args           Json              @default("{}")
+  // what a write created or changed; reads keep none
+  result         Json?
+  createdAt      DateTime          @default(now())
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([access, createdAt])
+  @@index([outcome, createdAt])
 }
 
 model TelemetryInstance {

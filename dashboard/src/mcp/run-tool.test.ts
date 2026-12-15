@@ -1,0 +1,128 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { z } from 'zod';
+
+const repository = vi.hoisted(() => ({
+  createMcpAuditLogEntries: vi.fn(),
+  findMcpCredentialName: vi.fn(),
+}));
+
+vi.mock('@/repositories/postgres/mcpAuditLog.repository', () => repository);
+
+import { recordToolCall } from '@/mcp/audit-log';
+import { runTool, ToolRefusal, type RecordToolCall, type ToolCall } from '@/mcp/run-tool';
+import { testMcpContext } from '@/mcp/test-utils/mcpContext';
+
+const CALL: ToolCall = {
+  context: testMcpContext(),
+  tool: 'query',
+  access: 'read',
+  dashboardId: undefined,
+  args: { timeRange: '7d' },
+};
+
+let record: ReturnType<typeof vi.fn<RecordToolCall>>;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  record = vi.fn<RecordToolCall>(async () => {});
+  repository.findMcpCredentialName.mockResolvedValue(null);
+  repository.createMcpAuditLogEntries.mockResolvedValue(undefined);
+});
+
+describe('runTool', () => {
+  it('answers the result as JSON and records the success with its duration', async () => {
+    const result = await runTool(CALL, () => ({ visitors: 3 }), record);
+
+    expect(result).toEqual({ content: [{ type: 'text', text: JSON.stringify({ visitors: 3 }, null, 2) }] });
+    expect(record).toHaveBeenCalledWith(CALL, {
+      outcome: 'success',
+      result: { visitors: 3 },
+      durationMs: expect.any(Number),
+    });
+  });
+
+  it('answers a thrown error as a tool error and records it as an error', async () => {
+    const result = await runTool(
+      CALL,
+      () => {
+        throw new Error('Dashboard not found');
+      },
+      record,
+    );
+
+    expect(result).toEqual({ content: [{ type: 'text', text: 'Error: Dashboard not found' }], isError: true });
+    expect(record).toHaveBeenCalledWith(CALL, {
+      outcome: 'error',
+      error: 'Dashboard not found',
+      durationMs: expect.any(Number),
+    });
+  });
+
+  it('answers a refusal like any error and records it as refused, with its reason', async () => {
+    const result = await runTool(
+      CALL,
+      () => {
+        throw new ToolRefusal("This token doesn't have the permission.", 'missing_scope');
+      },
+      record,
+    );
+
+    expect(result).toEqual({
+      content: [{ type: 'text', text: "Error: This token doesn't have the permission." }],
+      isError: true,
+    });
+    expect(record).toHaveBeenCalledWith(CALL, {
+      outcome: 'refused',
+      reason: 'missing_scope',
+      error: "This token doesn't have the permission.",
+      durationMs: expect.any(Number),
+    });
+  });
+
+  it('records the messages of a validation error', async () => {
+    await runTool(
+      CALL,
+      () => z.object({ metrics: z.array(z.string()).min(1, 'Pick a metric') }).parse({ metrics: [] }),
+      record,
+    );
+
+    expect(record).toHaveBeenCalledWith(
+      CALL,
+      expect.objectContaining({ outcome: 'error', error: 'Pick a metric' }),
+    );
+  });
+
+  it('answers the same without a recorder', async () => {
+    await expect(runTool(CALL, () => ({ ok: true }))).resolves.toEqual(
+      await runTool(CALL, () => ({ ok: true }), record),
+    );
+  });
+
+  it('answers the same when the audit log cannot be written', async () => {
+    repository.createMcpAuditLogEntries.mockRejectedValue(new Error('relation "McpAuditLog" does not exist'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fail = () => {
+      throw new Error('Dashboard not found');
+    };
+
+    for (const fn of [() => ({ ok: true }), fail]) {
+      await expect(runTool(CALL, fn, recordToolCall)).resolves.toEqual(await runTool(CALL, fn));
+    }
+    await vi.waitFor(() => expect(repository.createMcpAuditLogEntries).toHaveBeenCalledTimes(2));
+  });
+
+  it('answers the same when the recorder throws instead of rejecting', async () => {
+    const throwing = vi.fn<RecordToolCall>(() => {
+      throw new Error('recorder broke');
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fail = () => {
+      throw new Error('Dashboard not found');
+    };
+
+    for (const fn of [() => ({ ok: true }), fail]) {
+      await expect(runTool(CALL, fn, throwing)).resolves.toEqual(await runTool(CALL, fn));
+    }
+    expect(throwing).toHaveBeenCalledTimes(2);
+  });
+});
