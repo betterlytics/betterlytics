@@ -206,6 +206,46 @@ describe('POST /api/mcp', () => {
     expect((await callTool('no_such_tool')).status).toBe(429);
     expect((await callTool('query', QUERY_ARGS)).status).toBe(429);
   });
+
+  it('counts each message of a batch from a single-dashboard credential against its site', async () => {
+    const { dashboards } = severalDashboards('single-batch');
+    mocks.validateToken.mockResolvedValue({
+      valid: true,
+      context: testMcpContext({ credentialId: 'credential-single-batch', dashboards: [dashboards[0]!] }),
+    });
+    const batch = [toolCall('query', QUERY_ARGS, 1), toolCall('describe', {}, 2), toolCall('no_such_tool', {}, 3)];
+
+    expect((await post(batch)).status).toBe(200);
+    for (let i = 0; i < LIMIT - batch.length; i++) {
+      expect((await callTool('describe')).status).toBe(200);
+    }
+    expect((await callTool('describe')).status).toBe(429);
+  });
+
+  it('refuses a batch past the limit of a single-dashboard credential as it does one of several dashboards', async () => {
+    const read = (id: number) => toolCall('query', { ...QUERY_ARGS, dashboardId: 'dash-a' }, id);
+    const overLimit = async (context: McpContext) => {
+      mocks.validateToken.mockResolvedValue({ valid: true, context });
+      for (let i = 0; i < LIMIT - 1; i++) {
+        expect((await post(read(1))).status).toBe(200);
+      }
+      const answer = await post([read(1), read(2)]);
+      expect(answer.status).toBe(429);
+      expect(Number(answer.headers.get('Retry-After'))).toBeGreaterThan(0);
+      expect(mocks.executeQuery).not.toHaveBeenCalled();
+      return answer.json();
+    };
+
+    const { dashboards } = severalDashboards('single-over');
+    const single = testMcpContext({ credentialId: 'credential-single-over', dashboards: [dashboards[0]!] });
+    const singleAnswer = await overLimit(single);
+    expect(singleAnswer).toEqual(await overLimit(severalDashboards('several-over')));
+    expect(singleAnswer).toEqual({
+      jsonrpc: '2.0',
+      error: { code: -32005, message: 'Rate limit exceeded' },
+      id: null,
+    });
+  });
 });
 
 describe('POST /api/mcp authentication', () => {
@@ -591,5 +631,22 @@ describe('POST /api/mcp audit log', () => {
 
     expect(audit.recordToolCall).not.toHaveBeenCalled();
     expect(audit.recordScopeRefusals).not.toHaveBeenCalled();
+  });
+
+  it('records each call of a batch that ran, and nothing for a batch over the rate limit', async () => {
+    const { dashboards } = severalDashboards('audit-single-batch');
+    mocks.validateToken.mockResolvedValue({
+      valid: true,
+      context: testMcpContext({ credentialId: 'credential-audit-single-batch', dashboards: [dashboards[0]!] }),
+    });
+    const batch = (size: number) => Array.from({ length: size }, (_, i) => toolCall('describe', {}, i + 1));
+
+    expect((await post(batch(LIMIT - 1))).status).toBe(200);
+    expect(audit.recordToolCall).toHaveBeenCalledTimes(LIMIT - 1);
+
+    audit.recordToolCall.mockClear();
+    expect((await post(batch(2))).status).toBe(429);
+    expect(audit.recordToolCall).not.toHaveBeenCalled();
+    expect(audit.recordRejectedCall).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { checkMcpRateLimit, rateLimitKeys } from '@/mcp/rate-limit';
 import { testMcpContext } from '@/mcp/test-utils/mcpContext';
 
@@ -33,14 +33,26 @@ const mcpRequest = (body: unknown) =>
 const keysFor = (body: unknown) => rateLimitKeys(several, DASHBOARD_TOOLS, mcpRequest(body));
 
 describe('rateLimitKeys', () => {
-  it('counts every request of a single-dashboard credential against its site without reading the body', async () => {
-    const req = mcpRequest(toolCall('query', QUERY_ARGS));
-    const clone = vi.spyOn(req, 'clone');
-    const json = vi.spyOn(req, 'json');
+  it('counts a single call of a single-dashboard credential once, against its site', async () => {
+    const keysForSingle = (body: unknown) => rateLimitKeys(single, DASHBOARD_TOOLS, mcpRequest(body));
 
-    expect(await rateLimitKeys(single, DASHBOARD_TOOLS, req)).toEqual(['site-shop']);
-    expect(clone).not.toHaveBeenCalled();
-    expect(json).not.toHaveBeenCalled();
+    for (const body of [toolCall('query', QUERY_ARGS), toolCall('describe', {}), 'not json', []]) {
+      expect(await keysForSingle(body)).toEqual(['site-shop']);
+    }
+  });
+
+  it('counts each message of a batch from a single-dashboard credential against its site', async () => {
+    const keys = await rateLimitKeys(
+      single,
+      DASHBOARD_TOOLS,
+      mcpRequest([
+        toolCall('query', QUERY_ARGS, 1),
+        toolCall('describe', {}, 2),
+        toolCall('no_such_tool', { dashboardId: 'dash-blog' }, 3),
+        { jsonrpc: '2.0', method: 'notifications/initialized' },
+      ]),
+    );
+    expect(keys).toEqual(['site-shop', 'site-shop', 'site-shop', 'site-shop']);
   });
 
   it('counts a tool call against the site of the dashboard it names', async () => {
@@ -92,11 +104,13 @@ describe('rateLimitKeys', () => {
   });
 
   it('leaves the request body for the transport to read', async () => {
-    const req = mcpRequest(toolCall('query', { ...QUERY_ARGS, dashboardId: 'dash-blog' }));
+    for (const context of [single, several]) {
+      const req = mcpRequest(toolCall('query', { ...QUERY_ARGS, dashboardId: 'dash-blog' }));
 
-    await rateLimitKeys(several, DASHBOARD_TOOLS, req);
+      await rateLimitKeys(context, DASHBOARD_TOOLS, req);
 
-    expect((await req.json()).id).toBe(1);
+      expect((await req.json()).id).toBe(1);
+    }
   });
 });
 
