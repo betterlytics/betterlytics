@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { RequestId } from '@modelcontextprotocol/sdk/types.js';
 import type { McpRefusalReason, McpToolAccess } from '@prisma/client';
+import { UserException } from '@/lib/exceptions';
 import type { McpContext } from '@/mcp/context';
 import { mcpAuditLogFailuresTotal, mcpToolCallsTotal, mcpToolDurationSeconds } from '@/mcp/metrics';
 
@@ -49,12 +50,20 @@ function keep(record: RecordToolCall | undefined, call: ToolCall, outcome: ToolC
   }
 }
 
+/** What an agent reads for an error no tool raised on purpose. The audit log keeps the raw text. */
+export const UNEXPECTED_ERROR_MESSAGE = 'Betterlytics ran into an unexpected error. Try again later.';
+
 function errorMessage(error: unknown): string {
   if (error instanceof z.ZodError) return error.issues.map((issue) => issue.message).join('; ');
   return error instanceof Error ? error.message : 'Unknown error';
 }
 
-/** Runs a tool call with metrics and the audit log, and answers anything it throws as a tool error the agent can read. */
+/** Refusals, things not found and invalid input, which tools raise on purpose for the agent to read. */
+function isMeantForAgent(error: unknown): boolean {
+  return error instanceof ToolRefusal || error instanceof UserException || error instanceof z.ZodError;
+}
+
+/** Runs a tool call with metrics and the audit log, and answers anything it throws as a tool error. */
 export async function runTool(
   call: ToolCall,
   fn: () => Promise<unknown> | unknown,
@@ -74,6 +83,8 @@ export async function runTool(
     endTimer({ status: 'error' });
     mcpToolCallsTotal.inc({ tool: call.tool, status: 'error' });
     const message = errorMessage(error);
+    const meantForAgent = isMeantForAgent(error);
+    if (!meantForAgent) console.error(`MCP tool ${call.tool} failed:`, error);
     keep(
       record,
       call,
@@ -81,6 +92,7 @@ export async function runTool(
         ? { outcome: 'refused', reason: error.reason, error: message, durationMs: durationMs() }
         : { outcome: 'error', error: message, durationMs: durationMs() },
     );
-    return { content: [{ type: 'text', text: `Error: ${message}` }], isError: true };
+    const shown = meantForAgent ? message : UNEXPECTED_ERROR_MESSAGE;
+    return { content: [{ type: 'text', text: `Error: ${shown}` }], isError: true };
   }
 }

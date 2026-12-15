@@ -2,6 +2,7 @@
 
 import moment from 'moment-timezone';
 import { toDateTimeString } from '@/utils/dateFormatters';
+import { UserException } from '@/lib/exceptions';
 
 import {
   type MonitorCheck,
@@ -332,7 +333,7 @@ export async function getMonitorIncidentsForRange(
     : await listMonitorChecks(dashboardId);
 
   if (options.monitorId && !scoped.length) {
-    throw new Error('Monitor not found');
+    throw new UserException('Monitor not found');
   }
   if (!scoped.length) return [];
 

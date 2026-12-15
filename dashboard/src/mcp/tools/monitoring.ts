@@ -8,13 +8,14 @@ import {
   type MonitorIncidentWithMonitor,
   type MonitorRangeSummary,
 } from '@/entities/analytics/monitoring.entities';
+import { UserException } from '@/lib/exceptions';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { getReasonTranslationKey, reasonCodeFallbackMessages } from '@/lib/monitorReasonCodes';
 import { getMonitorIncidentsForRange, getMonitorSummariesForRange } from '@/services/analytics/monitoring.service';
 
 function assertMonitoringEnabled() {
   if (!isFeatureEnabled('enableUptimeMonitoring')) {
-    throw new Error('Uptime monitoring is not enabled on this Betterlytics deployment.');
+    throw new UserException('Uptime monitoring is not enabled on this Betterlytics deployment.');
   }
 }
 

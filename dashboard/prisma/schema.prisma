@@ -832,7 +832,7 @@ model McpAuditLog {
   access         McpToolAccess
   outcome        McpToolOutcome
   refusalReason  McpRefusalReason?
-  // what the agent was told when the call failed or was refused
+  // why the call failed or was refused; for an unexpected error, the raw text the agent never sees
   error          String?
   // none when the request was refused before the tool ran
   durationMs     Int?

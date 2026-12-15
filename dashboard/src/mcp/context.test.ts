@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { UserException } from '@/lib/exceptions';
 import {
   AI_ACCESS_DISABLED,
   AI_ACCESS_DISABLED_ALL,
@@ -51,12 +52,12 @@ describe('resolveDashboard', () => {
   });
 
   it('gives an id outside the allowed set the same error as an unknown one', () => {
-    expect(() => resolveDashboard(several, 'dash-someone-else')).toThrow(new Error(DASHBOARD_NOT_FOUND));
-    expect(() => resolveDashboard(several, '')).toThrow(new Error(DASHBOARD_NOT_FOUND));
+    expect(() => resolveDashboard(several, 'dash-someone-else')).toThrow(new UserException(DASHBOARD_NOT_FOUND));
+    expect(() => resolveDashboard(several, '')).toThrow(new UserException(DASHBOARD_NOT_FOUND));
   });
 
   it('names AI access as turned off for a granted dashboard whose owners turned it off', () => {
-    expect(() => resolveDashboard(blogOff, 'dash-blog')).toThrow(new Error(AI_ACCESS_DISABLED));
+    expect(() => resolveDashboard(blogOff, 'dash-blog')).toThrow(new UserException(AI_ACCESS_DISABLED));
     expect(AI_ACCESS_DISABLED).toContain('turned off');
     expect(AI_ACCESS_DISABLED).toContain('owners or admins');
   });
@@ -69,15 +70,17 @@ describe('resolveDashboard', () => {
   it('names AI access as turned off when no granted dashboard can be read', () => {
     const allOff = (ids: string[]) =>
       testMcpContext({ credentialId: 'mcp-token:5', aiAccessDisabledDashboardIds: ids });
-    expect(() => resolveDashboard(allOff(['dash-shop']), undefined)).toThrow(new Error(AI_ACCESS_DISABLED));
-    expect(() => resolveDashboard(allOff(['dash-shop', 'dash-blog']), undefined)).toThrow(
-      new Error(AI_ACCESS_DISABLED_ALL),
+    expect(() => resolveDashboard(allOff(['dash-shop']), undefined)).toThrow(
+      new UserException(AI_ACCESS_DISABLED),
     );
-    expect(() => resolveDashboard(allOff([]), undefined)).toThrow(new Error(DASHBOARD_NOT_FOUND));
+    expect(() => resolveDashboard(allOff(['dash-shop', 'dash-blog']), undefined)).toThrow(
+      new UserException(AI_ACCESS_DISABLED_ALL),
+    );
+    expect(() => resolveDashboard(allOff([]), undefined)).toThrow(new UserException(DASHBOARD_NOT_FOUND));
   });
 
   it("doesn't reveal AI access on a dashboard the credential wasn't granted", () => {
-    expect(() => resolveDashboard(blogOff, 'dash-someone-else')).toThrow(new Error(DASHBOARD_NOT_FOUND));
+    expect(() => resolveDashboard(blogOff, 'dash-someone-else')).toThrow(new UserException(DASHBOARD_NOT_FOUND));
   });
 });
 

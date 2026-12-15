@@ -1,5 +1,6 @@
 import { CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import type { DashboardRole } from '@prisma/client';
+import { UserException } from '@/lib/exceptions';
 import { isRoleAuthorized, ROLE_HIERARCHY, type RoleRequirement } from '@/lib/permissions';
 import { MCP_WRITE_SCOPE_DEFINITIONS, MCP_WRITE_SCOPES, type McpWriteScope } from '@/mcp/auth/scopes';
 import { resolveDashboard, type McpContext } from '@/mcp/context';
@@ -52,7 +53,7 @@ export function roleRefusalMessage(
 /** Refuses a credential without the scope. Enough on its own for a tool that changes no one dashboard. */
 export function requireScope(context: McpContext, scope: McpWriteScope): void {
   if (context.writeScopes.includes(scope)) return;
-  throw new Error(
+  throw new UserException(
     context.credentialKind === 'oauth' ? connectionMissingScopesMessage([scope]) : tokenMissingScopeMessage(scope),
   );
 }
@@ -70,7 +71,7 @@ export function requireDashboardWrite(
   requireScope(context, scope);
   const dashboard = resolveDashboard(context, dashboardId);
   if (!isRoleAuthorized(dashboard.role, roles)) {
-    throw new Error(roleRefusalMessage(dashboard.domain, dashboard.role, scope, roles));
+    throw new UserException(roleRefusalMessage(dashboard.domain, dashboard.role, scope, roles));
   }
   return {
     userId: context.userId,

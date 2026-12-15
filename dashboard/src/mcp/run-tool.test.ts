@@ -8,8 +8,15 @@ const repository = vi.hoisted(() => ({
 
 vi.mock('@/repositories/postgres/mcpAuditLog.repository', () => repository);
 
+import { UserException } from '@/lib/exceptions';
 import { recordToolCall } from '@/mcp/audit-log';
-import { runTool, ToolRefusal, type RecordToolCall, type ToolCall } from '@/mcp/run-tool';
+import {
+  runTool,
+  ToolRefusal,
+  UNEXPECTED_ERROR_MESSAGE,
+  type RecordToolCall,
+  type ToolCall,
+} from '@/mcp/run-tool';
 import { testMcpContext } from '@/mcp/test-utils/mcpContext';
 
 const CALL: ToolCall = {
@@ -41,11 +48,11 @@ describe('runTool', () => {
     });
   });
 
-  it('answers a thrown error as a tool error and records it as an error', async () => {
+  it('answers an error a tool raises on purpose as a tool error and records it as an error', async () => {
     const result = await runTool(
       CALL,
       () => {
-        throw new Error('Dashboard not found');
+        throw new UserException('Dashboard not found');
       },
       record,
     );
@@ -56,6 +63,34 @@ describe('runTool', () => {
       error: 'Dashboard not found',
       durationMs: expect.any(Number),
     });
+  });
+
+  it('hides an unexpected error from the agent and records its raw text', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const raw = 'Invalid `prisma.funnel.create()` invocation: Unique constraint failed on the fields: (`id`)';
+
+    const result = await runTool(
+      CALL,
+      () => {
+        throw new Error(raw);
+      },
+      record,
+    );
+
+    expect(result).toEqual({
+      content: [{ type: 'text', text: `Error: ${UNEXPECTED_ERROR_MESSAGE}` }],
+      isError: true,
+    });
+    expect(record).toHaveBeenCalledWith(CALL, { outcome: 'error', error: raw, durationMs: expect.any(Number) });
+    expect(logged).toHaveBeenCalledWith('MCP tool query failed:', expect.objectContaining({ message: raw }));
+  });
+
+  it('answers the messages of invalid input', async () => {
+    const result = await runTool(CALL, () =>
+      z.object({ metrics: z.array(z.string()).min(1, 'Pick a metric') }).parse({ metrics: [] }),
+    );
+
+    expect(result).toEqual({ content: [{ type: 'text', text: 'Error: Pick a metric' }], isError: true });
   });
 
   it('answers a refusal like any error and records it as refused, with its reason', async () => {

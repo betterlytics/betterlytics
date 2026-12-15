@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { DashboardRole } from '@prisma/client';
+import { UserException } from '@/lib/exceptions';
 import type { McpWriteScope } from '@/mcp/auth/scopes';
 
 export type McpDashboard = {
@@ -49,14 +50,14 @@ export function resolveDashboard(context: McpContext, dashboardId: string | unde
   const disabled = context.aiAccessDisabledDashboardIds;
   if (dashboardId === undefined) {
     if (context.dashboards.length === 1) return context.dashboards[0]!;
-    if (context.dashboards.length > 0) throw new Error(DASHBOARD_ID_REQUIRED);
-    if (disabled.length === 0) throw new Error(DASHBOARD_NOT_FOUND);
-    throw new Error(disabled.length === 1 ? AI_ACCESS_DISABLED : AI_ACCESS_DISABLED_ALL);
+    if (context.dashboards.length > 0) throw new UserException(DASHBOARD_ID_REQUIRED);
+    if (disabled.length === 0) throw new UserException(DASHBOARD_NOT_FOUND);
+    throw new UserException(disabled.length === 1 ? AI_ACCESS_DISABLED : AI_ACCESS_DISABLED_ALL);
   }
 
   const dashboard = context.dashboards.find((d) => d.dashboardId === dashboardId);
   if (dashboard) return dashboard;
-  throw new Error(disabled.includes(dashboardId) ? AI_ACCESS_DISABLED : DASHBOARD_NOT_FOUND);
+  throw new UserException(disabled.includes(dashboardId) ? AI_ACCESS_DISABLED : DASHBOARD_NOT_FOUND);
 }
 
 export function listDashboards(context: McpContext) {

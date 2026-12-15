@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { env } from '@/lib/env';
+import { UserException } from '@/lib/exceptions';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { floorUptime } from '@/mcp/utils/round';
 import { statusPagePublicUrl } from '@/entities/analytics/statusPage/statusPage.helpers';
@@ -15,7 +16,7 @@ import { getIncidentSuggestions } from '@/services/analytics/statusPageIncident.
 
 function assertStatusPagesEnabled() {
   if (!isFeatureEnabled('enablePublicStatusPages')) {
-    throw new Error('Public status pages are not enabled on this Betterlytics deployment.');
+    throw new UserException('Public status pages are not enabled on this Betterlytics deployment.');
   }
 }
 
@@ -24,7 +25,7 @@ function scopeToStatusPage<T extends { id: string }>(pages: T[], statusPageId?: 
   if (!statusPageId) return pages;
 
   const scoped = pages.filter((page) => page.id === statusPageId);
-  if (!scoped.length) throw new Error('Status page not found');
+  if (!scoped.length) throw new UserException('Status page not found');
   return scoped;
 }
 
