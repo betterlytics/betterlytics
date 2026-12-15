@@ -24,7 +24,10 @@ export function ActivityFilterTabs({ active, search }: ActivityFilterTabsProps) 
   };
 
   return (
-    <nav aria-label='Filter MCP activity' className='bg-muted/50 inline-flex rounded-md border p-0.5'>
+    <nav
+      aria-label='Filter MCP activity'
+      className='bg-muted/50 inline-flex self-start rounded-md border p-0.5 sm:self-auto'
+    >
       {TABS.map(({ filter, label }) => {
         const isActive = filter === active;
         return (

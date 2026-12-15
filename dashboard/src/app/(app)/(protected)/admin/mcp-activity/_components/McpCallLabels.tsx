@@ -13,13 +13,19 @@ export const REFUSAL_LABELS: Record<McpRefusalReason, string> = {
 
 /** A refusal as its reason in amber, an error in red. Success is the normal case, so it shows only when asked. */
 export function OutcomeText({ entry, showSuccess = false }: { entry: McpActivityEntry; showSuccess?: boolean }) {
-  if (entry.outcome === 'refused') {
-    return (
-      <span className='text-amber-600 dark:text-amber-400'>
-        {entry.refusalReason ? REFUSAL_LABELS[entry.refusalReason] : 'Refused'}
-      </span>
-    );
+  switch (entry.outcome) {
+    case 'refused':
+      return (
+        <span className='text-amber-600 dark:text-amber-400'>
+          {entry.refusalReason ? REFUSAL_LABELS[entry.refusalReason] : 'Refused'}
+        </span>
+      );
+    case 'error':
+      return <span className='text-destructive'>Error</span>;
+    case 'success':
+      return showSuccess ? <span>Success</span> : null;
+    default:
+      entry.outcome satisfies never;
+      return null;
   }
-  if (entry.outcome === 'error') return <span className='text-destructive'>Error</span>;
-  return showSuccess ? <span>Success</span> : null;
 }
