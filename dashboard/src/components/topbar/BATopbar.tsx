@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { authClient } from '@/lib/auth-client';
 import { useHydratedSession } from '@/hooks/use-hydrated-session';
 import { Button } from '@/components/ui/button';
@@ -37,8 +37,9 @@ import { useBillingFlow } from '@/contexts/BillingFlowProvider';
 import { useBillingData } from '@/hooks/useBillingData';
 import { cn } from '@/lib/utils';
 import { Link as LocaleLink } from '@/i18n/navigation';
+import { useWhatsNew } from '@/contexts/WhatsNewProvider';
 
-export default function BATopbar({ whatsNew }: { whatsNew?: ReactNode }) {
+export default function BATopbar() {
   const { data: session, isPending } = useHydratedSession();
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
   const [showBugReportDialog, setShowBugReportDialog] = useState(false);
@@ -51,7 +52,7 @@ export default function BATopbar({ whatsNew }: { whatsNew?: ReactNode }) {
   const { isFeatureFlagEnabled } = useClientFeatureFlags();
   const isBugReportsEnabled = isFeatureFlagEnabled('enableBugReports');
   const isBillingEnabled = isFeatureFlagEnabled('enableBilling');
-  const isChangelogEnabled = isFeatureFlagEnabled('enableChangelog');
+  const whatsNew = useWhatsNew();
   const showInstanceAdmin = !isFeatureFlagEnabled('isCloud') && session?.user.role === 'admin';
 
   const disableTopbarNav = isDemo && isEmbedded;
@@ -105,7 +106,7 @@ export default function BATopbar({ whatsNew }: { whatsNew?: ReactNode }) {
                 </Button>
               ) : (
                 <>
-                  {isChangelogEnabled && whatsNew}
+                  {whatsNew}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button

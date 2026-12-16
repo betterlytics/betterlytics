@@ -12,7 +12,6 @@ import { resolveDashboardAuthResult } from '@/auth/api-auth';
 import { DashboardAuthProvider } from '@/contexts/DashboardAuthProvider';
 import { InvitationJoinedToast } from '@/app/(app)/(protected)/InvitationJoinedToast';
 import BATopbar from '@/components/topbar/BATopbar';
-import { WhatsNew } from '@/components/changelog/WhatsNew';
 import { DashboardNavigationProvider } from '@/contexts/DashboardNavigationContext';
 import ScrollReset from '@/components/ScrollReset';
 import { TrackingScript } from './TrackingScript';
@@ -59,7 +58,7 @@ export default async function DashboardLayout({ children, params }: DashboardLay
           <DashboardNavigationProvider basePath='/dashboard' dashboardId={dashboardId} isDemo={false}>
             <InvitationJoinedToast />
             <section>
-              <BATopbar whatsNew={<WhatsNew />} />
+              <BATopbar />
               <main className='bg-background w-full overflow-x-hidden'>
                 <ScrollReset />
                 {children}

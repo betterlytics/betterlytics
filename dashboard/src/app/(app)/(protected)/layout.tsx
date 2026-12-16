@@ -12,6 +12,8 @@ import { UserSettingsProvider } from '@/contexts/UserSettingsProvider';
 import { PublicEnvironmentVariablesProvider } from '@/contexts/PublicEnvironmentVariablesContextProvider';
 import { BillingFlowProvider } from '@/contexts/BillingFlowProvider';
 import { getPublicEnvironmentVariables } from '@/services/system/environment.service';
+import { WhatsNew } from '@/components/changelog/WhatsNew';
+import { WhatsNewProvider } from '@/contexts/WhatsNewProvider';
 
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
   const session = await requireAuth();
@@ -33,7 +35,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
         <BillingFlowProvider>
           <TimezoneCookieInitializer />
           <UserThemeInitializer theme={initialSettings.theme} />
-          {children}
+          <WhatsNewProvider whatsNew={<WhatsNew />}>{children}</WhatsNewProvider>
           {env.IS_DEVELOPMENT && <DevWidgetLoader userId={session.user.id} />}
         </BillingFlowProvider>
       </UserSettingsProvider>
