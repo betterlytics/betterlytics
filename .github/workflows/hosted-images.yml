@@ -5,7 +5,7 @@ on:
     branches: [main]
   release:
     types: [released]
-  # By hand on main: rebuilds every image, for changes git does not see, such as a base image update or the BUILD_ENV secret
+  # By hand on main: rebuilds every image, for changes git does not see, such as a base image update
   workflow_dispatch:
 
 permissions: {}
@@ -63,13 +63,13 @@ jobs:
             fi
           }
 
-          # Everything the image's Dockerfile copies, plus this workflow
+          # Everything the image's Dockerfile copies, plus this workflow and the build config it copies in
           inputs() {
             local node=(package.json pnpm-lock.yaml pnpm-workspace.yaml .dockerignore dashboard/package.json backend/package.json docs/package.json)
             case $1 in
-              dashboard) paths=("${node[@]}" dashboard) ;;
+              dashboard) paths=("${node[@]}" dashboard .env.hosted) ;;
               backend) paths=(backend) ;;
-              docs) paths=("${node[@]}" docs) ;;
+              docs) paths=("${node[@]}" docs .env.hosted) ;;
               initializer) paths=("${node[@]}" initializer scripts migrations dashboard/prisma) ;;
             esac
             paths+=(.github/workflows/hosted-images.yml)
@@ -148,7 +148,6 @@ jobs:
         image: ${{ fromJSON(needs.plan.outputs.build) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: image-build
     permissions:
       contents: read
       packages: write
@@ -165,17 +164,11 @@ jobs:
         if: matrix.image == 'dashboard'
         run: node dashboard/scripts/changelog-dates.mjs
 
-      - name: Load build environment
+      - name: Load build config
         if: matrix.image == 'dashboard' || matrix.image == 'docs'
         env:
-          BUILD_ENV: ${{ secrets.BUILD_ENV }}
           TARGET: ${{ matrix.image == 'dashboard' && './dashboard/.env.build' || './docs/.env' }}
-        run: |
-          if [ -z "$BUILD_ENV" ]; then
-            echo "::error::BUILD_ENV is not set in the image-build environment"
-            exit 1
-          fi
-          printf '%s\n' "$BUILD_ENV" > "$TARGET"
+        run: cp .env.hosted "$TARGET"
 
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
