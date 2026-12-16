@@ -1,8 +1,20 @@
 export async function register() {
+  await exitOnInvalidEnv(() => import('@/lib/env'));
   await registerOpenTelemetry();
   await registerRetiredRetentionEnvWarning();
   await registerTelemetryNotice();
   await registerBackgroundJobs();
+}
+
+// Next only logs instrumentation failures and keeps serving 500s; exit so the container stops
+async function exitOnInvalidEnv(load: () => Promise<unknown>) {
+  if (process.env.NEXT_RUNTIME !== 'nodejs') return;
+  try {
+    await load();
+  } catch (error) {
+    console.error('[instrumentation]', error instanceof Error ? error.message : error);
+    process.exit(1);
+  }
 }
 
 async function registerTelemetryNotice() {
@@ -48,13 +60,7 @@ async function registerBackgroundJobs() {
       return;
     }
     console.info('[instrumentation] Starting embedded worker...');
-    try {
-      await import('@/lib/env/worker.env');
-    } catch (error) {
-      // Next only logs instrumentation failures and keeps serving 500s; exit so supervisord stops the container
-      console.error('[instrumentation]', error instanceof Error ? error.message : error);
-      process.exit(1);
-    }
+    await exitOnInvalidEnv(() => import('@/lib/env/worker.env'));
     const { startEmbeddedWorker } = await import('@/worker/embedded');
     await startEmbeddedWorker();
     console.info('[instrumentation] Embedded worker started.');
