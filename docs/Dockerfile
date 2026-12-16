@@ -46,4 +46,4 @@ WORKDIR /app/docs
 
 USER nextjs
 
-CMD node server.js
+CMD [ "node", "server.js" ]
