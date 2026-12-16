@@ -12,6 +12,7 @@ import {
 import { env, replayStorage, s3Env } from '@/lib/env';
 import { UserException } from '@/lib/exceptions';
 import { isFeatureEnabled } from '@/lib/feature-flags';
+import { isSignedInPath } from '@/i18n/routing';
 import { getDashboardCapabilities } from '@/lib/billing/capabilityAccess';
 import { heatmapValidator } from '@/lib/billing/validators';
 import {
@@ -31,16 +32,10 @@ function assertMemberContext(ctx: AuthContext): void {
   }
 }
 
-// A snapshot is a copy of a page as an editor saw it, possibly signed in, so public views (the
-// demo for non-members) never see captures. On Cloud the demo is our own site, whose captures it shows.
+// A snapshot is a copy of a page as an editor saw it, possibly signed in. Public views (the demo for
+// non-members) only get them on Cloud, where the demo is our own site, and never of its signed-in app.
 export function canViewHeatmapCaptures(ctx: AuthContext): boolean {
   return !ctx.isDemo || isFeatureEnabled('isCloud');
-}
-
-function assertCanViewCaptures(ctx: AuthContext): void {
-  if (!canViewHeatmapCaptures(ctx)) {
-    throw new HeatmapCapturesForbiddenError('Heatmap captures are only available to dashboard members');
-  }
 }
 
 function hashCaptureToken(token: string): string {
@@ -81,23 +76,28 @@ export async function listCapturedPages(ctx: AuthContext): Promise<string[]> {
 }
 
 export async function listCaptures(ctx: AuthContext, filter: HeatmapCaptureFilter): Promise<HeatmapCapture[]> {
-  assertCanViewCaptures(ctx);
+  if (!canViewHeatmapCaptures(ctx)) return [];
   const captures = await findHeatmapCaptures(
     ctx.dashboardId,
     filter,
     heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS),
   );
-  return ctx.isDemo ? captures.map((capture) => ({ ...capture, createdById: null })) : captures;
+  if (!ctx.isDemo) return captures;
+  return captures
+    .filter((capture) => !isSignedInPath(capture.path))
+    .map((capture) => ({ ...capture, createdById: null }));
 }
 
 export async function openCaptureSnapshot(ctx: AuthContext, captureId: string) {
-  assertCanViewCaptures(ctx);
+  if (!canViewHeatmapCaptures(ctx)) {
+    throw new HeatmapCapturesForbiddenError('Heatmap captures are only available to dashboard members');
+  }
   const location = await findHeatmapCaptureLocation(
     ctx.dashboardId,
     captureId,
     heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS),
   );
-  if (!location) return null;
+  if (!location || (ctx.isDemo && isSignedInPath(location.path))) return null;
   return await captureSnapshotStoreFor(location.storage).get(ctx.siteId, location.storageKey);
 }
 

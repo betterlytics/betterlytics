@@ -13,7 +13,7 @@ const MAX_LOADS_PER_USER = 3;
 const MAX_LOADS_PER_PROCESS = 12;
 const acquireLoadSlot = createConcurrencyCap(MAX_LOADS_PER_USER, MAX_LOADS_PER_PROCESS);
 
-// Loads one capture's rrweb events (JSON array) for any member of the dashboard
+// Loads one capture's rrweb events (JSON array) for the dashboard's members and, on Cloud, the demo's visitors
 export async function GET(request: NextRequest, { params }: { params: Promise<{ captureId: string }> }) {
   const { captureId } = await params;
   const dashboardId = request.nextUrl.searchParams.get('dashboardId');
