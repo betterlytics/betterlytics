@@ -14,12 +14,10 @@ interface AiAccessSettingProps {
   initialEnabled: boolean;
   // what loses access when it is turned off; only owners and admins, who can turn it off, get them
   access: { connections: number; tokens: number } | null;
-  // some MCP tool can change dashboards, so turning it off stops changes too
-  writable: boolean;
 }
 
 /** Turning it on saves at once; turning it off asks first, with what loses access. */
-export function AiAccessSetting({ dashboardId, initialEnabled, access, writable }: AiAccessSettingProps) {
+export function AiAccessSetting({ dashboardId, initialEnabled, access }: AiAccessSettingProps) {
   const t = useTranslations('mcp.aiAccess');
   const router = useRouter();
   const [enabled, setEnabled] = useState(initialEnabled);
@@ -45,9 +43,7 @@ export function AiAccessSetting({ dashboardId, initialEnabled, access, writable 
   return (
     <>
       <div className='flex items-center justify-between gap-4'>
-        <p className='text-muted-foreground text-sm'>
-          {enabled ? t('on') : writable ? 'Off: no agent or token can read or change this dashboard.' : t('off')}
-        </p>
+        <p className='text-muted-foreground text-sm'>{enabled ? t('on') : t('off')}</p>
         <PermissionGate permission='canManageSettings'>
           {(disabled) => (
             <Switch

@@ -29,13 +29,7 @@ import {
   McpTokenLifetimeSchema,
 } from '@/entities/dashboard/mcpToken.entities';
 import type { PersonalMcpTokensOverview } from '@/services/dashboard/mcpToken.service';
-import {
-  groupWriteScopes,
-  MCP_WRITE_SCOPE_DEFINITIONS,
-  MCP_WRITE_SCOPE_GROUPS,
-  type McpWriteScope,
-  type McpWriteScopeGroup,
-} from '@/mcp/auth/scopes';
+import { groupWriteScopes, type McpWriteScope, type McpWriteScopeGroup } from '@/mcp/auth/scopes';
 import { MCP_SETUP_DOCS_URL } from '@/constants/mcp';
 import { cn } from '@/lib/utils';
 
@@ -73,7 +67,6 @@ export default function CreateMcpTokenDialog({
 
   const endpointUrl = `${PUBLIC_BASE_URL}/api/mcp`;
   const canCreate = name.trim().length > 0 && picker.picked.size > 0;
-  // the translated copy says read-only, which holds until some tool writes; the English below is translated later
   const writable = offeredWriteScopes.length > 0;
 
   const toggleScopes = (toggled: McpWriteScope[], on: boolean) =>
@@ -159,9 +152,7 @@ export default function CreateMcpTokenDialog({
           <>
             <DialogHeader>
               <DialogTitle>{t('title')}</DialogTitle>
-              <DialogDescription>
-                {writable ? 'Pick the dashboards the token can use. You can change them later.' : t('description')}
-              </DialogDescription>
+              <DialogDescription>{t('description')}</DialogDescription>
             </DialogHeader>
 
             <fieldset className='min-w-0 space-y-4' disabled={isPending}>
@@ -190,9 +181,7 @@ export default function CreateMcpTokenDialog({
                       <Checkbox className='mt-0.5' checked disabled />
                       <span className='min-w-0 flex-1'>
                         <span className='block'>{tAccess('scopes.readAnalytics')}</span>
-                        <span className='text-muted-foreground block text-xs'>
-                          Traffic, events, funnels and errors on the dashboards you pick.
-                        </span>
+                        <span className='text-muted-foreground block text-xs'>{t('readDescription')}</span>
                       </span>
                     </label>
                     {groupWriteScopes(offeredWriteScopes).map((entry) =>
@@ -236,11 +225,7 @@ export default function CreateMcpTokenDialog({
               <div className='flex gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm'>
                 <ShieldAlert className='mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-500' />
                 <div className='space-y-1'>
-                  <p>
-                    {writable
-                      ? "This token acts as you, with your role on each picked dashboard, for as long as you're a member. Don't share it."
-                      : t('actsAsYou')}
-                  </p>
+                  <p>{t('actsAsYou')}</p>
                   {!writable && <p className='text-muted-foreground'>{t('readOnly')}</p>}
                 </div>
               </div>
@@ -270,14 +255,13 @@ function ScopeRow({
   ticked: boolean;
   onTick: (on: boolean) => void;
 }) {
+  const t = useTranslations('components.userSettings.aiAccess');
   return (
     <label className='hover:bg-accent/50 flex cursor-pointer items-start gap-3 px-3 py-2 text-sm'>
       <Checkbox className='mt-0.5' checked={ticked} onCheckedChange={(on) => onTick(on === true)} />
       <span className='min-w-0 flex-1'>
-        <span className='block'>{MCP_WRITE_SCOPE_DEFINITIONS[scope].label}</span>
-        <span className='text-muted-foreground block text-xs'>
-          {MCP_WRITE_SCOPE_DEFINITIONS[scope].description}
-        </span>
+        <span className='block'>{t(`writeScopes.${scope}.label`)}</span>
+        <span className='text-muted-foreground block text-xs'>{t(`writeScopes.${scope}.description`)}</span>
       </span>
     </label>
   );
@@ -294,9 +278,10 @@ function ScopeGroup({
   ticked: McpWriteScope[];
   onTick: (scopes: McpWriteScope[], on: boolean) => void;
 }) {
+  const t = useTranslations('components.userSettings.aiAccess');
   const listId = useId();
   const [open, setOpen] = useState(false);
-  const { label, description } = MCP_WRITE_SCOPE_GROUPS[group];
+  const label = t(`writeScopeGroups.${group}.label`);
   const count = scopes.filter((scope) => ticked.includes(scope)).length;
 
   return (
@@ -317,11 +302,13 @@ function ScopeGroup({
         >
           <span className='min-w-0 flex-1'>
             <span className='block'>{label}</span>
-            <span className='text-muted-foreground block text-xs'>{description}</span>
+            <span className='text-muted-foreground block text-xs'>
+              {t(`writeScopeGroups.${group}.description`)}
+            </span>
           </span>
           {count > 0 && (
             <span className='text-muted-foreground text-xs whitespace-nowrap tabular-nums'>
-              {count} of {scopes.length}
+              {t('tokens.createDialog.groupCount', { count, total: scopes.length })}
             </span>
           )}
           <ChevronDown

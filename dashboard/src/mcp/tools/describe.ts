@@ -34,7 +34,7 @@ const WRITE_DASHBOARD_ID_INPUT: ToolInput = { ...DASHBOARD_ID_INPUT, description
 const LIST_DASHBOARDS_TOOL: ToolDescription = {
   name: 'list_dashboards',
   description:
-    "List the dashboards this connection can read, newest membership first, with each dashboard's id, domain and your role on it. Pass an id as dashboardId to the other tools.",
+    "List the dashboards this connection can use, newest membership first, with each dashboard's id, domain and your role on it. Pass an id as dashboardId to the other tools.",
   inputs: [],
 };
 
@@ -76,7 +76,7 @@ export function getSchemaDescription(
   return {
     dashboards: {
       description:
-        'Every tool except describe and list_dashboards reads or changes one dashboard. Call list_dashboards to see the dashboards this connection can read, then pass the id of the one to use as dashboardId. dashboardId may be left out when the connection can read only one dashboard.',
+        'Every tool except describe and list_dashboards reads or changes one dashboard. Call list_dashboards to see the dashboards this connection can use, then pass the id of the one to use as dashboardId. dashboardId may be left out when the connection can use only one dashboard.',
     },
     ...schema,
     tools: [

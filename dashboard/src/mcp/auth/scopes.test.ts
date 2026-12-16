@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import en from '../../../messages/en.json';
 import {
   groupWriteScopes,
   isMcpWriteScope,
@@ -13,10 +14,16 @@ describe('write scope registry', () => {
   it('names each write scope after the family it changes', () => {
     for (const scope of MCP_WRITE_SCOPES) {
       expect(scope).toMatch(/^[a-z]+:(write|create)$/);
-      expect(MCP_WRITE_SCOPE_DEFINITIONS[scope].label.length).toBeGreaterThan(0);
-      expect(MCP_WRITE_SCOPE_DEFINITIONS[scope].description).toMatch(/\.$/);
     }
     expect(MCP_WRITE_SCOPES).not.toContain(MCP_READ_SCOPE);
+  });
+
+  it('labels each write scope in the English UI with the name tool errors give it', () => {
+    for (const scope of MCP_WRITE_SCOPES) {
+      const label = MCP_WRITE_SCOPE_DEFINITIONS[scope].label;
+      expect(en.public.auth.consent.permissions.writeScopes[scope].label).toBe(label);
+      expect(en.components.userSettings.aiAccess.writeScopes[scope].label).toBe(label);
+    }
   });
 
   it('lets tokens hold every write scope but creating dashboards', () => {

@@ -692,7 +692,7 @@
         "title": "Welcome back",
         "lede": "One account for analytics, session replay, errors and uptime.",
         "connectTitle": "Sign in to connect {client}",
-        "connectLede": "Next, you choose which dashboards {client} can read.",
+        "connectLede": "Next, you choose which dashboards {client} can use.",
         "forgotPassword": "Forgot your password?",
         "submit": "Sign in",
         "submitting": "Signing in…",
@@ -743,7 +743,40 @@
           "title": "What {client} can do",
           "read": "Read analytics",
           "readDescription": "Traffic, events, funnels and errors on the dashboards you pick.",
-          "roleNote": "It can never do more than your role allows."
+          "roleNote": "It can never do more than your role allows.",
+          "writeScopes": {
+            "dashboards:create": {
+              "label": "Create dashboards",
+              "description": "Add new dashboards to your account."
+            },
+            "funnels:write": {
+              "label": "Create funnels",
+              "description": "Save new funnels on the dashboards you pick."
+            },
+            "annotations:write": {
+              "label": "Add annotations",
+              "description": "Add notes to the charts of the dashboards you pick."
+            },
+            "errors:write": {
+              "label": "Change error status",
+              "description": "Resolve, ignore or reopen errors on the dashboards you pick."
+            },
+            "statuspage:write": {
+              "label": "Post status page incidents",
+              "description": "Post incidents and updates on the status pages of the dashboards you pick."
+            }
+          },
+          "writeScopeGroups": {
+            "inside": {
+              "label": "Make changes inside dashboards",
+              "description": "Funnels, annotations and error status."
+            },
+            "outside": {
+              "label": "Make changes outside dashboards",
+              "description": "New dashboards and public status page incidents."
+            }
+          },
+          "groupCount": "{count} of {total}"
         },
         "dashboards": {
           "title": "Select dashboards",
@@ -1126,7 +1159,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Ask Claude, Cursor or another AI assistant about your traffic, funnels, errors and uptime. Connect by signing in and choose which dashboards it can read."
+          "description": "Ask Claude, Cursor or another AI assistant about your traffic, funnels, errors and uptime. Connect by signing in and choose which dashboards it can use."
         },
         "emailSupport": {
           "title": "Email Support",
@@ -2656,12 +2689,12 @@
         "cta": "Read the setup guide",
         "trust": {
           "read": {
-            "title": "Reads only",
-            "body": "All 14 tools only read. Your agent can't change settings, delete data or post incidents."
+            "title": "Read-only by default",
+            "body": "Your agent only reads until you allow more, like saving a funnel. It still can't change settings, delete data or post incidents."
           },
           "scope": {
             "title": "You choose what it sees",
-            "body": "When you sign in, you pick the dashboards your agent can read."
+            "body": "When you sign in, you pick the dashboards your agent can use."
           },
           "revoke": {
             "title": "Yours to revoke",
@@ -2677,7 +2710,7 @@
         "items": {
           "what": {
             "q": "What is MCP?",
-            "a": "MCP, the Model Context Protocol, is an open standard that lets AI agents call tools in other apps. With Betterlytics MCP, agents like Claude, Cursor and Codex can read your traffic, errors, uptime and status pages, so they answer with your real numbers."
+            "a": "MCP, the Model Context Protocol, is an open standard that lets AI agents call tools in other apps. With Betterlytics MCP, agents like Claude, Cursor and Codex can read your traffic, errors, uptime and status pages, so they answer with your real numbers. If you allow it, they can also save funnels, add annotations and resolve errors."
           },
           "free": {
             "q": "Does MCP cost extra?",
@@ -2697,7 +2730,7 @@
           },
           "sites": {
             "q": "Can I connect more than one site?",
-            "a": "Yes. When you sign in, you pick the dashboards your agent can read, or all of them. You can change them later under Account settings > MCP."
+            "a": "Yes. When you sign in, you pick the dashboards your agent can use, or all of them. You can change them later under Account settings > MCP."
           },
           "revoke": {
             "q": "How do I take access away?",
@@ -4498,7 +4531,7 @@
       },
       "aiAccess": {
         "title": "Connected agents",
-        "description": "Agents connected to your account and the dashboards each can read.",
+        "description": "Agents connected to your account and the dashboards each can use.",
         "loadError": "Could not load your connected agents.",
         "empty": "No agents connected. <link>Read the setup guide</link>",
         "columns": {
@@ -4510,6 +4543,38 @@
         "unverified": "Unverified",
         "scopes": {
           "readAnalytics": "Read analytics"
+        },
+        "writeScopes": {
+          "dashboards:create": {
+            "label": "Create dashboards",
+            "description": "Add new dashboards to your account."
+          },
+          "funnels:write": {
+            "label": "Create funnels",
+            "description": "Save new funnels on the dashboards you pick."
+          },
+          "annotations:write": {
+            "label": "Add annotations",
+            "description": "Add notes to the charts of the dashboards you pick."
+          },
+          "errors:write": {
+            "label": "Change error status",
+            "description": "Resolve, ignore or reopen errors on the dashboards you pick."
+          },
+          "statuspage:write": {
+            "label": "Post status page incidents",
+            "description": "Post incidents and updates on the status pages of the dashboards you pick."
+          }
+        },
+        "writeScopeGroups": {
+          "inside": {
+            "label": "Make changes inside dashboards",
+            "description": "Funnels, annotations and error status."
+          },
+          "outside": {
+            "label": "Make changes outside dashboards",
+            "description": "New dashboards and public status page incidents."
+          }
         },
         "allDashboards": "All dashboards",
         "allDashboardsExcept": "All but {count, plural, one {# dashboard} other {# dashboards}}",
@@ -4532,13 +4597,13 @@
         "revoke": "Revoke",
         "revokeDialog": {
           "title": "Revoke access for {name}?",
-          "description": "{name} loses access right away and has to connect again to read your analytics.",
+          "description": "{name} loses access right away and has to connect again to use your dashboards.",
           "cancel": "Cancel",
           "confirm": "Revoke access"
         },
         "toast": {
           "revoked": "Revoked access for {name}.",
-          "dashboardsUpdated": "Updated the dashboards {name} can read."
+          "dashboardsUpdated": "Updated the dashboards {name} can use."
         },
         "editDialog": {
           "title": "Dashboards for {name}",
@@ -4590,10 +4655,12 @@
           },
           "createDialog": {
             "title": "Create a personal access token",
-            "description": "Pick the dashboards the token can read. You can change them later.",
+            "description": "Pick the dashboards the token can use. You can change them later.",
             "nameLabel": "Name",
             "namePlaceholder": "e.g. Claude Desktop",
             "dashboardsLabel": "Dashboards",
+            "readDescription": "Traffic, events, funnels and errors on the dashboards you pick.",
+            "groupCount": "{count} of {total}",
             "expirationLabel": "Expiration",
             "lifetime": {
               "30d": "30 days",
@@ -4601,7 +4668,7 @@
               "180d": "180 days",
               "never": "No expiry"
             },
-            "actsAsYou": "This token acts as you: it reads the picked dashboards with your role on each, for as long as you're a member. Don't share it.",
+            "actsAsYou": "This token acts as you, with your role on each picked dashboard, for as long as you're a member. Don't share it.",
             "readOnly": "Read-only: it can read analytics but not change anything.",
             "cancel": "Cancel",
             "create": "Create token",
@@ -4881,7 +4948,8 @@
       "aiAccessDisabled": "AI access to {domain} is turned off by its owners or admins."
     },
     "mcpTokens": {
-      "notFound": "This token no longer exists."
+      "notFound": "This token no longer exists.",
+      "permissionUnavailable": "Tokens can't have this permission."
     },
     "heatmapCaptures": {
       "storageNotConfigured": "Heatmap captures need storage: this server is set to store replays in S3, but S3 is not configured. Configure S3 or set REPLAY_STORAGE=clickhouse."
@@ -5321,8 +5389,8 @@
     "connect": {
       "title": "Connect an AI agent",
       "description": "Ask AI agents about this dashboard's analytics over the Model Context Protocol (MCP).",
-      "body": "Point your agent at the server URL and sign in when it asks, or use a personal access token from your account settings. Agents read only what you can. <link>Setup guides for each client</link>",
-      "tokenBody": "Create a personal access token in your account settings, then add it and the server URL to your agent. Agents read only what you can. <link>Setup guides for each client</link>",
+      "body": "Point your agent at the server URL and sign in when it asks, or use a personal access token from your account settings. Agents can never do more than your role allows. <link>Setup guides for each client</link>",
+      "tokenBody": "Create a personal access token in your account settings, then add it and the server URL to your agent. Agents can never do more than your role allows. <link>Setup guides for each client</link>",
       "manageTokens": "Manage your tokens",
       "endpointLabel": "Server URL",
       "endpointHint": "If your MCP client asks for a token, send a personal access token as a bearer token.",
@@ -5333,7 +5401,7 @@
     "aiAccess": {
       "title": "Allow AI agent access",
       "on": "Members can connect agents and tokens to this dashboard.",
-      "off": "Off: no agent or token can read this dashboard.",
+      "off": "Off: no agent or token can read or change this dashboard.",
       "toast": {
         "on": "AI access turned on.",
         "off": "AI access turned off.",
@@ -5349,9 +5417,9 @@
     },
     "access": {
       "title": "Who has access",
-      "description": "Members' agent connections and tokens that can read this dashboard.",
-      "descriptionOff": "AI access is off, so none of these can read this dashboard until it's back on.",
-      "empty": "No connections or tokens can read this dashboard.",
+      "description": "Members' agent connections and tokens that can use this dashboard.",
+      "descriptionOff": "AI access is off, so none of these can use this dashboard until it's back on.",
+      "empty": "No connections or tokens can use this dashboard.",
       "kind": {
         "connection": "Connection",
         "token": "Token"
@@ -5368,8 +5436,8 @@
     },
     "removeDialog": {
       "title": "Remove {name} from this dashboard?",
-      "connectionDescription": "{name} stops reading this dashboard on its next request. It stays connected to the member's other dashboards, and they can add this one back in account settings.",
-      "tokenDescription": "{name} stops reading this dashboard on its next request. It keeps working on its other dashboards, and its creator can add this one back in account settings.",
+      "connectionDescription": "{name} loses access to this dashboard on its next request. It stays connected to the member's other dashboards, and they can add this one back in account settings.",
+      "tokenDescription": "{name} loses access to this dashboard on its next request. It keeps working on its other dashboards, and its creator can add this one back in account settings.",
       "cancel": "Cancel",
       "confirm": "Remove"
     },

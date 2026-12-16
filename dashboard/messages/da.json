@@ -692,7 +692,7 @@
         "title": "Velkommen tilbage",
         "lede": "Én konto til analyse, session replay, fejl og oppetid.",
         "connectTitle": "Log ind for at forbinde {client}",
-        "connectLede": "Bagefter vælger du, hvilke dashboards {client} kan læse.",
+        "connectLede": "Bagefter vælger du, hvilke dashboards {client} kan bruge.",
         "forgotPassword": "Glemt din adgangskode?",
         "submit": "Log ind",
         "submitting": "Logger ind…",
@@ -743,7 +743,40 @@
           "title": "Hvad {client} kan",
           "read": "Læse statistik",
           "readDescription": "Trafik, hændelser, tragte og fejl på de dashboards, du vælger.",
-          "roleNote": "Den kan aldrig mere, end din rolle tillader."
+          "roleNote": "Den kan aldrig mere, end din rolle tillader.",
+          "writeScopes": {
+            "dashboards:create": {
+              "label": "Oprette dashboards",
+              "description": "Tilføje nye dashboards til din konto."
+            },
+            "funnels:write": {
+              "label": "Oprette tragte",
+              "description": "Gemme nye tragte på de dashboards, du vælger."
+            },
+            "annotations:write": {
+              "label": "Tilføje annotationer",
+              "description": "Tilføje noter til diagrammerne på de dashboards, du vælger."
+            },
+            "errors:write": {
+              "label": "Ændre fejlstatus",
+              "description": "Løse, ignorere eller genåbne fejl på de dashboards, du vælger."
+            },
+            "statuspage:write": {
+              "label": "Oprette hændelser på statussider",
+              "description": "Oprette hændelser og opdateringer på statussiderne for de dashboards, du vælger."
+            }
+          },
+          "writeScopeGroups": {
+            "inside": {
+              "label": "Foretage ændringer i dashboards",
+              "description": "Tragte, annotationer og fejlstatus."
+            },
+            "outside": {
+              "label": "Foretage ændringer uden for dashboards",
+              "description": "Nye dashboards og offentlige hændelser på statussider."
+            }
+          },
+          "groupCount": "{count} af {total}"
         },
         "dashboards": {
           "title": "Vælg dashboards",
@@ -1126,7 +1159,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Spørg Claude, Cursor eller en anden AI-assistent om din trafik, dine funnels, fejl og oppetid. Forbind ved at logge ind, og vælg hvilke dashboards den må læse."
+          "description": "Spørg Claude, Cursor eller en anden AI-assistent om din trafik, dine funnels, fejl og oppetid. Forbind ved at logge ind, og vælg hvilke dashboards den må bruge."
         },
         "emailSupport": {
           "title": "E-mail-support",
@@ -2656,12 +2689,12 @@
         "cta": "Læs opsætningsguiden",
         "trust": {
           "read": {
-            "title": "Kun læseadgang",
-            "body": "Alle 14 værktøjer kan kun læse. Din agent kan ikke ændre indstillinger, slette data eller oprette hændelser."
+            "title": "Kun læseadgang som standard",
+            "body": "Din agent kan kun læse, indtil du tillader mere, f.eks. at gemme en funnel. Den kan stadig ikke ændre indstillinger, slette data eller oprette hændelser."
           },
           "scope": {
             "title": "Du bestemmer, hvad den ser",
-            "body": "Når du logger ind, vælger du de dashboards, din agent kan læse."
+            "body": "Når du logger ind, vælger du de dashboards, din agent kan bruge."
           },
           "revoke": {
             "title": "Tilbagekald, når du vil",
@@ -2677,7 +2710,7 @@
         "items": {
           "what": {
             "q": "Hvad er MCP?",
-            "a": "MCP, Model Context Protocol, er en åben standard, der lader AI-agenter bruge værktøjer i andre apps. Med Betterlytics MCP kan agenter som Claude, Cursor og Codex læse trafik, fejl, oppetid og statussider for dit website, så de svarer ud fra dine rigtige tal."
+            "a": "MCP, Model Context Protocol, er en åben standard, der lader AI-agenter bruge værktøjer i andre apps. Med Betterlytics MCP kan agenter som Claude, Cursor og Codex læse trafik, fejl, oppetid og statussider for dit website, så de svarer ud fra dine rigtige tal. Hvis du tillader det, kan de også gemme funnels, tilføje annotationer og løse fejl."
           },
           "free": {
             "q": "Koster MCP ekstra?",
@@ -2697,7 +2730,7 @@
           },
           "sites": {
             "q": "Kan jeg forbinde mere end ét website?",
-            "a": "Ja. Når du logger ind, vælger du de dashboards, din agent kan læse, eller dem alle. Du kan ændre dem senere under Kontoindstillinger > MCP."
+            "a": "Ja. Når du logger ind, vælger du de dashboards, din agent kan bruge, eller dem alle. Du kan ændre dem senere under Kontoindstillinger > MCP."
           },
           "revoke": {
             "q": "Hvordan fjerner jeg adgangen igen?",
@@ -4498,7 +4531,7 @@
       },
       "aiAccess": {
         "title": "Forbundne agenter",
-        "description": "Agenter forbundet til din konto og de dashboards, hver af dem kan læse.",
+        "description": "Agenter forbundet til din konto og de dashboards, hver af dem kan bruge.",
         "loadError": "Dine forbundne agenter kunne ikke indlæses.",
         "empty": "Ingen agenter forbundet. <link>Læs opsætningsguiden</link>",
         "columns": {
@@ -4510,6 +4543,38 @@
         "unverified": "Ikke verificeret",
         "scopes": {
           "readAnalytics": "Læse statistik"
+        },
+        "writeScopes": {
+          "dashboards:create": {
+            "label": "Oprette dashboards",
+            "description": "Tilføje nye dashboards til din konto."
+          },
+          "funnels:write": {
+            "label": "Oprette tragte",
+            "description": "Gemme nye tragte på de dashboards, du vælger."
+          },
+          "annotations:write": {
+            "label": "Tilføje annotationer",
+            "description": "Tilføje noter til diagrammerne på de dashboards, du vælger."
+          },
+          "errors:write": {
+            "label": "Ændre fejlstatus",
+            "description": "Løse, ignorere eller genåbne fejl på de dashboards, du vælger."
+          },
+          "statuspage:write": {
+            "label": "Oprette hændelser på statussider",
+            "description": "Oprette hændelser og opdateringer på statussiderne for de dashboards, du vælger."
+          }
+        },
+        "writeScopeGroups": {
+          "inside": {
+            "label": "Foretage ændringer i dashboards",
+            "description": "Tragte, annotationer og fejlstatus."
+          },
+          "outside": {
+            "label": "Foretage ændringer uden for dashboards",
+            "description": "Nye dashboards og offentlige hændelser på statussider."
+          }
         },
         "allDashboards": "Alle dashboards",
         "allDashboardsExcept": "Alle undtagen {count, plural, one {# dashboard} other {# dashboards}}",
@@ -4532,13 +4597,13 @@
         "revoke": "Tilbagekald",
         "revokeDialog": {
           "title": "Tilbagekald adgang for {name}?",
-          "description": "{name} mister adgangen med det samme og skal forbindes igen for at læse din statistik.",
+          "description": "{name} mister adgangen med det samme og skal forbindes igen for at bruge dine dashboards.",
           "cancel": "Annullér",
           "confirm": "Tilbagekald adgang"
         },
         "toast": {
           "revoked": "Adgangen for {name} er tilbagekaldt.",
-          "dashboardsUpdated": "De dashboards, {name} kan læse, er opdateret."
+          "dashboardsUpdated": "De dashboards, {name} kan bruge, er opdateret."
         },
         "editDialog": {
           "title": "Dashboards for {name}",
@@ -4590,10 +4655,12 @@
           },
           "createDialog": {
             "title": "Opret en personlig adgangstoken",
-            "description": "Vælg de dashboards, tokenen kan læse. Du kan ændre dem senere.",
+            "description": "Vælg de dashboards, tokenen kan bruge. Du kan ændre dem senere.",
             "nameLabel": "Navn",
             "namePlaceholder": "f.eks. Claude Desktop",
             "dashboardsLabel": "Dashboards",
+            "readDescription": "Trafik, hændelser, tragte og fejl på de dashboards, du vælger.",
+            "groupCount": "{count} af {total}",
             "expirationLabel": "Udløb",
             "lifetime": {
               "30d": "30 dage",
@@ -4601,7 +4668,7 @@
               "180d": "180 dage",
               "never": "Intet udløb"
             },
-            "actsAsYou": "Denne token handler som dig: den læser de valgte dashboards med din rolle på hvert af dem, så længe du er medlem. Del den ikke.",
+            "actsAsYou": "Denne token handler som dig, med din rolle på hvert valgt dashboard, så længe du er medlem. Del den ikke.",
             "readOnly": "Kun læseadgang: den kan læse statistik, men ikke ændre noget.",
             "cancel": "Annuller",
             "create": "Opret token",
@@ -4881,7 +4948,8 @@
       "aiAccessDisabled": "AI-adgang til {domain} er slået fra af dets ejere eller administratorer."
     },
     "mcpTokens": {
-      "notFound": "Denne token findes ikke længere."
+      "notFound": "Denne token findes ikke længere.",
+      "permissionUnavailable": "Tokens kan ikke have denne tilladelse."
     },
     "heatmapCaptures": {
       "storageNotConfigured": "Heatmap-optagelser kræver lagerplads: serveren er sat til at gemme replays i S3, men S3 er ikke konfigureret. Konfigurer S3, eller sæt REPLAY_STORAGE=clickhouse."
@@ -5321,8 +5389,8 @@
     "connect": {
       "title": "Forbind en AI-agent",
       "description": "Spørg AI-agenter om dette dashboards statistik via Model Context Protocol (MCP).",
-      "body": "Peg din agent mod server-URL'en, og log ind, når den beder om det, eller brug en personlig adgangstoken fra dine kontoindstillinger. Agenter læser kun det, du selv kan. <link>Opsætningsguides til hver klient</link>",
-      "tokenBody": "Opret en personlig adgangstoken i dine kontoindstillinger, og tilføj tokenen og server-URL'en til din agent. Agenter læser kun det, du selv kan. <link>Opsætningsguides til hver klient</link>",
+      "body": "Peg din agent mod server-URL'en, og log ind, når den beder om det, eller brug en personlig adgangstoken fra dine kontoindstillinger. Agenter kan aldrig mere, end din rolle tillader. <link>Opsætningsguides til hver klient</link>",
+      "tokenBody": "Opret en personlig adgangstoken i dine kontoindstillinger, og tilføj tokenen og server-URL'en til din agent. Agenter kan aldrig mere, end din rolle tillader. <link>Opsætningsguides til hver klient</link>",
       "manageTokens": "Administrer dine tokens",
       "endpointLabel": "Server-URL",
       "endpointHint": "Hvis din MCP-klient beder om en token, så send en personlig adgangstoken som bearer-token.",
@@ -5333,7 +5401,7 @@
     "aiAccess": {
       "title": "Tillad adgang for AI-agenter",
       "on": "Medlemmer kan forbinde agenter og tokens til dette dashboard.",
-      "off": "Slået fra: ingen agent eller token kan læse dette dashboard.",
+      "off": "Slået fra: ingen agent eller token kan læse eller ændre dette dashboard.",
       "toast": {
         "on": "AI-adgang slået til.",
         "off": "AI-adgang slået fra.",
@@ -5349,9 +5417,9 @@
     },
     "access": {
       "title": "Hvem har adgang",
-      "description": "Medlemmers agentforbindelser og tokens, der kan læse dette dashboard.",
-      "descriptionOff": "AI-adgang er slået fra, så ingen af disse kan læse dette dashboard, før den er slået til igen.",
-      "empty": "Ingen forbindelser eller tokens kan læse dette dashboard.",
+      "description": "Medlemmers agentforbindelser og tokens, der kan bruge dette dashboard.",
+      "descriptionOff": "AI-adgang er slået fra, så ingen af disse kan bruge dette dashboard, før den er slået til igen.",
+      "empty": "Ingen forbindelser eller tokens kan bruge dette dashboard.",
       "kind": {
         "connection": "Forbindelse",
         "token": "Token"
@@ -5368,8 +5436,8 @@
     },
     "removeDialog": {
       "title": "Fjern {name} fra dette dashboard?",
-      "connectionDescription": "{name} holder op med at læse dette dashboard fra næste forespørgsel. Den er stadig forbundet til medlemmets andre dashboards, og medlemmet kan tilføje dette igen i kontoindstillingerne.",
-      "tokenDescription": "{name} holder op med at læse dette dashboard fra næste forespørgsel. Den virker stadig på sine andre dashboards, og opretteren kan tilføje dette igen i kontoindstillingerne.",
+      "connectionDescription": "{name} mister adgangen til dette dashboard fra næste forespørgsel. Den er stadig forbundet til medlemmets andre dashboards, og medlemmet kan tilføje dette igen i kontoindstillingerne.",
+      "tokenDescription": "{name} mister adgangen til dette dashboard fra næste forespørgsel. Den virker stadig på sine andre dashboards, og opretteren kan tilføje dette igen i kontoindstillingerne.",
       "cancel": "Annuller",
       "confirm": "Fjern"
     },

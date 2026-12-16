@@ -76,7 +76,8 @@ export async function createPersonalMcpToken(
 ): Promise<McpToken & { plainToken: string }> {
   const offered = tokenWriteScopes();
   if (!scopes.every((scope) => offered.includes(scope))) {
-    throw new UserException("Tokens can't have this permission.");
+    const t = await getTranslations('validation.mcpTokens');
+    throw new UserException(t('permissionUnavailable'));
   }
   await assertPickedDashboardsAvailable(userId, { allDashboards: false, dashboardIds });
 

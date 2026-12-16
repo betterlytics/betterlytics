@@ -2,7 +2,6 @@ import { getDashboardMcpTokensAction } from '@/app/actions/dashboard/mcpToken.ac
 import { getDashboardSettingsAction } from '@/app/actions/dashboard/dashboardSettings.action';
 import { getTranslations } from 'next-intl/server';
 import { env } from '@/lib/env';
-import { offeredWriteScopes } from '@/mcp/tools/write';
 import SettingsPageHeader from '@/components/settings/SettingsPageHeader';
 import SettingsSection from '@/components/settings/SettingsSection';
 import { AiAccessSetting } from './AiAccessSetting';
@@ -41,12 +40,7 @@ export default async function MCPSettingsPage({ params }: McpPageProps) {
           <McpConnectInfo endpointUrl={`${env.PUBLIC_BASE_URL}/api/mcp`} />
         </SettingsSection>
         <SettingsSection title={t('aiAccess.title')}>
-          <AiAccessSetting
-            dashboardId={dashboardId}
-            initialEnabled={settings.aiAccessEnabled}
-            access={access}
-            writable={offeredWriteScopes().length > 0}
-          />
+          <AiAccessSetting dashboardId={dashboardId} initialEnabled={settings.aiAccessEnabled} access={access} />
         </SettingsSection>
         {view.canManage && (
           <SettingsSection
