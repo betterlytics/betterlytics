@@ -35,6 +35,7 @@ import {
   assertPickedDashboardsAvailable,
   grantableDashboards,
   grantedDashboards,
+  grantedWriteScopes,
   selectionKeepingExclusions,
 } from '@/services/auth/mcpAccess.service';
 
@@ -221,6 +222,7 @@ export async function getMcpConsentRequest(userId: string, oauthQuery: string): 
 
   const offered = grantableWriteScopes(params);
   const asked = wordsOf(params, REQUESTED_SCOPE_PARAM);
+  const held = consent ? grantedWriteScopes(consent) : [];
 
   return {
     clientName: clientDisplayName(client.name, identityHost, redirectHost) ?? redirectHost,
@@ -233,7 +235,7 @@ export async function getMcpConsentRequest(userId: string, oauthQuery: string): 
     dashboards: grantableDashboards(memberships),
     previous,
     offeredWriteScopes: offered,
-    tickedWriteScopes: offered.filter((scope) => asked.includes(scope) || consent?.scopes.includes(scope)),
+    tickedWriteScopes: offered.filter((scope) => asked.includes(scope) || held.includes(scope)),
     requestedWriteScopes: offered.filter((scope) => asked.includes(scope)),
     authorizeUrl: authorizeUrl(params),
   };
@@ -284,7 +286,8 @@ export async function allowMcpConsent(
   const previous = await findMcpConsentGrant(userId, clientId);
   await assertPickedDashboardsAvailable(userId, selection, previous?.grant ?? null);
 
-  const scope = [MCP_READ_SCOPE, OFFLINE_ACCESS_SCOPE, ...writeScopesIn(writeScopes)].join(' ');
+  const ticked = writeScopesIn(writeScopes);
+  const scope = [MCP_READ_SCOPE, OFFLINE_ACCESS_SCOPE, ...ticked].join(' ');
   const url = await submitConsent(oauthQuery, requestHeaders, { accept: true, scope });
 
   const consent = await findMcpConsentGrant(userId, clientId);
@@ -292,7 +295,8 @@ export async function allowMcpConsent(
   // Connecting a client the user had no consent for, after a revoke say: any token it still has stored was minted
   // for the revoked connection, and goes before this connection's code leaves.
   if (!previous) await deleteOrphanedMcpTokens(userId, clientId);
-  await replaceMcpGrant(consent.consentId, selectionKeepingExclusions(selection, previous?.grant ?? null));
+  // a write scope works only when the grant also keeps it, which only this page does
+  await replaceMcpGrant(consent.consentId, selectionKeepingExclusions(selection, previous?.grant ?? null), ticked);
   await markAnswered(params);
 
   return url;

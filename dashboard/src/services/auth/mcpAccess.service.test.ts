@@ -130,13 +130,30 @@ describe('resolveOAuthMcpContext', () => {
       consentId: 'consent-1',
       // reconnected without annotations, and with errors the token was issued before
       scopes: [...READ, 'funnels:write', 'errors:write'],
-      grant: { allDashboards: false, dashboardIds: ['dash-a'] },
+      grant: { allDashboards: false, dashboardIds: ['dash-a'], writeScopes: ['funnels:write', 'errors:write'] },
     });
     const tokenScopes = ['dashboards:read', 'annotations:write', 'funnels:write', 'offline_access'];
 
     expect((await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, tokenScopes))?.writeScopes).toEqual([
       'funnels:write',
     ]);
+  });
+
+  it('grants no write the consent holds but the grant lacks, as after a rollback or a consent posted to the provider', async () => {
+    // the pre-write consent page, or a consent posted straight to the provider, stores every scope it is sent
+    const everyScope = [...READ, 'dashboards:create', 'funnels:write', 'annotations:write', 'errors:write'];
+    const writeScopesWith = async (grant: { writeScopes: string[] } | null) => {
+      mocks.findMcpConsentGrant.mockResolvedValue({
+        consentId: 'consent-1',
+        scopes: everyScope,
+        grant: grant && { allDashboards: true, dashboardIds: [], ...grant },
+      });
+      return (await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, everyScope))?.writeScopes;
+    };
+
+    expect(await writeScopesWith({ writeScopes: [] })).toEqual([]);
+    expect(await writeScopesWith(null)).toEqual([]);
+    expect(await writeScopesWith({ writeScopes: ['annotations:write'] })).toEqual(['annotations:write']);
   });
 
   it('stays valid with an empty list when the user left every picked dashboard', async () => {

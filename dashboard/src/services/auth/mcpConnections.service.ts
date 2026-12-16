@@ -11,7 +11,7 @@ import {
   clientTrust,
   urlHost,
 } from '@/mcp/auth/client-identity';
-import { MCP_READ_SCOPE, writeScopesIn, type McpScope } from '@/mcp/auth/scopes';
+import { MCP_READ_SCOPE, type McpScope } from '@/mcp/auth/scopes';
 import { findUserMemberships } from '@/repositories/postgres/dashboard.repository';
 import {
   deleteAllMcpConnections,
@@ -27,6 +27,7 @@ import {
   grantableDashboards,
   grantCovers,
   grantedDashboards,
+  grantedWriteScopes,
   selectionKeepingExclusions,
 } from '@/services/auth/mcpAccess.service';
 
@@ -36,7 +37,7 @@ export type McpConnection = {
   // the client_id host for a CIMD client, which vouches for it; the first redirect host for a DCR client
   host: string | null;
   trust: ClientTrust;
-  // what its consent allows, offline_access and unknown scopes left out
+  // what it can use, as its calls are checked: offline_access and unknown scopes left out
   scopes: McpScope[];
   allDashboards: boolean;
   // the granted dashboards the user is still a member of, including ones with AI access off
@@ -95,7 +96,7 @@ export async function listMcpConnections(userId: string): Promise<McpConnections
       name,
       host,
       trust: clientTrust(record.client),
-      scopes: [...read, ...writeScopesIn(record.scopes)],
+      scopes: [...read, ...grantedWriteScopes(record)],
       allDashboards: record.grant?.allDashboards ?? false,
       dashboards: grantedDashboards(record.grant, memberships)
         .map(({ dashboardId, domain, aiAccessEnabled }) => ({ id: dashboardId, domain, aiAccessEnabled }))

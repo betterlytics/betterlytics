@@ -19,8 +19,8 @@ export type McpContext = {
   credentialKind: McpCredentialKind;
   // Rate-limit key for calls that read no single dashboard when the credential covers several.
   credentialId: string;
-  // What it may change on top of reading. A connection needs each on both its access token and its current
-  // consent, so unticking one on a reconnect stops older tokens too.
+  // What it may change on top of reading. A connection needs each on its access token, its current consent and its
+  // grant, so unticking one on a reconnect stops older tokens too.
   writeScopes: McpWriteScope[];
   // Ordered like the dashboards page: newest membership first.
   dashboards: McpDashboard[];

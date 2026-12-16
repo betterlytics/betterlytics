@@ -3,7 +3,7 @@ import 'server-only';
 import type { DashboardMembership, McpGrantSelection } from '@/entities/dashboard/mcpOAuth.entities';
 import { getTranslations } from 'next-intl/server';
 import { UserException } from '@/lib/exceptions';
-import { TOKEN_WRITE_SCOPES, writeScopesIn } from '@/mcp/auth/scopes';
+import { TOKEN_WRITE_SCOPES, writeScopesIn, type McpWriteScope } from '@/mcp/auth/scopes';
 import type { McpContext, McpDashboard } from '@/mcp/context';
 import { findUserMemberships } from '@/repositories/postgres/dashboard.repository';
 import { findMcpConsentGrant, touchMcpGrantLastUsed } from '@/repositories/postgres/mcpGrant.repository';
@@ -28,6 +28,18 @@ export function grantCovers(grant: Grant | null, dashboardId: string): boolean {
   return grant.allDashboards
     ? !(grant.excludedDashboardIds ?? []).includes(dashboardId)
     : grant.dashboardIds.includes(dashboardId);
+}
+
+type ConsentScopes = { scopes: readonly string[]; grant: { writeScopes: readonly string[] } | null };
+
+/**
+ * The write scopes a connection may use, its access token aside: those on the consent that the grant also keeps, as
+ * the user ticked them on our consent page. The provider puts any scope a request carries on the consent, even one
+ * posted straight to it, so the consent alone grants none.
+ */
+export function grantedWriteScopes({ scopes, grant }: ConsentScopes): McpWriteScope[] {
+  if (!grant) return [];
+  return writeScopesIn(scopes).filter((scope) => grant.writeScopes.includes(scope));
 }
 
 type McpCredential = Pick<McpContext, 'userId' | 'credentialKind' | 'credentialId' | 'writeScopes'>;
@@ -105,8 +117,8 @@ export async function resolveOAuthMcpContext(
       userId,
       credentialKind: 'oauth',
       credentialId: `oauth-consent:${consent.consentId}`,
-      // a refresh can't add scopes, but reconnecting can remove some from the consent, which older tokens still carry
-      writeScopes: writeScopesIn(tokenScopes).filter((scope) => consent.scopes.includes(scope)),
+      // a refresh can't add scopes, but reconnecting can remove some, which older tokens still carry
+      writeScopes: grantedWriteScopes(consent).filter((scope) => tokenScopes.includes(scope)),
     },
     grantedDashboards(consent.grant, memberships),
   );

@@ -171,12 +171,35 @@ describe('write permissions', () => {
       consentId: 'consent-1',
       createdAt: null,
       scopes: ['dashboards:read', 'annotations:write', 'offline_access'],
-      grant: null,
+      grant: { ...ALL, excludedDashboardIds: [], writeScopes: ['annotations:write'] },
     });
 
     expect(await getMcpConsentRequest('user-1', asking('dashboards:read offline_access'))).toMatchObject({
       tickedWriteScopes: ['annotations:write'],
       requestedWriteScopes: [],
+    });
+  });
+
+  it("ticks no permission the consent holds but the grant lacks, which the connection can't use", async () => {
+    vi.mocked(findMcpConsentGrant).mockResolvedValue({
+      consentId: 'consent-1',
+      createdAt: null,
+      scopes: ['dashboards:read', 'funnels:write', 'annotations:write', 'offline_access'],
+      grant: { ...ALL, excludedDashboardIds: [], writeScopes: ['annotations:write'] },
+    });
+
+    expect(await getMcpConsentRequest('user-1', asking('dashboards:read offline_access'))).toMatchObject({
+      tickedWriteScopes: ['annotations:write'],
+    });
+
+    vi.mocked(findMcpConsentGrant).mockResolvedValue({
+      consentId: 'consent-1',
+      createdAt: null,
+      scopes: ['dashboards:read', 'funnels:write', 'annotations:write', 'offline_access'],
+      grant: null,
+    });
+    expect(await getMcpConsentRequest('user-1', asking('dashboards:read offline_access'))).toMatchObject({
+      tickedWriteScopes: [],
     });
   });
 
@@ -194,7 +217,7 @@ describe('write permissions', () => {
     });
   });
 
-  it('grants reading plus exactly the ticked permissions', async () => {
+  it('grants reading plus exactly the ticked permissions, and keeps those on the grant', async () => {
     const query = asking('dashboards:read offline_access');
     await allowMcpConsent('user-1', query, ALL, ['annotations:write', 'funnels:write'], new Headers());
 
@@ -203,12 +226,31 @@ describe('write permissions', () => {
       scope: 'dashboards:read offline_access funnels:write annotations:write',
       oauth_query: query,
     });
+    expect(replaceMcpGrant).toHaveBeenCalledWith('consent-1', expect.objectContaining(ALL), [
+      'funnels:write',
+      'annotations:write',
+    ]);
   });
 
   it('grants reading only when nothing is ticked, never the whole widened request', async () => {
     await allowMcpConsent('user-1', asking('dashboards:read funnels:write'), ALL, [], new Headers());
 
     expect(consentBody()).toMatchObject({ accept: true, scope: 'dashboards:read offline_access' });
+    expect(replaceMcpGrant).toHaveBeenCalledWith('consent-1', expect.objectContaining(ALL), []);
+  });
+
+  it("replaces the grant's permissions with the ones ticked on a step-up", async () => {
+    vi.mocked(findMcpConsentGrant).mockResolvedValue({
+      consentId: 'consent-1',
+      createdAt: null,
+      scopes: ['dashboards:read', 'annotations:write', 'offline_access'],
+      grant: { ...ALL, excludedDashboardIds: [], writeScopes: ['annotations:write'] },
+    });
+
+    const stepUp = asking('dashboards:read funnels:write');
+    await allowMcpConsent('user-1', stepUp, ALL, ['funnels:write'], new Headers());
+
+    expect(replaceMcpGrant).toHaveBeenCalledWith('consent-1', expect.objectContaining(ALL), ['funnels:write']);
   });
 
   it('refuses a permission the page does not offer', async () => {

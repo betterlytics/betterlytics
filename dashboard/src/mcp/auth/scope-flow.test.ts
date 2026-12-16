@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { createHash, randomBytes } from 'node:crypto';
 
 // The real auth config and handler on an in-memory database: which scopes a connection asks for, is offered and gets
+// on its tokens. A call also needs each write scope on the grant our consent page stores, which these requests skip.
 const BASE = 'http://localhost:3000';
 const REDIRECT_URI = 'http://127.0.0.1:33418/callback';
 const CIMD_CLIENT_ID = 'https://client.example/oauth/metadata.json';
@@ -203,7 +204,7 @@ describe('MCP OAuth scopes', () => {
     expect(request.query.get('requested_scope')).toBe('dashboards:read offline_access');
   });
 
-  it('grants exactly the ticked scopes, not the widened request, and a refresh keeps them', async () => {
+  it('puts exactly the ticked scopes on the token, not the widened request, and a refresh keeps them', async () => {
     const request = await toConsent(await registerClient(), 'dashboards:read');
     const tokens = await allow(request, 'dashboards:read offline_access funnels:write');
 
@@ -245,7 +246,7 @@ describe('MCP OAuth scopes', () => {
     expect(claimedScopes(upgraded.access_token)).toEqual(['dashboards:read', 'funnels:write', 'offline_access']);
   });
 
-  it('lets a client that registered asking for reading only be offered and granted writes', async () => {
+  it('lets a client that registered asking for reading only be offered writes and get them on its token', async () => {
     const request = await toConsent(await registerClient('dashboards:read offline_access'), 'dashboards:read');
     const tokens = await allow(request, 'dashboards:read offline_access annotations:write');
 

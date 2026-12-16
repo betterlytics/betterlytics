@@ -1036,6 +1036,9 @@ model McpGrant {
   consentId          String                      @unique
   consent            OauthConsent                @relation(fields: [consentId], references: [id], onDelete: Cascade)
   allDashboards      Boolean
+  // The write scopes the user ticked on our consent page. better-auth puts any scope a request carries on the
+  // consent, so a write scope works only when it is here too.
+  writeScopes        String[]                    @default([])
   lastUsedAt         DateTime?
   createdAt          DateTime                    @default(now())
   updatedAt          DateTime                    @updatedAt

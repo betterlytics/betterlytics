@@ -11,6 +11,7 @@ import {
   OauthClientDetails,
   OauthClientDetailsSchema,
 } from '@/entities/dashboard/mcpOAuth.entities';
+import { McpWriteScopesSchema, type McpWriteScope } from '@/mcp/auth/scopes';
 
 export async function findOauthClient(clientId: string): Promise<OauthClientDetails | null> {
   const row = await prisma.oauthClient.findUnique({
@@ -40,12 +41,14 @@ const ENABLED_CLIENT = { OR: [{ disabled: false }, { disabled: null }] };
 
 const GRANT_FIELDS = {
   allDashboards: true,
+  writeScopes: true,
   dashboards: { select: { dashboardId: true } },
   excludedDashboards: { select: { dashboardId: true } },
 } as const;
 
 function grantRecord(grant: {
   allDashboards: boolean;
+  writeScopes: string[];
   dashboards: { dashboardId: string }[];
   excludedDashboards: { dashboardId: string }[];
 }) {
@@ -53,6 +56,7 @@ function grantRecord(grant: {
     allDashboards: grant.allDashboards,
     dashboardIds: grant.dashboards.map((row) => row.dashboardId),
     excludedDashboardIds: grant.excludedDashboards.map((row) => row.dashboardId),
+    writeScopes: grant.writeScopes,
   };
 }
 
@@ -77,17 +81,25 @@ export async function findMcpConsentGrant(userId: string, clientId: string): Pro
   });
 }
 
-/** Under All dashboards, the selection's excluded dashboards replace the stored ones; otherwise there are none. */
-export async function replaceMcpGrant(consentId: string, selection: McpGrantSelection): Promise<void> {
+/**
+ * Under All dashboards, the selection's excluded dashboards replace the stored ones; otherwise there are none. The
+ * write scopes ticked on consent replace the stored ones; left out, as when settings change the dashboards, they stay.
+ */
+export async function replaceMcpGrant(
+  consentId: string,
+  selection: McpGrantSelection,
+  writeScopes?: readonly McpWriteScope[],
+): Promise<void> {
   const { allDashboards, dashboardIds, excludedDashboardIds = [] } = McpGrantSelectionSchema.parse(selection);
   const picked = allDashboards ? [] : [...new Set(dashboardIds)];
   const excluded = allDashboards ? [...new Set(excludedDashboardIds)] : [];
+  const scopes = writeScopes && { writeScopes: [...new Set(McpWriteScopesSchema.parse(writeScopes))] };
 
   await prisma.$transaction(async (tx) => {
     const grant = await tx.mcpGrant.upsert({
       where: { consentId },
-      create: { consentId, allDashboards },
-      update: { allDashboards },
+      create: { consentId, allDashboards, ...scopes },
+      update: { allDashboards, ...scopes },
       select: { id: true },
     });
     await tx.mcpGrantDashboard.deleteMany({ where: { grantId: grant.id } });
@@ -164,6 +176,7 @@ export async function findDashboardMcpConnections(dashboardId: string): Promise<
       grant: {
         select: {
           allDashboards: true,
+          writeScopes: true,
           lastUsedAt: true,
           dashboards: { where: { dashboardId }, select: { dashboardId: true } },
           excludedDashboards: { where: { dashboardId }, select: { dashboardId: true } },

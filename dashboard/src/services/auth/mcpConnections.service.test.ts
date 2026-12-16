@@ -68,7 +68,7 @@ function record(overrides: Record<string, unknown> = {}) {
     scopes: ['openid', 'dashboards:read'],
     connectedAt: CONNECTED,
     lastUsedAt: USED,
-    grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: [] },
+    grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: [], writeScopes: [] },
     ...overrides,
   };
 }
@@ -104,14 +104,39 @@ describe('listMcpConnections', () => {
     expect(mocks.findMcpConnections).toHaveBeenCalledWith('user-1');
   });
 
-  it('lists the write permissions its consent allows after reading, in registry order', async () => {
+  it('lists the write permissions it can use after reading, in registry order', async () => {
     mocks.findMcpConnections.mockResolvedValue([
-      record({ scopes: ['offline_access', 'errors:write', 'dashboards:read', 'funnels:write', 'unknown:write'] }),
+      record({
+        scopes: ['offline_access', 'errors:write', 'dashboards:read', 'funnels:write', 'unknown:write'],
+        grant: {
+          allDashboards: true,
+          dashboardIds: [],
+          excludedDashboardIds: [],
+          writeScopes: ['errors:write', 'funnels:write', 'unknown:write'],
+        },
+      }),
     ]);
 
     const [connection] = (await listMcpConnections('user-1')).connections;
 
     expect(connection!.scopes).toEqual(['dashboards:read', 'funnels:write', 'errors:write']);
+  });
+
+  it("leaves out a write permission the consent holds but the grant lacks, which the connection can't use", async () => {
+    mocks.findMcpConnections.mockResolvedValue([
+      record({
+        scopes: ['dashboards:read', 'funnels:write', 'annotations:write'],
+        grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: [], writeScopes: ['funnels:write'] },
+      }),
+      record({ scopes: ['dashboards:read', 'funnels:write'], grant: null }),
+    ]);
+
+    const { connections } = await listMcpConnections('user-1');
+
+    expect(connections.map((connection) => connection.scopes)).toEqual([
+      ['dashboards:read', 'funnels:write'],
+      ['dashboards:read'],
+    ]);
   });
 
   it('shows a DCR client self-registered, under its first redirect host, and named by it when it gave no name', async () => {

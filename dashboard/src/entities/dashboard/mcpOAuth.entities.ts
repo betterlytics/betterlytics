@@ -34,6 +34,8 @@ export const McpConsentGrantSchema = z.object({
       dashboardIds: z.array(z.string()),
       // removed by an owner or admin from an All dashboards grant, which keeps covering the others
       excludedDashboardIds: z.array(z.string()),
+      // ticked on our consent page; a write scope on the consent alone grants nothing
+      writeScopes: z.array(z.string()),
     })
     .nullable(),
 });
