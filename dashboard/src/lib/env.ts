@@ -85,6 +85,7 @@ const appEnvSchema = z.object({
   GEOLOCATION_MODE: z.enum(['country', 'full']).optional().default('country'),
   PUSHOVER_APP_TOKEN: z.string().optional(),
   INTEGRATION_ENCRYPTION_KEY: z.string().length(32),
+  NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: z.string().optional(),
   SAMPLING_TRAFFIC_THRESHOLD: z.coerce.number().optional().default(100_000),
   SAMPLING_FACTOR: z.coerce.number().min(0).max(1).optional().default(0.25),
   HIGH_TRAFFIC_CONCURRENCY_LIMIT: z.coerce.number().optional().default(20),
@@ -118,6 +119,16 @@ const envSchema = sharedEmailEnvSchema.merge(appEnvSchema).superRefine((env, ctx
       code: z.ZodIssueCode.custom,
       message: 'ENABLE_PUBLIC_STATUS_PAGES=true requires STATUS_PAGE_ASK_SECRET to be set in production',
       path: ['STATUS_PAGE_ASK_SECRET'],
+    });
+  }
+
+  // Without it Next falls back to the key in the build, which the hosted build commits in .env.hosted
+  if (!env.IS_DEVELOPMENT && env.IS_CLOUD && !env.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message:
+        'IS_CLOUD=true requires NEXT_SERVER_ACTIONS_ENCRYPTION_KEY, a different key on each server (openssl rand -base64 32)',
+      path: ['NEXT_SERVER_ACTIONS_ENCRYPTION_KEY'],
     });
   }
 
