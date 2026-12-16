@@ -1,4 +1,4 @@
-import { ITEMS_DIR } from './merge-dates.mjs';
+import { ITEMS_DIR } from '../src/content/changelog/merge-dates.mjs';
 
 export const NO_CHANGELOG_LABEL = 'no-changelog';
 

@@ -5,7 +5,7 @@ import {
   NO_CHANGELOG_LABEL,
   checkChangelogItem,
   parseNameStatus,
-} from '../src/content/changelog/changelog-check.mjs';
+} from './changelog-check.mjs';
 import { ITEMS_DIR } from '../src/content/changelog/merge-dates.mjs';
 
 const range = process.argv[2] ?? 'HEAD^1...HEAD';
