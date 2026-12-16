@@ -8,7 +8,7 @@ import { BrandMarkDefs } from '@/landing/components/ui/brandMark';
 import { cn } from '@/landing/lib/cn';
 import { IDS } from '@/landing/lib/ids';
 
-export function PageShell({ hero, children, after }: { hero: ReactNode; children: ReactNode; after?: ReactNode }) {
+export function PageFrame({ children, promo }: { children: ReactNode; promo?: ReactNode }) {
   const t = useTranslations('landing.nav');
   return (
     // clips the 100vw bleed rules (100vw includes a classic scrollbar); not on body, as touch browsers still pan the viewport
@@ -20,7 +20,7 @@ export function PageShell({ hero, children, after }: { hero: ReactNode; children
       >
         {t('skip')}
       </a>
-      <PromoBar />
+      {promo}
       <div
         className={cn(
           // a page shorter than the window (the blog's 404) grows its band, so the band's rule stays on the footer
@@ -29,18 +29,26 @@ export function PageShell({ hero, children, after }: { hero: ReactNode; children
           'after:pointer-events-none after:absolute after:inset-y-0 after:right-(--pad) after:z-30 after:w-px after:bg-rule max-sm:after:hidden',
         )}
       >
-        <Nav />
-        <main id={IDS.main} className='relative flex flex-1 flex-col'>
-          {hero ? (
-            <div className='relative before:bleed-rule before:top-0 before:z-2 before:bg-rule max-sm:before:hidden'>
-              {hero}
-            </div>
-          ) : null}
-          <Band>{children}</Band>
-          {after}
-        </main>
-        <LandingFooter />
+        {children}
       </div>
     </div>
+  );
+}
+
+export function PageShell({ hero, children, after }: { hero: ReactNode; children: ReactNode; after?: ReactNode }) {
+  return (
+    <PageFrame promo={<PromoBar />}>
+      <Nav />
+      <main id={IDS.main} className='relative flex flex-1 flex-col'>
+        {hero ? (
+          <div className='relative before:bleed-rule before:top-0 before:z-2 before:bg-rule max-sm:before:hidden'>
+            {hero}
+          </div>
+        ) : null}
+        <Band>{children}</Band>
+        {after}
+      </main>
+      <LandingFooter />
+    </PageFrame>
   );
 }
