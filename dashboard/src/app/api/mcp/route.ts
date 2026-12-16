@@ -85,6 +85,7 @@ function auditRecorder(
   context: McpContext,
   transport: Transport,
   writeTools: ReadonlySet<string>,
+  dashboardTools: ReadonlySet<string>,
 ): RecordToolCall {
   const asked = new Map<RequestId, CallToolRequest['params']>();
   const ran = new Set<RequestId>();
@@ -102,7 +103,12 @@ function auditRecorder(
     const call = answerId === undefined || ran.has(answerId) ? undefined : asked.get(answerId);
     if (call) {
       const access = writeTools.has(call.name) ? 'write' : 'read';
-      void recordRejectedCall(context, { tool: call.name, access, args: call.arguments ?? {} }, message);
+      void recordRejectedCall(
+        context,
+        dashboardTools,
+        { tool: call.name, access, args: call.arguments ?? {} },
+        message,
+      );
     }
     return send(message, options);
   };
@@ -132,8 +138,9 @@ export async function POST(req: NextRequest) {
   }
 
   const { context } = result;
+  const dashboardTools = dashboardToolNames();
 
-  const { allowed, retryAfterMs } = checkMcpRateLimit(await rateLimitKeys(context, dashboardToolNames(), req));
+  const { allowed, retryAfterMs } = checkMcpRateLimit(await rateLimitKeys(context, dashboardTools, req));
   if (!allowed) {
     mcpRateLimitHitsTotal.inc();
     return Response.json(
@@ -154,7 +161,10 @@ export async function POST(req: NextRequest) {
   }
 
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
-  const server = createMcpServer(context, auditRecorder(context, transport, new Set(toolScopes.keys())));
+  const server = createMcpServer(
+    context,
+    auditRecorder(context, transport, new Set(toolScopes.keys()), dashboardTools),
+  );
 
   try {
     await server.connect(transport);

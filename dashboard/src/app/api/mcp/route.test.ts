@@ -61,6 +61,7 @@ const audit = vi.hoisted(() => ({
 vi.mock('@/mcp/audit-log', () => audit);
 
 import { POST } from '@/app/api/mcp/route';
+import { dashboardToolNames } from '@/mcp/server';
 
 const LIMIT = 60;
 const QUERY_ARGS = { timeRange: '7d', timezone: 'UTC', metrics: ['visitors'] };
@@ -553,6 +554,7 @@ describe('POST /api/mcp audit log', () => {
     });
     expect(audit.recordRejectedCall).toHaveBeenCalledWith(
       context,
+      dashboardToolNames(),
       { tool: 'drop_tables', access: 'read', args: { dashboardId: 'dash-a' } },
       answer,
     );
@@ -569,6 +571,7 @@ describe('POST /api/mcp audit log', () => {
     expect(answer.result.content[0].text).toContain('Input validation error');
     expect(audit.recordRejectedCall).toHaveBeenCalledWith(
       context,
+      dashboardToolNames(),
       { tool: 'test_write', access: 'write', args: { name: 5, dashboardId: 'dash-a' } },
       answer,
     );
@@ -590,6 +593,7 @@ describe('POST /api/mcp audit log', () => {
     expect(audit.recordRejectedCall).toHaveBeenCalledTimes(1);
     expect(audit.recordRejectedCall).toHaveBeenCalledWith(
       context,
+      dashboardToolNames(),
       { tool: 'drop_tables', access: 'read', args: {} },
       answers.find((answer: { id: number }) => answer.id === 8),
     );

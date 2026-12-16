@@ -307,6 +307,7 @@ describe('recordScopeRefusals', () => {
 });
 
 describe('recordRejectedCall', () => {
+  const DASHBOARD_TOOLS = new Set(['query', 'create_funnel']);
   const toolError = (text: string) => ({
     jsonrpc: '2.0' as const,
     id: 1,
@@ -318,6 +319,7 @@ describe('recordRejectedCall', () => {
 
     await recordRejectedCall(
       CONTEXT,
+      DASHBOARD_TOOLS,
       { tool: 'query', access: 'read', args: { dashboardId: 'dash-shop', metrics: 'nope' } },
       answer,
     );
@@ -338,22 +340,50 @@ describe('recordRejectedCall', () => {
     ]);
   });
 
-  it('cuts and cleans a tool name the agent made up, and keeps no dashboard when it named none', async () => {
+  it('keeps the only dashboard of the credential for a dashboard tool called without a dashboardId', async () => {
+    await recordRejectedCall(
+      { ...CONTEXT, dashboards: [SHOP] },
+      DASHBOARD_TOOLS,
+      { tool: 'create_funnel', access: 'write', args: { name: 5 } },
+      toolError('MCP error -32602: Input validation error: Invalid arguments for tool create_funnel'),
+    );
+
+    expect(recorded()[0]).toMatchObject({ dashboardId: 'dash-shop', domain: 'shop.example.com' });
+  });
+
+  it('keeps no dashboard for an unknown tool or a tool that works on none', async () => {
+    for (const tool of ['drop_tables', 'list_dashboards']) {
+      await recordRejectedCall(
+        { ...CONTEXT, dashboards: [SHOP] },
+        DASHBOARD_TOOLS,
+        { tool, access: 'read', args: {} },
+        toolError(`Tool ${tool} not found`),
+      );
+    }
+
+    expect(recorded()).toMatchObject([
+      { tool: 'drop_tables', dashboardId: null, domain: null },
+      { tool: 'list_dashboards', dashboardId: null, domain: null },
+    ]);
+  });
+
+  it('cuts and cleans a tool name the agent made up', async () => {
     const name = `x\u0000${'y'.repeat(4_998)}`;
 
     await recordRejectedCall(
       CONTEXT,
+      DASHBOARD_TOOLS,
       { tool: name, access: 'read', args: {} },
       toolError(`Tool ${name} not found`),
     );
 
-    expect(recorded()[0]).toMatchObject({ tool: `x�${'y'.repeat(62)}`, dashboardId: null, domain: null });
+    expect(recorded()[0]).toMatchObject({ tool: `x�${'y'.repeat(62)}` });
   });
 
   it("keeps a JSON-RPC error's message", async () => {
     const answer = { jsonrpc: '2.0' as const, id: 1, error: { code: -32602, message: 'Invalid params' } };
 
-    await recordRejectedCall(CONTEXT, { tool: 'query', access: 'read', args: {} }, answer);
+    await recordRejectedCall(CONTEXT, DASHBOARD_TOOLS, { tool: 'query', access: 'read', args: {} }, answer);
 
     expect(recorded()[0]).toMatchObject({ error: 'Invalid params' });
   });
@@ -364,7 +394,12 @@ describe('recordRejectedCall', () => {
     const before = await failures();
 
     await expect(
-      recordRejectedCall(CONTEXT, { tool: 'drop_tables', access: 'read', args: {} }, toolError('Tool not found')),
+      recordRejectedCall(
+        CONTEXT,
+        DASHBOARD_TOOLS,
+        { tool: 'drop_tables', access: 'read', args: {} },
+        toolError('Tool not found'),
+      ),
     ).resolves.toBeUndefined();
     expect(await failures()).toBe(before + 1);
   });

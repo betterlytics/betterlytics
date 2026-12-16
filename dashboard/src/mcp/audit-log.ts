@@ -124,15 +124,18 @@ function answerText(answer: JSONRPCMessage): string {
 
 /**
  * Keeps a call the SDK answered without running a tool, such as an unknown tool or arguments the tool's schema
- * rejects, as an error with the answer the agent got. Never rejects.
+ * rejects, as an error with the answer the agent got. A dashboard tool's call without a dashboardId keeps the
+ * credential's only dashboard, as it would had the tool run. Never rejects.
  */
 export async function recordRejectedCall(
   context: McpContext,
+  dashboardTools: ReadonlySet<string>,
   call: { tool: string; access: McpToolAccess; args: Record<string, unknown> },
   answer: JSONRPCMessage,
 ): Promise<void> {
   try {
-    const dashboardId = typeof call.args.dashboardId === 'string' ? call.args.dashboardId : null;
+    const given = call.args.dashboardId;
+    const dashboardId = typeof given === 'string' ? given : dashboardTools.has(call.tool) ? undefined : null;
     await writeRecords(context, [{ context, ...call, dashboardId }], {
       outcome: 'error',
       error: answerText(answer),
