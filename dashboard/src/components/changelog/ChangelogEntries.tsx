@@ -1,16 +1,14 @@
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 import type { SupportedLanguages } from '@/constants/i18n';
-import type {
-  ChangelogContentBlock,
-  ChangelogItem,
-  ChangelogRoundup,
-} from '@/entities/system/changelog.entities';
+import type { ChangelogContentBlock, ChangelogItem, ChangelogRoundup } from '@/entities/system/changelog.entities';
 import { cn } from '@/lib/utils';
 import { ChangelogTypeTag } from './ChangelogTypeTag';
 
 function formatDay(date: string, locale: SupportedLanguages) {
-  return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(date));
+  return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
+    new Date(date),
+  );
 }
 
 function formatMonth(monthKey: string, locale: SupportedLanguages) {
@@ -28,7 +26,7 @@ function EntryDate({ date, locale }: { date: string; locale: SupportedLanguages 
   );
 }
 
-const ENTRY_GRID = 'grid gap-x-10 gap-y-3 py-8 md:grid-cols-[7rem_minmax(0,1fr)]';
+const ENTRY_GRID = 'border-border/60 grid gap-x-10 gap-y-3 border-t py-8 md:grid-cols-[7rem_minmax(0,1fr)]';
 
 export function ChangelogMonth({
   monthKey,
@@ -41,13 +39,10 @@ export function ChangelogMonth({
 }) {
   return (
     <section data-month aria-labelledby={`changelog-${monthKey}`}>
-      <h2
-        id={`changelog-${monthKey}`}
-        className='text-foreground border-border/60 border-b pb-3 text-base font-semibold tracking-tight'
-      >
+      <h2 id={`changelog-${monthKey}`} className='text-foreground pb-3 text-base font-semibold tracking-tight'>
         {formatMonth(monthKey, locale)}
       </h2>
-      <div className='divide-border/60 divide-y'>{children}</div>
+      <div>{children}</div>
     </section>
   );
 }
@@ -104,23 +99,16 @@ function ChangelogBlock({ block }: { block: ChangelogContentBlock }) {
           ))}
         </ul>
       );
-    case 'image':
-      return (
-        <figure className='space-y-2'>
-          <Image
-            src={block.src}
-            alt={block.alt}
-            width={block.width}
-            height={block.height}
-            className='w-full rounded-xl object-cover'
-          />
-          {block.caption && <figcaption className='text-xs'>{block.caption}</figcaption>}
-        </figure>
-      );
   }
 }
 
-export function ChangelogRoundupEntry({ roundup, locale }: { roundup: ChangelogRoundup; locale: SupportedLanguages }) {
+export function ChangelogRoundupEntry({
+  roundup,
+  locale,
+}: {
+  roundup: ChangelogRoundup;
+  locale: SupportedLanguages;
+}) {
   const types = [...new Set(roundup.sections.map((section) => section.type))].join(' ');
   return (
     <article data-entry data-types={types} className={ENTRY_GRID}>

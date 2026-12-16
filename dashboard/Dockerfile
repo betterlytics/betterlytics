@@ -34,6 +34,7 @@ RUN pnpm exec prisma generate
 
 COPY dashboard/ .
 
+RUN test -f src/content/changelog/merge-dates.json || { echo "Run node dashboard/scripts/changelog-dates.mjs before building this image" >&2; exit 1; }
 RUN pnpm run build
 
 # --------------------------

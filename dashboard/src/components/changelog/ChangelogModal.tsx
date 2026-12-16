@@ -50,13 +50,15 @@ export function ChangelogModal({ entries }: { entries: WhatsNewEntry[] }) {
     if (!selection.unseen) {
       return;
     }
-    markChangelogSeenAction(newestDate).then((result) => {
-      if (result.success) {
-        setMarkedSeenAt(new Date(newestDate));
-      } else {
-        console.error('Failed to mark the changelog seen', result.error);
-      }
-    });
+    markChangelogSeenAction(newestDate)
+      .then((result) => {
+        if (result.success) {
+          setMarkedSeenAt(new Date(newestDate));
+        } else {
+          console.error('Failed to mark the changelog seen', result.error);
+        }
+      })
+      .catch((error) => console.error('Failed to mark the changelog seen', error));
   };
 
   const formatDate = (date: string) =>

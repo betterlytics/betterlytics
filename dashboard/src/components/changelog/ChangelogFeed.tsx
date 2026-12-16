@@ -1,33 +1,19 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
-import { CHANGELOG_ITEM_TYPES, type ChangelogItemType } from '@/entities/system/changelog.entities';
+import { useState, type ReactNode } from 'react';
+import { CHANGELOG_FILTERS, type ChangelogFilter } from '@/utils/changelog';
 import { cn } from '@/lib/utils';
 import styles from './changelog.module.css';
 
-type ChangelogFilter = 'all' | ChangelogItemType;
-
-const FILTERS: readonly ChangelogFilter[] = ['all', ...CHANGELOG_ITEM_TYPES];
-
-function isFilter(value: string | null): value is ChangelogFilter {
-  return FILTERS.includes(value as ChangelogFilter);
-}
-
 type ChangelogFeedProps = {
   labels: Record<ChangelogFilter, string> & { group: string };
+  initialFilter: ChangelogFilter;
   children: ReactNode;
 };
 
 /** The entries are rendered on the server; a filter only hides the ones of other types. */
-export function ChangelogFeed({ labels, children }: ChangelogFeedProps) {
-  const [filter, setFilter] = useState<ChangelogFilter>('all');
-
-  useEffect(() => {
-    const fromUrl = new URLSearchParams(window.location.search).get('type');
-    if (isFilter(fromUrl)) {
-      setFilter(fromUrl);
-    }
-  }, []);
+export function ChangelogFeed({ labels, initialFilter, children }: ChangelogFeedProps) {
+  const [filter, setFilter] = useState<ChangelogFilter>(initialFilter);
 
   const selectFilter = (next: ChangelogFilter) => {
     setFilter(next);
@@ -47,7 +33,7 @@ export function ChangelogFeed({ labels, children }: ChangelogFeedProps) {
         aria-label={labels.group}
         className='bg-muted text-muted-foreground inline-flex h-9 items-center rounded-lg p-[3px]'
       >
-        {FILTERS.map((option) => (
+        {CHANGELOG_FILTERS.map((option) => (
           <button
             key={option}
             type='button'

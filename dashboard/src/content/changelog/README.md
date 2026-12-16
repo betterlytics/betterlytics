@@ -16,9 +16,8 @@ PR. A PR users won't notice gets the `no-changelog` label instead; a CI check as
 
 - `type` is `new`, `improved` or `fixed`. New features render larger on the page.
 - `title` is at most 80 characters, `body` at most 320.
-- A bigger feature may add `details`, up to six paragraphs, and an `image`:
-  `{ "src": "/changelog/<id>/<file>", "width": 1600, "height": 900 }`, with the file in `public/changelog/<id>/`
-  and an `imageAlt` in every language.
+- A bigger feature may add `details`, up to six paragraphs, and an `image`: its path, such as
+  `"/changelog/<id>/<file>"`, with the file in `public/changelog/<id>/` and an `imageAlt` in every language.
 - There is no date field. Each item is dated the day its PR merged, from git history: in development directly, and
   for image builds through `scripts/changelog-dates.mjs`. Don't rename an item after it has merged, or it gets a
   new date.

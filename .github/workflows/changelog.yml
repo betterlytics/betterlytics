@@ -3,7 +3,8 @@ name: Changelog
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    # edited covers a stacked PR that GitHub retargets to main once its base merges
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
 
 permissions:
   contents: read

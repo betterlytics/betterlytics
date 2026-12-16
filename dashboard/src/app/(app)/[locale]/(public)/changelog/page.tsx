@@ -1,6 +1,10 @@
 import { getChangelogFeed } from '@/content/changelog';
 import { ChangelogFeed } from '@/components/changelog/ChangelogFeed';
-import { ChangelogItemEntry, ChangelogMonth, ChangelogRoundupEntry } from '@/components/changelog/ChangelogEntries';
+import {
+  ChangelogItemEntry,
+  ChangelogMonth,
+  ChangelogRoundupEntry,
+} from '@/components/changelog/ChangelogEntries';
 import { StructuredData } from '@/components/StructuredData';
 import { buildSEOConfig, generateSEO, SEO_CONFIGS } from '@/lib/seo';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -9,18 +13,19 @@ import { CtaStrip } from '@/components/public/ctaStrip';
 import ScrollToTopFab from '@/components/ScrollToTopFab';
 import { env } from '@/lib/env';
 import { redirect } from 'next/navigation';
-import { groupChangelogByMonth } from '@/utils/changelog';
+import { groupChangelogByMonth, toChangelogFilter } from '@/utils/changelog';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: SupportedLanguages }> }) {
   const { locale } = await params;
   return generateSEO(await buildSEOConfig(SEO_CONFIGS.changelog), { locale });
 }
 
-export default async function ChangelogPage() {
+export default async function ChangelogPage({ searchParams }: { searchParams: Promise<{ type?: string | string[] }> }) {
   if (!env.IS_CLOUD) {
     redirect('/');
   }
 
+  const { type } = await searchParams;
   const t = await getTranslations('public.changelog');
   const seoConfig = await buildSEOConfig(SEO_CONFIGS.changelog);
   const locale = await getLocale();
@@ -44,6 +49,7 @@ export default async function ChangelogPage() {
 
       <section className='container mx-auto max-w-4xl px-4 pb-24'>
         <ChangelogFeed
+          initialFilter={toChangelogFilter(type)}
           labels={{
             group: t('filters.label'),
             all: t('filters.all'),

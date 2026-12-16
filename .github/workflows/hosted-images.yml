@@ -157,9 +157,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # Changelog items are dated by the commits that merged them
-          fetch-depth: 0
-          filter: blob:none
+          # The dashboard dates its changelog items by the commits that merged them. '0' is quoted, as 0 is falsy here
+          fetch-depth: ${{ matrix.image == 'dashboard' && '0' || '1' }}
+          filter: ${{ matrix.image == 'dashboard' && 'blob:none' || '' }}
 
       - name: Dating changelog items
         if: matrix.image == 'dashboard'

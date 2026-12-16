@@ -17,13 +17,7 @@ const ChangelogItemTextSchema = z.strictObject({
 export const ChangelogItemFileSchema = z
   .strictObject({
     type: z.enum(CHANGELOG_ITEM_TYPES),
-    image: z
-      .strictObject({
-        src: z.string(),
-        width: z.number().int().positive(),
-        height: z.number().int().positive(),
-      })
-      .optional(),
+    image: z.string().optional(),
     en: ChangelogItemTextSchema,
     da: ChangelogItemTextSchema,
     nb: ChangelogItemTextSchema,
@@ -35,7 +29,9 @@ export const ChangelogItemFileSchema = z
         ctx.addIssue({
           code: 'custom',
           path: [language, 'imageAlt'],
-          message: item.image ? 'An item with an image needs imageAlt in every language' : 'imageAlt needs an image',
+          message: item.image
+            ? 'An item with an image needs imageAlt in every language'
+            : 'imageAlt needs an image',
         });
       }
     }
@@ -76,14 +72,6 @@ export type ChangelogContentBlock =
   | {
       type: 'list';
       items: readonly string[];
-    }
-  | {
-      type: 'image';
-      src: string;
-      alt: string;
-      caption?: string;
-      width: number;
-      height: number;
     };
 
 export type ChangelogSection = {

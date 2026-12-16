@@ -7,7 +7,9 @@ import { MERGE_DATES_FILE, isShallowClone, readMergeDates } from '../src/content
 const dashboardDir = fileURLToPath(new URL('..', import.meta.url));
 
 if (isShallowClone(dashboardDir)) {
-  console.error('Changelog items are dated from git history, and this clone is shallow. Check out with fetch-depth: 0.');
+  console.error(
+    'Changelog items are dated from git history, and this clone is shallow. Check out with fetch-depth: 0.',
+  );
   process.exit(1);
 }
 

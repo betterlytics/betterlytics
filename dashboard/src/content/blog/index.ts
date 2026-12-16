@@ -2,9 +2,9 @@ import 'server-only';
 import fs from 'node:fs';
 import path from 'node:path';
 import { cache } from 'react';
-import { imageSize } from 'image-size';
 import { getFrontmatter } from 'next-mdx-remote-client/utils';
 import { BlogFrontmatterSchema, type BlogFrontmatter } from '@/entities/blog/blogPost.entities';
+import { readImageSize, readPublicAsset } from '@/content/assets';
 
 const POSTS_DIR = path.join(process.cwd(), 'src/content/blog/posts');
 const PUBLIC_DIR = path.join(process.cwd(), 'public');
@@ -27,14 +27,6 @@ export type BlogPost = BlogFrontmatter & {
 // an opening <Figure …> tag; quoted and braced attribute values may contain '>'
 const FIGURE_TAG = /<Figure\b(?:[^>"'{}]|"[^"]*"|'[^']*'|\{[^}]*\})*>/g;
 const MARKDOWN_IMAGE = /!\[[^\]]*\]\((\/[^)\s]+)/g;
-
-function readImageSize(bytes: Uint8Array) {
-  try {
-    return imageSize(bytes);
-  } catch {
-    return undefined;
-  }
-}
 
 function attribute(tag: string, name: string) {
   const match = new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)'|\\{(\\d+)\\})`).exec(tag);
@@ -104,10 +96,9 @@ export function parseBlogPost(
 }
 
 function readPost(file: string): BlogPost {
-  return parseBlogPost(file, fs.readFileSync(path.join(POSTS_DIR, file), 'utf8'), (src) => {
-    const assetPath = path.join(PUBLIC_DIR, src);
-    return fs.existsSync(assetPath) ? fs.readFileSync(assetPath) : undefined;
-  });
+  return parseBlogPost(file, fs.readFileSync(path.join(POSTS_DIR, file), 'utf8'), (src) =>
+    readPublicAsset(PUBLIC_DIR, src),
+  );
 }
 
 /** Every post on main is published: it goes out with the next release. */

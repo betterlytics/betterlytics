@@ -1,6 +1,19 @@
-import type { ChangelogFeedEntry, WhatsNewEntry } from '@/entities/system/changelog.entities';
+import {
+  CHANGELOG_ITEM_TYPES,
+  type ChangelogFeedEntry,
+  type ChangelogItemType,
+  type WhatsNewEntry,
+} from '@/entities/system/changelog.entities';
 
 export const WHATS_NEW_RECENT_LIMIT = 5;
+
+export type ChangelogFilter = 'all' | ChangelogItemType;
+
+export const CHANGELOG_FILTERS: readonly ChangelogFilter[] = ['all', ...CHANGELOG_ITEM_TYPES];
+
+export function toChangelogFilter(value: unknown): ChangelogFilter {
+  return CHANGELOG_FILTERS.includes(value as ChangelogFilter) ? (value as ChangelogFilter) : 'all';
+}
 
 export type ChangelogMonth = {
   /** YYYY-MM in UTC */

@@ -1,34 +1,30 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CHANGELOG_ITEM_LANGUAGES } from '@/entities/system/changelog.entities';
 import { getChangelogFeed, legacySectionType, parseChangelogItem } from './index';
 import { changelogEntriesEn } from './locales/en';
 import { ITEMS_DIR, parseMergeLog } from './merge-dates.mjs';
-
-/** Just the header bytes image-size reads: the PNG signature and the IHDR chunk's width and height. */
-function pngHeader(width: number, height: number) {
-  const bytes = Buffer.alloc(33);
-  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(bytes);
-  bytes.writeUInt32BE(13, 8);
-  bytes.write('IHDR', 12, 'ascii');
-  bytes.writeUInt32BE(width, 16);
-  bytes.writeUInt32BE(height, 20);
-  return bytes;
-}
+import { pngHeader } from '@/test/png';
 
 const TEXT = { title: 'A short title', body: 'A sentence on what changed.' };
 const VALID = { type: 'new', en: TEXT, da: TEXT, nb: TEXT, it: TEXT };
-const IMAGE = { src: '/changelog/a-thing/screen.png', width: 1600, height: 900 };
+const IMAGE = '/changelog/a-thing/screen.png';
 const WITH_IMAGE = {
   type: 'new',
   image: IMAGE,
-  ...Object.fromEntries(CHANGELOG_ITEM_LANGUAGES.map((language) => [language, { ...TEXT, imageAlt: 'The screen' }])),
+  ...Object.fromEntries(
+    CHANGELOG_ITEM_LANGUAGES.map((language) => [language, { ...TEXT, imageAlt: 'The screen' }]),
+  ),
 };
 
 const noAsset = () => undefined;
-const parse = (item: unknown, readAsset: (src: string) => Uint8Array | undefined = noAsset, file = 'a-thing.json') =>
-  parseChangelogItem(file, JSON.stringify(item), readAsset);
+const parse = (
+  item: unknown,
+  readAsset: (src: string) => Uint8Array | undefined = noAsset,
+  file = 'a-thing.json',
+) => parseChangelogItem(file, JSON.stringify(item), readAsset);
 
 describe('parseChangelogItem', () => {
   it('parses a valid item and takes its id from the file name', () => {
@@ -59,25 +55,53 @@ describe('parseChangelogItem', () => {
     }
   });
 
-  it('accepts an image in public/changelog/<id>/ whose size matches, with alt text in every language', () => {
-    const item = parse(WITH_IMAGE, (src) => (src === IMAGE.src ? pngHeader(1600, 900) : undefined));
-    expect(item.image).toEqual(IMAGE);
+  it('accepts an image in public/changelog/<id>/ with alt text in every language, sized from the file', () => {
+    const item = parse(WITH_IMAGE, (src) => (src === IMAGE ? pngHeader(1600, 900) : undefined));
+    expect(item.image).toEqual({ src: IMAGE, width: 1600, height: 900 });
   });
 
-  it('rejects an image without alt text everywhere, outside its folder, missing or of another size', () => {
+  it('rejects an image without alt text everywhere, outside its folder, missing or not an image', () => {
     const asset = () => pngHeader(1600, 900);
     expect(() => parse({ ...WITH_IMAGE, da: TEXT }, asset)).toThrow(/imageAlt in every language/);
-    expect(() => parse({ ...VALID, en: { ...TEXT, imageAlt: 'Nothing' } }, asset)).toThrow(/imageAlt needs an image/);
-    expect(() => parse({ ...WITH_IMAGE, image: { ...IMAGE, src: '/images/screen.png' } }, asset)).toThrow(
+    expect(() => parse({ ...VALID, en: { ...TEXT, imageAlt: 'Nothing' } }, asset)).toThrow(
+      /imageAlt needs an image/,
+    );
+    expect(() => parse({ ...WITH_IMAGE, image: '/images/screen.png' }, asset)).toThrow(
       /must be a file in public\/changelog\/a-thing\//,
     );
     expect(() => parse(WITH_IMAGE)).toThrow(/must be a file/);
-    expect(() => parse(WITH_IMAGE, () => pngHeader(800, 450))).toThrow(/says 1600x900, but the file is 800x450/);
+    expect(() => parse(WITH_IMAGE, () => Buffer.from('not an image'))).toThrow(/is not an image file/);
   });
 });
 
 describe('changelog feed', () => {
   const itemFiles = fs.readdirSync(path.join(process.cwd(), ITEMS_DIR)).filter((file) => !file.startsWith('.'));
+
+  it('fails on a broken item, except in production, where it is left out so pages still render', () => {
+    const dashboardDir = fs.mkdtempSync(path.join(os.tmpdir(), 'changelog-'));
+    const itemsDir = path.join(dashboardDir, ITEMS_DIR);
+    fs.mkdirSync(itemsDir, { recursive: true });
+    fs.writeFileSync(path.join(itemsDir, 'a-thing.json'), JSON.stringify(VALID));
+    fs.writeFileSync(path.join(itemsDir, 'broken.json'), '{');
+    fs.writeFileSync(
+      path.join(dashboardDir, 'src/content/changelog/merge-dates.json'),
+      JSON.stringify({ 'a-thing': '2026-12-20T09:00:00.000Z' }),
+    );
+    vi.spyOn(process, 'cwd').mockReturnValue(dashboardDir);
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      expect(() => getChangelogFeed('en')).toThrow(/broken\.json is not valid JSON/);
+
+      vi.stubEnv('NODE_ENV', 'production');
+      const items = getChangelogFeed('en').filter((entry) => entry.kind === 'item');
+      expect(items.map((entry) => entry.id)).toEqual(['a-thing']);
+      expect(logged).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllEnvs();
+      vi.restoreAllMocks();
+      fs.rmSync(dashboardDir, { recursive: true, force: true });
+    }
+  });
 
   it('reads every item, keeps every release entry as history and puts the newest first, in every language', () => {
     for (const locale of CHANGELOG_ITEM_LANGUAGES) {
