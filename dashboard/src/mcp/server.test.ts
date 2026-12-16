@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { z } from 'zod';
 import type { McpContext, McpDashboard } from '@/mcp/context';
 import type { RecordToolCall } from '@/mcp/run-tool';
 import type { WriteTool } from '@/mcp/tools/write/types';
