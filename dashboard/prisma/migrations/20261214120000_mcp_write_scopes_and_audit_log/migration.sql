@@ -1,3 +1,18 @@
+-- Part 1: McpToken.scopes (was 20261214120000_mcp_token_scopes)
+-- Existing tokens get no write scopes, so they stay read-only.
+-- AlterTable
+ALTER TABLE "McpToken" ADD COLUMN     "scopes" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
+
+-- Part 2: let registered MCP OAuth clients request write scopes (was 20261214120100_mcp_client_write_scopes)
+-- better-auth stores every scope it offered at registration on the OAuth client and refuses any other at authorize,
+-- code exchange and refresh. Clients registered while MCP offered only reading could then never be granted a write
+-- scope, and only CIMD clients re-register by themselves, so every MCP client gets the full list. Consents and the
+-- tokens issued from them keep their scopes: nothing existing gains write access.
+UPDATE "OauthClient"
+SET "scopes" = '["dashboards:read", "dashboards:create", "funnels:write", "annotations:write", "errors:write", "statuspage:write", "offline_access"]'::jsonb
+WHERE "scopes" @> '["dashboards:read"]'::jsonb;
+
+-- Part 3: MCP audit log (was 20261214172227_mcp_audit_log)
 -- CreateEnum
 CREATE TYPE "McpCredentialKind" AS ENUM ('oauth', 'token');
 
