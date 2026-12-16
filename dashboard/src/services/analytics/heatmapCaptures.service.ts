@@ -11,6 +11,7 @@ import {
 } from '@/entities/analytics/heatmapCaptures.entities';
 import { env, replayStorage, s3Env } from '@/lib/env';
 import { UserException } from '@/lib/exceptions';
+import { isFeatureEnabled } from '@/lib/feature-flags';
 import { getDashboardCapabilities } from '@/lib/billing/capabilityAccess';
 import { heatmapValidator } from '@/lib/billing/validators';
 import {
@@ -24,10 +25,20 @@ import { captureSnapshotStoreFor } from '@/repositories/heatmapCaptureSnapshots.
 
 export class HeatmapCapturesForbiddenError extends Error {}
 
-// Public views (share links, the demo for non-members) never see captures: a snapshot is a
-// copy of a page as an editor saw it, possibly signed in.
 function assertMemberContext(ctx: AuthContext): void {
   if (ctx.isDemo) {
+    throw new HeatmapCapturesForbiddenError('Heatmap captures are only available to dashboard members');
+  }
+}
+
+// A snapshot is a copy of a page as an editor saw it, possibly signed in, so public views (the
+// demo for non-members) never see captures. On Cloud the demo is our own site, whose captures it shows.
+export function canViewHeatmapCaptures(ctx: AuthContext): boolean {
+  return !ctx.isDemo || isFeatureEnabled('isCloud');
+}
+
+function assertCanViewCaptures(ctx: AuthContext): void {
+  if (!canViewHeatmapCaptures(ctx)) {
     throw new HeatmapCapturesForbiddenError('Heatmap captures are only available to dashboard members');
   }
 }
@@ -70,12 +81,17 @@ export async function listCapturedPages(ctx: AuthContext): Promise<string[]> {
 }
 
 export async function listCaptures(ctx: AuthContext, filter: HeatmapCaptureFilter): Promise<HeatmapCapture[]> {
-  assertMemberContext(ctx);
-  return await findHeatmapCaptures(ctx.dashboardId, filter, heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS));
+  assertCanViewCaptures(ctx);
+  const captures = await findHeatmapCaptures(
+    ctx.dashboardId,
+    filter,
+    heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS),
+  );
+  return ctx.isDemo ? captures.map((capture) => ({ ...capture, createdById: null })) : captures;
 }
 
 export async function openCaptureSnapshot(ctx: AuthContext, captureId: string) {
-  assertMemberContext(ctx);
+  assertCanViewCaptures(ctx);
   const location = await findHeatmapCaptureLocation(
     ctx.dashboardId,
     captureId,
