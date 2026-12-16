@@ -1,5 +1,6 @@
 export async function register() {
-  await exitOnInvalidEnv(() => import('@/lib/env'));
+  // Only on cloud: the self-host container also runs ingestion, which an exit here would stop
+  if (process.env.IS_CLOUD === 'true') await exitOnInvalidEnv(() => import('@/lib/env'));
   await registerOpenTelemetry();
   await registerRetiredRetentionEnvWarning();
   await registerTelemetryNotice();
