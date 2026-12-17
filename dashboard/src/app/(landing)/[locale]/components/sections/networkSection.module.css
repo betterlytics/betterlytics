@@ -4,43 +4,245 @@
   .stats {
     display: flex;
     flex-direction: column;
-    @variant max-xl {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
-    @variant max-sm {
-      grid-template-columns: 1fr;
-    }
+    container-type: inline-size;
   }
 
   .row {
+    --offset: clamp(80px, 24cqi, 126px);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
     flex: 1;
-    padding: 18px 26px;
-    border-bottom: 1px solid var(--color-rule-08);
-    /* rows bleed to the screen edge on phones, so keep the page gutter */
+    padding: clamp(12px, 3.5cqi, 18px) clamp(16px, 5cqi, 26px);
+    font-size: var(--text-label);
+    line-height: 21px;
+    interpolate-size: allow-keywords;
+    transition:
+      background-color 0.2s var(--ease-out-expo),
+      color 0.2s var(--ease-out-expo),
+      border-color 0.5s ease 0.55s;
+    @variant max-xl {
+      padding-block: 16px;
+    }
     @variant max-sm {
       padding-inline: var(--pad);
     }
   }
-  .row:last-child {
-    border-bottom: 0;
+  .stats > * + * .row {
+    border-top: 1px solid var(--color-rule-08);
   }
-  .row:nth-child(odd) {
-    @variant max-xl {
-      border-right: 1px solid var(--color-rule-08);
-    }
-    @variant max-sm {
-      border-right: 0;
+  @media (hover: hover) {
+    .row:hover {
+      background: var(--color-surface);
     }
   }
-  .row:nth-last-child(-n + 2) {
-    @variant max-xl {
-      border-bottom: 0;
+  .row[open] {
+    color: var(--color-on-volt);
+    background: var(--color-volt);
+  }
+  .row:not([open]) .summary > svg {
+    display: none;
+  }
+  @container (width >= 450px) {
+    .summary > svg {
+      translate: -9px 0;
     }
   }
-  .row:nth-last-child(2) {
-    @variant max-sm {
-      border-bottom: 1px solid var(--color-rule-08);
+
+  .summary {
+    display: grid;
+    grid-template-columns: var(--offset) minmax(0, 1fr);
+    cursor: pointer;
+    list-style: none;
+  }
+  .summary::-webkit-details-marker {
+    display: none;
+  }
+  /* Extend the hit area through the row padding, below the GitHub link. */
+  .summary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .summary:focus-visible {
+    outline: none;
+  }
+  .summary:focus-visible::after {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+
+  .figure {
+    font-size: clamp(24px, 6cqi, 30px);
+    line-height: 32px;
+    font-weight: 500;
+    letter-spacing: -1px;
+  }
+  .unit {
+    font-size: clamp(15px, 4cqi, 19px);
+    letter-spacing: -0.3px;
+  }
+  .copy {
+    text-wrap: pretty;
+  }
+  .unit,
+  .copy {
+    color: var(--color-muted);
+  }
+  .row[open] :is(.unit, .copy) {
+    color: --alpha(var(--color-on-volt) / 82%);
+  }
+
+  .row::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        block-size 0.3s var(--ease-out-expo),
+        opacity 0.15s ease,
+        content-visibility 0.3s allow-discrete;
     }
+  }
+  .row[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+  .detail {
+    margin-inline-start: var(--offset);
+  }
+
+  /* Share the reserved space between rows when the whole accordion is collapsed. */
+  @variant max-xl {
+    .stats {
+      --detail-space: 4rem;
+    }
+    .detail {
+      min-block-size: var(--detail-space);
+      align-content: center;
+    }
+    .stats:not(:has([open])) .row::details-content {
+      block-size: calc(var(--detail-space) / 4);
+    }
+  }
+
+  .waterfall {
+    --track-height: 26px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: repeat(2, var(--track-height));
+    column-gap: 14px;
+    align-items: center;
+    padding-top: 12px;
+    font: var(--text-micro) / 1 var(--font-mono);
+  }
+  .timeline {
+    grid-area: 1 / 2 / 3;
+    align-self: stretch;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    background: linear-gradient(to right, --alpha(currentColor / 14%) 1px, transparent 1px) 0 /
+      calc((100% - 1px) / 8);
+  }
+  .htmlBar,
+  .scriptBar {
+    height: 8px;
+    border-radius: 2px;
+  }
+  .htmlBar {
+    background: --alpha(var(--color-glow) / 72%);
+  }
+  .scriptBar {
+    position: relative;
+    margin-inline: 25% 37.5%;
+    background: currentColor;
+  }
+  .scriptBar::before {
+    content: '';
+    position: absolute;
+    bottom: 50%;
+    height: var(--track-height);
+    border-left: 1px dashed --alpha(currentColor / 70%);
+  }
+  .scriptBar::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - var(--track-height));
+    left: 0.5px;
+    translate: -50% -50%;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow:
+      0 0 0 2px var(--color-volt),
+      0 0 0 4px --alpha(var(--color-glow) / 25%);
+  }
+
+  .bots {
+    display: grid;
+    gap: 6px;
+    padding-top: 12px;
+    font-size: var(--text-caption);
+    line-height: 14px;
+  }
+  .meter {
+    display: flex;
+    height: 12px;
+    overflow: clip;
+    border-radius: 2px;
+  }
+  .meter::before {
+    content: '';
+    flex: 1;
+    background: linear-gradient(to right, currentColor calc(100% - 2px), transparent 0) 0 / calc(100% / 32);
+  }
+  .filtered {
+    background: repeating-linear-gradient(-45deg, --alpha(currentColor / 36%) 0 1px, transparent 1px 5px)
+      --alpha(currentColor / 20%);
+  }
+  .legend {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend span::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .legend span:last-child::before {
+    opacity: 0.45;
+  }
+  @container (width < 400px) {
+    .legend {
+      font-size: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .row[open] :is(.timeline, .meter) {
+      animation: draw 0.45s var(--ease-out-expo) 80ms both;
+    }
+  }
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }

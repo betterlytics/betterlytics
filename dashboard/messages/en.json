@@ -1288,20 +1288,26 @@
       "stats": {
         "size": {
           "label": "Script size",
-          "body": "The tracker, gzipped. Loads async and never blocks a render."
+          "body": "The gzipped tracker downloads while your page renders.",
+          "timing": "The browser downloads analytics.js in parallel with index.html."
         },
         "bots": {
           "label": "Pageviews from bots",
-          "body": "On a typical site. Filtered out before they reach your charts or your bill."
+          "body": "About one in five on a typical site. We keep them out of your charts and your bill.",
+          "example": "For every {total, number} pageviews",
+          "counted": "{count, number} counted",
+          "filtered": "{count, number} filtered out"
         },
         "openSource": {
           "label": "Open source",
-          "body": "Every line is on GitHub under AGPL-3.0. Self-host it for free, with no event limit."
+          "body": "Every line is on GitHub under AGPL-3.0. Self-host for free with no event limit.",
+          "link": "View source on GitHub"
+        },
+        "cookies": {
+          "label": "Cookies set",
+          "body": "No cookies, no persistent IDs, no consent banner.",
+          "detail": "Built for GDPR, ePrivacy and PECR, with your data kept in the EU."
         }
-      },
-      "thesis": {
-        "label": "Cookies set",
-        "body": "No cookies, no persistent IDs, no consent banner. Built for GDPR, ePrivacy and PECR, with your data kept in the EU."
       }
     },
     "quote": {

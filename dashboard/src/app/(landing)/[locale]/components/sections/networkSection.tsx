@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { ArrowUpRight, Minus, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { EuSeal } from '@/landing/components/illustrations/euSeal';
 import { CountUp } from '@/landing/components/ui/countUp';
@@ -8,42 +8,98 @@ import { Label } from '@/landing/components/ui/text';
 import { SHOW_QUOTE } from '@/landing/content/testimonials';
 import { cn } from '@/landing/lib/cn';
 import { IDS } from '@/landing/lib/ids';
+import { LINKS } from '@/landing/lib/links';
 import { FrameworkStrip } from './frameworkStrip';
 import styles from './networkSection.module.css';
 import { SnippetPanel } from './snippetPanel';
 
 /* size: static/analytics.js as served, gzipped; bots: per-site median of pageviews filtered as bots in prod (21.6%, 30 days to 2026-10-04) */
+const BOT_PERCENT = 20;
 const STATS = [
   { key: 'size', value: 3.5, decimals: 1, unit: 'kB' },
-  { key: 'bots', value: 20, decimals: 0, unit: '%' },
+  { key: 'bots', value: BOT_PERCENT, decimals: 0, unit: '%' },
   { key: 'openSource', value: 100, decimals: 0, unit: '%' },
+  { key: 'cookies', value: 0, decimals: 0, unit: '' },
 ] as const;
 
-const FIGURE = 'text-[30px] leading-8 font-medium tracking-[-1px] tabular-nums';
+type Stat = (typeof STATS)[number];
 
-/** Reveals inside its row, which carries the rules: the lift and ink transitions can't share an element. */
-function Stat({
-  index,
-  figure,
-  label,
-  body,
-  lit = false,
-}: {
-  index: number;
-  figure: ReactNode;
-  label: string;
-  body: string;
-  lit?: boolean;
-}) {
+function StatDetail({ name }: { name: Stat['key'] }) {
+  const t = useTranslations('landing.network.stats');
+  switch (name) {
+    case 'size':
+      return (
+        <div className={styles.waterfall} role='img' aria-label={t('size.timing')}>
+          <span className='text-on-volt/80'>index.html</span>
+          <span>analytics.js</span>
+          <div className={styles.timeline}>
+            <span className={styles.htmlBar} />
+            <span className={styles.scriptBar} />
+          </div>
+        </div>
+      );
+    case 'bots': {
+      const total = 1000;
+      const filtered = (total * BOT_PERCENT) / 100;
+      return (
+        <div className={styles.bots}>
+          <p className='text-on-volt/80'>{t('bots.example', { total })}</p>
+          <div className={styles.meter} aria-hidden>
+            <span className={styles.filtered} style={{ width: `${BOT_PERCENT}%` }} />
+          </div>
+          <div className={styles.legend}>
+            <span>{t('bots.counted', { count: total - filtered })}</span>
+            <span>{t('bots.filtered', { count: filtered })}</span>
+          </div>
+        </div>
+      );
+    }
+    case 'openSource':
+      return (
+        <a
+          className='relative z-2 mt-1 mb-1.5 inline-flex items-center gap-1 py-2 font-medium underline decoration-current/55 underline-offset-4 hover:decoration-current focus-visible:outline-current'
+          href={LINKS.github}
+          target='_blank'
+          rel='noopener'
+        >
+          {t('openSource.link')}
+          <ArrowUpRight className='size-4 shrink-0' aria-hidden />
+        </a>
+      );
+    case 'cookies':
+      return <p className={styles.copy}>{t('cookies.detail')}</p>;
+  }
+}
+
+function StatRow({ stat, index }: { stat: Stat; index: number }) {
+  const t = useTranslations('landing.network.stats');
+  const cookies = stat.key === 'cookies';
   return (
-    <Reveal index={index} className={cn('grid grid-cols-[108px_1fr] items-start gap-4.5', lit && 'relative z-1')}>
-      <div className='flex items-baseline gap-[5px]'>{figure}</div>
-      <div>
-        <Label className={cn('font-medium', lit ? 'text-on-volt' : 'text-fg')}>{label}</Label>
-        <p className={cn('mt-1 text-label leading-[21px]', lit ? 'text-on-volt opacity-82' : 'text-muted')}>
-          {body}
-        </p>
-      </div>
+    <Reveal index={index} className='flex flex-auto'>
+      <details name='network-stats' open={cookies} className={cn(styles.row, 'group')}>
+        <summary className={styles.summary}>
+          {cookies && <EuSeal />}
+          <span className='flex items-baseline gap-1'>
+            {cookies ? (
+              <b className={styles.figure}>0</b>
+            ) : (
+              <CountUp className={styles.figure} value={stat.value} decimals={stat.decimals} />
+            )}
+            {stat.unit && <span className={styles.unit}>{stat.unit}</span>}
+          </span>
+          <span className='relative pt-1'>
+            <Label className='flex items-center justify-between gap-2 font-medium text-inherit'>
+              {t(`${stat.key}.label`)}
+              <Plus className='size-4 shrink-0 text-muted group-open:hidden group-hover:text-fg' aria-hidden />
+              <Minus className='hidden size-4 shrink-0 group-open:block' aria-hidden />
+            </Label>
+            <span className={cn(styles.copy, 'mt-1 block')}>{t(`${stat.key}.body`)}</span>
+          </span>
+        </summary>
+        <div className={styles.detail}>
+          <StatDetail name={stat.key} />
+        </div>
+      </details>
     </Reveal>
   );
 }
@@ -60,32 +116,9 @@ export function NetworkSection() {
             <SnippetPanel />
           </div>
           <div className={styles.stats}>
-            {STATS.map((stat, i) => (
-              <div key={stat.key} className={cn(styles.row, 'transition-ink')}>
-                <Stat
-                  index={i}
-                  figure={
-                    <>
-                      <CountUp className={FIGURE} value={stat.value} decimals={stat.decimals} />
-                      <span className='text-[19px] tracking-[-0.3px] text-muted'>{stat.unit}</span>
-                    </>
-                  }
-                  label={t(`stats.${stat.key}.label`)}
-                  body={t(`stats.${stat.key}.body`)}
-                />
-              </div>
+            {STATS.map((stat, index) => (
+              <StatRow key={stat.key} stat={stat} index={index} />
             ))}
-            {/* clip, not hidden: a scroll container could shrink below its text */}
-            <div className={cn(styles.row, 'group relative overflow-clip bg-volt text-on-volt')}>
-              <EuSeal />
-              <Stat
-                lit
-                index={STATS.length}
-                figure={<b className={FIGURE}>0</b>}
-                label={t('thesis.label')}
-                body={t('thesis.body')}
-              />
-            </div>
           </div>
           <FrameworkStrip className='col-span-full' />
         </div>
