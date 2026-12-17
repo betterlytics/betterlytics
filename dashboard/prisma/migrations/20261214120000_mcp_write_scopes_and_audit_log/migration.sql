@@ -61,3 +61,9 @@ CREATE INDEX "McpAuditLog_outcome_createdAt_idx" ON "McpAuditLog"("outcome", "cr
 
 -- AddForeignKey
 ALTER TABLE "McpAuditLog" ADD CONSTRAINT "McpAuditLog_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Part 4: McpGrant.writeScopes (was 20261216181241_mcp_grant_write_scopes)
+-- Existing grants get no write scopes: an OAuth connection writes only with scopes its user ticked
+-- on our consent page, whatever its consent row says.
+-- AlterTable
+ALTER TABLE "McpGrant" ADD COLUMN     "writeScopes" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
