@@ -30,7 +30,6 @@ const nextConfig: NextConfig = {
   experimental: {
     // app and landing have separate root layouts, so unmatched URLs need a global 404
     globalNotFound: true,
-    webpackMemoryOptimizations: true,
     serverSourceMaps: true,
   },
   // the daily re-render reads posts from disk, which the standalone trace can't follow on its own
