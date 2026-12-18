@@ -7,7 +7,7 @@ import { resolveAskStatus } from './askGuard';
 // for every new SNI, so the guard (negative cache + global lookup ceiling) keeps hostname
 // enumeration off the DB — see askGuard.ts.
 //
-// The endpoint is reachable on the public app origin (middleware excludes /api), so it is
+// The endpoint is reachable on the public app origin (the proxy excludes /api), so it is
 // authenticated with a shared secret that Caddy carries in the `token` query param (Caddy's
 // on-demand `ask` cannot set custom headers, but preserves existing query params).
 // Unauthenticated callers are rejected before any DB lookup or guard-budget

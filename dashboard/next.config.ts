@@ -53,7 +53,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [],
-      // Dotted segments the middleware skips (/wp-login.php) would each cache a 404 as a landing locale
+      // Dotted segments the proxy skips (/wp-login.php) would each cache a 404 as a landing locale
       afterFiles: [
         {
           source: `/:segment((?!(?:${SUPPORTED_LANGUAGES.join('|')})$)[^/]+)`,

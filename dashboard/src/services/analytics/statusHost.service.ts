@@ -36,7 +36,7 @@ const unknownHosts = new ExpiringSet(STATUS_HOST_LIMITS.unknownTtlMs, STATUS_HOS
 const inflight = new Map<string, Promise<StatusHostClassification>>();
 
 /**
- * Classifies a hostname for middleware routing. `status` means a status page row claims this
+ * Classifies a hostname for proxy routing. `status` means a status page row claims this
  * custom domain (published or not; the page decides what to render). A known host is answered from
  * cache and refreshed in the background, so a slow database never delays it. A cold host waits for
  * its lookup at most STATUS_HOST_LIMITS.lookupDeadlineMs and is `unavailable` beyond that.
