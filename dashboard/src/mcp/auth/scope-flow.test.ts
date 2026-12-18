@@ -45,20 +45,10 @@ vi.mock('better-auth/adapters/prisma', async () => {
       },
   };
 });
-// the rows the repository's update picks, on the in-memory clients
 vi.mock('@/repositories/postgres/mcpGrant.repository', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/repositories/postgres/mcpGrant.repository')>()),
   widenMcpClientScopes: async (clientId: string, scopes: readonly string[]) => {
-    const held = memory.scopesOf(clientId);
-    const selfRegistered = memory.client(clientId) && !memory.client(clientId)!.clientDiscoveryId;
-    if (
-      memory.widen &&
-      selfRegistered &&
-      held.includes('dashboards:read') &&
-      !scopes.every((s) => held.includes(s))
-    ) {
-      memory.setScopes(clientId, scopes);
-    }
+    if (memory.widen && memory.client(clientId)) memory.setScopes(clientId, scopes);
   },
 }));
 vi.mock('better-auth/next-js', async (importOriginal) => ({

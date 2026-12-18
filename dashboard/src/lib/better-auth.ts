@@ -433,7 +433,8 @@ export const auth = betterAuth({
 });
 
 // The authorize request asks for every scope, which a DCR client registered before one of them existed was never
-// given, as after a rollback. better-auth reads the client after this hook, so the request then passes.
+// given, as after a rollback. better-auth reads the client after this hook, so the request then passes. A CIMD
+// client's row follows its metadata document instead.
 async function giveMcpClientEveryScope(clientId: unknown) {
   if (typeof clientId !== 'string') return;
   try {

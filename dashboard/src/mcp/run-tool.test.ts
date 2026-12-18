@@ -95,6 +95,34 @@ describe('runTool', () => {
     expect(logged).toHaveBeenCalledWith('MCP tool query failed:', expect.objectContaining({ message: raw }));
   });
 
+  it('records the causes of an error without a message, else its name', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const refused = new AggregateError([
+      new Error('connect ECONNREFUSED ::1:8123'),
+      new Error('connect ECONNREFUSED 127.0.0.1:8123'),
+    ]);
+
+    await runTool(
+      CALL,
+      () => {
+        throw refused;
+      },
+      record,
+    );
+    await runTool(
+      CALL,
+      () => {
+        throw new TypeError();
+      },
+      record,
+    );
+
+    expect(record.mock.calls.map(([, outcome]) => outcome.outcome === 'error' && outcome.error)).toEqual([
+      'connect ECONNREFUSED ::1:8123; connect ECONNREFUSED 127.0.0.1:8123',
+      'TypeError',
+    ]);
+  });
+
   it('answers the messages of invalid input', async () => {
     const result = await runTool(CALL, () =>
       parseToolInput(z.object({ metrics: z.array(z.string()).min(1, 'Pick a metric') }), { metrics: [] }),

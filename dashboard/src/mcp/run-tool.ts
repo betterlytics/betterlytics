@@ -55,7 +55,10 @@ export const UNEXPECTED_ERROR_MESSAGE = 'Betterlytics ran into an unexpected err
 
 function errorMessage(error: unknown): string {
   if (error instanceof z.ZodError) return error.issues.map((issue) => issue.message).join('; ');
-  return error instanceof Error ? error.message : 'Unknown error';
+  if (!(error instanceof Error)) return 'Unknown error';
+  // Node reports a refused connection to a host with several addresses as an AggregateError without a message
+  const causes = error instanceof AggregateError ? error.errors.map(errorMessage).join('; ') : '';
+  return error.message || causes || error.name;
 }
 
 /**

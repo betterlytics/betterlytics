@@ -13,11 +13,6 @@ import {
 } from '@/entities/dashboard/mcpOAuth.entities';
 import { MCP_READ_SCOPE, McpWriteScopesSchema, type McpWriteScope } from '@/mcp/auth/scopes';
 
-/**
- * Gives a self-registered MCP client every scope in `scopes` when it misses one. better-auth keeps the scopes a DCR
- * client registered with and refuses any other at authorize, and such a client never registers again by itself; a
- * CIMD client's row follows its metadata document instead.
- */
 export async function widenMcpClientScopes(clientId: string, scopes: readonly string[]): Promise<void> {
   await prisma.oauthClient.updateMany({
     where: {

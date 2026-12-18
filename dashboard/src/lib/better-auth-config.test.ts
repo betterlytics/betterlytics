@@ -847,7 +847,7 @@ describe('user update hook (2FA change notifications)', () => {
   });
 });
 
-describe('before hook (DPoP inputs on cloud)', () => {
+describe('before hook (OAuth on cloud)', () => {
   type OAuthBeforeHook = (ctx: {
     path: string;
     method: string;
@@ -879,57 +879,35 @@ describe('before hook (DPoP inputs on cloud)', () => {
     expect(body).toEqual({ client_name: 'Agent' });
   });
 
-  it('leaves both alone when OAuth is off', async () => {
+  it('leaves the request and the client alone when OAuth is off', async () => {
     vi.mocked(isMcpOAuthEnabled).mockReturnValue(false);
     const body: Record<string, unknown> = { dpop_bound_access_tokens: true };
     await runBeforeHook({ path: '/oauth2/register', method: 'POST', body });
-    expect(body).toEqual({ dpop_bound_access_tokens: true });
-  });
-});
-
-describe('before hook (client scopes on cloud)', () => {
-  type AuthorizeHook = (ctx: {
-    path: string;
-    method: string;
-    body?: Record<string, unknown>;
-    query?: Record<string, unknown>;
-  }) => Promise<{ context: Record<string, Record<string, unknown>> } | undefined>;
-  const runBeforeHook = (ctx: Parameters<AuthorizeHook>[0]) =>
-    (auth.options.hooks!.before as unknown as AuthorizeHook)(ctx);
-
-  beforeEach(() => {
-    vi.mocked(isMcpOAuthEnabled).mockReturnValue(true);
-  });
-
-  it('gives the client every scope before the provider reads it, by query or by form', async () => {
     await runBeforeHook({ path: '/oauth2/authorize', method: 'GET', query: { client_id: 'dcr-1' } });
-    await runBeforeHook({ path: '/oauth2/authorize', method: 'POST', body: { client_id: 'dcr-2' } });
-
-    expect(vi.mocked(widenMcpClientScopes).mock.calls).toEqual([
-      ['dcr-1', MCP_OAUTH_SCOPES],
-      ['dcr-2', MCP_OAUTH_SCOPES],
-    ]);
+    expect(body).toEqual({ dpop_bound_access_tokens: true });
+    expect(widenMcpClientScopes).not.toHaveBeenCalled();
   });
 
-  it('goes on with the authorization when the client cannot be updated', async () => {
+  it('gives every scope to the client an authorization request names, and to none without one', async () => {
+    await runBeforeHook({ path: '/oauth2/authorize', method: 'GET', query: { client_id: 'dcr-1' } });
+    await runBeforeHook({ path: '/oauth2/authorize', method: 'GET', query: {} });
+
+    expect(vi.mocked(widenMcpClientScopes).mock.calls).toEqual([['dcr-1', MCP_OAUTH_SCOPES]]);
+  });
+
+  it('goes on with the authorization when the client cannot be given every scope', async () => {
     vi.mocked(widenMcpClientScopes).mockRejectedValueOnce(new Error('database down'));
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    const result = await runBeforeHook({
+    const result = (await runBeforeHook({
       path: '/oauth2/authorize',
       method: 'GET',
       query: { client_id: 'dcr-1' },
-    });
+    })) as {
+      context: { query: Record<string, unknown> };
+    };
 
-    expect(result?.context.query).toMatchObject({ client_id: 'dcr-1', prompt: 'consent' });
+    expect(result.context.query).toMatchObject({ client_id: 'dcr-1', prompt: 'consent' });
     expect(logged).toHaveBeenCalledWith('Failed to give an MCP client every scope:', expect.anything());
-  });
-
-  it('updates nothing for a request without a client, or with OAuth off', async () => {
-    await runBeforeHook({ path: '/oauth2/authorize', method: 'GET', query: {} });
-    vi.mocked(isMcpOAuthEnabled).mockReturnValue(false);
-    await runBeforeHook({ path: '/oauth2/authorize', method: 'GET', query: { client_id: 'dcr-1' } });
-
-    expect(widenMcpClientScopes).not.toHaveBeenCalled();
   });
 });

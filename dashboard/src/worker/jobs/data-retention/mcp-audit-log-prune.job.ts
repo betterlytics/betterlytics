@@ -6,7 +6,6 @@ import { mcpAuditLogPruneJobDefinition } from '@/worker/jobs/definitions';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Deletes the MCP tool calls past retention: writes after 12 months, the others after 90 days. */
 export async function pruneMcpAuditLog(now: Date): Promise<Record<McpToolAccess, number>> {
   const readCutoff = new Date(now.getTime() - MCP_AUDIT_RETENTION.readDays * DAY_MS);
   const writeCutoff = new Date(now);

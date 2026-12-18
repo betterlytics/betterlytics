@@ -824,7 +824,6 @@ model AdminAuditLog {
   @@index([createdAt])
 }
 
-// One MCP tool call. Writes are kept 12 months, the rest 90 days; the user's rows go with their account.
 model McpAuditLog {
   id             String            @id @default(cuid())
   userId         String

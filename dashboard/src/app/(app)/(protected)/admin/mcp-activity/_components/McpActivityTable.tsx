@@ -81,7 +81,7 @@ export function McpActivityTable({ entries, emptyMessage }: McpActivityTableProp
                           {entry.tool}
                         </button>
                         {entry.access !== 'read' && (
-                          <span className='text-muted-foreground shrink-0 text-xs'>
+                          <span className='text-muted-foreground hidden shrink-0 text-xs sm:inline'>
                             {ACCESS_LABELS[entry.access]}
                           </span>
                         )}
