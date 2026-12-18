@@ -6,10 +6,15 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import {
   isTruncatedJson,
   MAX_AUDIT_JSON_LENGTH,
+  UNEXPECTED_ERROR_MESSAGE,
   type McpActivityEntry,
 } from '@/entities/dashboard/mcpAuditLog.entities';
+import { cn } from '@/lib/utils';
 import { LocalDate } from '@/app/(app)/(protected)/admin/_components/LocalDate';
 import { ACCESS_LABELS, CREDENTIAL_KIND_LABELS, OutcomeText, UnverifiedBadge } from './McpCallLabels';
+
+const CODE_BLOCK =
+  'bg-muted max-h-64 overflow-auto rounded-md p-3 font-mono text-xs break-all whitespace-pre-wrap';
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -27,9 +32,7 @@ function JsonBlock({ label, value }: { label: string; value: unknown }) {
   return (
     <div className='space-y-2'>
       <h3 className='text-sm font-medium'>{label}</h3>
-      <pre className='bg-muted max-h-64 overflow-auto rounded-md p-3 font-mono text-xs break-all whitespace-pre-wrap'>
-        {truncated ? value.json : JSON.stringify(value, null, 2)}
-      </pre>
+      <pre className={CODE_BLOCK}>{truncated ? value.json : JSON.stringify(value, null, 2)}</pre>
       {truncated && (
         <p className='text-muted-foreground text-xs'>
           Cut at {MAX_AUDIT_JSON_LENGTH.toLocaleString('en-US')} characters.
@@ -87,9 +90,13 @@ export function McpCallDialog({ entry, open, onOpenChange }: McpCallDialogProps)
             {entry.error && (
               <div className='space-y-2'>
                 <h3 className='text-sm font-medium'>{entry.outcome === 'refused' ? 'Refusal' : 'Error'}</h3>
-                <p className='text-sm break-words whitespace-pre-wrap'>{entry.error}</p>
+                {entry.outcome === 'refused' ? (
+                  <p className='text-sm break-words whitespace-pre-wrap'>{entry.error}</p>
+                ) : (
+                  <pre className={cn(CODE_BLOCK, 'text-destructive')}>{entry.error}</pre>
+                )}
                 {entry.internalError && (
-                  <p className='text-muted-foreground text-sm'>The agent got a generic error instead.</p>
+                  <p className='text-muted-foreground text-sm'>The agent saw “{UNEXPECTED_ERROR_MESSAGE}”</p>
                 )}
               </div>
             )}

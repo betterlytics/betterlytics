@@ -27,7 +27,7 @@ export function ActivityFilterTabs({ active, search }: ActivityFilterTabsProps) 
   return (
     <nav
       aria-label='Filter MCP activity'
-      className='bg-muted/50 inline-flex max-w-full self-start overflow-x-auto rounded-md border p-0.5 sm:self-auto'
+      className='bg-muted/50 flex w-full overflow-x-auto rounded-md border p-0.5 sm:inline-flex sm:w-auto'
     >
       {TABS.map(({ filter, label }) => {
         const isActive = filter === active;
@@ -37,7 +37,7 @@ export function ActivityFilterTabs({ active, search }: ActivityFilterTabsProps) 
             href={hrefFor(filter)}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              'rounded px-2.5 py-1 text-sm font-medium transition-colors sm:px-3',
+              'grow rounded px-1.5 py-1 text-center text-sm font-medium transition-colors sm:grow-0 sm:px-3',
               isActive ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
             )}
           >

@@ -12,15 +12,10 @@ vi.mock('next/server', () => ({
   },
 }));
 
+import { UNEXPECTED_ERROR_MESSAGE } from '@/entities/dashboard/mcpAuditLog.entities';
 import { UserException } from '@/lib/exceptions';
 import { recordToolCall } from '@/mcp/audit-log';
-import {
-  runTool,
-  ToolRefusal,
-  UNEXPECTED_ERROR_MESSAGE,
-  type RecordToolCall,
-  type ToolCall,
-} from '@/mcp/run-tool';
+import { runTool, ToolRefusal, type RecordToolCall, type ToolCall } from '@/mcp/run-tool';
 import { testMcpContext } from '@/mcp/test-utils/mcpContext';
 import { parseToolInput } from '@/mcp/utils/parseToolInput';
 
@@ -95,7 +90,7 @@ describe('runTool', () => {
     expect(logged).toHaveBeenCalledWith('MCP tool query failed:', expect.objectContaining({ message: raw }));
   });
 
-  it('records the causes of an error without a message, else its name', async () => {
+  it('records the causes of an error without a message one per line, else its name', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const refused = new AggregateError([
       new Error('connect ECONNREFUSED ::1:8123'),
@@ -118,7 +113,7 @@ describe('runTool', () => {
     );
 
     expect(record.mock.calls.map(([, outcome]) => outcome.outcome === 'error' && outcome.error)).toEqual([
-      'connect ECONNREFUSED ::1:8123; connect ECONNREFUSED 127.0.0.1:8123',
+      'connect ECONNREFUSED ::1:8123\nconnect ECONNREFUSED 127.0.0.1:8123',
       'TypeError',
     ]);
   });
@@ -174,16 +169,19 @@ describe('runTool', () => {
     });
   });
 
-  it('records the messages of a validation error', async () => {
+  it('records the messages of a validation error, one per line', async () => {
     await runTool(
       CALL,
-      () => z.object({ metrics: z.array(z.string()).min(1, 'Pick a metric') }).parse({ metrics: [] }),
+      () =>
+        z
+          .object({ metrics: z.array(z.string()).min(1, 'Pick a metric'), timezone: z.string('Pick a timezone') })
+          .parse({ metrics: [] }),
       record,
     );
 
     expect(record).toHaveBeenCalledWith(
       CALL,
-      expect.objectContaining({ outcome: 'error', error: 'Pick a metric' }),
+      expect.objectContaining({ outcome: 'error', error: 'Pick a metric\nPick a timezone' }),
     );
   });
 

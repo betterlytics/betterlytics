@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { RequestId } from '@modelcontextprotocol/sdk/types.js';
 import type { McpRefusalReason, McpToolAccess } from '@prisma/client';
+import { UNEXPECTED_ERROR_MESSAGE } from '@/entities/dashboard/mcpAuditLog.entities';
 import { UserException } from '@/lib/exceptions';
 import type { McpContext } from '@/mcp/context';
 import { mcpAuditLogFailuresTotal, mcpToolCallsTotal, mcpToolDurationSeconds } from '@/mcp/metrics';
@@ -50,14 +51,11 @@ function keep(record: RecordToolCall | undefined, call: ToolCall, outcome: ToolC
   }
 }
 
-/** What an agent reads for an error no tool raised on purpose. The audit log keeps the raw text. */
-export const UNEXPECTED_ERROR_MESSAGE = 'Betterlytics ran into an unexpected error. Try again later.';
-
 function errorMessage(error: unknown): string {
-  if (error instanceof z.ZodError) return error.issues.map((issue) => issue.message).join('; ');
+  if (error instanceof z.ZodError) return error.issues.map((issue) => issue.message).join('\n');
   if (!(error instanceof Error)) return 'Unknown error';
   // Node reports a refused connection to a host with several addresses as an AggregateError without a message
-  const causes = error instanceof AggregateError ? error.errors.map(errorMessage).join('; ') : '';
+  const causes = error instanceof AggregateError ? error.errors.map(errorMessage).join('\n') : '';
   return error.message || causes || error.name;
 }
 
