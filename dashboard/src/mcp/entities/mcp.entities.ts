@@ -72,16 +72,17 @@ const PROPERTY_PREFIXES = [
 const unknownDimensionError = ({ input }: { input?: unknown }) =>
   typeof input === 'string' ? unknownDimensionMessage(input) : undefined;
 
-// A string that is no fixed name fails here last, so this branch's error is the one the caller sees.
+const PROPERTY_NAME_PATTERN = new RegExp(
+  `^(?:${PROPERTY_PREFIXES.map((prefix) => prefix.replace('.', '\\.')).join('|')})${PROPERTY_KEY_PATTERN.source.slice(1)}`,
+  PROPERTY_KEY_PATTERN.flags,
+);
+
+// A refinement rather than a regex, so the published schema carries no \p{C} pattern, which needs Unicode regex
+// support that not every MCP client has. A string that is no fixed name fails here last, so this branch's error is
+// the one the caller sees.
 const PropertyNameSchema = z
   .string()
-  .regex(
-    new RegExp(
-      `^(?:${PROPERTY_PREFIXES.map((prefix) => prefix.replace('.', '\\.')).join('|')})${PROPERTY_KEY_PATTERN.source.slice(1)}`,
-      PROPERTY_KEY_PATTERN.flags,
-    ),
-    { error: unknownDimensionError },
-  );
+  .refine((name) => PROPERTY_NAME_PATTERN.test(name), { error: unknownDimensionError });
 
 const McpDimensionSchema = z.union(
   [z.enum([...DIMENSION_KEYS, ...DEPRECATED_DIMENSION_NAMES]), PropertyNameSchema],

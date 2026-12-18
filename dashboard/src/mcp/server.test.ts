@@ -222,6 +222,13 @@ describe('createMcpServer', () => {
     expect(query.inputSchema.properties).toHaveProperty('metrics');
   });
 
+  it('publishes no Unicode property escapes, which clients without Unicode regex support cannot compile', async () => {
+    const client = await connect(single);
+    const { tools } = await client.listTools();
+
+    expect(JSON.stringify(tools)).not.toContain('\\p');
+  });
+
   it('lists the dashboards in the context', async () => {
     const client = await connect(several);
 

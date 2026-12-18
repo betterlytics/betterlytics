@@ -109,6 +109,13 @@ describe('McpQueryInputSchema', () => {
     expect(messages({ [field]: [value] })).toEqual([expect.stringMatching(message)]);
   });
 
+  it.each(['event_property.', 'global_property.pl\u0007an', `cep.${'k'.repeat(65)}`])(
+    'rejects the property dimension %j on the server',
+    (dimension) => {
+      expect(messages({ dimensions: [dimension] })).toEqual([expect.stringMatching(/^Unknown dimension /)]);
+    },
+  );
+
   it('lists the valid names for a filter on a name of Object.prototype', () => {
     expect(messages({ filters: [{ column: 'constructor', operator: '=', values: ['x'] }] })).toEqual([
       expect.stringMatching(/^Unknown dimension "constructor"\. Use one of: page, /),
