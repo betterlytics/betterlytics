@@ -4,7 +4,6 @@ packages:
   - docs
 
 overrides:
-  postcss@<8.5.10: '>=8.5.10'
   nextra>zod: 4.3.2
   nextra-theme-docs>zod: 4.3.2
   # @prisma/config pins it exactly: 3.21.0 in Prisma 6, 3.20.0 in Prisma 7
