@@ -54,18 +54,18 @@ export async function revokeDashboardApiKey(dashboardId: string, keyId: string):
 }
 
 type ValidateDashboardApiKeyResult =
-  { valid: true; key: DashboardApiKeyCredential } | { valid: false; reason: string };
+  { valid: true; key: DashboardApiKeyCredential } | { valid: false; reason: 'unknown' | 'expired' };
 
 /** Dashboard AI access isn't read: it only governs MCP. */
 export async function validateDashboardApiKey(plainKey: string): Promise<ValidateDashboardApiKeyResult> {
   const key = await findDashboardApiKeyByHash(hashToken(plainKey));
 
   if (!key) {
-    return { valid: false, reason: 'Invalid API key' };
+    return { valid: false, reason: 'unknown' };
   }
 
   if (key.expiresAt && key.expiresAt < new Date()) {
-    return { valid: false, reason: 'API key has expired' };
+    return { valid: false, reason: 'expired' };
   }
 
   // not awaited, like an MCP token's: a failed write doesn't fail the request

@@ -48,7 +48,8 @@ export type QueryPlan = Pick<AnalyticsQueryInput, 'timeRange' | 'startDate' | 'e
   offset: number;
 };
 
-export type PlanIssue = { path: (string | number)[]; message: string };
+/** Fields that are valid alone but can't be combined in one query. */
+export type PlanIssue = { code: 'incompatible_fields'; path: (string | number)[]; message: string };
 
 const OPERATORS: Record<QueryFilterOperator, FilterOperator> = { is: '=', is_not: '!=' };
 
@@ -90,6 +91,7 @@ export function planIssues(query: Pick<AnalyticsQueryInput, 'metrics' | 'dimensi
   if (eventDimension && sessionDimension) {
     const later = eventDimension.index > sessionDimension.index ? eventDimension : sessionDimension;
     issues.push({
+      code: 'incompatible_fields',
       path: ['dimensions', later.index],
       message: `${eventDimension.name} and ${sessionDimension.name} can't be combined: ${eventDimension.name} ${SCOPE_WORDS.event}, and ${sessionDimension.name} ${SCOPE_WORDS.session}.`,
     });
@@ -104,11 +106,13 @@ export function planIssues(query: Pick<AnalyticsQueryInput, 'metrics' | 'dimensi
     if (conflict) {
       const what = scope === 'event' ? 'counts events' : 'describes whole sessions';
       issues.push({
+        code: 'incompatible_fields',
         path: ['metrics', index],
         message: `${metric} can't be broken down by ${conflict.name}: ${metric} ${what}, and ${conflict.name} ${SCOPE_WORDS[conflict.scope as 'event' | 'session']}.${breakdownHint(metric, conflict.name)}`,
       });
     } else if (perPage && !hasPage(query)) {
       issues.push({
+        code: 'incompatible_fields',
         path: ['metrics', index],
         message: `${metric} is measured per page: add page to dimensions or filters.`,
       });

@@ -25,8 +25,10 @@ export async function POST(req: NextRequest) {
     console.error('Stats API key lookup failed:', { error });
     return null;
   });
-  if (!result) return StatsApiError.queryFailed();
-  if (!result.valid) return StatsApiError.invalidApiKey(result.reason);
+  if (!result) return StatsApiError.internalError();
+  if (!result.valid) {
+    return result.reason === 'expired' ? StatsApiError.apiKeyExpired() : StatsApiError.invalidApiKey();
+  }
 
   const { dashboardId, siteId } = result.key;
 
@@ -54,7 +56,7 @@ export async function POST(req: NextRequest) {
       return StatsApiError.queryTimeout(error);
     }
     console.error('Stats API query failed:', { dashboardId, error });
-    return StatsApiError.queryFailed();
+    return StatsApiError.internalError();
   }
 }
 

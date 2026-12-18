@@ -2,9 +2,16 @@ import { z } from 'zod';
 import { createDocument } from 'zod-openapi';
 import { StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
 import { QUERY_TIME_LIMIT_SECONDS, QueryMetaSchema, QueryResultSchema } from '@/entities/analytics/query.entities';
-import { QueryTimeoutError } from '@/lib/exceptions';
 import { STATS_API_DOCS_URL } from '@/constants/statsApi';
 import { STATS_API_REQUESTS_PER_WINDOW } from '@/lib/stats-api/rate-limit';
+import {
+  STATS_API_ERROR_CODES,
+  STATS_API_ERRORS,
+  STATS_API_ISSUE_CODES,
+  errorBody,
+  type StatsApiErrorBody,
+  type StatsApiErrorCode,
+} from '@/lib/stats-api/errors';
 
 const QueryResponseSchema = z
   .object({
@@ -16,24 +23,91 @@ const QueryResponseSchema = z
   })
   .meta({ id: 'QueryResponse' });
 
-const ErrorSchema = z
-  .object({ error: z.string().meta({ description: 'What went wrong.' }) })
-  .meta({ id: 'Error' });
+const IssueSchema = z
+  .object({
+    code: z.enum(STATS_API_ISSUE_CODES).meta({
+      description:
+        "unknown_field: the API takes no field of that name. invalid_value: the value is wrong, e.g. its type, its format or an unknown name. incompatible_fields: the fields are valid alone but can't be combined in one query.",
+    }),
+    path: z.string().meta({ description: 'The field the problem is about, dot separated, e.g. metrics.0.' }),
+    message: z.string(),
+  })
+  .meta({ id: 'Issue' });
 
-const InvalidQueryErrorSchema = ErrorSchema.extend({
-  issues: z
-    .array(
-      z.object({
-        path: z.string().meta({ description: 'The field the problem is about, dot separated, e.g. metrics.0.' }),
-        message: z.string(),
-      }),
-    )
-    .optional()
-    .meta({ description: 'Each problem with the query. Left out when the body is not valid JSON.' }),
-}).meta({ id: 'InvalidQueryError' });
+// The codes of one status, so the schema of each error response lists only the codes it is sent with
+function errorSchema(codes: StatsApiErrorCode[]) {
+  const schema = z.object({
+    error: z.string().meta({ description: 'What went wrong, in words.' }),
+    code: z.enum(codes).meta({ description: 'What went wrong, as a code that stays the same.' }),
+  });
+  if (!codes.includes('invalid_query')) return schema;
+  return schema.extend({
+    issues: z
+      .array(IssueSchema)
+      .optional()
+      .meta({ description: 'Each problem with the query, with invalid_query.' }),
+  });
+}
 
-function errorResponse(description: string, schema: z.ZodType = ErrorSchema, example?: unknown) {
-  return { description, content: { 'application/json': { schema, example } } };
+type StatsApiErrorStatus = (typeof STATS_API_ERRORS)[StatsApiErrorCode]['status'];
+
+const STATUS_DESCRIPTIONS: Record<StatsApiErrorStatus, string> = {
+  400: 'invalid_json: the body is not valid JSON. invalid_query: the query is invalid, with each problem in issues.',
+  401: 'missing_api_key: no Authorization header, or not Bearer <token>. invalid_api_key: not a dashboard API key, or the key is unknown, revoked or belongs to a deleted dashboard. api_key_expired: the key has expired.',
+  405: 'The request used a method other than POST.',
+  429: `The dashboard is over its rate limit of ${STATS_API_REQUESTS_PER_WINDOW} requests per minute.`,
+  500: 'The request failed on our side. Try again later.',
+  504: `The query ran longer than ${QUERY_TIME_LIMIT_SECONDS} seconds and was stopped. The same query will time out again; narrow it first.`,
+};
+
+const STATUS_HEADERS: Partial<Record<StatsApiErrorStatus, Record<string, object>>> = {
+  401: {
+    'WWW-Authenticate': {
+      description: 'The bearer challenge, with error="invalid_token" when a key was sent.',
+      required: true,
+      schema: { type: 'string' },
+    },
+  },
+  405: {
+    Allow: { description: 'The method the endpoint takes: POST.', required: true, schema: { type: 'string' } },
+  },
+  429: {
+    'Retry-After': {
+      description: 'Seconds to wait before the next request.',
+      required: true,
+      schema: { type: 'integer', minimum: 1 },
+    },
+  },
+};
+
+// Codes whose example needs more than the code's message
+const EXAMPLES: Partial<Record<StatsApiErrorCode, StatsApiErrorBody>> = {
+  invalid_query: errorBody('invalid_query', undefined, [
+    {
+      code: 'incompatible_fields',
+      path: 'metrics.0',
+      message:
+        "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session. Use pages_per_session for the pages viewed per session by entry_page.",
+    },
+    { code: 'invalid_value', path: 'startDate', message: 'startDate must be before or equal to endDate' },
+  ]),
+};
+
+/** A response per error status, with the codes the route sends with it and an example of each. */
+function errorResponses() {
+  const statuses = [...new Set(STATS_API_ERROR_CODES.map((code) => STATS_API_ERRORS[code].status))];
+  return Object.fromEntries(
+    statuses.map((status) => {
+      const codes = STATS_API_ERROR_CODES.filter((code) => STATS_API_ERRORS[code].status === status);
+      const examples = codes.map((code) => [code, { summary: code, value: EXAMPLES[code] ?? errorBody(code) }]);
+      const response = {
+        description: STATUS_DESCRIPTIONS[status],
+        headers: STATUS_HEADERS[status],
+        content: { 'application/json': { schema: errorSchema(codes), examples: Object.fromEntries(examples) } },
+      };
+      return [String(status), response];
+    }),
+  );
 }
 
 export function createStatsApiDocument() {
@@ -143,49 +217,7 @@ export function createStatsApiDocument() {
                 },
               },
             },
-            '400': {
-              ...errorResponse('The body is not valid JSON, or the query is invalid.', InvalidQueryErrorSchema, {
-                error: 'Invalid query',
-                issues: [
-                  {
-                    path: 'metrics.0',
-                    message:
-                      "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session. Use pages_per_session for the pages viewed per session by entry_page.",
-                  },
-                  { path: 'startDate', message: 'startDate must be before or equal to endDate' },
-                ],
-              }),
-            },
-            '401': {
-              ...errorResponse(
-                'The key is missing, unknown, revoked or expired, belongs to a deleted dashboard, or is not a dashboard API key.',
-              ),
-              headers: {
-                'WWW-Authenticate': {
-                  description: 'The bearer challenge, with error="invalid_token" when a key was sent.',
-                  required: true,
-                  schema: { type: 'string' },
-                },
-              },
-            },
-            '429': {
-              ...errorResponse(
-                `The dashboard is over its rate limit of ${STATS_API_REQUESTS_PER_WINDOW} requests per minute.`,
-              ),
-              headers: {
-                'Retry-After': {
-                  description: 'Seconds to wait before the next request.',
-                  required: true,
-                  schema: { type: 'integer', minimum: 1 },
-                },
-              },
-            },
-            '500': errorResponse('The request failed on our side. Try again later.'),
-            '504': errorResponse(
-              `The query ran longer than ${QUERY_TIME_LIMIT_SECONDS} seconds and was stopped. The same query will time out again; narrow it first.`,
-              ErrorSchema,
-              { error: new QueryTimeoutError(QUERY_TIME_LIMIT_SECONDS).message },
-            ),
+            ...errorResponses(),
           },
         },
       },

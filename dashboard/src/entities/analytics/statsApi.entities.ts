@@ -134,7 +134,9 @@ export const StatsApiQuerySchema = z
     for (const { rule, path } of rules) {
       if (!rule.check(query)) ctx.addIssue({ code: 'custom', message: rule.error, path: [path] });
     }
-    for (const { path, message } of planIssues(query)) ctx.addIssue({ code: 'custom', message, path });
+    for (const { code, path, message } of planIssues(query)) {
+      ctx.addIssue({ code: 'custom', message, path, params: { issueCode: code } });
+    }
   });
 
 export type StatsApiQuery = z.infer<typeof StatsApiQuerySchema>;

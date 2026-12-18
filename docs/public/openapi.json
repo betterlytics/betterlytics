@@ -148,30 +148,71 @@
             }
           },
           "400": {
-            "description": "The body is not valid JSON, or the query is invalid.",
+            "description": "invalid_json: the body is not valid JSON. invalid_query: the query is invalid, with each problem in issues.",
             "content": {
               "application/json": {
-                "example": {
-                  "error": "Invalid query",
-                  "issues": [
-                    {
-                      "path": "metrics.0",
-                      "message": "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session. Use pages_per_session for the pages viewed per session by entry_page."
-                    },
-                    {
-                      "path": "startDate",
-                      "message": "startDate must be before or equal to endDate"
-                    }
-                  ]
-                },
                 "schema": {
-                  "$ref": "#/components/schemas/InvalidQueryError"
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in words."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_json",
+                        "invalid_query"
+                      ],
+                      "description": "What went wrong, as a code that stays the same."
+                    },
+                    "issues": {
+                      "description": "Each problem with the query, with invalid_query.",
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Issue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "invalid_json": {
+                    "summary": "invalid_json",
+                    "value": {
+                      "error": "Request body must be valid JSON",
+                      "code": "invalid_json"
+                    }
+                  },
+                  "invalid_query": {
+                    "summary": "invalid_query",
+                    "value": {
+                      "error": "Invalid query",
+                      "code": "invalid_query",
+                      "issues": [
+                        {
+                          "code": "incompatible_fields",
+                          "path": "metrics.0",
+                          "message": "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session. Use pages_per_session for the pages viewed per session by entry_page."
+                        },
+                        {
+                          "code": "invalid_value",
+                          "path": "startDate",
+                          "message": "startDate must be before or equal to endDate"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
           },
           "401": {
-            "description": "The key is missing, unknown, revoked or expired, belongs to a deleted dashboard, or is not a dashboard API key.",
+            "description": "missing_api_key: no Authorization header, or not Bearer <token>. invalid_api_key: not a dashboard API key, or the key is unknown, revoked or belongs to a deleted dashboard. api_key_expired: the key has expired.",
             "headers": {
               "WWW-Authenticate": {
                 "description": "The bearer challenge, with error=\"invalid_token\" when a key was sent.",
@@ -184,7 +225,96 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in words."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_api_key",
+                        "invalid_api_key",
+                        "api_key_expired"
+                      ],
+                      "description": "What went wrong, as a code that stays the same."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "missing_api_key": {
+                    "summary": "missing_api_key",
+                    "value": {
+                      "error": "Missing Authorization header",
+                      "code": "missing_api_key"
+                    }
+                  },
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": "Invalid API key",
+                      "code": "invalid_api_key"
+                    }
+                  },
+                  "api_key_expired": {
+                    "summary": "api_key_expired",
+                    "value": {
+                      "error": "API key has expired",
+                      "code": "api_key_expired"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "The request used a method other than POST.",
+            "headers": {
+              "Allow": {
+                "description": "The method the endpoint takes: POST.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in words."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "method_not_allowed"
+                      ],
+                      "description": "What went wrong, as a code that stays the same."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "method_not_allowed": {
+                    "summary": "method_not_allowed",
+                    "value": {
+                      "error": "Method not allowed",
+                      "code": "method_not_allowed"
+                    }
+                  }
                 }
               }
             }
@@ -204,7 +334,34 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in words."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited"
+                      ],
+                      "description": "What went wrong, as a code that stays the same."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "rate_limited": {
+                    "summary": "rate_limited",
+                    "value": {
+                      "error": "Rate limit exceeded",
+                      "code": "rate_limited"
+                    }
+                  }
                 }
               }
             }
@@ -214,7 +371,34 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in words."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "internal_error"
+                      ],
+                      "description": "What went wrong, as a code that stays the same."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": "Internal server error",
+                      "code": "internal_error"
+                    }
+                  }
                 }
               }
             }
@@ -223,11 +407,35 @@
             "description": "The query ran longer than 10 seconds and was stopped. The same query will time out again; narrow it first.",
             "content": {
               "application/json": {
-                "example": {
-                  "error": "The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters."
-                },
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in words."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "query_timeout"
+                      ],
+                      "description": "What went wrong, as a code that stays the same."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "query_timeout": {
+                    "summary": "query_timeout",
+                    "value": {
+                      "error": "The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters.",
+                      "code": "query_timeout"
+                    }
+                  }
                 }
               }
             }
@@ -677,50 +885,30 @@
         ],
         "additionalProperties": false
       },
-      "InvalidQueryError": {
+      "Issue": {
         "type": "object",
         "properties": {
-          "error": {
+          "code": {
             "type": "string",
-            "description": "What went wrong."
+            "enum": [
+              "unknown_field",
+              "invalid_value",
+              "incompatible_fields"
+            ],
+            "description": "unknown_field: the API takes no field of that name. invalid_value: the value is wrong, e.g. its type, its format or an unknown name. incompatible_fields: the fields are valid alone but can't be combined in one query."
           },
-          "issues": {
-            "description": "Each problem with the query. Left out when the body is not valid JSON.",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "path": {
-                  "type": "string",
-                  "description": "The field the problem is about, dot separated, e.g. metrics.0."
-                },
-                "message": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "path",
-                "message"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "error"
-        ],
-        "additionalProperties": false
-      },
-      "Error": {
-        "type": "object",
-        "properties": {
-          "error": {
+          "path": {
             "type": "string",
-            "description": "What went wrong."
+            "description": "The field the problem is about, dot separated, e.g. metrics.0."
+          },
+          "message": {
+            "type": "string"
           }
         },
         "required": [
-          "error"
+          "code",
+          "path",
+          "message"
         ],
         "additionalProperties": false
       }

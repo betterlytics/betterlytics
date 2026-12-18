@@ -153,23 +153,29 @@ Each row has a key for every requested dimension and metric, plus `date` in a ti
 
 ## Errors
 
-Errors are JSON with an `error` message:
+Errors are JSON with an `error` message for people and a `code` for programs. Check the code: messages can change wording, codes don't.
 
-| Status | When |
-|---|---|
-| `400` | The body isn't valid JSON, or the query is invalid. `issues` lists each problem with its field. |
-| `401` | The key is missing, unknown, revoked or expired, belongs to a deleted dashboard, or isn't a dashboard API key. |
-| `405` | The request isn't a `POST`. |
-| `429` | The dashboard is over its [rate limit](#limits). Wait the number of seconds in the `Retry-After` header. |
-| `500` | The request failed on our side, with `"error": "Query failed"`. Try again later. |
-| `504` | The query ran longer than 10 seconds and was stopped. Sending it again gets the same answer: shorten the range or use fewer filters first. |
+| Status | Code | When |
+|---|---|---|
+| `400` | `invalid_json` | The body isn't valid JSON. |
+| `400` | `invalid_query` | The query is invalid. `issues` lists each problem with its field. |
+| `401` | `missing_api_key` | There is no `Authorization` header, or it isn't `Bearer` and a key. |
+| `401` | `invalid_api_key` | The key is unknown, revoked or belongs to a deleted dashboard, or isn't a dashboard API key. |
+| `401` | `api_key_expired` | The key has expired. Create a new one. |
+| `405` | `method_not_allowed` | The request isn't a `POST`. |
+| `429` | `rate_limited` | The dashboard is over its [rate limit](#limits). Wait the number of seconds in the `Retry-After` header. |
+| `500` | `internal_error` | The request failed on our side. Try again later. |
+| `504` | `query_timeout` | The query ran longer than 10 seconds and was stopped. Sending it again gets the same answer: shorten the range or use fewer filters first. |
+
+Each problem in `issues` has a code too: `unknown_field` for a field the API doesn't take, `incompatible_fields` for fields that are valid alone but can't be combined in one query, such as a session metric by `page`, and `invalid_value` for anything else.
 
 ```json
 {
   "error": "Invalid query",
+  "code": "invalid_query",
   "issues": [
-    { "path": "metrics.0", "message": "bounce_rate can't be broken down by page: bounce_rate describes whole sessions, and page belongs to each event. Use entry_page to break sessions down by the page they started on." },
-    { "path": "dashboardId", "message": "Unknown field \"dashboardId\"" }
+    { "code": "incompatible_fields", "path": "metrics.0", "message": "bounce_rate can't be broken down by page: bounce_rate describes whole sessions, and page belongs to each event. Use entry_page to break sessions down by the page they started on." },
+    { "code": "unknown_field", "path": "dashboardId", "message": "Unknown field \"dashboardId\"" }
   ]
 }
 ```

@@ -25,7 +25,7 @@ describe('planIssues', () => {
     ],
   ] as const)('refuses %s by %s, at the metric', (metric, dimension, message) => {
     expect(planIssues({ metrics: ['sessions', metric], dimensions: [dimension] })).toEqual([
-      { path: ['metrics', 1], message },
+      { code: 'incompatible_fields', path: ['metrics', 1], message },
     ]);
   });
 
@@ -38,6 +38,7 @@ describe('planIssues', () => {
   it('refuses an event dimension together with a session dimension, at the later one', () => {
     expect(planIssues({ metrics: ['visitors'], dimensions: ['utm_source', 'device_type', 'page'] })).toEqual([
       {
+        code: 'incompatible_fields',
         path: ['dimensions', 2],
         message:
           "page and utm_source can't be combined: page belongs to each event, and utm_source belongs to the whole session.",
@@ -66,7 +67,11 @@ describe('planIssues', () => {
 
   it.each(['avg_time_on_page', 'avg_scroll_depth'] as const)('needs page for %s', (metric) => {
     expect(planIssues({ metrics: [metric] })).toEqual([
-      { path: ['metrics', 0], message: `${metric} is measured per page: add page to dimensions or filters.` },
+      {
+        code: 'incompatible_fields',
+        path: ['metrics', 0],
+        message: `${metric} is measured per page: add page to dimensions or filters.`,
+      },
     ]);
     expect(planIssues({ metrics: [metric], dimensions: ['page'] })).toEqual([]);
     expect(

@@ -124,7 +124,7 @@ describe('POST /api/v1/query authentication', () => {
     const response = await post(QUERY, null);
 
     expect(response.status).toBe(401);
-    expect(await response.json()).toEqual({ error: 'Missing Authorization header' });
+    expect(await response.json()).toEqual({ error: 'Missing Authorization header', code: 'missing_api_key' });
     expect(response.headers.get('WWW-Authenticate')).toBe('Bearer realm="betterlytics-api"');
   });
 
@@ -134,7 +134,11 @@ describe('POST /api/v1/query authentication', () => {
       const response = await post(QUERY, auth);
 
       expect(response.status).toBe(401);
-      expect(await response.json()).toEqual({ error: 'Authorization header must use the Bearer scheme' });
+      expect(await response.json()).toEqual({
+        error: 'Authorization header must use the Bearer scheme',
+        code: 'missing_api_key',
+      });
+      expect(response.headers.get('WWW-Authenticate')).toBe('Bearer realm="betterlytics-api"');
       expect(mocks.findDashboardApiKeyByHash).not.toHaveBeenCalled();
     },
   );
@@ -146,7 +150,10 @@ describe('POST /api/v1/query authentication', () => {
     const response = await post(QUERY, auth);
 
     expect(response.status).toBe(401);
-    expect(await response.json()).toEqual({ error: 'Only dashboard API keys work with the stats API' });
+    expect(await response.json()).toEqual({
+      error: 'Only dashboard API keys work with the stats API',
+      code: 'invalid_api_key',
+    });
     expect(mocks.findDashboardApiKeyByHash).not.toHaveBeenCalled();
   });
 
@@ -156,7 +163,7 @@ describe('POST /api/v1/query authentication', () => {
     const response = await post(QUERY);
 
     expect(response.status).toBe(401);
-    expect(await response.json()).toEqual({ error: 'Invalid API key' });
+    expect(await response.json()).toEqual({ error: 'Invalid API key', code: 'invalid_api_key' });
     expect(response.headers.get('WWW-Authenticate')).toBe(
       'Bearer realm="betterlytics-api", error="invalid_token", error_description="Invalid API key"',
     );
@@ -169,7 +176,10 @@ describe('POST /api/v1/query authentication', () => {
     const response = await post(QUERY);
 
     expect(response.status).toBe(401);
-    expect(await response.json()).toEqual({ error: 'API key has expired' });
+    expect(await response.json()).toEqual({ error: 'API key has expired', code: 'api_key_expired' });
+    expect(response.headers.get('WWW-Authenticate')).toBe(
+      'Bearer realm="betterlytics-api", error="invalid_token", error_description="API key has expired"',
+    );
     expect(mocks.touchDashboardApiKeyLastUsed).not.toHaveBeenCalled();
   });
 
@@ -200,7 +210,7 @@ describe('POST /api/v1/query rate limit', () => {
 
     const limited = await post(QUERY);
     expect(limited.status).toBe(429);
-    expect(await limited.json()).toEqual({ error: 'Rate limit exceeded' });
+    expect(await limited.json()).toEqual({ error: 'Rate limit exceeded', code: 'rate_limited' });
     const retryAfter = Number(limited.headers.get('Retry-After'));
     expect(retryAfter).toBeGreaterThan(0);
     expect(retryAfter).toBeLessThanOrEqual(60);
@@ -247,7 +257,10 @@ describe('POST /api/v1/query validation', () => {
   }
 
   it('refuses a body that is not JSON', async () => {
-    expect(await rejected('{"metrics":', true)).toEqual({ error: 'Request body must be valid JSON' });
+    expect(await rejected('{"metrics":', true)).toEqual({
+      error: 'Request body must be valid JSON',
+      code: 'invalid_json',
+    });
   });
 
   it('names each unknown field at its path, kind and a filter column included', async () => {
@@ -259,12 +272,13 @@ describe('POST /api/v1/query validation', () => {
       filters: [{ dimension: 'page', operator: 'is', values: ['/'], negate: true }],
     });
 
+    expect(body).toMatchObject({ error: 'Invalid query', code: 'invalid_query' });
     expect(body.issues).toEqual(
       expect.arrayContaining([
-        { path: 'kind', message: 'Unknown field "kind"' },
-        { path: 'dashboardId', message: 'Unknown field "dashboardId"' },
-        { path: 'siteId', message: 'Unknown field "siteId"' },
-        { path: 'filters.0.negate', message: 'Unknown field "negate"' },
+        { code: 'unknown_field', path: 'kind', message: 'Unknown field "kind"' },
+        { code: 'unknown_field', path: 'dashboardId', message: 'Unknown field "dashboardId"' },
+        { code: 'unknown_field', path: 'siteId', message: 'Unknown field "siteId"' },
+        { code: 'unknown_field', path: 'filters.0.negate', message: 'Unknown field "negate"' },
       ]),
     );
   });
@@ -274,6 +288,7 @@ describe('POST /api/v1/query validation', () => {
       (await rejected({ ...QUERY, metrics: ['pageviews', 'bounce_rate'], dimensions: ['entry_page'] })).issues,
     ).toEqual([
       {
+        code: 'incompatible_fields',
         path: 'metrics.0',
         message:
           "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session. Use pages_per_session for the pages viewed per session by entry_page.",
@@ -281,9 +296,19 @@ describe('POST /api/v1/query validation', () => {
     ]);
   });
 
+  it('marks a per-page metric without page as fields that do not combine', async () => {
+    expect((await rejected({ ...QUERY, metrics: ['avg_time_on_page'] })).issues).toEqual([
+      expect.objectContaining({ code: 'incompatible_fields', path: 'metrics.0' }),
+    ]);
+  });
+
   it('points a name MCP used before at the current one', async () => {
     expect((await rejected({ ...QUERY, dimensions: ['custom_event_name'] })).issues).toEqual([
-      { path: 'dimensions.0', message: 'Unknown dimension "custom_event_name". Use "event_name".' },
+      {
+        code: 'invalid_value',
+        path: 'dimensions.0',
+        message: 'Unknown dimension "custom_event_name". Use "event_name".',
+      },
     ]);
   });
 
@@ -300,6 +325,7 @@ describe('POST /api/v1/query validation', () => {
   it('requires a timezone', async () => {
     expect((await rejected({ timeRange: '7d', metrics: ['visitors'] })).issues).toEqual([
       {
+        code: 'invalid_value',
         path: 'timezone',
         message: 'timezone is required. Use an IANA time zone identifier such as "Europe/Berlin" or "UTC".',
       },
@@ -315,7 +341,9 @@ describe('POST /api/v1/query validation', () => {
 
     const body = await rejected({ ...QUERY, filters: [{ dimension: 'page', operator: 'is', values }] });
 
-    expect(body.issues).toEqual([{ path: 'filters.0.values', message: 'A filter can have at most 100 values' }]);
+    expect(body.issues).toEqual([
+      { code: 'invalid_value', path: 'filters.0.values', message: 'A filter can have at most 100 values' },
+    ]);
   });
 });
 
@@ -328,7 +356,7 @@ describe('POST /api/v1/query failures', () => {
     const response = await post(QUERY);
 
     expect(response.status).toBe(500);
-    expect(await response.json()).toEqual({ error: 'Query failed' });
+    expect(await response.json()).toEqual({ error: 'Internal server error', code: 'internal_error' });
   });
 
   it('answers a query stopped at the time limit with 504 and a plain message', async () => {
@@ -341,6 +369,7 @@ describe('POST /api/v1/query failures', () => {
     expect(response.status).toBe(504);
     expect(await response.json()).toEqual({
       error: 'The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters.',
+      code: 'query_timeout',
     });
   });
 
@@ -351,7 +380,7 @@ describe('POST /api/v1/query failures', () => {
     const response = await post(QUERY);
 
     expect(response.status).toBe(500);
-    expect(await response.json()).toEqual({ error: 'Query failed' });
+    expect(await response.json()).toEqual({ error: 'Internal server error', code: 'internal_error' });
     expect(mocks.queryAnalytics).not.toHaveBeenCalled();
   });
 });
@@ -365,5 +394,6 @@ describe('other methods', () => {
 
     expect(response.status).toBe(405);
     expect(response.headers.get('Allow')).toBe('POST');
+    expect(await response.json()).toEqual({ error: 'Method not allowed', code: 'method_not_allowed' });
   });
 });

@@ -110,14 +110,14 @@ describe('validateDashboardApiKey', () => {
   it('refuses a key the lookup does not find', async () => {
     mocks.findDashboardApiKeyByHash.mockResolvedValue(null);
 
-    expect(await validateDashboardApiKey('bla_secret')).toEqual({ valid: false, reason: 'Invalid API key' });
+    expect(await validateDashboardApiKey('bla_secret')).toEqual({ valid: false, reason: 'unknown' });
     expect(mocks.touchDashboardApiKeyLastUsed).not.toHaveBeenCalled();
   });
 
   it('refuses an expired key without recording its use', async () => {
     mocks.findDashboardApiKeyByHash.mockResolvedValue({ ...KEY, expiresAt: new Date(Date.now() - 1000) });
 
-    expect(await validateDashboardApiKey('bla_secret')).toEqual({ valid: false, reason: 'API key has expired' });
+    expect(await validateDashboardApiKey('bla_secret')).toEqual({ valid: false, reason: 'expired' });
     expect(mocks.touchDashboardApiKeyLastUsed).not.toHaveBeenCalled();
   });
 });
