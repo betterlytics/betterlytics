@@ -8,7 +8,7 @@
     "build:worker": "esbuild src/worker.ts --bundle --platform=node --target=node24 --jsx=automatic --external:@prisma/client --external:@prisma/engines --external:bcrypt --tsconfig=tsconfig.json --alias:server-only=./scripts/server-only-stub.js --inject:./scripts/import-meta-url-shim.js --define:import.meta.url=importMetaUrl --outfile=.next/standalone/dashboard/worker.js",
     "start": "next start",
     "worker": "tsx --env-file=../.env src/worker.ts",
-    "lint": "next lint",
+    "lint": "eslint .",
     "unit-tests": "vitest run",
     "migrate": "cd .. && pnpm prisma migrate dev --schema dashboard/prisma/schema.prisma && node scripts/migrate_pgboss.js && node scripts/provision_roles.js",
     "generate": "cd .. && pnpm prisma generate --schema dashboard/prisma/schema.prisma",
@@ -122,7 +122,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "@react-email/ui": "6.11.19",
     "@tailwindcss/postcss": "^4",
     "@tanstack/eslint-plugin-query": "^5.73.3",
@@ -143,8 +142,6 @@
     "eslint": "^9.39.2",
     "eslint-config-next": "16.5.3",
     "eslint-plugin-no-relative-import-paths": "^1.6.1",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^5.2.0",
     "prettier": "^3.5.3",
     "prettier-plugin-tailwindcss": "^0.6.11",
     "prisma": "^6.8.2",
