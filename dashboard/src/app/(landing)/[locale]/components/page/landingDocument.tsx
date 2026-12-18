@@ -40,7 +40,7 @@ export async function LandingDocument({ locale, children }: { locale: string; ch
     isFeatureEnabled('isCloud') ? buildSEOConfig(SEO_CONFIGS.root) : null,
   ]);
   return (
-    <html lang={locale} className={`${sans.variable} ${mono.variable}`}>
+    <html lang={locale} className={`${sans.variable} ${mono.variable}`} data-scroll-behavior='smooth'>
       <head>
         <AppTrackingScript globalProperties={{ surface: 'app', locale, theme: 'dark' }} />
         {seoConfig && <StructuredData config={seoConfig} />}

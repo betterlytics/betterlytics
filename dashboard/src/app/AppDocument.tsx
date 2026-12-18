@@ -32,7 +32,7 @@ export async function AppDocument({ children, lang }: { children: React.ReactNod
   ]);
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning data-scroll-behavior='smooth'>
       <head>
         <meta name='theme-color' content='#fff' />
         <AppTrackingScript globalProperties={{ surface: 'app', logged_in: Boolean(sessionToken), locale }} />
