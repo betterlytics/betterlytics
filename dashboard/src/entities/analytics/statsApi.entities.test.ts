@@ -9,13 +9,12 @@ vi.mock('@/lib/env', () => ({
 }));
 
 import { StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
-import { McpQueryInputSchema, McpQuerySessionsInputSchema } from '@/mcp/entities/mcp.entities';
-import { buildQuery } from '@/lib/analytics-query/query-builder/builder';
-import { buildSessionsQuery } from '@/lib/analytics-query/query-builder/sessionBuilder';
+import { McpQueryInputSchema } from '@/mcp/entities/mcp.entities';
+import { buildAnalyticsQuery } from '@/lib/analytics-query/query-builder/builder';
+import { planQuery } from '@/lib/analytics-query/planner';
 
 const RANGE = { timeRange: '7d', timezone: 'UTC' };
-const EVENTS = { kind: 'events', ...RANGE, metrics: ['visitors'] };
-const SESSIONS = { kind: 'sessions', ...RANGE, metrics: ['sessions'] };
+const QUERY = { ...RANGE, metrics: ['visitors'] };
 
 function issues(body: unknown) {
   const result = StatsApiQuerySchema.safeParse(body);
@@ -24,217 +23,212 @@ function issues(body: unknown) {
 }
 
 describe('StatsApiQuerySchema', () => {
-  it('accepts an events query with every field and applies MCP defaults', () => {
+  it('accepts a query with every field and applies the defaults', () => {
     const result = StatsApiQuerySchema.parse({
-      ...EVENTS,
-      metrics: ['visitors', 'pageviews'],
+      ...QUERY,
+      metrics: ['visitors', 'pageviews', 'bounce_rate'],
       dimensions: ['device_type'],
-      filters: [{ column: 'gp.plan', operator: '=', values: ['pro'] }],
+      filters: [
+        { dimension: 'global_property.plan', operator: 'is', values: ['pro'] },
+        { dimension: 'exit_page', operator: 'is_not', values: ['/checkout'] },
+      ],
       orderBy: 'pageviews',
-    });
-
-    expect(result).toMatchObject({ kind: 'events', order: 'desc', orderBy: 'pageviews' });
-  });
-
-  it('accepts a sessions query with entry and exit page filters', () => {
-    const result = StatsApiQuerySchema.parse({
-      ...SESSIONS,
-      metrics: ['bounce_rate'],
-      dimensions: ['entry_page'],
-      filters: [{ column: 'exit_page', operator: '!=', values: ['/checkout'] }],
-      granularity: 'day',
-      orderBy: 'date',
-      order: 'asc',
       limit: 10_000,
     });
 
-    expect(result.kind).toBe('sessions');
+    expect(result).toMatchObject({ order: 'desc', orderBy: 'pageviews', dimensions: ['device_type'] });
   });
 
-  it.each([
-    ['missing', { ...RANGE, metrics: ['visitors'] }],
-    ['unknown', { ...EVENTS, kind: 'pageviews' }],
-    ['named type instead', { ...RANGE, type: 'events', metrics: ['visitors'] }],
-  ])('asks for a kind when it is %s', (_label, body) => {
-    expect(issues(body)).toEqual([
-      { path: ['kind'], message: 'kind is required and must be one of: events, sessions' },
-    ]);
+  it('accepts property dimensions', () => {
+    const result = StatsApiQuerySchema.parse({
+      ...RANGE,
+      metrics: ['custom_events'],
+      dimensions: ['event_property.currency'],
+      filters: [{ dimension: 'event_name', operator: 'is', values: ['purchase'] }],
+    });
+
+    expect(result.dimensions).toEqual(['event_property.currency']);
   });
 
-  it('names unknown fields, including ones inside a filter', () => {
+  it('names unknown fields, kind and a filter column included', () => {
     expect(
       issues({
-        ...EVENTS,
-        dashboardId: 'dash-1',
-        filters: [{ column: 'url', operator: '=', values: ['/'], x: 1 }],
+        ...QUERY,
+        kind: 'events',
+        filters: [{ column: 'url', dimension: 'page', operator: 'is', values: ['/'] }],
       }),
     ).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ path: [], message: expect.stringContaining('"dashboardId"') }),
-        expect.objectContaining({ path: ['filters', 0], message: expect.stringContaining('"x"') }),
+        expect.objectContaining({ path: [], message: expect.stringContaining('"kind"') }),
+        expect.objectContaining({ path: ['filters', 0], message: expect.stringContaining('"column"') }),
       ]),
     );
   });
 
   it.each([
-    [EVENTS, 'metrics', 'bounce_rate', 'bounce_rate is a sessions metric; use "kind": "sessions"'],
-    [EVENTS, 'dimensions', 'entry_page', 'entry_page is a sessions dimension; use "kind": "sessions"'],
-    [SESSIONS, 'metrics', 'custom_events', 'custom_events is an events metric; use "kind": "events"'],
-    [SESSIONS, 'dimensions', 'url', 'url is an events dimension; use "kind": "events"'],
-  ])('names the kind of a %s field sent under the other kind', (base, field, value, message) => {
-    expect(issues({ ...base, [field]: [value] })).toEqual([{ path: [field, 0], message }]);
+    ['metrics', 'avg_visit_duration', 'Unknown metric "avg_visit_duration". Use "avg_session_duration".'],
+    ['dimensions', 'url', 'Unknown dimension "url". Use "page".'],
+    ['dimensions', 'cep.plan', 'Unknown dimension "cep.plan". Use "event_property.plan".'],
+    [
+      'dimensions',
+      'referrer_search_term',
+      'referrer_search_term was removed: search engines no longer send the search term. Use referrer_domain.',
+    ],
+  ])('points %s named as MCP named them before at the current name: %s', (field, value, message) => {
+    expect(issues({ ...QUERY, [field]: [value] })).toEqual([{ path: [field, 0], message }]);
   });
 
-  it('names the kind of a session page filter under events', () => {
-    expect(issues({ ...EVENTS, filters: [{ column: 'entry_page', operator: '=', values: ['/'] }] })).toEqual([
+  it('lists the valid names for an unknown metric or dimension', () => {
+    expect(issues({ ...QUERY, metrics: ['nope'] })).toEqual([
+      { path: ['metrics', 0], message: expect.stringMatching(/^Unknown metric "nope"\. Use one of: visitors, /) },
+    ]);
+    expect(issues({ ...QUERY, filters: [{ dimension: 'nope', operator: 'is', values: ['x'] }] })).toEqual([
       {
-        path: ['filters', 0, 'column'],
-        message: 'entry_page is a sessions filter column; use "kind": "sessions"',
+        path: ['filters', 0, 'dimension'],
+        message: expect.stringMatching(
+          /^Unknown dimension "nope"\. Use one of: page, .* or global_property\.<key>$/,
+        ),
       },
     ]);
   });
 
-  it('lists the valid keys for a metric of neither kind', () => {
-    expect(issues({ ...EVENTS, metrics: ['nope'] })).toEqual([
-      { path: ['metrics', 0], message: expect.stringMatching(/^Unknown metric "nope"\. Use one of: visitors, /) },
-    ]);
-    expect(issues({ ...SESSIONS, filters: [{ column: 'nope', operator: '=', values: ['x'] }] })).toEqual([
-      { path: ['filters', 0, 'column'], message: 'Unknown filter column "nope"' },
+  it.each([
+    ['= from the dashboard filters', '='],
+    ['an unknown operator', 'contains'],
+  ])('rejects %s as an operator', (_label, operator) => {
+    expect(issues({ ...QUERY, filters: [{ dimension: 'page', operator, values: ['/'] }] })).toEqual([
+      expect.objectContaining({ path: ['filters', 0, 'operator'] }),
     ]);
   });
 
   it.each([
-    ['an unknown sort key', { ...EVENTS, orderBy: 'nope' }],
-    ['an unknown sessions sort key', { ...SESSIONS, orderBy: 'nope' }],
-    ['an unrequested events sort key', { ...EVENTS, orderBy: 'pageviews' }],
-    ['an unrequested sessions sort key', { ...SESSIONS, orderBy: 'bounce_rate' }],
     [
-      'an unrequested sessions sort key in a time series',
-      { ...SESSIONS, granularity: 'day', orderBy: 'bounce_rate' },
+      'pageviews by entry_page',
+      { metrics: ['sessions', 'pageviews'], dimensions: ['entry_page'] },
+      ['metrics', 1],
+      "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session.",
     ],
-    ['date on an aggregate', { ...EVENTS, orderBy: 'date' }],
-  ])('rejects %s on orderBy', (_label, body) => {
-    expect(issues(body)).toEqual([expect.objectContaining({ path: ['orderBy'] })]);
+    [
+      'custom_events by utm_source',
+      { metrics: ['custom_events'], dimensions: ['utm_source'] },
+      ['metrics', 0],
+      "custom_events can't be broken down by utm_source: custom_events counts events, and utm_source belongs to the whole session.",
+    ],
+    [
+      'bounce_rate by page',
+      { metrics: ['bounce_rate'], dimensions: ['page'] },
+      ['metrics', 0],
+      "bounce_rate can't be broken down by page: bounce_rate describes whole sessions, and page belongs to each event. Use entry_page to break sessions down by the page they started on.",
+    ],
+    [
+      'an event and a session dimension',
+      { metrics: ['visitors'], dimensions: ['utm_source', 'page'] },
+      ['dimensions', 1],
+      "page and utm_source can't be combined: page belongs to each event, and utm_source belongs to the whole session.",
+    ],
+    [
+      'avg_time_on_page without page',
+      { metrics: ['avg_time_on_page'] },
+      ['metrics', 0],
+      'avg_time_on_page is measured per page: add page to dimensions or filters.',
+    ],
+  ])('refuses %s at the field, naming both', (_label, fields, path, message) => {
+    expect(issues({ ...RANGE, ...fields })).toEqual([{ path, message }]);
   });
 
-  it('rejects an unrequested sort key in an event time series, which MCP ignores', () => {
-    expect(issues({ ...EVENTS, granularity: 'day', orderBy: 'pageviews' })).toEqual([
-      { path: ['orderBy'], message: 'orderBy must be "date" or one of the requested metrics or dimensions' },
-    ]);
-    expect(StatsApiQuerySchema.safeParse({ ...EVENTS, granularity: 'day', orderBy: 'visitors' }).success).toBe(
+  it.each([
+    ['an unknown sort key', { orderBy: 'nope' }],
+    ['an unrequested sort key', { orderBy: 'pageviews' }],
+    ['an unrequested sort key in a time series', { granularity: 'day', orderBy: 'pageviews' }],
+    ['date on an aggregate', { orderBy: 'date' }],
+  ])('rejects %s on orderBy', (_label, extra) => {
+    expect(issues({ ...QUERY, ...extra })).toEqual([expect.objectContaining({ path: ['orderBy'] })]);
+  });
+
+  it('accepts a requested sort key and date in a time series', () => {
+    expect(StatsApiQuerySchema.safeParse({ ...QUERY, granularity: 'day', orderBy: 'visitors' }).success).toBe(
       true,
     );
+    expect(StatsApiQuerySchema.safeParse({ ...QUERY, granularity: 'day', orderBy: 'date' }).success).toBe(true);
+    expect(StatsApiQuerySchema.safeParse({ ...QUERY, dimensions: ['os'], orderBy: 'os' }).success).toBe(true);
   });
 
   it('requires a known timezone', () => {
-    expect(issues({ kind: 'events', timeRange: '7d', metrics: ['visitors'] })).toEqual([
+    expect(issues({ timeRange: '7d', metrics: ['visitors'] })).toEqual([
       {
         path: ['timezone'],
         message: 'timezone is required. Use an IANA time zone identifier such as "Europe/Berlin" or "UTC".',
       },
     ]);
-    expect(issues({ ...EVENTS, timezone: 'Not/AZone' })).toEqual([
-      { path: ['timezone'], message: expect.stringContaining('Unknown timezone') },
+    expect(issues({ ...QUERY, timezone: 'Not/AZone' })).toEqual([
+      {
+        path: ['timezone'],
+        message: 'Unknown timezone "Not/AZone". Use an IANA time zone identifier such as "Europe/Berlin".',
+      },
     ]);
   });
 
   it.each([
-    ['a custom range without dates', { timeRange: 'custom' }],
-    ['an impossible date', { timeRange: 'custom', startDate: '2026-02-31', endDate: '2026-03-01' }],
-    ['reversed dates', { timeRange: 'custom', startDate: '2026-03-01', endDate: '2026-02-01' }],
-  ])('rejects %s', (_label, range) => {
-    expect(issues({ ...EVENTS, ...range })).toEqual([expect.objectContaining({ path: ['startDate'] })]);
-  });
-
-  it.each([
-    [
-      'an unknown sort key',
-      { ...EVENTS, orderBy: 'nope' },
-      ['orderBy'],
-      expect.stringMatching(/^orderBy must be one of: date, visitors, /),
-    ],
-    [
-      'an unrequested sort key',
-      { ...SESSIONS, orderBy: 'bounce_rate' },
-      ['orderBy'],
-      'orderBy must be "date" or one of the requested metrics or dimensions',
-    ],
-    [
-      'date on an aggregate',
-      { ...EVENTS, orderBy: 'date' },
-      ['orderBy'],
-      'orderBy "date" needs a granularity; aggregate results have no date',
-    ],
     [
       'a custom range without dates',
-      { ...EVENTS, timeRange: 'custom' },
-      ['startDate'],
+      { timeRange: 'custom' },
+      'startDate and endDate are required when timeRange is "custom", and must be real calendar dates',
+    ],
+    [
+      'an impossible date',
+      { timeRange: 'custom', startDate: '2026-02-31', endDate: '2026-03-01' },
       'startDate and endDate are required when timeRange is "custom", and must be real calendar dates',
     ],
     [
       'reversed dates',
-      { ...EVENTS, timeRange: 'custom', startDate: '2026-03-01', endDate: '2026-02-01' },
-      ['startDate'],
+      { timeRange: 'custom', startDate: '2026-03-01', endDate: '2026-02-01' },
       'startDate must be before or equal to endDate',
     ],
-    [
-      'an unknown timezone',
-      { ...EVENTS, timezone: 'Not/AZone' },
-      ['timezone'],
-      'Unknown timezone "Not/AZone". Use an IANA time zone identifier such as "Europe/Berlin".',
-    ],
-    [
-      'an unknown events filter column',
-      { ...EVENTS, filters: [{ column: 'nope', operator: '=', values: ['x'] }] },
-      ['filters', 0, 'column'],
-      'Unknown filter column "nope"',
-    ],
-    [
-      'an unknown dimension',
-      { ...SESSIONS, dimensions: ['nope'] },
-      ['dimensions', 0],
-      expect.stringMatching(/^Unknown dimension "nope"\. Use one of: /),
-    ],
-  ])('states the rule that %s breaks', (_label, body, path, message) => {
-    expect(issues(body)).toEqual([{ path, message }]);
+  ])('rejects %s at startDate', (_label, range, message) => {
+    expect(issues({ ...QUERY, ...range })).toEqual([{ path: ['startDate'], message }]);
   });
 
   it.each([
     [
       'more than 20 filters',
-      Array.from({ length: 21 }, () => ({ column: 'url', operator: '=', values: ['/'] })),
+      Array.from({ length: 21 }, () => ({ dimension: 'page', operator: 'is', values: ['/'] })),
       ['filters'],
       'A query can have at most 20 filters',
     ],
     [
       'more than 100 values in a filter',
-      [{ column: 'url', operator: '=', values: Array.from({ length: 5_000 }, (_, i) => `/${i}`) }],
+      [{ dimension: 'page', operator: 'is', values: Array.from({ length: 5_000 }, (_, i) => `/${i}`) }],
       ['filters', 0, 'values'],
       'A filter can have at most 100 values',
     ],
     [
       'a value longer than 500 characters',
-      [{ column: 'url', operator: '=', values: ['x'.repeat(501)] }],
+      [{ dimension: 'page', operator: 'is', values: ['x'.repeat(501)] }],
       ['filters', 0, 'values', 0],
       'A filter value can be at most 500 characters',
     ],
   ])('caps filters: rejects %s at its path, as MCP does', (_label, filters, path, message) => {
-    expect(issues({ ...EVENTS, filters })).toEqual([{ path, message }]);
-    expect(issues({ ...SESSIONS, filters })).toEqual([{ path, message }]);
+    expect(issues({ ...QUERY, filters })).toEqual([{ path, message }]);
 
-    const mcp = McpQueryInputSchema.safeParse({ ...RANGE, metrics: ['visitors'], filters });
-    const mcpSessions = McpQuerySessionsInputSchema.safeParse({ ...RANGE, metrics: ['sessions'], filters });
+    const mcp = McpQueryInputSchema.safeParse({ ...QUERY, filters });
     expect(mcp.error?.issues).toEqual([expect.objectContaining({ path, message })]);
-    expect(mcpSessions.error?.issues).toEqual([expect.objectContaining({ path, message })]);
+  });
+
+  it('caps dimensions at 10', () => {
+    const dimensions = Array.from({ length: 11 }, (_, i) => `global_property.key${i}`);
+
+    expect(issues({ ...QUERY, dimensions })).toEqual([
+      { path: ['dimensions'], message: 'A query can have at most 10 dimensions' },
+    ]);
   });
 
   it.each([
     ['no metrics', { metrics: [] }],
     ['a limit over 10000', { limit: 10_001 }],
     ['an unknown granularity', { granularity: 'week' }],
-    ['an empty filter value list', { filters: [{ column: 'url', operator: '=', values: [] }] }],
-  ])('keeps MCP limits: rejects %s', (_label, extra) => {
-    expect(StatsApiQuerySchema.safeParse({ ...EVENTS, ...extra }).success).toBe(false);
+    ['an empty filter value list', { filters: [{ dimension: 'page', operator: 'is', values: [] }] }],
+  ])('keeps the MCP limits: rejects %s', (_label, extra) => {
+    expect(StatsApiQuerySchema.safeParse({ ...QUERY, ...extra }).success).toBe(false);
   });
 });
 
@@ -246,54 +240,49 @@ describe('the same query over REST and MCP', () => {
     timezone: 'Europe/Berlin',
   };
 
-  it('builds the same events SQL and params', () => {
-    const args = {
-      ...CUSTOM,
-      metrics: ['visitors', 'pageviews'],
-      dimensions: ['device_type'],
-      filters: [{ column: 'country_code', operator: '=', values: ['DK'] }],
-      orderBy: 'visitors',
-      order: 'asc',
-      limit: 5,
-    };
-    const rest = StatsApiQuerySchema.parse({ kind: 'events', ...args });
-    if (rest.kind !== 'events') throw new Error('expected an events query');
-
-    expect(buildQuery(rest, 'site-1')).toEqual(buildQuery(McpQueryInputSchema.parse(args), 'site-1'));
-  });
-
-  it('builds the same sessions SQL and params', () => {
-    const args = {
-      ...CUSTOM,
-      metrics: ['sessions', 'bounce_rate'],
-      dimensions: ['entry_page'],
-      filters: [{ column: 'exit_page', operator: '!=', values: ['/'] }],
-      granularity: 'day',
-    };
-    const rest = StatsApiQuerySchema.parse({ kind: 'sessions', ...args });
-    if (rest.kind !== 'sessions') throw new Error('expected a sessions query');
-
-    expect(buildSessionsQuery(rest, 'site-1')).toEqual(
-      buildSessionsQuery(McpQuerySessionsInputSchema.parse(args), 'site-1'),
-    );
-  });
+  const sqlOf = (query: Parameters<typeof planQuery>[0]) => buildAnalyticsQuery(planQuery(query), 'site-1');
 
   it.each([
-    ['an aggregate', {}, 100],
-    ['a time series', { granularity: 'day' }, 1000],
-    ['a time series with a limit', { granularity: 'day', limit: 30 }, 30],
-  ])('gives %s the same row limit', (_label, extra, limit) => {
-    const events = { ...CUSTOM, metrics: ['visitors'], ...extra };
-    const sessions = { ...CUSTOM, metrics: ['sessions'], ...extra };
-    const restEvents = StatsApiQuerySchema.parse({ kind: 'events', ...events });
-    const restSessions = StatsApiQuerySchema.parse({ kind: 'sessions', ...sessions });
-    if (restEvents.kind !== 'events' || restSessions.kind !== 'sessions') throw new Error('unexpected kind');
+    [
+      'a breakdown over both tables',
+      {
+        metrics: ['visitors', 'pageviews', 'bounce_rate'],
+        dimensions: ['device_type'],
+        filters: [{ dimension: 'country_code', operator: 'is', values: ['DK'] }],
+        orderBy: 'visitors',
+        order: 'asc',
+        limit: 5,
+      },
+    ],
+    [
+      'a sessions series',
+      {
+        metrics: ['sessions', 'bounce_rate'],
+        dimensions: ['entry_page'],
+        filters: [{ dimension: 'exit_page', operator: 'is_not', values: ['/'] }],
+        granularity: 'day',
+      },
+    ],
+  ])('builds the same SQL and params for %s', (_label, fields) => {
+    const args = { ...CUSTOM, ...fields };
 
-    expect(buildQuery(restEvents, 'site-1').taggedParams.limit).toBe(limit);
-    expect(buildQuery(McpQueryInputSchema.parse(events), 'site-1').taggedParams.limit).toBe(limit);
-    expect(buildSessionsQuery(restSessions, 'site-1').taggedParams.limit).toBe(limit);
-    expect(buildSessionsQuery(McpQuerySessionsInputSchema.parse(sessions), 'site-1').taggedParams.limit).toBe(
-      limit,
-    );
+    expect(sqlOf(StatsApiQuerySchema.parse(args))).toEqual(sqlOf(McpQueryInputSchema.parse(args).query));
+  });
+
+  it('builds the same SQL for the names MCP took before', () => {
+    const current = {
+      ...CUSTOM,
+      metrics: ['avg_session_duration'],
+      dimensions: ['channel'],
+      filters: [{ dimension: 'event_property.plan', operator: 'is_not', values: ['free'] }],
+    };
+    const deprecated = {
+      ...CUSTOM,
+      metrics: ['avg_visit_duration'],
+      dimensions: ['referrer_source'],
+      filters: [{ column: 'cep.plan', operator: '!=', values: ['free'] }],
+    };
+
+    expect(sqlOf(McpQueryInputSchema.parse(deprecated).query)).toEqual(sqlOf(StatsApiQuerySchema.parse(current)));
   });
 });

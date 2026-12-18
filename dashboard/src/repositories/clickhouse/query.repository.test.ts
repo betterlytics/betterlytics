@@ -7,13 +7,18 @@ vi.mock('@/lib/clickhouse', () => ({
   clickhouse: { query },
 }));
 
-import { runEventQuery, runSessionQuery } from './query.repository';
+import { runAnalyticsQuery } from './query.repository';
 import { QueryTimeoutError } from '@/lib/exceptions';
-import type { EventQueryInput, SessionQueryInput } from '@/entities/analytics/query.entities';
+import { planQuery } from '@/lib/analytics-query/planner';
+import type { AnalyticsQueryInput } from '@/entities/analytics/query.entities';
 
 const RANGE = { timeRange: '7d', timezone: 'UTC', order: 'desc' } as const;
-const EVENTS: EventQueryInput = { ...RANGE, metrics: ['visitors'] };
-const SESSIONS: SessionQueryInput = { ...RANGE, metrics: ['sessions'] };
+const EVENTS = planQuery({ ...RANGE, metrics: ['pageviews'] });
+const SESSIONS = planQuery({ ...RANGE, metrics: ['sessions'] });
+
+function returns(rows: Record<string, unknown>[]) {
+  query.mockReturnValue({ toPromise: () => Promise.resolve(rows) });
+}
 
 function fails(error: Error) {
   query.mockReturnValue({ toPromise: () => Promise.reject(error) });
@@ -22,14 +27,14 @@ function fails(error: Error) {
 describe('query repository', () => {
   beforeEach(() => {
     query.mockReset();
-    query.mockReturnValue({ toPromise: () => Promise.resolve([{ visitors: 3 }]) });
+    returns([{ visitors: 3 }]);
   });
 
   it.each([
-    ['an event query', () => runEventQuery(EVENTS, 'site-1')],
-    ['a session query', () => runSessionQuery(SESSIONS, 'site-1')],
-  ])('stops %s after 10 seconds in ClickHouse', async (_label, run) => {
-    await run();
+    ['an events query', EVENTS],
+    ['a sessions query', SESSIONS],
+  ])('stops %s after 10 seconds in ClickHouse', async (_label, plan) => {
+    await runAnalyticsQuery(plan, 'site-1');
 
     expect(query).toHaveBeenCalledWith(
       expect.any(String),
@@ -37,10 +42,7 @@ describe('query repository', () => {
     );
   });
 
-  it.each([
-    ['an event query', () => runEventQuery(EVENTS, 'site-1')],
-    ['a session query', () => runSessionQuery(SESSIONS, 'site-1')],
-  ])('turns a ClickHouse timeout on %s into a QueryTimeoutError', async (_label, run) => {
+  it('turns a ClickHouse timeout into a QueryTimeoutError', async () => {
     fails(
       new ClickHouseError({
         message: 'Timeout exceeded: elapsed 10.0 seconds',
@@ -49,8 +51,10 @@ describe('query repository', () => {
       }),
     );
 
-    await expect(run()).rejects.toThrow(QueryTimeoutError);
-    await expect(run()).rejects.toThrow('The query took longer than 10 seconds and was stopped.');
+    await expect(runAnalyticsQuery(EVENTS, 'site-1')).rejects.toThrow(QueryTimeoutError);
+    await expect(runAnalyticsQuery(EVENTS, 'site-1')).rejects.toThrow(
+      'The query took longer than 10 seconds and was stopped.',
+    );
   });
 
   it('passes other ClickHouse errors on unchanged', async () => {
@@ -61,6 +65,29 @@ describe('query repository', () => {
     });
     fails(error);
 
-    await expect(runEventQuery(EVENTS, 'site-1')).rejects.toBe(error);
+    await expect(runAnalyticsQuery(SESSIONS, 'site-1')).rejects.toBe(error);
+  });
+
+  it('keys each row by date, the dimension names and the metrics, in that order', async () => {
+    const input: AnalyticsQueryInput = {
+      ...RANGE,
+      metrics: ['bounce_rate', 'visitors'],
+      dimensions: ['utm_source', 'device_type'],
+      granularity: 'day',
+    };
+    returns([{ visitors: 5, dim_1: 'mobile', bounce_rate: 40, dim_0: 'newsletter', date: '2026-12-01 00:00:00' }]);
+
+    const rows = await runAnalyticsQuery(planQuery(input), 'site-1');
+
+    expect(rows).toEqual([
+      {
+        date: '2026-12-01 00:00:00',
+        utm_source: 'newsletter',
+        device_type: 'mobile',
+        bounce_rate: 40,
+        visitors: 5,
+      },
+    ]);
+    expect(Object.keys(rows[0])).toEqual(['date', 'utm_source', 'device_type', 'bounce_rate', 'visitors']);
   });
 });

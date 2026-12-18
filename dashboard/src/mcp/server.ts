@@ -3,8 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js';
 import { getSchemaDescription, type ToolAvailability } from '@/mcp/tools/describe';
 import { executeQuery } from '@/mcp/tools/query';
-import { executeQuerySessions } from '@/mcp/tools/querySessions';
-import { McpQueryInputSchema, McpQuerySessionsInputSchema } from '@/mcp/entities/mcp.entities';
+import { McpQueryInputBaseSchema } from '@/mcp/entities/mcp.entities';
 import { executeUserJourneys, McpUserJourneysInputSchema } from '@/mcp/tools/userJourneys';
 import { executeFunnelPreview, McpFunnelPreviewInputSchema } from '@/mcp/tools/funnelPreview';
 import { executeListFunnels, McpListFunnelsInputSchema } from '@/mcp/tools/listFunnels';
@@ -77,17 +76,17 @@ const ANALYTICS_TOOLS: DashboardTool[] = [
     name: 'query',
     title: 'Query analytics',
     description:
-      'Query analytics data with flexible metrics and dimensions. Use describe first to see available options. For bounce rate, visit duration, pages per session, and landing or exit pages, use query_sessions.',
-    inputSchema: McpQueryInputSchema,
+      'Query analytics: visitors, sessions, pageviews, custom events, outbound clicks, scroll depth, time on page, bounce rate, session duration and pages per session, as totals or as an hourly or daily series, broken down and filtered by page, landing and exit page, device, geography, channel, referrer, UTM, event name and properties. The server picks the table from the requested fields. Use describe first: it lists the metrics and dimensions, whether each belongs to each event or to the whole session, and which combine.',
+    inputSchema: McpQueryInputBaseSchema,
     execute: (params, d) => executeQuery(params, d.siteId),
   },
   {
     name: 'query_sessions',
     title: 'Query sessions',
     description:
-      'Query aggregate session analytics: sessions, visitors, pageviews, bounce rate, average visit duration, and pages per session, as totals or as an hourly or daily series, broken down by landing page (entry_page), exit page, device, geography, referrer, or UTM fields. Filters take the same columns as query plus entry_page and exit_page. Sessions are picked by when they started, and metrics always cover the whole session. A filter on url, event_type, custom_event_name, outbound_link_url, or cep.<key> keeps a session when any of its events in the range matches, and != drops the whole session. Breakdowns leave out sessions with an empty value for a requested dimension. Use describe first: its querySessions section lists the metrics with units and the dimensions.',
-    inputSchema: McpQuerySessionsInputSchema,
-    execute: (params, d) => executeQuerySessions(params, d.siteId),
+      'The same tool as query, with the same input and results, kept for clients that call it by this name. Use query.',
+    inputSchema: McpQueryInputBaseSchema,
+    execute: (params, d) => executeQuery(params, d.siteId),
   },
   {
     name: 'user_journeys',

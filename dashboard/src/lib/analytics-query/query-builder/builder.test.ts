@@ -16,210 +16,161 @@ vi.mock('@/observability/clickhouse-concurrency', () => ({
   setSiteConcurrencyLimit: vi.fn(),
 }));
 
-import { buildQuery } from '@/lib/analytics-query/query-builder/builder';
-import type { EventQueryInput } from '@/entities/analytics/query.entities';
+import { buildAnalyticsQuery } from '@/lib/analytics-query/query-builder/builder';
+import { aliasSql } from '@/lib/analytics-query/query-builder/sql';
+import { planQuery } from '@/lib/analytics-query/planner';
+import type { AnalyticsQueryInput } from '@/entities/analytics/query.entities';
 
-describe('buildQuery', () => {
-  const siteId = 'test-site-id';
+const siteId = 'test-site-id';
 
-  it('builds an aggregate query with a single metric and no dimensions', () => {
-    const input: EventQueryInput = {
-      metrics: ['visitors'],
-      timeRange: '7d',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 100,
-    };
+function build(overrides: Partial<AnalyticsQueryInput>) {
+  const input: AnalyticsQueryInput = {
+    metrics: ['pageviews'],
+    timeRange: '7d',
+    timezone: 'UTC',
+    order: 'desc',
+    ...overrides,
+  };
+  return buildAnalyticsQuery(planQuery(input), siteId);
+}
 
-    const result = buildQuery(input, siteId);
+const count = (text: string, part: string) => text.split(part).length - 1;
 
-    expect(result.taggedSql).toContain('uniq(visitor_id)');
-    expect(result.taggedSql).toContain('site_id');
-    expect(result.taggedSql).not.toContain('GROUP BY');
+describe('buildAnalyticsQuery', () => {
+  it('answers event metrics from analytics.events for the site', () => {
+    const result = build({ metrics: ['pageviews', 'custom_events'] });
+
+    expect(result.taggedSql).toContain("countIf(event_type = 'pageview') AS pageviews");
+    expect(result.taggedSql).toContain("countIf(event_type = 'custom') AS custom_events");
+    expect(result.taggedSql).toContain('FROM analytics.events');
+    expect(result.taggedSql).not.toContain('analytics.sessions');
     expect(result.taggedParams.site_id).toBe(siteId);
   });
 
-  it('builds an aggregate query with metrics and dimensions', () => {
-    const input: EventQueryInput = {
-      metrics: ['visitors', 'pageviews'],
-      dimensions: ['device_type'],
-      timeRange: '28d',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 50,
-    };
+  it('answers visitors and sessions from analytics.sessions without an event dimension', () => {
+    const result = build({ metrics: ['visitors', 'sessions'], dimensions: ['utm_source'] });
 
-    const result = buildQuery(input, siteId);
-
-    expect(result.taggedSql).toContain('uniq(visitor_id)');
-    expect(result.taggedSql).toContain("countIf(event_type = 'pageview')");
-    expect(result.taggedSql).toContain('device_type');
-    expect(result.taggedSql).toContain('GROUP BY');
-    expect(result.taggedParams.limit).toBe(50);
+    expect(result.taggedSql).toContain('FROM analytics.sessions FINAL');
+    expect(result.taggedSql).toContain('uniq(visitor_id) AS visitors');
+    expect(result.taggedSql).toContain('count() AS sessions');
+    expect(result.taggedSql).not.toContain('FROM analytics.events');
+    expect(result.taggedParams.siteId).toBe(siteId);
   });
 
-  it('builds a time-series query when granularity is provided', () => {
-    const input: EventQueryInput = {
-      metrics: ['visitors'],
-      dimensions: ['country_code'],
-      timeRange: '28d',
+  it('answers visitors from analytics.events with an event dimension, counting the sessions that started in the range', () => {
+    const result = build({ metrics: ['visitors'], dimensions: ['page'] });
+
+    expect(result.taggedSql).toContain(
+      'uniqIf(visitor_id, session_created_at BETWEEN {start_date:DateTime} AND {end_date:DateTime}) AS visitors',
+    );
+    expect(result.taggedSql).toContain('url AS dim_0');
+    expect(result.taggedSql).toContain("url != ''");
+    expect(result.taggedSql).not.toContain('analytics.sessions');
+  });
+
+  it('uses the Overview session metric formulas', () => {
+    const result = build({ metrics: ['bounce_rate', 'avg_session_duration', 'pages_per_session'] });
+
+    expect(result.taggedSql).toContain(
+      'round(if(count() > 0, 100 * (count() - countIf(pageview_count > 1)) / count(), 0), 1) AS bounce_rate',
+    );
+    expect(result.taggedSql).toContain(
+      "round(if(countIf(pageview_count > 1) > 0, sum(dateDiff('second', session_start, session_end)) / countIf(pageview_count > 1), 0)) AS avg_session_duration",
+    );
+    expect(result.taggedSql).toContain(
+      'round(if(count() > 0, sum(pageview_count) / count(), 0), 1) AS pages_per_session',
+    );
+  });
+
+  it('reads only the session columns the metrics need', () => {
+    const result = build({ metrics: ['sessions'] });
+
+    expect(result.taggedSql).not.toContain('session_start');
+    expect(result.taggedSql).not.toContain('visitor_id');
+  });
+
+  it('merges the totals of both tables into one row', () => {
+    const result = build({ metrics: ['visitors', 'pageviews', 'bounce_rate'] });
+
+    expect(result.taggedSql).toContain('SELECT visitors, pageviews, bounce_rate');
+    expect(result.taggedSql).toContain('CROSS JOIN');
+    expect(result.taggedSql).toContain('FROM analytics.events');
+    expect(result.taggedSql).toContain('FROM analytics.sessions FINAL');
+  });
+
+  it('merges the parts on the date and the dimensions', () => {
+    const result = build({
+      metrics: ['pageviews', 'bounce_rate'],
+      dimensions: ['device_type'],
       granularity: 'day',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 100,
-    };
+    });
 
-    const result = buildQuery(input, siteId);
+    expect(result.taggedSql).toContain('SELECT date, dim_0, pageviews, bounce_rate');
+    expect(result.taggedSql).toContain('FULL OUTER JOIN');
+    expect(result.taggedSql).toContain('USING (date, dim_0)');
+  });
 
-    expect(result.taggedSql).toContain('date');
-    expect(result.taggedSql).toContain('country_code');
-    expect(result.taggedSql).toContain('uniq(visitor_id)');
+  it('buckets an events series by event time, session start and first session', () => {
+    const result = build({
+      metrics: ['visitors', 'sessions', 'pageviews'],
+      dimensions: ['page'],
+      granularity: 'day',
+    });
+
+    expect(count(result.taggedSql, 'FULL OUTER JOIN')).toBe(2);
+    expect(result.taggedSql).toContain('min(session_created_at) AS custom_date');
+    expect(result.taggedSql).toContain('toStartOfInterval(custom_date, INTERVAL 1 DAY');
+    expect(result.taggedSql).toContain('toStartOfInterval(session_created_at, INTERVAL 1 DAY');
+    expect(result.taggedSql).toContain('toStartOfInterval(timestamp, INTERVAL 1 DAY');
+    expect(result.taggedSql).toContain('uniq(session_id) AS sessions');
+  });
+
+  it('counts visitors in the bucket of their first session on the sessions table', () => {
+    const result = build({ metrics: ['visitors'], dimensions: ['device_type'], granularity: 'day' });
+
+    expect(result.taggedSql).toContain(
+      'min(session_created_at) OVER (PARTITION BY visitor_id, device_type) AS first_session_created_at',
+    );
+    expect(result.taggedSql).toContain(
+      'uniqIf(visitor_id, session_created_at = first_session_created_at) AS visitors',
+    );
+  });
+
+  it('zero-fills a series without dimensions and converts its dates to UTC', () => {
+    const result = build({ metrics: ['visitors', 'pageviews'], granularity: 'day', timezone: 'Europe/Berlin' });
+
+    expect(result.taggedSql).toContain('ORDER BY date ASC WITH FILL');
+    expect(result.taggedSql).toContain("toTimezone(toDateTime64(date, 0, {timezone:String}), 'UTC') as date");
+    expect(result.taggedParams.timezone).toBe('Europe/Berlin');
+  });
+
+  it('does not zero-fill a series with dimensions', () => {
+    const result = build({ metrics: ['pageviews'], dimensions: ['browser'], granularity: 'hour' });
+
+    expect(result.taggedSql).toContain('ORDER BY date ASC');
+    expect(result.taggedSql).not.toContain('WITH FILL');
+  });
+
+  it('keys dimensions by alias, reads channel from the effective referrer, and sorts by the alias', () => {
+    const result = build({ metrics: ['sessions'], dimensions: ['channel'], orderBy: 'channel', order: 'asc' });
+
+    expect(result.taggedSql).toContain('referrer_source_effective AS dim_0');
+    expect(result.taggedSql).toContain('ORDER BY dim_0 ASC');
+  });
+
+  it('defaults orderBy to the first metric', () => {
+    expect(build({ metrics: ['bounce_rate', 'sessions'] }).taggedSql).toContain('ORDER BY bounce_rate DESC');
+  });
+
+  it('ignores the sort key in a time series', () => {
+    expect(build({ granularity: 'day', orderBy: 'date' }).taggedSql).toContain('ORDER BY date ASC');
   });
 
   it('defaults to 100 rows for an aggregate and 1000 for a time series, below an explicit limit', () => {
-    const base: EventQueryInput = { metrics: ['visitors'], timeRange: '1y', timezone: 'UTC', order: 'desc' };
-
-    expect(buildQuery(base, siteId).taggedParams.limit).toBe(100);
-    expect(buildQuery({ ...base, granularity: 'day' }, siteId).taggedParams.limit).toBe(1000);
-    expect(buildQuery({ ...base, granularity: 'day', limit: 30 }, siteId).taggedParams.limit).toBe(30);
-  });
-
-  it('includes filters in the query', () => {
-    const input: EventQueryInput = {
-      metrics: ['pageviews'],
-      filters: [{ column: 'url', operator: '=', values: ['/landing'] }],
-      timeRange: '7d',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 100,
-    };
-
-    const result = buildQuery(input, siteId);
-
-    expect(result.taggedSql).toContain('ILIKE');
-  });
-
-  it('throws on unknown metric', () => {
-    const input: EventQueryInput = {
-      metrics: ['nonexistent_metric'] as any,
-      timeRange: '7d',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 100,
-    };
-
-    expect(() => buildQuery(input, siteId)).toThrow('Unknown metric');
-  });
-
-  it('throws on unknown dimension', () => {
-    const input: EventQueryInput = {
-      metrics: ['visitors'],
-      dimensions: ['nonexistent_dimension'] as any,
-      timeRange: '7d',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 100,
-    };
-
-    expect(() => buildQuery(input, siteId)).toThrow('Unknown dimension');
-  });
-
-  it('defaults orderBy to first metric', () => {
-    const input: EventQueryInput = {
-      metrics: ['sessions', 'visitors'],
-      dimensions: ['browser'],
-      timeRange: '7d',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 100,
-    };
-
-    const result = buildQuery(input, siteId);
-
-    expect(result.taggedSql).toContain('ORDER BY sessions DESC');
-  });
-
-  it('supports referrer_source dimension', () => {
-    const input: EventQueryInput = {
-      metrics: ['visitors'],
-      dimensions: ['referrer_source'],
-      timeRange: '7d',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 100,
-    };
-
-    const result = buildQuery(input, siteId);
-
-    expect(result.taggedSql).toContain('referrer_source_effective AS referrer_source');
-    expect(result.taggedSql).toMatch(/GROUP BY\s+referrer_source_effective\s/);
-  });
-
-  it('keys referrer_source rows by the dimension key and sorts by it', () => {
-    const input: EventQueryInput = {
-      metrics: ['visitors'],
-      dimensions: ['referrer_source'],
-      orderBy: 'referrer_source',
-      timeRange: '7d',
-      timezone: 'UTC',
-      order: 'asc',
-      limit: 100,
-    };
-
-    const result = buildQuery(input, siteId);
-
-    expect(result.taggedSql).toContain('referrer_source_effective AS referrer_source');
-    expect(result.taggedSql).toContain('ORDER BY referrer_source ASC');
-  });
-
-  it('keys referrer_source rows by the dimension key in a time series', () => {
-    const input: EventQueryInput = {
-      metrics: ['visitors'],
-      dimensions: ['referrer_source'],
-      granularity: 'day',
-      timeRange: '7d',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 100,
-    };
-
-    const result = buildQuery(input, siteId);
-
-    expect(result.taggedSql).toContain('referrer_source_effective AS referrer_source');
-    expect(result.taggedSql).toMatch(/GROUP BY\s+date,\s*referrer_source_effective\s/);
-  });
-
-  it('supports referrer_source_name dimension', () => {
-    const input: EventQueryInput = {
-      metrics: ['visitors'],
-      dimensions: ['referrer_source_name'],
-      timeRange: '7d',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 100,
-    };
-
-    const result = buildQuery(input, siteId);
-
-    expect(result.taggedSql).toContain('referrer_source_name');
-    expect(result.taggedSql).toContain('GROUP BY');
-  });
-
-  it('builds a query with custom date range', () => {
-    const input: EventQueryInput = {
-      metrics: ['visitors'],
-      timeRange: 'custom',
-      startDate: '2026-01-01',
-      endDate: '2026-01-31',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 100,
-    };
-
-    const result = buildQuery(input, siteId);
-
-    expect(result.taggedSql).toContain('uniq(visitor_id)');
-    expect(result.taggedParams.site_id).toBe(siteId);
+    expect(build({ timeRange: '1y' }).taggedParams.limit).toBe(100);
+    expect(build({ timeRange: '1y', granularity: 'day' }).taggedParams.limit).toBe(1000);
+    expect(build({ timeRange: '1y', granularity: 'day', limit: 30 }).taggedParams.limit).toBe(30);
+    expect(build({ limit: 25 }).taggedSql).toContain('LIMIT {limit:UInt32}');
   });
 
   it.each([
@@ -227,99 +178,141 @@ describe('buildQuery', () => {
     ['Asia/Tokyo', '2026-09-19 15:00:00', '2026-09-22 14:59:59'],
     ['UTC', '2026-09-20 00:00:00', '2026-09-22 23:59:59'],
   ])('reads custom dates as whole days in %s', (timezone, startDateTime, endDateTime) => {
-    const input: EventQueryInput = {
-      metrics: ['visitors'],
+    const result = build({
+      metrics: ['pageviews', 'sessions'],
       timeRange: 'custom',
       startDate: '2026-09-20',
       endDate: '2026-09-22',
       timezone,
-      order: 'desc',
-      limit: 100,
-    };
-
-    const result = buildQuery(input, siteId);
+    });
 
     expect(result.taggedParams.start_date).toBe(startDateTime);
     expect(result.taggedParams.end_date).toBe(endDateTime);
+    expect(result.taggedParams.startDate).toBe(startDateTime);
+    expect(result.taggedParams.endDate).toBe(endDateTime);
   });
 
-  it.each(['visitors; DROP TABLE analytics.events', 'referrer_source_effective', 'date'])(
-    'rejects the aggregate sort key %s even when the input skipped schema validation',
-    (orderBy) => {
-      const input: EventQueryInput = {
-        metrics: ['visitors'],
-        dimensions: ['referrer_source'],
-        orderBy,
-        timeRange: '7d',
-        timezone: 'UTC',
-        order: 'desc',
-        limit: 100,
-      };
+  it('filters event metrics on the columns of each event', () => {
+    const result = build({
+      metrics: ['pageviews'],
+      filters: [
+        { dimension: 'page', operator: 'is', values: ['/landing'] },
+        { dimension: 'device_type', operator: 'is_not', values: ['mobile'] },
+      ],
+    });
 
-      expect(() => buildQuery(input, siteId)).toThrow();
+    expect(result.taggedSql).toContain('url ILIKE pattern');
+    expect(result.taggedSql).toContain('device_type NOT ILIKE pattern');
+    expect(result.taggedSql).not.toContain('analytics.sessions');
+  });
+
+  it('keeps the events of the sessions that match a session filter', () => {
+    const result = build({
+      metrics: ['pageviews'],
+      filters: [{ dimension: 'utm_source', operator: 'is', values: ['spring'] }],
+    });
+
+    expect(result.taggedSql).toContain('session_id IN (SELECT session_id FROM');
+    expect(result.taggedSql).toContain('FROM analytics.sessions FINAL');
+    expect(result.taggedSql).toContain('utm_source.2 ILIKE pattern');
+    // the events of the range can belong to sessions that started before it
+    expect(result.taggedSql).toContain('session_created_at BETWEEN (SELECT ifNull(minOrNull(session_created_at)');
+  });
+
+  it('applies entry and exit page filters to event metrics through the matching sessions', () => {
+    const result = build({
+      metrics: ['pageviews'],
+      filters: [{ dimension: 'entry_page', operator: 'is', values: ['/blog*'] }],
+    });
+
+    expect(result.taggedSql).toContain('entry_page.2 as entry_page');
+    expect(result.taggedSql).toContain(
+      'arrayExists(pattern -> entry_page ILIKE pattern, {session_page_filter_0:Array(String)})',
+    );
+    expect(result.taggedParams.session_page_filter_0).toEqual(['/blog%']);
+  });
+
+  it('applies entry and exit page filters to the selected sessions', () => {
+    const result = build({
+      metrics: ['sessions'],
+      filters: [
+        { dimension: 'entry_page', operator: 'is', values: ['/blog*'] },
+        { dimension: 'exit_page', operator: 'is_not', values: ['/pricing'] },
+      ],
+    });
+
+    expect(result.taggedSql).toContain('exit_page.2 as exit_page');
+    expect(result.taggedSql).toContain(
+      'arrayExists(pattern -> entry_page ILIKE pattern, {page_filter_0:Array(String)})',
+    );
+    expect(result.taggedSql).toContain(
+      'arrayAll(pattern -> exit_page NOT ILIKE pattern, {page_filter_1:Array(String)})',
+    );
+  });
+
+  it('treats a bare wildcard page filter as a presence check', () => {
+    const result = build({
+      metrics: ['sessions'],
+      filters: [{ dimension: 'entry_page', operator: 'is_not', values: ['*'] }],
+    });
+
+    expect(result.taggedSql).toContain("entry_page = ''");
+  });
+
+  it('matches %, _ and \\ in page filters literally', () => {
+    const result = build({
+      metrics: ['sessions'],
+      filters: [{ dimension: 'entry_page', operator: 'is', values: ['/plan_pro/100%*', '/a\\b'] }],
+    });
+
+    expect(result.taggedParams.page_filter_0).toEqual(['/plan\\_pro/100\\%%', '/a\\\\b']);
+  });
+
+  it('skips incomplete page filters like the other filters', () => {
+    const result = build({
+      metrics: ['sessions'],
+      filters: [{ dimension: 'entry_page', operator: 'is', values: [''] }],
+    });
+
+    expect(result.taggedSql).not.toContain('entry_page');
+  });
+
+  it('bridges event filters on session metrics through analytics.events like the dashboard', () => {
+    const result = build({
+      metrics: ['bounce_rate'],
+      filters: [
+        { dimension: 'page', operator: 'is', values: ['/pricing'] },
+        { dimension: 'event_name', operator: 'is_not', values: ['signup'] },
+      ],
+    });
+
+    expect(result.taggedSql).toContain('session_id IN ( SELECT session_id FROM analytics.events');
+    expect(result.taggedSql).toContain('session_id NOT IN ( SELECT session_id FROM analytics.events');
+  });
+
+  it('breaks a custom event property down on events', () => {
+    const result = build({
+      metrics: ['custom_events'],
+      dimensions: ['event_property.plan'],
+      filters: [{ dimension: 'event_name', operator: 'is', values: ['purchase'] }],
+    });
+
+    expect(result.taggedSql).toContain('{dimension_key_0:String}');
+    expect(result.taggedParams.dimension_key_0).toBe('plan');
+    expect(result.taggedSql).toContain('custom_event_name ILIKE pattern');
+  });
+
+  it('ignores duplicate metrics and dimensions', () => {
+    const result = build({ metrics: ['sessions', 'sessions'], dimensions: ['os', 'os'] });
+
+    expect(count(result.taggedSql, 'AS sessions')).toBe(1);
+    expect(result.taggedSql).not.toContain('dim_1');
+  });
+
+  it.each(['visitors; DROP TABLE analytics.events', 'referrer_source_effective', 'dim_x'])(
+    'refuses the column name %s',
+    (name) => {
+      expect(() => aliasSql(name)).toThrow();
     },
   );
-
-  it('ignores the sort key in a time series', () => {
-    const input: EventQueryInput = {
-      metrics: ['visitors'],
-      granularity: 'day',
-      orderBy: 'date',
-      timeRange: '7d',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 100,
-    };
-
-    const result = buildQuery(input, siteId);
-
-    expect(result.taggedSql).toContain('ORDER BY date ASC');
-  });
-
-  it.each(['pageviews', 'browser'])('rejects the unrequested aggregate sort key %s', (orderBy) => {
-    const input: EventQueryInput = {
-      metrics: ['visitors'],
-      dimensions: ['device_type'],
-      orderBy,
-      timeRange: '7d',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 100,
-    };
-
-    expect(() => buildQuery(input, siteId)).toThrow(`orderBy must be a requested metric or dimension: ${orderBy}`);
-  });
-
-  it('sorts by a requested metric other than the first', () => {
-    const input: EventQueryInput = {
-      metrics: ['visitors', 'pageviews'],
-      dimensions: ['device_type'],
-      orderBy: 'pageviews',
-      timeRange: '7d',
-      timezone: 'UTC',
-      order: 'asc',
-      limit: 100,
-    };
-
-    const result = buildQuery(input, siteId);
-
-    expect(result.taggedSql).toContain('ORDER BY pageviews ASC');
-  });
-
-  it('ignores an unrequested sort key in a time series', () => {
-    const input: EventQueryInput = {
-      metrics: ['visitors'],
-      granularity: 'day',
-      orderBy: 'pageviews',
-      timeRange: '7d',
-      timezone: 'UTC',
-      order: 'desc',
-      limit: 100,
-    };
-
-    const result = buildQuery(input, siteId);
-
-    expect(result.taggedSql).toContain('ORDER BY date ASC');
-    expect(result.taggedSql).not.toContain('ORDER BY pageviews');
-  });
 });

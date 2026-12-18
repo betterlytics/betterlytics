@@ -6,7 +6,6 @@ import type { McpContext, McpDashboard } from '@/mcp/context';
 
 const execute = vi.hoisted(() => ({
   executeQuery: vi.fn(),
-  executeQuerySessions: vi.fn(),
   executeUserJourneys: vi.fn(),
   executeFunnelPreview: vi.fn(),
   executeListFunnels: vi.fn(),
@@ -31,7 +30,6 @@ vi.mock('@/services/analytics/publicStatusPage.service', () => ({}));
 vi.mock('@/services/analytics/statusPageIncident.service', () => ({}));
 vi.mock('@/repositories/clickhouse/globalProperties.repository', () => ({}));
 vi.mock('@/mcp/tools/query', () => ({ executeQuery: execute.executeQuery }));
-vi.mock('@/mcp/tools/querySessions', () => ({ executeQuerySessions: execute.executeQuerySessions }));
 vi.mock('@/mcp/tools/userJourneys', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   executeUserJourneys: execute.executeUserJourneys,
@@ -88,12 +86,7 @@ const STEP = { name: 'step', filters: [{ column: 'url', operator: '=', values: [
 // siteId / dashboardId that function receives after the tool's own input.
 const DASHBOARD_TOOLS = [
   { name: 'query', args: { ...RANGE, metrics: ['visitors'] }, fn: execute.executeQuery, ids: ['siteId'] },
-  {
-    name: 'query_sessions',
-    args: { ...RANGE, metrics: ['sessions'] },
-    fn: execute.executeQuerySessions,
-    ids: ['siteId'],
-  },
+  { name: 'query_sessions', args: { ...RANGE, metrics: ['sessions'] }, fn: execute.executeQuery, ids: ['siteId'] },
   { name: 'user_journeys', args: RANGE, fn: execute.executeUserJourneys, ids: ['siteId'] },
   {
     name: 'funnel_preview',
@@ -253,6 +246,37 @@ describe('createMcpServer', () => {
     expect(text(result)).toBe('Error: Invalid global property key: "gp."');
   });
 
+  it('registers query and query_sessions with one input schema that takes the deprecated names', async () => {
+    const client = await connect(single);
+    const { tools } = await client.listTools();
+
+    const query = tools.find((t) => t.name === 'query')!;
+    const querySessions = tools.find((t) => t.name === 'query_sessions')!;
+    expect(querySessions.inputSchema).toEqual(query.inputSchema);
+
+    const result = await client.callTool({
+      name: 'query_sessions',
+      arguments: { ...RANGE, metrics: ['avg_visit_duration'], dimensions: ['referrer_source'] },
+    });
+    expect(result.isError).toBeFalsy();
+  });
+
+  it('answers a removed name with what replaced it', async () => {
+    const client = await connect(single);
+
+    const result = await client.callTool({
+      name: 'query',
+      arguments: {
+        ...RANGE,
+        metrics: ['visitors'],
+        filters: [{ column: 'event_type', operator: '=', values: ['custom'] }],
+      },
+    });
+    expect(result.isError).toBe(true);
+    expect(text(result)).toContain('event_type was removed');
+    expect(execute.executeQuery).not.toHaveBeenCalled();
+  });
+
   it('answers a query stopped at the time limit with its plain message', async () => {
     execute.executeQuery.mockRejectedValueOnce(new QueryTimeoutError(10));
     const client = await connect(single);
@@ -339,18 +363,19 @@ describe('createMcpServer', () => {
         { ...RANGE, metrics: ['nope'] },
         { ...RANGE, metrics: ['visitors'], orderBy: 'date' },
         { ...RANGE, metrics: ['visitors'], orderBy: 'pageviews' },
+        { ...RANGE, metrics: ['bounce_rate'], dimensions: ['page'] },
       ],
     },
     {
       name: 'query_sessions',
       load: async () =>
-        (await vi.importActual<typeof import('@/mcp/tools/querySessions')>('@/mcp/tools/querySessions'))
-          .executeQuerySessions,
+        (await vi.importActual<typeof import('@/mcp/tools/query')>('@/mcp/tools/query')).executeQuery,
       cases: [
         ...rangeRejections({ metrics: ['sessions'] }),
         { ...RANGE, metrics: [] },
         { ...RANGE, metrics: ['sessions'], orderBy: 'date' },
         { ...RANGE, metrics: ['sessions'], orderBy: 'bounce_rate' },
+        { ...RANGE, metrics: ['pageviews'], dimensions: ['entry_page'] },
       ],
     },
     {

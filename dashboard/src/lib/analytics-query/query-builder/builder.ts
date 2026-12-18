@@ -1,174 +1,69 @@
-import { z } from 'zod';
-import { safeSql, SQL } from '@/lib/safe-sql';
+import { safeSql, SQL, type SQLTaggedExpression } from '@/lib/safe-sql';
 import { BAQuery } from '@/lib/ba-query';
-import { getMetricByKey, METRIC_KEYS } from '@/lib/analytics-query/registry/metrics';
-import {
-  DIMENSION_KEYS,
-  getDimensionByKey,
-  validateDimensionColumn,
-} from '@/lib/analytics-query/registry/dimensions';
 import { resolveTimeRange } from '@/lib/analytics-query/resolveTimeRange';
-import { resolveQueryLimit, type EventQueryInput } from '@/entities/analytics/query.entities';
-import { GranularityRangeValues } from '@/utils/granularityRanges';
+import type { QueryPlan } from '@/lib/analytics-query/planner';
+import { buildEventPart } from '@/lib/analytics-query/query-builder/eventPart';
+import { buildSessionPart } from '@/lib/analytics-query/query-builder/sessionPart';
+import { aliasSql, dimensionAliases, type PartContext } from '@/lib/analytics-query/query-builder/sql';
 
-type BuildResult = {
+export type BuiltQuery = {
   taggedSql: string;
   taggedParams: Record<string, unknown>;
 };
 
-const SortKeySchema = z.enum([...METRIC_KEYS, ...DIMENSION_KEYS]);
-const DimensionKeySchema = z.enum(DIMENSION_KEYS);
-
-export function buildQuery(input: EventQueryInput, siteId: string): BuildResult {
-  const timezone = input.timezone;
-  const { startDateTime, endDateTime, granularity } = resolveTimeRange(input);
-  const limit = resolveQueryLimit(input);
-
-  const metricExpressions = input.metrics.map((key) => {
-    const metric = getMetricByKey(key);
-    if (!metric) throw new Error(`Unknown metric: ${key}`);
-    return safeSql`${metric.expression}`;
-  });
-
-  const dimensions = (input.dimensions ?? []).map((key) => {
-    const dim = getDimensionByKey(key);
-    if (!dim) throw new Error(`Unknown dimension: ${key}`);
-    const column = SQL.Unsafe(validateDimensionColumn(dim.column));
-    // Rows are keyed by the dimension key, also where the column behind it is named differently.
-    const select =
-      dim.column === dim.key ? column : safeSql`${column} AS ${SQL.Unsafe(DimensionKeySchema.parse(dim.key))}`;
-    return { column, select };
-  });
-  const dimensionColumns = dimensions.map((d) => d.column);
-  const dimensionSelects = dimensions.map((d) => d.select);
-
-  const filters = BAQuery.getFilterQuery((input.filters ?? []).map((f, i) => ({ ...f, id: `mcp_filter_${i}` })));
-
-  if (input.granularity) {
-    return buildTimeSeriesQuery({
-      siteId,
-      startDateTime,
-      endDateTime,
-      granularity,
-      timezone,
-      metricExpressions,
-      dimensionSelects,
-      dimensionColumns,
-      filters,
-      limit,
-    });
-  }
-
-  const orderByKey = input.orderBy ?? input.metrics[0];
-  const requestedKeys: readonly string[] = [...input.metrics, ...(input.dimensions ?? [])];
-  if (!requestedKeys.includes(orderByKey)) {
-    throw new Error(`orderBy must be a requested metric or dimension: ${orderByKey}`);
-  }
-  const orderByColumn = SQL.Unsafe(SortKeySchema.parse(orderByKey));
-  const orderDirection = input.order === 'asc' ? safeSql`ASC` : safeSql`DESC`;
-
-  return buildAggregateQuery({
+/**
+ * One query for the whole plan. Each part answers its own metrics; the parts are joined on the date and the
+ * dimensions, so a row missing from one part reads 0 for that part's metrics.
+ */
+export function buildAnalyticsQuery(plan: QueryPlan, siteId: string): BuiltQuery {
+  const range = resolveTimeRange(plan);
+  const ctx: PartContext = {
     siteId,
-    startDateTime,
-    endDateTime,
-    metricExpressions,
-    dimensionSelects,
-    dimensionColumns,
-    filters,
-    orderByColumn,
-    orderDirection,
-    limit,
-  });
-}
-
-function buildAggregateQuery(opts: {
-  siteId: string;
-  startDateTime: string;
-  endDateTime: string;
-  metricExpressions: ReturnType<typeof safeSql>[];
-  dimensionSelects: ReturnType<typeof safeSql>[];
-  dimensionColumns: ReturnType<typeof safeSql>[];
-  filters: ReturnType<typeof safeSql>[];
-  orderByColumn: ReturnType<typeof safeSql>;
-  orderDirection: ReturnType<typeof safeSql>;
-  limit: number;
-}): BuildResult {
-  const selectParts = [...opts.dimensionSelects, ...opts.metricExpressions];
-
-  const hasGroupBy = opts.dimensionColumns.length > 0;
-  const groupByParts = opts.dimensionColumns;
-
-  const query = safeSql`
-    SELECT ${SQL.SEPARATOR(selectParts)}
-    FROM analytics.events
-    WHERE site_id = {site_id:String}
-      AND timestamp BETWEEN {start_date:DateTime} AND {end_date:DateTime}
-      AND ${SQL.AND(opts.filters)}
-    ${hasGroupBy ? safeSql`GROUP BY ${SQL.SEPARATOR(groupByParts)}` : safeSql``}
-    ORDER BY ${opts.orderByColumn} ${opts.orderDirection}
-    LIMIT {limit:UInt32}
-  `;
-
-  return {
-    taggedSql: query.taggedSql,
-    taggedParams: {
-      ...query.taggedParams,
-      site_id: opts.siteId,
-      start_date: opts.startDateTime,
-      end_date: opts.endDateTime,
-      limit: opts.limit,
-    },
+    startDateTime: range.startDateTime,
+    endDateTime: range.endDateTime,
+    timezone: plan.timezone,
+    granularity: plan.granularity ? range.granularity : undefined,
   };
-}
 
-function buildTimeSeriesQuery(opts: {
-  siteId: string;
-  startDateTime: string;
-  endDateTime: string;
-  granularity: GranularityRangeValues;
-  timezone: string;
-  metricExpressions: ReturnType<typeof safeSql>[];
-  dimensionSelects: ReturnType<typeof safeSql>[];
-  dimensionColumns: ReturnType<typeof safeSql>[];
-  filters: ReturnType<typeof safeSql>[];
-  limit: number;
-}): BuildResult {
-  const { range, fill, timeWrapper, granularityFunc } = BAQuery.getTimestampRange(
-    opts.granularity,
-    opts.timezone,
-    opts.startDateTime,
-    opts.endDateTime,
+  const parts = plan.parts.map((part) =>
+    part.table === 'events' ? buildEventPart(part, plan, ctx) : buildSessionPart(part, plan, ctx),
   );
+  const keys = [...(ctx.granularity ? [safeSql`date`] : []), ...dimensionAliases(plan)];
+  const source = parts
+    .map((part, index) => safeSql`(${part}) AS ${SQL.Unsafe(`part_${index}`)}`)
+    .reduce((joined, part) =>
+      keys.length > 0
+        ? safeSql`${joined} FULL OUTER JOIN ${part} USING (${SQL.SEPARATOR(keys)})`
+        : safeSql`${joined} CROSS JOIN ${part}`,
+    );
 
-  const selectParts = [
-    safeSql`${granularityFunc('timestamp')} as date`,
-    ...opts.dimensionSelects,
-    ...opts.metricExpressions,
-  ];
+  const columns = [...keys, ...plan.metrics.map(aliasSql)];
+  const limit = SQL.UInt32({ limit: plan.limit });
 
-  const groupByParts = [safeSql`date`, ...opts.dimensionColumns];
+  if (!ctx.granularity) {
+    const direction = plan.order === 'asc' ? safeSql`ASC` : safeSql`DESC`;
+    const query = safeSql`
+      SELECT ${SQL.SEPARATOR(columns)}
+      FROM ${source}
+      ORDER BY ${aliasSql(plan.orderBy)} ${direction}
+      LIMIT ${limit}
+    `;
+    return { taggedSql: query.taggedSql, taggedParams: query.taggedParams };
+  }
 
-  const innerQuery = safeSql`
-    SELECT ${SQL.SEPARATOR(selectParts)}
-    FROM analytics.events
-    WHERE site_id = {site_id:String}
-      AND ${range}
-      AND ${SQL.AND(opts.filters)}
-    GROUP BY ${SQL.SEPARATOR(groupByParts)}
-    ORDER BY date ASC ${fill}
-    LIMIT {limit:UInt32}
-  `;
-
-  const query = timeWrapper(innerQuery);
-
-  return {
-    taggedSql: query.taggedSql,
-    taggedParams: {
-      ...query.taggedParams,
-      site_id: opts.siteId,
-      start_date: opts.startDateTime,
-      end_date: opts.endDateTime,
-      limit: opts.limit,
-    },
-  };
+  const { fill, timeWrapper } = BAQuery.getTimestampRange(
+    ctx.granularity,
+    ctx.timezone,
+    ctx.startDateTime,
+    ctx.endDateTime,
+  );
+  // Zero-filled rows would carry an empty dimension value, so only plain series are filled.
+  const dateFill: SQLTaggedExpression = plan.dimensions.length === 0 ? fill : safeSql``;
+  const query = timeWrapper(safeSql`
+    SELECT ${SQL.SEPARATOR(columns)}
+    FROM ${source}
+    ORDER BY date ASC ${dateFill}
+    LIMIT ${limit}
+  `);
+  return { taggedSql: query.taggedSql, taggedParams: query.taggedParams };
 }

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { createDocument } from 'zod-openapi';
-import { STATS_API_QUERY_KINDS, StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
+import { StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
 import { QUERY_TIME_LIMIT_SECONDS, QueryResultSchema } from '@/entities/analytics/query.entities';
 import { QueryTimeoutError } from '@/lib/exceptions';
 import { STATS_API_DOCS_URL } from '@/constants/statsApi';
@@ -8,7 +8,6 @@ import { STATS_API_REQUESTS_PER_WINDOW } from '@/lib/stats-api/rate-limit';
 
 const QueryResponseSchema = z
   .object({
-    kind: z.enum(STATS_API_QUERY_KINDS).meta({ description: 'The kind of the query.' }),
     results: QueryResultSchema.meta({
       description:
         'One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus date in a time series. Values are numbers or strings, or null when there is no value.',
@@ -68,30 +67,37 @@ export function createStatsApiDocument() {
           operationId: 'query',
           summary: 'Query analytics',
           description:
-            'Runs an events or a sessions query on the dashboard of the API key, the same queries as the query and query_sessions tools of the MCP server.',
+            "Runs a query on the dashboard of the API key, the same query as the query tool of the MCP server. Each metric is read from the table that holds it: event metrics from the dashboard's events, session metrics from its sessions, and a request with both gets one row per date and group with all of them.",
           requestBody: {
             required: true,
             content: {
               'application/json': {
                 schema: StatsApiQuerySchema,
                 examples: {
-                  events: {
-                    summary: 'Events by device',
+                  overview: {
+                    summary: 'Overview totals',
                     value: {
-                      kind: 'events',
-                      metrics: ['visitors', 'pageviews'],
-                      dimensions: ['device_type'],
+                      metrics: ['visitors', 'pageviews', 'bounce_rate', 'avg_session_duration'],
                       timeRange: '28d',
                       timezone: 'Europe/Berlin',
                     },
                   },
-                  sessions: {
-                    summary: 'Sessions by landing page',
+                  pages: {
+                    summary: 'Top pages',
                     value: {
-                      kind: 'sessions',
-                      metrics: ['sessions', 'bounce_rate', 'avg_visit_duration'],
+                      metrics: ['visitors', 'pageviews'],
+                      dimensions: ['page'],
+                      timeRange: '28d',
+                      timezone: 'Europe/Berlin',
+                      limit: 10,
+                    },
+                  },
+                  landingPages: {
+                    summary: 'Landing pages on mobile',
+                    value: {
+                      metrics: ['sessions', 'bounce_rate', 'avg_session_duration'],
                       dimensions: ['entry_page'],
-                      filters: [{ column: 'device_type', operator: '=', values: ['mobile'] }],
+                      filters: [{ dimension: 'device_type', operator: 'is', values: ['mobile'] }],
                       timeRange: '28d',
                       timezone: 'Europe/Berlin',
                       limit: 20,
@@ -108,11 +114,7 @@ export function createStatsApiDocument() {
                 'application/json': {
                   schema: QueryResponseSchema,
                   example: {
-                    kind: 'events',
-                    results: [
-                      { device_type: 'desktop', visitors: 678, pageviews: 2002 },
-                      { device_type: 'mobile', visitors: 443, pageviews: 1322 },
-                    ],
+                    results: [{ visitors: 1315, pageviews: 3952, bounce_rate: 48.2, avg_session_duration: 131 }],
                   },
                 },
               },
@@ -121,7 +123,11 @@ export function createStatsApiDocument() {
               ...errorResponse('The body is not valid JSON, or the query is invalid.', InvalidQueryErrorSchema, {
                 error: 'Invalid query',
                 issues: [
-                  { path: 'metrics', message: 'Too small: expected array to have >=1 items' },
+                  {
+                    path: 'metrics.0',
+                    message:
+                      "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session.",
+                  },
                   { path: 'startDate', message: 'startDate must be before or equal to endDate' },
                 ],
               }),

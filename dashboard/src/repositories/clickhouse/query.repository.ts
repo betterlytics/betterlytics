@@ -4,22 +4,14 @@ import { QueryTimeoutError } from '@/lib/exceptions';
 import {
   QUERY_TIME_LIMIT_SECONDS,
   QueryResultSchema,
-  type EventQueryInput,
   type QueryResult,
-  type SessionQueryInput,
 } from '@/entities/analytics/query.entities';
-import { buildQuery } from '@/lib/analytics-query/query-builder/builder';
-import { buildSessionsQuery } from '@/lib/analytics-query/query-builder/sessionBuilder';
+import type { QueryPlan } from '@/lib/analytics-query/planner';
+import { buildAnalyticsQuery, type BuiltQuery } from '@/lib/analytics-query/query-builder/builder';
 
 const TIMEOUT_EXCEEDED = '159';
 
-async function runLimitedQuery({
-  taggedSql,
-  taggedParams,
-}: {
-  taggedSql: string;
-  taggedParams: Record<string, unknown>;
-}): Promise<QueryResult> {
+async function runLimitedQuery({ taggedSql, taggedParams }: BuiltQuery): Promise<QueryResult> {
   try {
     const result = await clickhouse
       .query(taggedSql, {
@@ -36,12 +28,14 @@ async function runLimitedQuery({
   }
 }
 
-/** Rows of an event query for one site, keyed by the requested dimensions and metrics. */
-export async function runEventQuery(input: EventQueryInput, siteId: string): Promise<QueryResult> {
-  return runLimitedQuery(buildQuery(input, siteId));
-}
-
-/** Rows of a session query for one site, keyed by the requested dimensions and metrics. */
-export async function runSessionQuery(input: SessionQueryInput, siteId: string): Promise<QueryResult> {
-  return runLimitedQuery(buildSessionsQuery(input, siteId));
+/** Rows of one site's query, keyed by date in a time series, then the requested dimensions and metrics. */
+export async function runAnalyticsQuery(plan: QueryPlan, siteId: string): Promise<QueryResult> {
+  const rows = await runLimitedQuery(buildAnalyticsQuery(plan, siteId));
+  return rows.map((row) =>
+    Object.fromEntries([
+      ...(plan.granularity ? [['date', row.date]] : []),
+      ...plan.dimensions.map((dimension) => [dimension.name, row[dimension.alias]]),
+      ...plan.metrics.map((metric) => [metric, row[metric]]),
+    ]),
+  );
 }

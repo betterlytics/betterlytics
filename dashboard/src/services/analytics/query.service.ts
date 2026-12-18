@@ -1,14 +1,10 @@
 import 'server-only';
 
-import type { EventQueryInput, QueryResult, SessionQueryInput } from '@/entities/analytics/query.entities';
-import { runEventQuery, runSessionQuery } from '@/repositories/clickhouse/query.repository';
+import type { AnalyticsQueryInput, QueryResult } from '@/entities/analytics/query.entities';
+import { planQuery } from '@/lib/analytics-query/planner';
+import { runAnalyticsQuery } from '@/repositories/clickhouse/query.repository';
 
-/** One site's event metrics, for MCP query and the stats API. */
-export async function queryEvents(input: EventQueryInput, siteId: string): Promise<QueryResult> {
-  return runEventQuery(input, siteId);
-}
-
-/** One site's session metrics, for MCP query_sessions and the stats API. */
-export async function querySessions(input: SessionQueryInput, siteId: string): Promise<QueryResult> {
-  return runSessionQuery(input, siteId);
+/** One site's analytics, for the stats API and MCP query and query_sessions. */
+export async function queryAnalytics(query: AnalyticsQueryInput, siteId: string): Promise<QueryResult> {
+  return runAnalyticsQuery(planQuery(query), siteId);
 }

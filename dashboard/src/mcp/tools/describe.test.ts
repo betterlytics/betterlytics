@@ -2,8 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { getSchemaDescription, type ToolAvailability } from '@/mcp/tools/describe';
 import { METRIC_KEYS } from '@/lib/analytics-query/registry/metrics';
 import { DIMENSION_KEYS } from '@/lib/analytics-query/registry/dimensions';
-import { SESSION_METRIC_KEYS } from '@/lib/analytics-query/registry/sessionMetrics';
-import { SESSION_DIMENSION_KEYS } from '@/lib/analytics-query/registry/sessionDimensions';
+import { FILTER_COLUMNS } from '@/entities/analytics/filter.entities';
 
 const ALL_ENABLED: ToolAvailability = { uptimeMonitoring: true, publicStatusPages: true };
 
@@ -13,8 +12,11 @@ describe('getSchemaDescription', () => {
 
     expect(result).toHaveProperty('metrics');
     expect(result).toHaveProperty('dimensions');
-    expect(result).toHaveProperty('filterColumns');
-    expect(result).toHaveProperty('filterOperators');
+    expect(result).toHaveProperty('scopes');
+    expect(result).toHaveProperty('combining');
+    expect(result).toHaveProperty('filters');
+    expect(result).toHaveProperty('deprecatedNames');
+    expect(result).toHaveProperty('dashboardFilters');
     expect(result).toHaveProperty('timeRanges');
     expect(result).toHaveProperty('customDateRange');
     expect(result).toHaveProperty('granularities');
@@ -42,20 +44,25 @@ describe('getSchemaDescription', () => {
     expect(dimensions.some((d) => d.key === 'device_type')).toBe(true);
   });
 
-  it('includes referrer dimensions', () => {
+  it('includes the source dimensions', () => {
     const { dimensions } = getSchemaDescription(ALL_ENABLED);
-    expect(dimensions.some((d) => d.key === 'referrer_source')).toBe(true);
-    expect(dimensions.some((d) => d.key === 'referrer_source_name')).toBe(true);
+    expect(dimensions.some((d) => d.key === 'channel')).toBe(true);
+    expect(dimensions.some((d) => d.key === 'referrer_domain')).toBe(true);
   });
 
-  it('returns filter columns with key and description', () => {
-    const { filterColumns } = getSchemaDescription(ALL_ENABLED);
+  it('describes the query filter form', () => {
+    const { filters } = getSchemaDescription(ALL_ENABLED);
 
-    expect(filterColumns.length).toBeGreaterThan(0);
-    for (const col of filterColumns) {
-      expect(col).toHaveProperty('key');
-      expect(col).toHaveProperty('description');
-      expect(typeof col.key).toBe('string');
+    expect(filters.operators).toEqual(['is', 'is_not']);
+    expect(filters.example).toEqual({ dimension: 'device_type', operator: 'is', values: ['mobile'] });
+  });
+
+  it('keeps the dashboard filter columns for the other tools', () => {
+    const { dashboardFilters } = getSchemaDescription(ALL_ENABLED);
+
+    expect(dashboardFilters.columns.map((c) => c.key)).toEqual([...FILTER_COLUMNS]);
+    expect(dashboardFilters.operators).toEqual(['=', '!=']);
+    for (const col of dashboardFilters.columns) {
       expect(typeof col.description).toBe('string');
     }
   });
@@ -154,34 +161,51 @@ describe('getSchemaDescription', () => {
     );
   });
 
-  it('keeps the query metrics, dimensions and orderBy values unchanged', () => {
+  it('lists every metric and dimension of query, with the property forms', () => {
     const result = getSchemaDescription(ALL_ENABLED);
 
     expect(result.metrics.map((m) => m.key)).toEqual([...METRIC_KEYS]);
-    expect(result.dimensions.map((d) => d.key)).toEqual([...DIMENSION_KEYS]);
-    expect(result.orderBy.validValues).toEqual(['date', ...METRIC_KEYS, ...DIMENSION_KEYS]);
+    expect(result.dimensions.map((d) => d.key)).toEqual([
+      ...DIMENSION_KEYS,
+      'event_property.<key>',
+      'global_property.<key>',
+    ]);
   });
 
-  it('documents query_sessions metrics with units and its dimensions', () => {
-    const { querySessions } = getSchemaDescription(ALL_ENABLED);
+  it('documents each metric with its scope and unit, and each dimension with its scope', () => {
+    const { metrics, dimensions } = getSchemaDescription(ALL_ENABLED);
 
-    expect(querySessions.metrics.map((m) => m.key)).toEqual([...SESSION_METRIC_KEYS]);
-    for (const metric of querySessions.metrics) {
+    for (const metric of metrics) {
+      expect(['event', 'session', 'either']).toContain(metric.scope);
       expect(metric.unit.length).toBeGreaterThan(0);
       expect(metric.description.length).toBeGreaterThan(0);
     }
-    expect(querySessions.metrics.find((m) => m.key === 'bounce_rate')?.unit).toContain('percent');
-    expect(querySessions.metrics.find((m) => m.key === 'avg_visit_duration')?.unit).toContain('seconds');
-    expect(querySessions.dimensions.map((d) => d.key)).toEqual([...SESSION_DIMENSION_KEYS]);
-    expect(querySessions.filterColumns.extraColumns.map((c) => c.key)).toEqual(['entry_page', 'exit_page']);
+    expect(metrics.find((m) => m.key === 'bounce_rate')).toMatchObject({
+      scope: 'session',
+      unit: expect.stringContaining('percent'),
+    });
+    expect(metrics.find((m) => m.key === 'avg_session_duration')?.unit).toContain('seconds');
+    expect(dimensions.find((d) => d.key === 'utm_source')?.scope).toBe('session');
+    expect(dimensions.find((d) => d.key === 'page')?.scope).toBe('event');
   });
 
-  it('documents query_sessions semantics', () => {
-    const { querySessions } = getSchemaDescription(ALL_ENABLED);
+  it('documents how event and session fields combine', () => {
+    const { combining, emptyValues, timeSeries } = getSchemaDescription(ALL_ENABLED);
 
-    expect(querySessions.sessionDates).toContain('started');
-    expect(querySessions.filterSemantics.eventColumns).toContain('drops the whole session');
-    expect(querySessions.emptyValues).toContain('"*"');
+    expect(combining.join(' ')).toContain('use entry_page');
+    expect(combining.join(' ')).toContain('is_not drops the whole session');
+    expect(emptyValues).toContain('"*"');
+    expect(timeSeries).toContain('first session');
+  });
+
+  it('lists the deprecated names query still takes, and what replaced the removed ones', () => {
+    const { deprecatedNames } = getSchemaDescription(ALL_ENABLED);
+
+    expect(deprecatedNames.metrics).toEqual({ avg_visit_duration: 'avg_session_duration' });
+    expect(deprecatedNames.dimensions).toMatchObject({ url: 'page', referrer_source: 'channel' });
+    expect(deprecatedNames.propertyPrefixes).toEqual({ 'cep.': 'event_property.', 'gp.': 'global_property.' });
+    expect(deprecatedNames.operators).toEqual({ '=': 'is', '!=': 'is_not' });
+    expect(Object.keys(deprecatedNames.removed)).toEqual(['event_type', 'referrer_search_term']);
   });
 
   it('includes query_sessions in the tools section with the query inputs', () => {

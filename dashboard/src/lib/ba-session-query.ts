@@ -113,6 +113,7 @@ function buildSessionSelectColumn(column: SessionsTableSelectableColumn) {
 
 /**
  * Build subquery for session table
+ * @param createdFrom Replaces startDate as the earliest session start; event filters still read [startDate, endDate].
  */
 function getSessionTableSubQuery(
   columns: SessionsTableSelectableColumn[],
@@ -121,6 +122,7 @@ function getSessionTableSubQuery(
   startDate: DateTimeString,
   endDate: DateTimeString,
   finalize: boolean = true,
+  createdFrom: SQLTaggedExpression = SQL.DateTime({ startDate }),
 ) {
   const selectors = getSessionSelector(columns);
   const filters = getSessionFilterQuery(queryFilters, siteId, startDate, endDate);
@@ -129,7 +131,7 @@ function getSessionTableSubQuery(
   return safeSql`
     ( SELECT ${SQL.SEPARATOR(selectors)}
       FROM analytics.sessions ${final}
-      WHERE site_id = ${SQL.String({ siteId })} AND session_created_at BETWEEN ${SQL.DateTime({ startDate })} AND ${SQL.DateTime({ endDate })} AND ${SQL.AND(filters)} )
+      WHERE site_id = ${SQL.String({ siteId })} AND session_created_at BETWEEN ${createdFrom} AND ${SQL.DateTime({ endDate })} AND ${SQL.AND(filters)} )
   `;
 }
 

@@ -1,4 +1,8 @@
-import { safeSql } from '@/lib/safe-sql';
+/**
+ * Where a field's value lives: on each event, on the session (what brought it, where it started and ended), or the
+ * same on both tables.
+ */
+export type FieldScope = 'event' | 'session' | 'either';
 
 export const METRIC_KEYS = [
   'visitors',
@@ -8,47 +12,78 @@ export const METRIC_KEYS = [
   'outbound_clicks',
   'avg_scroll_depth',
   'avg_time_on_page',
+  'bounce_rate',
+  'avg_session_duration',
+  'pages_per_session',
 ] as const;
 export type MetricKey = (typeof METRIC_KEYS)[number];
 
 type MetricDefinition = {
   key: MetricKey;
+  scope: FieldScope;
+  unit: string;
   description: string;
-  expression: ReturnType<typeof safeSql>;
+  /** Averages per page, so the query needs page as a dimension or a filter. */
+  perPage?: boolean;
 };
 
 export const METRICS = [
-  { key: 'visitors', description: 'Unique visitors', expression: safeSql`uniq(visitor_id) as visitors` },
-  { key: 'sessions', description: 'Unique sessions', expression: safeSql`uniq(session_id) as sessions` },
   {
-    key: 'pageviews',
-    description: 'Total page views',
-    expression: safeSql`countIf(event_type = 'pageview') as pageviews`,
+    key: 'visitors',
+    scope: 'either',
+    unit: 'count',
+    description:
+      'Unique visitors of the sessions that started in the range. The visitor id rotates daily. In a time series each visitor counts only in the bucket of their first session, so the buckets add up to the total.',
   },
   {
-    key: 'custom_events',
-    description: 'Custom event count',
-    expression: safeSql`countIf(event_type = 'custom') as custom_events`,
+    key: 'sessions',
+    scope: 'either',
+    unit: 'count',
+    description: 'Sessions that started in the range. A session ends after 30 minutes without activity.',
   },
-  {
-    key: 'outbound_clicks',
-    description: 'Outbound link clicks',
-    expression: safeSql`countIf(event_type = 'outbound_link') as outbound_clicks`,
-  },
+  { key: 'pageviews', scope: 'event', unit: 'count', description: 'Pageviews in the range.' },
+  { key: 'custom_events', scope: 'event', unit: 'count', description: 'Custom events in the range.' },
+  { key: 'outbound_clicks', scope: 'event', unit: 'count', description: 'Clicks on links to other sites.' },
   {
     key: 'avg_scroll_depth',
-    description:
-      'Average scroll depth percentage. Computed as the per-session max scroll, averaged within each grouping. Group by url to match the dashboard per-page metric.',
-    expression: safeSql`arrayAvg(maxMapIf([session_id], [toFloat64(scroll_depth_percentage)], event_type = 'engagement' AND scroll_depth_percentage IS NOT NULL).2) as avg_scroll_depth`,
+    scope: 'event',
+    unit: 'percent (0 to 100)',
+    description: "Average of each session's deepest scroll on the page. Needs page as a dimension or a filter.",
+    perPage: true,
   },
   {
     key: 'avg_time_on_page',
+    scope: 'event',
+    unit: 'seconds',
     description:
-      'Average time spent in seconds. Computed as the per-session sum of active engagement time, averaged within each grouping. Group by url to match the dashboard per-page metric.',
-    expression: safeSql`arrayAvg(arrayFilter(x -> x > 0, sumMapIf([session_id], [toFloat64(page_duration_seconds)], event_type = 'engagement' AND page_duration_seconds > 0).2)) as avg_time_on_page`,
+      'Average active seconds on the page per session, while the tab has focus. Needs page as a dimension or a filter.',
+    perPage: true,
+  },
+  {
+    key: 'bounce_rate',
+    scope: 'session',
+    unit: 'percent (0 to 100, one decimal)',
+    description: 'Share of sessions with at most one pageview.',
+  },
+  {
+    key: 'avg_session_duration',
+    scope: 'session',
+    unit: 'seconds (whole)',
+    description:
+      'Average session length, first to last event: the total time of the sessions divided by the sessions with more than one pageview. 0 when every session bounced.',
+  },
+  {
+    key: 'pages_per_session',
+    scope: 'session',
+    unit: 'pageviews per session (one decimal)',
+    description: 'Pageviews per session, counting every pageview of the session.',
   },
 ] satisfies MetricDefinition[];
 
-export function getMetricByKey(key: string): MetricDefinition | undefined {
-  return METRICS.find((m) => m.key === key);
+export function findMetric(key: string): MetricDefinition | undefined {
+  return METRICS.find((metric) => metric.key === key);
+}
+
+export function getMetric(key: MetricKey): MetricDefinition {
+  return findMetric(key)!;
 }

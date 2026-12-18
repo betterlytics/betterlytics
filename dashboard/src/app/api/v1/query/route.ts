@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
 import { DASHBOARD_API_KEY_PREFIX } from '@/entities/dashboard/dashboardApiKey.entities';
 import { validateDashboardApiKey } from '@/services/dashboard/dashboardApiKey.service';
-import { queryEvents, querySessions } from '@/services/analytics/query.service';
+import { queryAnalytics } from '@/services/analytics/query.service';
 import { checkStatsApiRateLimit } from '@/lib/stats-api/rate-limit';
 import { statsApiRateLimitHitsTotal } from '@/lib/stats-api/metrics';
 import { StatsApiError } from '@/lib/stats-api/errors';
@@ -46,11 +46,9 @@ export async function POST(req: NextRequest) {
   const parsed = StatsApiQuerySchema.safeParse(body);
   if (!parsed.success) return StatsApiError.invalidQuery(parsed.error);
 
-  const query = parsed.data;
   try {
-    const results =
-      query.kind === 'events' ? await queryEvents(query, siteId) : await querySessions(query, siteId);
-    return Response.json({ kind: query.kind, results });
+    const results = await queryAnalytics(parsed.data, siteId);
+    return Response.json({ results });
   } catch (error) {
     if (error instanceof QueryTimeoutError) {
       console.warn('Stats API query timed out:', { dashboardId });

@@ -120,11 +120,16 @@ const fieldId = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-")
 // A field whose values have descriptions lists them under itself; other fields link to these lists
 type ValueList = { field: Field; values: Value[] };
 
+// A field with the same values as an earlier list links to that list instead of repeating it
 function valueListsOf(schema: Schema): ValueList[] {
-  return fieldsOf(schema).flatMap((field) => {
+  const lists: ValueList[] = [];
+  for (const field of fieldsOf(schema)) {
     const values = valuesOf(field.schema);
-    return values?.some(({ description }) => description) ? [{ field, values }] : [];
-  });
+    if (!values?.some(({ description }) => description)) continue;
+    const key = JSON.stringify(values.map(({ value }) => value));
+    if (!lists.some((list) => JSON.stringify(list.values.map(({ value }) => value)) === key)) lists.push({ field, values });
+  }
+  return lists;
 }
 
 // Values without descriptions as code chips; values that a list covers as a link to it
@@ -135,6 +140,7 @@ function valuesSentence(values: Value[], lists: ValueList[], idPrefix = "") {
   const rest = values.filter(({ value }) => !covered.has(value)).map(({ value }) => code(value));
   if (!covering.length) return `One of ${rest.join(" ")}`;
   const links = covering.map(({ field }) => `[${code(field.name)}](#${idPrefix}${fieldId(field.name)})`);
+  if (!rest.length) return `A value of ${links.join(" or ")}.`;
   return `One of ${[...rest, `a value of ${links.join(" or ")}`].join(", or ")}.`;
 }
 
