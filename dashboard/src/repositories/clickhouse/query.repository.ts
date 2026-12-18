@@ -8,6 +8,7 @@ import {
 } from '@/entities/analytics/query.entities';
 import type { QueryPlan } from '@/lib/analytics-query/planner';
 import { buildAnalyticsQuery, type BuiltQuery } from '@/lib/analytics-query/query-builder/builder';
+import { formatBucketDate } from '@/lib/analytics-query/query-builder/buckets';
 
 const TIMEOUT_EXCEEDED = '159';
 
@@ -30,10 +31,12 @@ async function runLimitedQuery({ taggedSql, taggedParams }: BuiltQuery): Promise
 
 /** Rows of one site's query, keyed by date in a time series, then the requested dimensions and metrics. */
 export async function runAnalyticsQuery(plan: QueryPlan, siteId: string): Promise<QueryResult> {
-  const rows = await runLimitedQuery(buildAnalyticsQuery(plan, siteId));
+  const query = buildAnalyticsQuery(plan, siteId);
+  const rows = await runLimitedQuery(query);
+  const { granularity } = query;
   return rows.map((row) =>
     Object.fromEntries([
-      ...(plan.granularity ? [['date', row.date]] : []),
+      ...(granularity ? [['date', formatBucketDate(row.date, granularity, plan.timezone)]] : []),
       ...plan.dimensions.map((dimension) => [dimension.name, row[dimension.alias]]),
       ...plan.metrics.map((metric) => [metric, row[metric]]),
     ]),

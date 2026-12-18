@@ -1,14 +1,19 @@
 import { safeSql, SQL, type SQLTaggedExpression } from '@/lib/safe-sql';
-import { BAQuery } from '@/lib/ba-query';
-import { resolveTimeRange } from '@/lib/analytics-query/resolveTimeRange';
+import { resolveTimeRange, type ResolvedTimeRange } from '@/lib/analytics-query/resolveTimeRange';
 import type { QueryPlan } from '@/lib/analytics-query/planner';
 import { buildEventPart } from '@/lib/analytics-query/query-builder/eventPart';
 import { buildSessionPart } from '@/lib/analytics-query/query-builder/sessionPart';
 import { aliasSql, dimensionAliases, type PartContext } from '@/lib/analytics-query/query-builder/sql';
+import { bucketFillSql, bucketOutputSql } from '@/lib/analytics-query/query-builder/buckets';
+import type { GranularityRangeValues } from '@/utils/granularityRanges';
 
 export type BuiltQuery = {
   taggedSql: string;
   taggedParams: Record<string, unknown>;
+  /** The range the query reads. */
+  range: ResolvedTimeRange;
+  /** The bucket size of a time series, after the range rules; undefined for an aggregate. */
+  granularity?: GranularityRangeValues;
 };
 
 /**
@@ -48,22 +53,22 @@ export function buildAnalyticsQuery(plan: QueryPlan, siteId: string): BuiltQuery
       ORDER BY ${aliasSql(plan.orderBy)} ${direction}
       LIMIT ${limit}
     `;
-    return { taggedSql: query.taggedSql, taggedParams: query.taggedParams };
+    return { taggedSql: query.taggedSql, taggedParams: query.taggedParams, range };
   }
 
-  const { fill, timeWrapper } = BAQuery.getTimestampRange(
-    ctx.granularity,
-    ctx.timezone,
-    ctx.startDateTime,
-    ctx.endDateTime,
-  );
   // Zero-filled rows would carry an empty dimension value, so only plain series are filled.
-  const dateFill: SQLTaggedExpression = plan.dimensions.length === 0 ? fill : safeSql``;
-  const query = timeWrapper(safeSql`
-    SELECT ${SQL.SEPARATOR(columns)}
-    FROM ${source}
-    ORDER BY date ASC ${dateFill}
-    LIMIT ${limit}
-  `);
-  return { taggedSql: query.taggedSql, taggedParams: query.taggedParams };
+  const dateFill: SQLTaggedExpression =
+    plan.dimensions.length === 0
+      ? bucketFillSql(ctx.granularity, ctx.timezone, ctx.startDateTime, ctx.endDateTime)
+      : safeSql``;
+  const query = bucketOutputSql(
+    ctx.granularity,
+    safeSql`
+      SELECT ${SQL.SEPARATOR(columns)}
+      FROM ${source}
+      ORDER BY date ASC ${dateFill}
+      LIMIT ${limit}
+    `,
+  );
+  return { taggedSql: query.taggedSql, taggedParams: query.taggedParams, range, granularity: ctx.granularity };
 }

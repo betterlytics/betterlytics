@@ -10,7 +10,7 @@ const QueryResponseSchema = z
   .object({
     results: QueryResultSchema.meta({
       description:
-        'One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus date in a time series. Values are numbers or strings, or null when there is no value.',
+        "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus date in a time series. Values are numbers or strings, or null when there is no value. A day row's date is the local date in the timezone, e.g. 2026-12-11; an hour or minute row's date is its local start time with the UTC offset, e.g. 2026-10-25T02:00:00+01:00.",
     }),
   })
   .meta({ id: 'QueryResponse' });

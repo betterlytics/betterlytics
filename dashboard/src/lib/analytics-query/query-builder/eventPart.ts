@@ -15,6 +15,7 @@ import {
   toQueryFilters,
   type PartContext,
 } from '@/lib/analytics-query/query-builder/sql';
+import { bucketSql } from '@/lib/analytics-query/query-builder/buckets';
 
 const EventColumnSchema = z.enum(EVENT_DIMENSION_COLUMNS);
 
@@ -112,18 +113,13 @@ export function buildEventPart(part: EventsPart, plan: QueryPlan, ctx: PartConte
     `;
   }
 
-  const { granularityFunc } = BAQuery.getTimestampRange(
-    ctx.granularity,
-    ctx.timezone,
-    ctx.startDateTime,
-    ctx.endDateTime,
-  );
+  const { granularity, timezone } = ctx;
   const seriesKeys = [safeSql`date`, ...groupKeys];
 
   if (part.bucket === 'first_session') {
     // A visitor counts once, in the bucket where their first session in the range started (per group)
     return safeSql`
-      SELECT ${SQL.SEPARATOR([safeSql`${granularityFunc('custom_date')} AS date`, ...groupKeys, safeSql`uniq(visitor_id) AS visitors`])}
+      SELECT ${SQL.SEPARATOR([safeSql`${bucketSql('custom_date', granularity, timezone)} AS date`, ...groupKeys, safeSql`uniq(visitor_id) AS visitors`])}
       FROM (
         SELECT ${SQL.SEPARATOR([safeSql`visitor_id`, ...dimensionSelects, safeSql`min(session_created_at) AS custom_date`])}
         FROM analytics.events
@@ -134,15 +130,11 @@ export function buildEventPart(part: EventsPart, plan: QueryPlan, ctx: PartConte
     `;
   }
 
-  const bucket =
-    part.bucket === 'session_start'
-      ? BASessionQuery.getSessionStartRange(
-          ctx.granularity,
-          ctx.timezone,
-          ctx.startDateTime,
-          ctx.endDateTime,
-        ).granularityFunc('session_created_at')
-      : granularityFunc('timestamp');
+  const bucket = bucketSql(
+    part.bucket === 'session_start' ? 'session_created_at' : 'timestamp',
+    granularity,
+    timezone,
+  );
   const selects = [
     safeSql`${bucket} AS date`,
     ...dimensionSelects,

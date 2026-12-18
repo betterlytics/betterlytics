@@ -83,13 +83,13 @@ describe('query repository', () => {
       dimensions: ['utm_source', 'device_type'],
       granularity: 'day',
     };
-    returns([{ visitors: 5, dim_1: 'mobile', bounce_rate: 40, dim_0: 'newsletter', date: '2026-12-01 00:00:00' }]);
+    returns([{ visitors: 5, dim_1: 'mobile', bounce_rate: 40, dim_0: 'newsletter', date: '2026-12-01' }]);
 
     const rows = await runAnalyticsQuery(planQuery(input), 'site-1');
 
     expect(rows).toEqual([
       {
-        date: '2026-12-01 00:00:00',
+        date: '2026-12-01',
         utm_source: 'newsletter',
         device_type: 'mobile',
         bounce_rate: 40,
@@ -97,5 +97,18 @@ describe('query repository', () => {
       },
     ]);
     expect(Object.keys(rows[0])).toEqual(['date', 'utm_source', 'device_type', 'bounce_rate', 'visitors']);
+  });
+
+  it('writes the date of an hourly row as local time with its offset', async () => {
+    returns([{ date: '2026-10-25 01:00:00', pageviews: 4 }]);
+    const plan = planQuery({
+      ...RANGE,
+      timeRange: '24h',
+      timezone: 'Europe/Copenhagen',
+      metrics: ['pageviews'],
+      granularity: 'hour',
+    });
+
+    expect(await runAnalyticsQuery(plan, 'site-1')).toEqual([{ date: '2026-10-25T02:00:00+01:00', pageviews: 4 }]);
   });
 });

@@ -14,6 +14,7 @@ import {
   toQueryFilters,
   type PartContext,
 } from '@/lib/analytics-query/query-builder/sql';
+import { bucketSql } from '@/lib/analytics-query/query-builder/buckets';
 
 type SessionsPart = Extract<QueryPart, { table: 'sessions' }>;
 
@@ -130,15 +131,9 @@ export function buildSessionPart(part: SessionsPart, plan: QueryPlan, ctx: PartC
     `;
   }
 
-  const { granularityFunc } = BASessionQuery.getSessionStartRange(
-    ctx.granularity,
-    ctx.timezone,
-    ctx.startDateTime,
-    ctx.endDateTime,
-  );
   return safeSql`
     SELECT ${SQL.SEPARATOR([
-      safeSql`${granularityFunc('session_created_at')} AS date`,
+      safeSql`${bucketSql('session_created_at', ctx.granularity, ctx.timezone)} AS date`,
       ...dimensionSelects,
       ...metrics.map((m) => m.timeSeriesExpression ?? m.expression),
     ])}

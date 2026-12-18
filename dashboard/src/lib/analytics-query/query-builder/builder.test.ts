@@ -119,10 +119,19 @@ describe('buildAnalyticsQuery', () => {
 
     expect(count(result.taggedSql, 'FULL OUTER JOIN')).toBe(2);
     expect(result.taggedSql).toContain('min(session_created_at) AS custom_date');
-    expect(result.taggedSql).toContain('toStartOfInterval(custom_date, INTERVAL 1 DAY');
-    expect(result.taggedSql).toContain('toStartOfInterval(session_created_at, INTERVAL 1 DAY');
-    expect(result.taggedSql).toContain('toStartOfInterval(timestamp, INTERVAL 1 DAY');
+    expect(result.taggedSql).toContain('toDate(custom_date, {timezone:String}) AS date');
+    expect(result.taggedSql).toContain('toDate(session_created_at, {timezone:String}) AS date');
+    expect(result.taggedSql).toContain('toDate(timestamp, {timezone:String}) AS date');
     expect(result.taggedSql).toContain('uniq(session_id) AS sessions');
+  });
+
+  it('buckets an hourly series by the start of the hour in the zone', () => {
+    const result = build({ metrics: ['pageviews', 'sessions'], granularity: 'hour', timeRange: '24h' });
+
+    expect(result.taggedSql).toContain('toStartOfInterval(timestamp, INTERVAL 1 HOUR, {timezone:String}) AS date');
+    expect(result.taggedSql).toContain(
+      'toStartOfInterval(session_created_at, INTERVAL 1 HOUR, {timezone:String}) AS date',
+    );
   });
 
   it('counts visitors in the bucket of their first session on the sessions table', () => {
@@ -136,11 +145,41 @@ describe('buildAnalyticsQuery', () => {
     );
   });
 
-  it('zero-fills a series without dimensions and converts its dates to UTC', () => {
-    const result = build({ metrics: ['visitors', 'pageviews'], granularity: 'day', timezone: 'Europe/Berlin' });
+  it('zero-fills a daily series by calendar day and returns its dates as they are', () => {
+    // America/Santiago skips midnight when summer time starts on 2026-09-06, so that day starts at 01:00
+    const result = build({
+      metrics: ['visitors', 'pageviews'],
+      granularity: 'day',
+      timeRange: 'custom',
+      startDate: '2026-09-04',
+      endDate: '2026-09-08',
+      timezone: 'America/Santiago',
+    });
 
-    expect(result.taggedSql).toContain('ORDER BY date ASC WITH FILL');
-    expect(result.taggedSql).toContain("toTimezone(toDateTime64(date, 0, {timezone:String}), 'UTC') as date");
+    expect(result.taggedSql).toContain(
+      'ORDER BY date ASC WITH FILL FROM toDate({startDate:DateTime}, {timezone:String}) TO toDate({endDate:DateTime}, {timezone:String}) + INTERVAL 1 DAY STEP INTERVAL 1 DAY',
+    );
+    expect(result.taggedSql).not.toContain('toTimezone');
+    expect(result.taggedParams).toMatchObject({
+      timezone: 'America/Santiago',
+      startDate: '2026-09-04 04:00:00',
+      endDate: '2026-09-09 02:59:59',
+    });
+    expect(result.granularity).toBe('day');
+  });
+
+  it('zero-fills an hourly series in fixed steps and returns its dates in UTC', () => {
+    const result = build({
+      metrics: ['pageviews'],
+      granularity: 'hour',
+      timeRange: '24h',
+      timezone: 'Europe/Berlin',
+    });
+
+    expect(result.taggedSql).toContain(
+      'WITH FILL FROM toStartOfInterval({startDate:DateTime}, INTERVAL 1 HOUR, {timezone:String}) TO toStartOfInterval(addSeconds({endDate:DateTime}, 1), INTERVAL 1 HOUR, {timezone:String}) STEP INTERVAL 1 HOUR',
+    );
+    expect(result.taggedSql).toMatch(/^SELECT toTimezone\(date, 'UTC'\) AS date, q\.\* EXCEPT \(date\) FROM/);
     expect(result.taggedParams.timezone).toBe('Europe/Berlin');
   });
 
