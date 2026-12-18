@@ -179,7 +179,9 @@ describe('buildAnalyticsQuery', () => {
     expect(result.taggedSql).toContain(
       'WITH FILL FROM toStartOfInterval({startDate:DateTime}, INTERVAL 1 HOUR, {timezone:String}) TO toStartOfInterval(addSeconds({endDate:DateTime}, 1), INTERVAL 1 HOUR, {timezone:String}) STEP INTERVAL 1 HOUR',
     );
-    expect(result.taggedSql).toMatch(/^SELECT toTimezone\(date, 'UTC'\) AS date, q\.\* EXCEPT \(date\) FROM/);
+    expect(result.taggedSql).toMatch(
+      /^SELECT toTimezone\(toDateTime64\(date, 0, \{timezone:String\}\), 'UTC'\) as date, q\.\* EXCEPT \(date\) FROM/,
+    );
     expect(result.taggedParams.timezone).toBe('Europe/Berlin');
   });
 

@@ -63,11 +63,10 @@ export function buildAnalyticsQuery(plan: QueryPlan, siteId: string): BuiltQuery
 
   // Zero-filled rows would carry an empty dimension value, so only plain series are filled.
   const dateOrder: SQLTaggedExpression =
-    plan.dimensions.length === 0
-      ? safeSql`date ASC ${bucketFillSql(ctx.granularity, ctx.timezone, ctx.startDateTime, ctx.endDateTime)}`
-      : safeSql`date ASC`;
+    plan.dimensions.length === 0 ? safeSql`date ASC ${bucketFillSql(ctx.granularity, ctx)}` : safeSql`date ASC`;
   const query = bucketOutputSql(
     ctx.granularity,
+    ctx,
     safeSql`
       SELECT ${SQL.SEPARATOR(columns)}
       FROM ${source}

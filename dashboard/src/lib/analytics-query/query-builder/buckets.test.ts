@@ -1,5 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { formatBucketDate } from '@/lib/analytics-query/query-builder/buckets';
+
+// buckets.ts reaches the ClickHouse client, and with it the env, through the dashboard's hour buckets in ba-query.ts
+vi.mock('@/lib/env', () => ({ env: {} }));
 
 const format = (values: string[], granularity: Parameters<typeof formatBucketDate>[1], timezone: string) =>
   values.map((value) => formatBucketDate(value, granularity, timezone));

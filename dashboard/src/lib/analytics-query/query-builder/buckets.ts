@@ -1,20 +1,17 @@
 import moment from 'moment-timezone';
 import { safeSql, SQL, type SQLTaggedExpression } from '@/lib/safe-sql';
+import { BAQuery } from '@/lib/ba-query';
+import { BASessionQuery } from '@/lib/ba-session-query';
+import type { PartContext } from '@/lib/analytics-query/query-builder/sql';
 import type { GranularityRangeValues } from '@/utils/granularityRanges';
 
 type BucketColumn = 'timestamp' | 'custom_date' | 'session_created_at';
+type BucketRange = Pick<PartContext, 'timezone' | 'startDateTime' | 'endDateTime'>;
 
 const DATE_BUCKETS = {
   day: { fn: 'toDate', step: '1 DAY' },
   week: { fn: 'toMonday', step: '1 WEEK' },
   month: { fn: 'toStartOfMonth', step: '1 MONTH' },
-} as const;
-
-const TIME_BUCKETS = {
-  minute_1: '1 MINUTE',
-  minute_15: '15 MINUTE',
-  minute_30: '30 MINUTE',
-  hour: '1 HOUR',
 } as const;
 
 // moment's default format writes UTC as Z; this keeps the offset in one form, +00:00 included
@@ -26,46 +23,44 @@ function isDateGranularity(granularity: GranularityRangeValues): granularity is 
   return granularity in DATE_BUCKETS;
 }
 
-function bucketOf(value: SQLTaggedExpression, granularity: GranularityRangeValues, timezone: string) {
-  const zone = SQL.String({ timezone });
-  if (isDateGranularity(granularity))
-    return safeSql`${SQL.Unsafe(DATE_BUCKETS[granularity].fn)}(${value}, ${zone})`;
-  return safeSql`toStartOfInterval(${value}, INTERVAL ${SQL.Unsafe(TIME_BUCKETS[granularity])}, ${zone})`;
+function dateBucket(value: SQLTaggedExpression, granularity: DateGranularity, timezone: string) {
+  return safeSql`${SQL.Unsafe(DATE_BUCKETS[granularity].fn)}(${value}, ${SQL.String({ timezone })})`;
+}
+
+// Hour and minute buckets, their fill and their UTC output are the dashboard's, so a chart and the API agree on them
+function timeBuckets(granularity: GranularityRangeValues, { timezone, startDateTime, endDateTime }: BucketRange) {
+  return BAQuery.getTimestampRange(granularity, timezone, startDateTime, endDateTime);
 }
 
 /**
  * The bucket of a timestamp in the zone. Day, week and month buckets are calendar dates (a week by its Monday, a
  * month by its 1st), so a day that starts at 01:00 because the zone skipped midnight is still one bucket.
  */
-export function bucketSql(column: BucketColumn, granularity: GranularityRangeValues, timezone: string) {
-  return bucketOf(SQL.Unsafe(column), granularity, timezone);
+export function bucketSql(column: BucketColumn, granularity: GranularityRangeValues, range: BucketRange) {
+  if (isDateGranularity(granularity)) return dateBucket(SQL.Unsafe(column), granularity, range.timezone);
+  if (column !== 'session_created_at') return timeBuckets(granularity, range).granularityFunc(column);
+  const { timezone, startDateTime, endDateTime } = range;
+  return BASessionQuery.getSessionStartRange(granularity, timezone, startDateTime, endDateTime).granularityFunc(
+    column,
+  );
 }
 
 /** Fills the buckets of the range that have no rows. Dates step by calendar days, weeks or months. */
-export function bucketFillSql(
-  granularity: GranularityRangeValues,
-  timezone: string,
-  startDateTime: string,
-  endDateTime: string,
-) {
-  const start = SQL.DateTime({ startDate: startDateTime });
-  const end = SQL.DateTime({ endDate: endDateTime });
-  const from = bucketOf(start, granularity, timezone);
-  if (isDateGranularity(granularity)) {
-    const step = SQL.Unsafe(DATE_BUCKETS[granularity].step);
-    const to = safeSql`${bucketOf(end, granularity, timezone)} + INTERVAL ${step}`;
-    return safeSql`WITH FILL FROM ${from} TO ${to} STEP INTERVAL ${step}`;
-  }
-  const step = SQL.Unsafe(TIME_BUCKETS[granularity]);
-  // The end is the range's last second, so its next second starts the first bucket past the range
-  const to = bucketOf(safeSql`addSeconds(${end}, 1)`, granularity, timezone);
-  return safeSql`WITH FILL FROM ${from} TO ${to} STEP INTERVAL ${step}`;
+export function bucketFillSql(granularity: GranularityRangeValues, range: BucketRange) {
+  if (!isDateGranularity(granularity)) return timeBuckets(granularity, range).fill;
+  const step = SQL.Unsafe(DATE_BUCKETS[granularity].step);
+  const from = dateBucket(SQL.DateTime({ startDate: range.startDateTime }), granularity, range.timezone);
+  const to = dateBucket(SQL.DateTime({ endDate: range.endDateTime }), granularity, range.timezone);
+  return safeSql`WITH FILL FROM ${from} TO ${to} + INTERVAL ${step} STEP INTERVAL ${step}`;
 }
 
 /** Sends a time bucket as its UTC time, which formatBucketDate reads; a date goes out as it is. */
-export function bucketOutputSql(granularity: GranularityRangeValues, query: SQLTaggedExpression) {
-  if (isDateGranularity(granularity)) return query;
-  return safeSql`SELECT toTimezone(date, 'UTC') AS date, q.* EXCEPT (date) FROM (${query}) q`;
+export function bucketOutputSql(
+  granularity: GranularityRangeValues,
+  range: BucketRange,
+  query: SQLTaggedExpression,
+) {
+  return isDateGranularity(granularity) ? query : timeBuckets(granularity, range).timeWrapper(query);
 }
 
 /**

@@ -133,7 +133,7 @@ export function buildSessionPart(part: SessionsPart, plan: QueryPlan, ctx: PartC
 
   return safeSql`
     SELECT ${SQL.SEPARATOR([
-      safeSql`${bucketSql('session_created_at', ctx.granularity, ctx.timezone)} AS date`,
+      safeSql`${bucketSql('session_created_at', ctx.granularity, ctx)} AS date`,
       ...dimensionSelects,
       ...metrics.map((m) => m.timeSeriesExpression ?? m.expression),
     ])}

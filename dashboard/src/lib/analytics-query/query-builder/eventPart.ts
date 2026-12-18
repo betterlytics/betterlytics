@@ -113,13 +113,13 @@ export function buildEventPart(part: EventsPart, plan: QueryPlan, ctx: PartConte
     `;
   }
 
-  const { granularity, timezone } = ctx;
+  const { granularity } = ctx;
   const seriesKeys = [safeSql`date`, ...groupKeys];
 
   if (part.bucket === 'first_session') {
     // A visitor counts once, in the bucket where their first session in the range started (per group)
     return safeSql`
-      SELECT ${SQL.SEPARATOR([safeSql`${bucketSql('custom_date', granularity, timezone)} AS date`, ...groupKeys, safeSql`uniq(visitor_id) AS visitors`])}
+      SELECT ${SQL.SEPARATOR([safeSql`${bucketSql('custom_date', granularity, ctx)} AS date`, ...groupKeys, safeSql`uniq(visitor_id) AS visitors`])}
       FROM (
         SELECT ${SQL.SEPARATOR([safeSql`visitor_id`, ...dimensionSelects, safeSql`min(session_created_at) AS custom_date`])}
         FROM analytics.events
@@ -130,11 +130,7 @@ export function buildEventPart(part: EventsPart, plan: QueryPlan, ctx: PartConte
     `;
   }
 
-  const bucket = bucketSql(
-    part.bucket === 'session_start' ? 'session_created_at' : 'timestamp',
-    granularity,
-    timezone,
-  );
+  const bucket = bucketSql(part.bucket === 'session_start' ? 'session_created_at' : 'timestamp', granularity, ctx);
   const selects = [
     safeSql`${bucket} AS date`,
     ...dimensionSelects,
