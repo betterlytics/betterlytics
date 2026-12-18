@@ -119,19 +119,37 @@ In a time series `limit` counts rows: every date is a row, or every date and val
 
 Without a granularity, rows are sorted by `orderBy` (the first metric by default) in `order`, and at most `limit` rows are returned, 100 by default. `orderBy` must be one of the requested metrics or dimensions, or `"date"` in a time series; anything else gets a `400`, with or without a granularity. Breakdowns leave out rows with an empty value for a requested dimension, so they can add up to less than the totals.
 
+Rows with the same `orderBy` value are sorted by the dimensions, A to Z, and a time series by date and then by the dimensions, so every request returns the rows in the same order. To read past `limit`, send `offset`, the number of rows to skip: `"limit": 100, "offset": 100` returns rows 101 to 200. `meta.hasMore` in the [response](#response) says whether more rows follow.
+
 ## Response
 
-A successful request returns `200` with its rows:
+A successful request returns `200` with its rows, and `meta` about what ran:
 
 ```json
 {
   "results": [
     { "entry_page": "/blog", "sessions": 130, "bounce_rate": 22.3, "avg_session_duration": 420 }
-  ]
+  ],
+  "meta": {
+    "range": { "start": "2026-11-20T00:00:00+01:00", "end": "2026-12-17T23:59:59+01:00" },
+    "timezone": "Europe/Berlin",
+    "granularity": null,
+    "limit": 20,
+    "offset": 0,
+    "hasMore": true
+  }
 }
 ```
 
 Each row has a key for every requested dimension and metric, plus `date` in a time series. Values are numbers or strings, or `null` when there is no value.
+
+| `meta` field | Meaning |
+|---|---|
+| `range` | The first and last second the query read, as local time with the UTC offset. The range includes `end`. |
+| `timezone` | The time zone the query ran in, by its IANA name: `europe/berlin` comes back as `Europe/Berlin`. |
+| `granularity` | The bucket size of the rows, or `null` without a granularity. The time range can change the requested one: ranges up to 2 hours go by the minute, ranges up to 2 days by the hour, and ranges over 7 days by the day. |
+| `limit`, `offset` | The page the rows are: `limit` is the requested one or its default. |
+| `hasMore` | `true` when more rows follow. Ask again with `offset` increased by `limit`. |
 
 ## Errors
 

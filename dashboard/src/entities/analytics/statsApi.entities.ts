@@ -20,6 +20,7 @@ import {
   QueryEndDateSchema,
   QueryFilterValuesSchema,
   QueryLimitSchema,
+  QueryOffsetSchema,
   QueryOrderSchema,
   QueryStartDateSchema,
   TIMEZONE_REQUIRED_MESSAGE,
@@ -119,6 +120,7 @@ export const StatsApiQuerySchema = z
     orderBy: z.string().optional().meta({ description: QUERY_FIELD_DESCRIPTIONS.orderBy }),
     order: QueryOrderSchema.meta({ description: QUERY_FIELD_DESCRIPTIONS.order }),
     limit: QueryLimitSchema.meta({ description: QUERY_FIELD_DESCRIPTIONS.limit }),
+    offset: QueryOffsetSchema.meta({ description: QUERY_FIELD_DESCRIPTIONS.offset }),
   })
   .meta({ id: 'Query' })
   // Each rule points at the field it is about. A time series also refuses an unrequested sort key.

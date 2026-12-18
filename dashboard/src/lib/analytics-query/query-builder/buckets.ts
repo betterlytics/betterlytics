@@ -76,3 +76,8 @@ export function formatBucketDate<Value>(value: Value, granularity: GranularityRa
   if (typeof value !== 'string' || isDateGranularity(granularity)) return value;
   return moment.utc(value, 'YYYY-MM-DD HH:mm:ss', true).tz(timezone).format(LOCAL_TIME_FORMAT);
 }
+
+/** An instant as local time with its UTC offset, in the form of a time bucket's date. */
+export function formatLocalTime(instant: Date, timezone: string): string {
+  return moment(instant).tz(timezone).format(LOCAL_TIME_FORMAT);
+}

@@ -50,6 +50,8 @@ export const QUERY_FIELD_DESCRIPTIONS = {
     'Requested metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.',
   order: 'Sort direction. Defaults to desc.',
   limit: 'Max rows to return. Defaults to 100, or 1000 with a granularity.',
+  offset:
+    'Rows to skip before the first row returned, to page through results with limit. Defaults to 0. meta.hasMore in the response says whether more rows follow.',
 } as const;
 
 const FILTER_MATCHING = 'Matching ignores case, and * matches any run of characters.';
@@ -77,6 +79,7 @@ export const QueryEndDateSchema = z
   .optional();
 export const QueryOrderSchema = z.enum(['asc', 'desc']).optional().default('desc');
 export const QueryLimitSchema = z.number().int().min(1).max(QUERY_MAX_LIMIT).optional();
+export const QueryOffsetSchema = z.number().int().min(0).optional();
 
 export function queryMetricsSchema<Metric extends z.ZodType>(metric: Metric) {
   return z.array(metric).min(1);
@@ -170,6 +173,7 @@ export type AnalyticsQueryInput = QueryDateRange & {
   orderBy?: string;
   order: 'asc' | 'desc';
   limit?: number;
+  offset?: number;
 };
 
 /** The requested row limit, or the default for an aggregate or a time series. */
@@ -182,3 +186,43 @@ export function resolveQueryLimit({
 
 export const QueryResultSchema = z.array(z.record(z.string(), z.union([z.string(), z.number(), z.null()])));
 export type QueryResult = z.infer<typeof QueryResultSchema>;
+
+/** Bucket sizes in a response: the requested ones, and minute for the minute rows of the shortest ranges. */
+export const QUERY_RESPONSE_GRANULARITIES = ['minute', ...QUERY_GRANULARITIES] as const;
+export type QueryResponseGranularity = (typeof QUERY_RESPONSE_GRANULARITIES)[number];
+
+/** A bucket size after the range rules, by its name in a response. */
+export function responseGranularity(granularity: GranularityRangeValues): QueryResponseGranularity {
+  if (granularity === 'minute_1') return 'minute';
+  const name = QUERY_GRANULARITIES.find((requested) => requested === granularity);
+  if (!name) throw new Error(`Granularity ${granularity} has no name in a response`);
+  return name;
+}
+
+export const QueryMetaSchema = z.object({
+  range: z
+    .object({
+      start: z.string().meta({
+        description: 'The first second of the range, in local time with its UTC offset.',
+        example: '2026-12-11T00:00:00+01:00',
+      }),
+      end: z.string().meta({
+        description: 'The last second of the range, which the range includes.',
+        example: '2026-12-17T23:59:59+01:00',
+      }),
+    })
+    .meta({ description: 'The range the query read, in the time zone of the query.' }),
+  timezone: z.string().meta({ description: 'The time zone the query ran in, as its canonical IANA name.' }),
+  granularity: z.enum(QUERY_RESPONSE_GRANULARITIES).nullable().meta({
+    description:
+      'The bucket size of the rows, or null without a granularity. The time range can change the requested one: ranges up to 2 hours go by the minute, ranges up to 2 days by the hour, and ranges over 7 days by the day.',
+  }),
+  limit: z.number().int().meta({ description: 'The row limit the query ran with, requested or default.' }),
+  offset: z.number().int().meta({ description: 'The rows skipped before the first row.' }),
+  hasMore: z.boolean().meta({
+    description: 'Whether more rows follow. Ask for the next page with offset increased by limit.',
+  }),
+});
+export type QueryMeta = z.infer<typeof QueryMetaSchema>;
+
+export type QueryResponse = { results: QueryResult; meta: QueryMeta };

@@ -139,9 +139,19 @@ function toolCallRequest(name: string, args: Record<string, unknown>) {
   });
 }
 
+const QUERY_META = {
+  range: { start: '2026-12-11T00:00:00+00:00', end: '2026-12-17T23:59:59+00:00' },
+  timezone: 'UTC',
+  granularity: null,
+  limit: 100,
+  offset: 0,
+  hasMore: true,
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   for (const fn of Object.values(execute)) fn.mockResolvedValue({ ok: true });
+  execute.executeQuery.mockResolvedValue({ results: [{ visitors: 3 }], meta: QUERY_META });
 });
 
 describe('createMcpServer', () => {
@@ -267,6 +277,18 @@ describe('createMcpServer', () => {
     });
     expect(result.isError).toBeFalsy();
   });
+
+  it.each(['query', 'query_sessions'])(
+    '%s sends the rows as the first block and the meta as the second',
+    async (name) => {
+      const client = await connect(single);
+
+      const result = await client.callTool({ name, arguments: { ...RANGE, metrics: ['visitors'] } });
+
+      const blocks = (result.content as { type: string; text: string }[]).map((block) => JSON.parse(block.text));
+      expect(blocks).toEqual([[{ visitors: 3 }], { meta: QUERY_META }]);
+    },
+  );
 
   it('answers a removed name with what replaced it', async () => {
     const client = await connect(single);

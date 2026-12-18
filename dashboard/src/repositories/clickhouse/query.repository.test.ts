@@ -85,7 +85,7 @@ describe('query repository', () => {
     };
     returns([{ visitors: 5, dim_1: 'mobile', bounce_rate: 40, dim_0: 'newsletter', date: '2026-12-01' }]);
 
-    const rows = await runAnalyticsQuery(planQuery(input), 'site-1');
+    const { results: rows } = await runAnalyticsQuery(planQuery(input), 'site-1');
 
     expect(rows).toEqual([
       {
@@ -109,6 +109,82 @@ describe('query repository', () => {
       granularity: 'hour',
     });
 
-    expect(await runAnalyticsQuery(plan, 'site-1')).toEqual([{ date: '2026-10-25T02:00:00+01:00', pageviews: 4 }]);
+    const { results } = await runAnalyticsQuery(plan, 'site-1');
+
+    expect(results).toEqual([{ date: '2026-10-25T02:00:00+01:00', pageviews: 4 }]);
+  });
+
+  describe('meta', () => {
+    const PAGES = {
+      ...RANGE,
+      metrics: ['visitors'],
+      dimensions: ['page'],
+      limit: 2,
+    } satisfies AnalyticsQueryInput;
+    const page = (path: string, visitors: number) => ({ dim_0: path, visitors });
+
+    it('reads one row past the limit, and drops it with hasMore true', async () => {
+      returns([page('/', 9), page('/pricing', 4), page('/blog', 4)]);
+
+      const { results, meta } = await runAnalyticsQuery(planQuery({ ...PAGES, offset: 2 }), 'site-1');
+
+      expect(query.mock.calls[0]![1].params).toMatchObject({ limit: 3, offset: 2 });
+      expect(results).toEqual([
+        { page: '/', visitors: 9 },
+        { page: '/pricing', visitors: 4 },
+      ]);
+      expect(meta).toMatchObject({ limit: 2, offset: 2, hasMore: true });
+    });
+
+    it('sets hasMore false when no row is past the limit', async () => {
+      returns([page('/', 9), page('/pricing', 4)]);
+
+      const { results, meta } = await runAnalyticsQuery(planQuery(PAGES), 'site-1');
+
+      expect(results).toHaveLength(2);
+      expect(meta).toMatchObject({ limit: 2, offset: 0, hasMore: false });
+    });
+
+    it('gives the range as local times with the offset, the zone and the bucket size that ran', async () => {
+      returns([]);
+      const plan = planQuery({
+        ...RANGE,
+        metrics: ['visitors'],
+        granularity: 'day',
+        timeRange: 'custom',
+        startDate: '2026-12-11',
+        endDate: '2026-12-13',
+        timezone: 'Europe/Berlin',
+      });
+
+      const { meta } = await runAnalyticsQuery(plan, 'site-1');
+
+      expect(meta).toEqual({
+        range: { start: '2026-12-11T00:00:00+01:00', end: '2026-12-13T23:59:59+01:00' },
+        timezone: 'Europe/Berlin',
+        granularity: 'day',
+        limit: 1000,
+        offset: 0,
+        hasMore: false,
+      });
+    });
+
+    it('names the bucket size the range rules picked, and none for totals', async () => {
+      returns([]);
+
+      const hourly = await runAnalyticsQuery(
+        planQuery({ ...RANGE, timeRange: '28d', metrics: ['visitors'], granularity: 'hour' }),
+        's',
+      );
+      const minutes = await runAnalyticsQuery(
+        planQuery({ ...RANGE, timeRange: '1h', metrics: ['visitors'], granularity: 'hour' }),
+        's',
+      );
+      const totals = await runAnalyticsQuery(planQuery({ ...RANGE, metrics: ['visitors'] }), 's');
+
+      expect(hourly.meta.granularity).toBe('day');
+      expect(minutes.meta.granularity).toBe('minute');
+      expect(totals.meta.granularity).toBeNull();
+    });
   });
 });

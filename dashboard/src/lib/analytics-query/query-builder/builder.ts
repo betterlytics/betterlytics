@@ -43,31 +43,36 @@ export function buildAnalyticsQuery(plan: QueryPlan, siteId: string): BuiltQuery
     );
 
   const columns = [...keys, ...plan.metrics.map(aliasSql)];
-  const limit = SQL.UInt32({ limit: plan.limit });
+  // The row past the limit only tells the repository that more rows follow
+  const page = safeSql`LIMIT ${SQL.UInt32({ limit: plan.limit + 1 })} OFFSET ${SQL.UInt64({ offset: plan.offset })}`;
+  // The dimensions break ties in the sort, so consecutive pages neither repeat nor skip a row
+  const tieBreakers = plan.dimensions
+    .filter((dimension) => dimension.alias !== plan.orderBy)
+    .map((dimension) => safeSql`${aliasSql(dimension.alias)} ASC`);
 
   if (!ctx.granularity) {
     const direction = plan.order === 'asc' ? safeSql`ASC` : safeSql`DESC`;
     const query = safeSql`
       SELECT ${SQL.SEPARATOR(columns)}
       FROM ${source}
-      ORDER BY ${aliasSql(plan.orderBy)} ${direction}
-      LIMIT ${limit}
+      ORDER BY ${SQL.SEPARATOR([safeSql`${aliasSql(plan.orderBy)} ${direction}`, ...tieBreakers])}
+      ${page}
     `;
     return { taggedSql: query.taggedSql, taggedParams: query.taggedParams, range };
   }
 
   // Zero-filled rows would carry an empty dimension value, so only plain series are filled.
-  const dateFill: SQLTaggedExpression =
+  const dateOrder: SQLTaggedExpression =
     plan.dimensions.length === 0
-      ? bucketFillSql(ctx.granularity, ctx.timezone, ctx.startDateTime, ctx.endDateTime)
-      : safeSql``;
+      ? safeSql`date ASC ${bucketFillSql(ctx.granularity, ctx.timezone, ctx.startDateTime, ctx.endDateTime)}`
+      : safeSql`date ASC`;
   const query = bucketOutputSql(
     ctx.granularity,
     safeSql`
       SELECT ${SQL.SEPARATOR(columns)}
       FROM ${source}
-      ORDER BY date ASC ${dateFill}
-      LIMIT ${limit}
+      ORDER BY ${SQL.SEPARATOR([dateOrder, ...tieBreakers])}
+      ${page}
     `,
   );
   return { taggedSql: query.taggedSql, taggedParams: query.taggedParams, range, granularity: ctx.granularity };

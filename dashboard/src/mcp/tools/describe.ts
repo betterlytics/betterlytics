@@ -426,6 +426,13 @@ const QUERY_INPUTS: ToolInput[] = [
     required: false,
     description: 'Max rows to return (1-10000). Defaults to 100, or 1000 with a granularity.',
   },
+  {
+    name: 'offset',
+    type: 'number',
+    required: false,
+    description:
+      'Rows to skip, for the next page. Defaults to 0. The result has two text blocks: the rows, then {"meta": {...}} with the range, timezone, granularity, limit, offset and hasMore. When hasMore is true, ask again with offset increased by limit.',
+  },
 ];
 
 const MONITORING_TOOLS: ToolDescription[] = [

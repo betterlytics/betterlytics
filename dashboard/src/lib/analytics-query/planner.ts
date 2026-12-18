@@ -45,6 +45,7 @@ export type QueryPlan = Pick<AnalyticsQueryInput, 'timeRange' | 'startDate' | 'e
   /** A metric key, a dimension alias or date. */
   orderBy: string;
   limit: number;
+  offset: number;
 };
 
 export type PlanIssue = { path: (string | number)[]; message: string };
@@ -192,5 +193,6 @@ export function planQuery(query: AnalyticsQueryInput): QueryPlan {
     orderBy: query.granularity ? 'date' : (sortDimension?.alias ?? orderBy),
     order: query.order,
     limit: resolveQueryLimit(query),
+    offset: query.offset ?? 0,
   };
 }

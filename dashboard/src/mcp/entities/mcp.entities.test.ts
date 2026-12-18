@@ -38,6 +38,7 @@ describe('McpQueryInputSchema', () => {
     ['a limit above 10000', { limit: 50_000 }],
     ['a limit of 0', { limit: 0 }],
     ['a negative limit', { limit: -1 }],
+    ['a negative offset', { offset: -1 }],
     ['an invalid granularity', { granularity: 'yearly' }],
     ['a filter with no values', { filters: [{ dimension: 'page', operator: 'is', values: [] }] }],
     ['an invalid operator', { filters: [{ dimension: 'page', operator: 'LIKE', values: ['/'] }] }],

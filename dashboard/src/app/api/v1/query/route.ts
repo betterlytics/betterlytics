@@ -47,8 +47,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return StatsApiError.invalidQuery(parsed.error);
 
   try {
-    const results = await queryAnalytics(parsed.data, siteId);
-    return Response.json({ results });
+    return Response.json(await queryAnalytics(parsed.data, siteId));
   } catch (error) {
     if (error instanceof QueryTimeoutError) {
       console.warn('Stats API query timed out:', { dashboardId });

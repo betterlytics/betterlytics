@@ -87,6 +87,20 @@
                     "timezone": "Europe/Berlin",
                     "limit": 20
                   }
+                },
+                "series": {
+                  "summary": "Daily series",
+                  "value": {
+                    "metrics": [
+                      "visitors",
+                      "pageviews"
+                    ],
+                    "granularity": "day",
+                    "timeRange": "custom",
+                    "startDate": "2026-12-11",
+                    "endDate": "2026-12-13",
+                    "timezone": "Europe/Berlin"
+                  }
                 }
               }
             }
@@ -100,12 +114,32 @@
                 "example": {
                   "results": [
                     {
-                      "visitors": 1315,
-                      "pageviews": 3952,
-                      "bounce_rate": 48.2,
-                      "avg_session_duration": 131
+                      "date": "2026-12-11",
+                      "visitors": 39,
+                      "pageviews": 144
+                    },
+                    {
+                      "date": "2026-12-12",
+                      "visitors": 27,
+                      "pageviews": 120
+                    },
+                    {
+                      "date": "2026-12-13",
+                      "visitors": 31,
+                      "pageviews": 98
                     }
-                  ]
+                  ],
+                  "meta": {
+                    "range": {
+                      "start": "2026-12-11T00:00:00+01:00",
+                      "end": "2026-12-13T23:59:59+01:00"
+                    },
+                    "timezone": "Europe/Berlin",
+                    "granularity": "day",
+                    "limit": 1000,
+                    "offset": 0,
+                    "hasMore": false
+                  }
                 },
                 "schema": {
                   "$ref": "#/components/schemas/QueryResponse"
@@ -529,6 +563,12 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10000
+          },
+          "offset": {
+            "description": "Rows to skip before the first row returned, to page through results with limit. Defaults to 0. meta.hasMore in the response says whether more rows follow.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -557,10 +597,83 @@
               }
             },
             "description": "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus date in a time series. Values are numbers or strings, or null when there is no value. A day row's date is the local date in the timezone, e.g. 2026-12-11; an hour or minute row's date is its local start time with the UTC offset, e.g. 2026-10-25T02:00:00+01:00."
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "range": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "description": "The first second of the range, in local time with its UTC offset.",
+                    "example": "2026-12-11T00:00:00+01:00"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "The last second of the range, which the range includes.",
+                    "example": "2026-12-17T23:59:59+01:00"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false,
+                "description": "The range the query read, in the time zone of the query."
+              },
+              "timezone": {
+                "type": "string",
+                "description": "The time zone the query ran in, as its canonical IANA name."
+              },
+              "granularity": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "minute",
+                      "hour",
+                      "day"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The bucket size of the rows, or null without a granularity. The time range can change the requested one: ranges up to 2 hours go by the minute, ranges up to 2 days by the hour, and ranges over 7 days by the day."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "The row limit the query ran with, requested or default."
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "The rows skipped before the first row."
+              },
+              "hasMore": {
+                "type": "boolean",
+                "description": "Whether more rows follow. Ask for the next page with offset increased by limit."
+              }
+            },
+            "required": [
+              "range",
+              "timezone",
+              "granularity",
+              "limit",
+              "offset",
+              "hasMore"
+            ],
+            "additionalProperties": false,
+            "description": "What ran: the range, time zone and bucket size, and the page."
           }
         },
         "required": [
-          "results"
+          "results",
+          "meta"
         ],
         "additionalProperties": false
       },

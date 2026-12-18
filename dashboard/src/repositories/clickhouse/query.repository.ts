@@ -4,11 +4,13 @@ import { QueryTimeoutError } from '@/lib/exceptions';
 import {
   QUERY_TIME_LIMIT_SECONDS,
   QueryResultSchema,
+  responseGranularity,
+  type QueryResponse,
   type QueryResult,
 } from '@/entities/analytics/query.entities';
 import type { QueryPlan } from '@/lib/analytics-query/planner';
 import { buildAnalyticsQuery, type BuiltQuery } from '@/lib/analytics-query/query-builder/builder';
-import { formatBucketDate } from '@/lib/analytics-query/query-builder/buckets';
+import { formatBucketDate, formatLocalTime } from '@/lib/analytics-query/query-builder/buckets';
 
 const TIMEOUT_EXCEEDED = '159';
 
@@ -29,16 +31,33 @@ async function runLimitedQuery({ taggedSql, taggedParams }: BuiltQuery): Promise
   }
 }
 
-/** Rows of one site's query, keyed by date in a time series, then the requested dimensions and metrics. */
-export async function runAnalyticsQuery(plan: QueryPlan, siteId: string): Promise<QueryResult> {
+/**
+ * One page of a site's query: rows keyed by date in a time series, then the requested dimensions and metrics, and
+ * what ran. The query reads one row past the page, which only sets hasMore.
+ */
+export async function runAnalyticsQuery(plan: QueryPlan, siteId: string): Promise<QueryResponse> {
   const query = buildAnalyticsQuery(plan, siteId);
   const rows = await runLimitedQuery(query);
-  const { granularity } = query;
-  return rows.map((row) =>
-    Object.fromEntries([
-      ...(granularity ? [['date', formatBucketDate(row.date, granularity, plan.timezone)]] : []),
-      ...plan.dimensions.map((dimension) => [dimension.name, row[dimension.alias]]),
-      ...plan.metrics.map((metric) => [metric, row[metric]]),
-    ]),
-  );
+  const { granularity, range } = query;
+  const { timezone } = plan;
+  const results = rows
+    .slice(0, plan.limit)
+    .map((row) =>
+      Object.fromEntries([
+        ...(granularity ? [['date', formatBucketDate(row.date, granularity, timezone)]] : []),
+        ...plan.dimensions.map((dimension) => [dimension.name, row[dimension.alias]]),
+        ...plan.metrics.map((metric) => [metric, row[metric]]),
+      ]),
+    );
+  return {
+    results,
+    meta: {
+      range: { start: formatLocalTime(range.start, timezone), end: formatLocalTime(range.end, timezone) },
+      timezone,
+      granularity: granularity ? responseGranularity(granularity) : null,
+      limit: plan.limit,
+      offset: plan.offset,
+      hasMore: rows.length > plan.limit,
+    },
+  };
 }

@@ -27,6 +27,7 @@ import {
   QueryEndDateSchema,
   QueryFilterValuesSchema,
   QueryLimitSchema,
+  QueryOffsetSchema,
   QueryOrderSchema,
   QueryStartDateSchema,
   TIMEZONE_REQUIRED_MESSAGE,
@@ -119,6 +120,7 @@ export const McpQueryInputBaseSchema = McpDateRangeSchema.extend({
   orderBy: z.string().optional().describe(QUERY_FIELD_DESCRIPTIONS.orderBy),
   order: QueryOrderSchema.describe(QUERY_FIELD_DESCRIPTIONS.order),
   limit: QueryLimitSchema.describe(QUERY_FIELD_DESCRIPTIONS.limit),
+  offset: QueryOffsetSchema.describe(QUERY_FIELD_DESCRIPTIONS.offset),
 });
 
 /** The query in current names, and for each result key the caller named differently, the name they sent. */
@@ -160,6 +162,7 @@ function toCurrentNames(input: z.output<typeof McpQueryInputBaseSchema>): McpQue
     orderBy: input.orderBy === undefined ? undefined : currentSortKey(input.orderBy),
     order: input.order,
     limit: input.limit,
+    offset: input.offset,
   };
   return { query, sentNames };
 }

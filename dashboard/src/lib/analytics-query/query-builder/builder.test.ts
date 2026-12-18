@@ -197,6 +197,32 @@ describe('buildAnalyticsQuery', () => {
     expect(result.taggedSql).toContain('ORDER BY dim_0 ASC');
   });
 
+  it('breaks sort ties by the dimensions, so pages of tied rows neither overlap nor skip a row', () => {
+    const result = build({ metrics: ['visitors'], dimensions: ['page', 'browser'], limit: 10, offset: 10 });
+
+    expect(result.taggedSql).toContain('ORDER BY visitors DESC, dim_0 ASC, dim_1 ASC');
+    expect(result.taggedSql).toContain('LIMIT {limit:UInt32} OFFSET {offset:UInt64}');
+    expect(result.taggedParams).toMatchObject({ limit: 11, offset: 10 });
+  });
+
+  it('leaves the sort dimension out of the tie-breakers', () => {
+    const result = build({
+      metrics: ['sessions'],
+      dimensions: ['channel', 'device_type'],
+      orderBy: 'device_type',
+      order: 'asc',
+    });
+
+    expect(result.taggedSql).toContain('ORDER BY dim_1 ASC, dim_0 ASC');
+  });
+
+  it('sorts a series with dimensions by date, then by the dimensions', () => {
+    const result = build({ metrics: ['pageviews'], dimensions: ['browser'], granularity: 'day', offset: 5 });
+
+    expect(result.taggedSql).toContain('ORDER BY date ASC, dim_0 ASC');
+    expect(result.taggedParams).toMatchObject({ limit: 1001, offset: 5 });
+  });
+
   it('defaults orderBy to the first metric', () => {
     expect(build({ metrics: ['bounce_rate', 'sessions'] }).taggedSql).toContain('ORDER BY bounce_rate DESC');
   });
@@ -206,9 +232,10 @@ describe('buildAnalyticsQuery', () => {
   });
 
   it('defaults to 100 rows for an aggregate and 1000 for a time series, below an explicit limit', () => {
-    expect(build({ timeRange: '1y' }).taggedParams.limit).toBe(100);
-    expect(build({ timeRange: '1y', granularity: 'day' }).taggedParams.limit).toBe(1000);
-    expect(build({ timeRange: '1y', granularity: 'day', limit: 30 }).taggedParams.limit).toBe(30);
+    // one row past the limit, which only says that more rows follow
+    expect(build({ timeRange: '1y' }).taggedParams.limit).toBe(101);
+    expect(build({ timeRange: '1y', granularity: 'day' }).taggedParams.limit).toBe(1001);
+    expect(build({ timeRange: '1y', granularity: 'day', limit: 30 }).taggedParams.limit).toBe(31);
     expect(build({ limit: 25 }).taggedSql).toContain('LIMIT {limit:UInt32}');
   });
 

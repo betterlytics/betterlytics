@@ -46,13 +46,23 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unknown error';
 }
 
+/** A tool result sent as several text blocks, one JSON value each. */
+class TextBlocks {
+  readonly values: unknown[];
+
+  constructor(values: unknown[]) {
+    this.values = values;
+  }
+}
+
 async function runTool(toolName: string, fn: () => Promise<unknown> | unknown): Promise<ToolResult> {
   const endTimer = mcpToolDurationSeconds.startTimer({ tool: toolName });
   try {
     const result = await fn();
     endTimer({ status: 'ok' });
     mcpToolCallsTotal.inc({ tool: toolName, status: 'ok' });
-    return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+    const values = result instanceof TextBlocks ? result.values : [result];
+    return { content: values.map((value) => ({ type: 'text', text: JSON.stringify(value, null, 2) })) };
   } catch (error) {
     endTimer({ status: 'error' });
     mcpToolCallsTotal.inc({ tool: toolName, status: 'error' });
@@ -71,6 +81,12 @@ type DashboardTool = {
   execute: (params: unknown, dashboard: McpDashboard) => Promise<unknown>;
 };
 
+// The rows stay the first block, as they were before the meta block came
+async function queryBlocks(params: unknown, dashboard: McpDashboard) {
+  const { results, meta } = await executeQuery(params, dashboard.siteId);
+  return new TextBlocks([results, { meta }]);
+}
+
 const ANALYTICS_TOOLS: DashboardTool[] = [
   {
     name: 'query',
@@ -78,7 +94,7 @@ const ANALYTICS_TOOLS: DashboardTool[] = [
     description:
       'Query analytics: visitors, sessions, pageviews, custom events, outbound clicks, scroll depth, time on page, bounce rate, session duration and pages per session, as totals or as an hourly or daily series, broken down and filtered by page, landing and exit page, device, geography, channel, referrer, UTM, event name and properties. The server picks the table from the requested fields. Use describe first: it lists the metrics and dimensions, whether each belongs to each event or to the whole session, and which combine.',
     inputSchema: McpQueryInputBaseSchema,
-    execute: (params, d) => executeQuery(params, d.siteId),
+    execute: queryBlocks,
   },
   {
     name: 'query_sessions',
@@ -86,7 +102,7 @@ const ANALYTICS_TOOLS: DashboardTool[] = [
     description:
       'The same tool as query, with the same input and results, kept for clients that call it by this name. Use query.',
     inputSchema: McpQueryInputBaseSchema,
-    execute: (params, d) => executeQuery(params, d.siteId),
+    execute: queryBlocks,
   },
   {
     name: 'user_journeys',

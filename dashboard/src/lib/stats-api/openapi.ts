@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createDocument } from 'zod-openapi';
 import { StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
-import { QUERY_TIME_LIMIT_SECONDS, QueryResultSchema } from '@/entities/analytics/query.entities';
+import { QUERY_TIME_LIMIT_SECONDS, QueryMetaSchema, QueryResultSchema } from '@/entities/analytics/query.entities';
 import { QueryTimeoutError } from '@/lib/exceptions';
 import { STATS_API_DOCS_URL } from '@/constants/statsApi';
 import { STATS_API_REQUESTS_PER_WINDOW } from '@/lib/stats-api/rate-limit';
@@ -12,6 +12,7 @@ const QueryResponseSchema = z
       description:
         "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus date in a time series. Values are numbers or strings, or null when there is no value. A day row's date is the local date in the timezone, e.g. 2026-12-11; an hour or minute row's date is its local start time with the UTC offset, e.g. 2026-10-25T02:00:00+01:00.",
     }),
+    meta: QueryMetaSchema.meta({ description: 'What ran: the range, time zone and bucket size, and the page.' }),
   })
   .meta({ id: 'QueryResponse' });
 
@@ -103,6 +104,17 @@ export function createStatsApiDocument() {
                       limit: 20,
                     },
                   },
+                  series: {
+                    summary: 'Daily series',
+                    value: {
+                      metrics: ['visitors', 'pageviews'],
+                      granularity: 'day',
+                      timeRange: 'custom',
+                      startDate: '2026-12-11',
+                      endDate: '2026-12-13',
+                      timezone: 'Europe/Berlin',
+                    },
+                  },
                 },
               },
             },
@@ -114,7 +126,19 @@ export function createStatsApiDocument() {
                 'application/json': {
                   schema: QueryResponseSchema,
                   example: {
-                    results: [{ visitors: 1315, pageviews: 3952, bounce_rate: 48.2, avg_session_duration: 131 }],
+                    results: [
+                      { date: '2026-12-11', visitors: 39, pageviews: 144 },
+                      { date: '2026-12-12', visitors: 27, pageviews: 120 },
+                      { date: '2026-12-13', visitors: 31, pageviews: 98 },
+                    ],
+                    meta: {
+                      range: { start: '2026-12-11T00:00:00+01:00', end: '2026-12-13T23:59:59+01:00' },
+                      timezone: 'Europe/Berlin',
+                      granularity: 'day',
+                      limit: 1000,
+                      offset: 0,
+                      hasMore: false,
+                    },
                   },
                 },
               },

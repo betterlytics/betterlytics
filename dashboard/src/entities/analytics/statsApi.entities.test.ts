@@ -34,9 +34,15 @@ describe('StatsApiQuerySchema', () => {
       ],
       orderBy: 'pageviews',
       limit: 10_000,
+      offset: 20_000,
     });
 
-    expect(result).toMatchObject({ order: 'desc', orderBy: 'pageviews', dimensions: ['device_type'] });
+    expect(result).toMatchObject({
+      order: 'desc',
+      orderBy: 'pageviews',
+      dimensions: ['device_type'],
+      offset: 20_000,
+    });
   });
 
   it('accepts property dimensions', () => {
@@ -235,6 +241,8 @@ describe('StatsApiQuerySchema', () => {
   it.each([
     ['no metrics', { metrics: [] }],
     ['a limit over 10000', { limit: 10_001 }],
+    ['a negative offset', { offset: -1 }],
+    ['an offset that is not a whole number', { offset: 2.5 }],
     ['an unknown granularity', { granularity: 'week' }],
     ['an empty filter value list', { filters: [{ dimension: 'page', operator: 'is', values: [] }] }],
   ])('keeps the MCP limits: rejects %s', (_label, extra) => {

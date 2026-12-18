@@ -1,10 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
+const RESPONSE = vi.hoisted(() => ({
+  results: [{ visitors: 42 }],
+  meta: {
+    range: { start: '2026-12-11T00:00:00+00:00', end: '2026-12-17T23:59:59+00:00' },
+    timezone: 'UTC',
+    granularity: null,
+    limit: 100,
+    offset: 0,
+    hasMore: false,
+  },
+}));
+
 const mocks = vi.hoisted(() => ({
   findDashboardApiKeyByHash: vi.fn(),
   touchDashboardApiKeyLastUsed: vi.fn(async () => {}),
-  queryAnalytics: vi.fn(async () => [{ visitors: 42 }]),
+  queryAnalytics: vi.fn(async () => RESPONSE),
 }));
 
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn(async () => (key: string) => key) }));
@@ -52,13 +64,13 @@ beforeEach(() => {
 });
 
 describe('POST /api/v1/query', () => {
-  it('answers a query with its rows, for the key dashboard site', async () => {
+  it('answers a query with its rows and meta, for the key dashboard site', async () => {
     const key = keyFor();
 
     const response = await post({ ...QUERY, dimensions: ['device_type'] });
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ results: [{ visitors: 42 }] });
+    expect(await response.json()).toEqual(RESPONSE);
     expect(mocks.queryAnalytics).toHaveBeenCalledWith(
       expect.objectContaining({ metrics: ['visitors'], dimensions: ['device_type'], order: 'desc' }),
       key.siteId,
