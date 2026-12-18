@@ -66,6 +66,7 @@ vi.mock('@/mcp/tools/statusPages', async (importOriginal) => ({
 
 import { createMcpServer, dashboardToolNames } from '@/mcp/server';
 import { rateLimitKeys } from '@/mcp/rate-limit';
+import { QueryTimeoutError } from '@/lib/exceptions';
 
 const SHOP: McpDashboard = {
   dashboardId: 'dash-shop',
@@ -250,6 +251,17 @@ describe('createMcpServer', () => {
     const result = await client.callTool({ name: 'list_global_properties', arguments: { ...RANGE, key: 'gp.' } });
     expect(result.isError).toBe(true);
     expect(text(result)).toBe('Error: Invalid global property key: "gp."');
+  });
+
+  it('answers a query stopped at the time limit with its plain message', async () => {
+    execute.executeQuery.mockRejectedValueOnce(new QueryTimeoutError(10));
+    const client = await connect(single);
+
+    const result = await client.callTool({ name: 'query', arguments: { ...RANGE, metrics: ['visitors'] } });
+    expect(result.isError).toBe(true);
+    expect(text(result)).toBe(
+      'Error: The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters.',
+    );
   });
 
   describe.each(DASHBOARD_TOOLS)('$name', ({ name, args, fn, ids }) => {

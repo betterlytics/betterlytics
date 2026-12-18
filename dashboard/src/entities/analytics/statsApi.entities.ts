@@ -36,6 +36,7 @@ import {
   orderByDateRefinement,
   orderByKeysMessage,
   queryFilterSchema,
+  queryFiltersSchema,
   queryMetricsSchema,
   requestedOrderByRefinement,
   timezoneTransform,
@@ -181,7 +182,7 @@ const SessionFilterColumnSchema = z
   .meta(filterColumnMeta(SESSION_FILTER_COLUMNS));
 
 function filtersOf<Column extends z.ZodType>(column: Column, description: string) {
-  return z.array(queryFilterSchema(column).strict()).optional().meta({ description });
+  return queryFiltersSchema(queryFilterSchema(column).strict()).optional().meta({ description });
 }
 
 const sharedFields = {

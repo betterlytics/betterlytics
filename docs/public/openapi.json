@@ -192,6 +192,19 @@
                 }
               }
             }
+          },
+          "504": {
+            "description": "The query ran longer than 10 seconds and was stopped. The same query will time out again; narrow it first.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -331,6 +344,7 @@
           },
           "filters": {
             "description": "Filters to apply",
+            "maxItems": 20,
             "type": "array",
             "items": {
               "type": "object",
@@ -436,9 +450,11 @@
                 },
                 "values": {
                   "minItems": 1,
+                  "maxItems": 100,
                   "type": "array",
                   "items": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 500
                   }
                 }
               },
@@ -645,6 +661,7 @@
           },
           "filters": {
             "description": "Filters to apply. Accepts the events filter columns plus entry_page and exit_page.",
+            "maxItems": 20,
             "type": "array",
             "items": {
               "type": "object",
@@ -756,9 +773,11 @@
                 },
                 "values": {
                   "minItems": 1,
+                  "maxItems": 100,
                   "type": "array",
                   "items": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 500
                   }
                 }
               },

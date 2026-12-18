@@ -20,6 +20,7 @@ vi.mock('@/services/analytics/query.service', () => ({
 
 import { GET, POST, DELETE } from '@/app/api/v1/query/route';
 import { hashToken } from '@/lib/access-tokens';
+import { QueryTimeoutError } from '@/lib/exceptions';
 import { checkMcpRateLimit } from '@/mcp/rate-limit';
 
 const LIMIT = 60;
@@ -300,6 +301,14 @@ describe('POST /api/v1/query validation', () => {
   it('refuses a JSON body that is not an object', async () => {
     expect((await rejected([EVENTS])).error).toBe('Invalid query');
   });
+
+  it('refuses a filter with 5,000 values before querying', async () => {
+    const values = Array.from({ length: 5_000 }, (_, i) => `/page-${i}`);
+
+    const body = await rejected({ ...EVENTS, filters: [{ column: 'url', operator: '=', values }] });
+
+    expect(body.issues).toEqual([{ path: 'filters.0.values', message: 'A filter can have at most 100 values' }]);
+  });
 });
 
 describe('POST /api/v1/query failures', () => {
@@ -312,6 +321,19 @@ describe('POST /api/v1/query failures', () => {
 
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: 'Query failed' });
+  });
+
+  it('answers a query stopped at the time limit with 504 and a plain message', async () => {
+    keyFor();
+    mocks.querySessions.mockRejectedValueOnce(new QueryTimeoutError(10));
+    vi.spyOn(console, 'warn').mockImplementationOnce(() => {});
+
+    const response = await post(SESSIONS);
+
+    expect(response.status).toBe(504);
+    expect(await response.json()).toEqual({
+      error: 'The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters.',
+    });
   });
 
   it('answers a failed key lookup with the same JSON 500, before querying', async () => {

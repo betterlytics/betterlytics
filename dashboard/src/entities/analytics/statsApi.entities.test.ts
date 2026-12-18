@@ -200,6 +200,35 @@ describe('StatsApiQuerySchema', () => {
   });
 
   it.each([
+    [
+      'more than 20 filters',
+      Array.from({ length: 21 }, () => ({ column: 'url', operator: '=', values: ['/'] })),
+      ['filters'],
+      'A query can have at most 20 filters',
+    ],
+    [
+      'more than 100 values in a filter',
+      [{ column: 'url', operator: '=', values: Array.from({ length: 5_000 }, (_, i) => `/${i}`) }],
+      ['filters', 0, 'values'],
+      'A filter can have at most 100 values',
+    ],
+    [
+      'a value longer than 500 characters',
+      [{ column: 'url', operator: '=', values: ['x'.repeat(501)] }],
+      ['filters', 0, 'values', 0],
+      'A filter value can be at most 500 characters',
+    ],
+  ])('caps filters: rejects %s at its path, as MCP does', (_label, filters, path, message) => {
+    expect(issues({ ...EVENTS, filters })).toEqual([{ path, message }]);
+    expect(issues({ ...SESSIONS, filters })).toEqual([{ path, message }]);
+
+    const mcp = McpQueryInputSchema.safeParse({ ...RANGE, metrics: ['visitors'], filters });
+    const mcpSessions = McpQuerySessionsInputSchema.safeParse({ ...RANGE, metrics: ['sessions'], filters });
+    expect(mcp.error?.issues).toEqual([expect.objectContaining({ path, message })]);
+    expect(mcpSessions.error?.issues).toEqual([expect.objectContaining({ path, message })]);
+  });
+
+  it.each([
     ['no metrics', { metrics: [] }],
     ['a limit over 10000', { limit: 10_001 }],
     ['an unknown granularity', { granularity: 'week' }],

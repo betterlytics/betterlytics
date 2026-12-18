@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { createDocument } from 'zod-openapi';
 import { STATS_API_QUERY_KINDS, StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
-import { QueryResultSchema } from '@/entities/analytics/query.entities';
+import { QUERY_TIME_LIMIT_SECONDS, QueryResultSchema } from '@/entities/analytics/query.entities';
+import { QueryTimeoutError } from '@/lib/exceptions';
 import { STATS_API_DOCS_URL } from '@/constants/statsApi';
 import { STATS_API_REQUESTS_PER_WINDOW } from '@/lib/stats-api/rate-limit';
 
@@ -150,6 +151,11 @@ export function createStatsApiDocument() {
               },
             },
             '500': errorResponse('The request failed on our side. Try again later.'),
+            '504': errorResponse(
+              `The query ran longer than ${QUERY_TIME_LIMIT_SECONDS} seconds and was stopped. The same query will time out again; narrow it first.`,
+              ErrorSchema,
+              { error: new QueryTimeoutError(QUERY_TIME_LIMIT_SECONDS).message },
+            ),
           },
         },
       },

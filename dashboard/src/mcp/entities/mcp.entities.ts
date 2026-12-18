@@ -24,6 +24,7 @@ import {
   orderByDateRefinement,
   orderByKeysMessage,
   queryFilterSchema,
+  queryFiltersSchema,
   queryMetricsSchema,
   requestedOrderByRefinement,
   timezoneTransform,
@@ -39,8 +40,7 @@ export const McpDateRangeSchema = z.object({
     .transform(timezoneTransform),
 });
 
-export const McpFiltersSchema = z
-  .array(queryFilterSchema(FilterColumnSchema))
+export const McpFiltersSchema = queryFiltersSchema(queryFilterSchema(FilterColumnSchema))
   .optional()
   .describe(QUERY_FIELD_DESCRIPTIONS.filters);
 
@@ -66,8 +66,9 @@ export const McpQueryInputSchema = McpQueryInputBaseSchema.refine(
   .refine(eventOrderByRefinement.check, eventOrderByRefinement)
   .refine(orderByDateRefinement.check, orderByDateRefinement);
 
-const McpSessionFiltersSchema = z
-  .array(queryFilterSchema(z.union([z.enum(SESSION_PAGE_FILTER_COLUMNS), FilterColumnSchema])))
+const McpSessionFiltersSchema = queryFiltersSchema(
+  queryFilterSchema(z.union([z.enum(SESSION_PAGE_FILTER_COLUMNS), FilterColumnSchema])),
+)
   .optional()
   .describe('Filters to apply. Accepts the query filter columns plus entry_page and exit_page.');
 

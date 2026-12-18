@@ -152,6 +152,7 @@ Errors are JSON with an `error` message:
 | `405` | The request isn't a `POST`. |
 | `429` | The dashboard is over its [rate limit](#limits). Wait the number of seconds in the `Retry-After` header. |
 | `500` | The request failed on our side, with `"error": "Query failed"`. Try again later. |
+| `504` | The query ran longer than 10 seconds and was stopped. Sending it again gets the same answer: shorten the range or use fewer filters first. |
 
 ```json
 {
@@ -166,6 +167,8 @@ Errors are JSON with an `error` message:
 ## Limits
 
 Each dashboard can make 60 requests per minute. All keys of a dashboard share that allowance, so more keys don't add capacity, and it is counted apart from the MCP server's, so a script can't use up an agent's requests. Every request with a valid key counts, including an invalid query that gets a `400`. Requests with an invalid key don't count, and neither do requests refused with `429`. A request over the limit gets `429` with a `Retry-After` header in seconds.
+
+A query can have at most 20 filters, each filter at most 100 values, and each value at most 500 characters; more gets a `400` at the field. A query that runs longer than 10 seconds is stopped and gets `504`.
 
 ## Dashboard AI Access
 

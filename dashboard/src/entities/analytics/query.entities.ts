@@ -20,6 +20,16 @@ export const QUERY_DEFAULT_LIMIT = 100;
 /** A time series keeps its earliest rows when cut, so its default fits every bucket of a 366-day range. */
 export const QUERY_TIME_SERIES_DEFAULT_LIMIT = 1_000;
 
+export const QUERY_MAX_FILTERS = 20;
+export const QUERY_MAX_FILTER_VALUES = 100;
+export const QUERY_MAX_FILTER_VALUE_LENGTH = 500;
+
+/**
+ * ClickHouse stops a query after this long. The slowest dashboard query in 30 days of prod's query log took
+ * 1.9 s, and a year of the largest site took 0.3 s, so a real query never gets near it.
+ */
+export const QUERY_TIME_LIMIT_SECONDS = 10;
+
 export const TIMEZONE_REQUIRED_MESSAGE =
   'timezone is required. Use an IANA time zone identifier such as "Europe/Berlin" or "UTC".';
 
@@ -63,8 +73,23 @@ export function queryMetricsSchema<Metric extends z.ZodType>(metric: Metric) {
   return z.array(metric).min(1);
 }
 
+const FilterValueSchema = z
+  .string()
+  .max(QUERY_MAX_FILTER_VALUE_LENGTH, `A filter value can be at most ${QUERY_MAX_FILTER_VALUE_LENGTH} characters`);
+
 export function queryFilterSchema<Column extends z.ZodType>(column: Column) {
-  return z.object({ column, operator: z.enum(FILTER_OPERATORS), values: z.array(z.string()).min(1) });
+  return z.object({
+    column,
+    operator: z.enum(FILTER_OPERATORS),
+    values: z
+      .array(FilterValueSchema)
+      .min(1)
+      .max(QUERY_MAX_FILTER_VALUES, `A filter can have at most ${QUERY_MAX_FILTER_VALUES} values`),
+  });
+}
+
+export function queryFiltersSchema<Filter extends z.ZodType>(filter: Filter) {
+  return z.array(filter).max(QUERY_MAX_FILTERS, `A query can have at most ${QUERY_MAX_FILTERS} filters`);
 }
 
 type DateRangeFields = { timeRange: TimeRangeValue; startDate?: string; endDate?: string };
