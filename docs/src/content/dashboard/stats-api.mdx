@@ -60,7 +60,15 @@ curl https://betterlytics.io/api/v1/query \
     { "device_type": "desktop", "visitors": 678, "pageviews": 2002 },
     { "device_type": "mobile", "visitors": 443, "pageviews": 1322 },
     { "device_type": "tablet", "visitors": 128, "pageviews": 384 }
-  ]
+  ],
+  "meta": {
+    "range": { "start": "2026-11-20T00:00:00+01:00", "end": "2026-12-17T23:59:59+01:00" },
+    "timezone": "Europe/Berlin",
+    "granularity": null,
+    "limit": 100,
+    "offset": 0,
+    "hasMore": false
+  }
 }
 ```
 
@@ -110,7 +118,7 @@ Sessions are picked by when they started: a session that started before the rang
 
 ### Time Series, Ordering and Limit
 
-With a `granularity`, each row has a `date` column in the requested time zone: the local date for a day (`2026-12-11`), and the local start time with its UTC offset for an hour (`2026-10-25T02:00:00+01:00`). The hour a DST change repeats comes as two rows with different offsets, and the hour it skips has no row. A time series is always sorted by date, oldest first; `orderBy` and `order` don't change that. Event counts fall in the bucket of when they happened, sessions and session metrics in the bucket where the session started, and each visitor only in the bucket of their first session, so the buckets add up to the total. Which dates come back depends on the query:
+With a `granularity`, each row has a `date` column in the requested time zone: the local date for a day (`2026-12-11`), and the local start time with its UTC offset for an hour or a minute (`2026-10-25T02:00:00+01:00`). The hour a DST change repeats comes as two rows with different offsets, and the hour it skips has no row. A time series is always sorted by date, oldest first; `orderBy` and `order` don't change that. Event counts fall in the bucket of when they happened, sessions and session metrics in the bucket where the session started, and each visitor only in the bucket of their first session, so the buckets add up to the total. Which dates come back depends on the query:
 
 - Without dimensions, every hour or day of the range has a row, with zeros where nothing happened.
 - With dimensions, a series has rows only for the dates and values with data, so a missing row means zero.
@@ -240,12 +248,22 @@ curl https://betterlytics.io/api/v1/query \
   }'
 ```
 
+The response has a row for each of the 31 days. The first two:
+
 ```json
 {
   "results": [
     { "date": "2026-01-01", "visitors": 39 },
     { "date": "2026-01-02", "visitors": 34 }
-  ]
+  ],
+  "meta": {
+    "range": { "start": "2026-01-01T00:00:00+01:00", "end": "2026-01-31T23:59:59+01:00" },
+    "timezone": "Europe/Berlin",
+    "granularity": "day",
+    "limit": 1000,
+    "offset": 0,
+    "hasMore": false
+  }
 }
 ```
 

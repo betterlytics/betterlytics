@@ -212,13 +212,21 @@ export const QueryMetaSchema = z.object({
       }),
     })
     .meta({ description: 'The range the query read, in the time zone of the query.' }),
-  timezone: z.string().meta({ description: 'The time zone the query ran in, as its canonical IANA name.' }),
+  timezone: z.string().meta({
+    description:
+      'The time zone the query ran in, by its IANA name in the correct case: europe/berlin comes back as Europe/Berlin.',
+  }),
   granularity: z.enum(QUERY_RESPONSE_GRANULARITIES).nullable().meta({
     description:
       'The bucket size of the rows, or null without a granularity. The time range can change the requested one: ranges up to 2 hours go by the minute, ranges up to 2 days by the hour, and ranges over 7 days by the day.',
   }),
-  limit: z.number().int().meta({ description: 'The row limit the query ran with, requested or default.' }),
-  offset: z.number().int().meta({ description: 'The rows skipped before the first row.' }),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(QUERY_MAX_LIMIT)
+    .meta({ description: 'The row limit the query ran with, requested or default.' }),
+  offset: z.number().int().min(0).meta({ description: 'The rows skipped before the first row.' }),
   hasMore: z.boolean().meta({
     description: 'Whether more rows follow. Ask for the next page with offset increased by limit.',
   }),
