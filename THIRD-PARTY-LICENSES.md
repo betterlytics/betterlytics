@@ -195,7 +195,7 @@ limitations under the License.
 **Sources**:
 
 - [Natural Earth](https://www.naturalearthdata.com/) admin-1 boundaries, public domain, for most countries, and its admin-0 subunits and minor islands for TK's atolls
-- [geoBoundaries](https://www.geoboundaries.org/): CD, KI, LU, MH, SO, ST, TV, TW and YE under ODbL 1.0 (© OpenStreetMap contributors); CI and LV under CC BY 4.0; NP and KP's Kaesong border (WFP, OCHA ROAP) under CC BY 3.0 IGO; GL's redrawn border under CC BY-SA 3.0 DE; KE and LB public domain
+- [geoBoundaries](https://www.geoboundaries.org/): CD, KI, LU, MA, MH, SO, ST, TV, TW and YE under ODbL 1.0 (© OpenStreetMap contributors); CI and LV under CC BY 4.0; NP and KP's Kaesong border (WFP, OCHA ROAP) under CC BY 3.0 IGO; GL's redrawn border under CC BY-SA 3.0 DE; KE and LB public domain
 - [OpenStreetMap](https://www.openstreetmap.org/copyright) under ODbL 1.0 (© OpenStreetMap contributors): TM's Ashgabat border, from relation 7328329
 - [OCHA Common Operational Datasets](https://data.humdata.org/) under CC BY-IGO: GH (Ghana Statistical Service), KZ (UNHCR), PS (Palestinian Ministry of Planning), SL (Government of Sierra Leone)
 
