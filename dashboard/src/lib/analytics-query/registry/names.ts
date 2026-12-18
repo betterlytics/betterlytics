@@ -44,12 +44,17 @@ export const REMOVED_NAMES: Record<string, string> = {
     'referrer_search_term was removed: search engines no longer send the search term. Use referrer_domain.',
 };
 
+// Own keys only, so a name like "constructor" finds nothing on Object.prototype
+function lookup(record: Record<string, string>, name: string): string | undefined {
+  return Object.hasOwn(record, name) ? record[name] : undefined;
+}
+
 export function currentMetricName(name: string): string {
-  return DEPRECATED_METRICS[name as keyof typeof DEPRECATED_METRICS] ?? name;
+  return lookup(DEPRECATED_METRICS, name) ?? name;
 }
 
 export function currentDimensionName(name: string): string {
-  const renamed = DEPRECATED_DIMENSIONS[name as keyof typeof DEPRECATED_DIMENSIONS];
+  const renamed = lookup(DEPRECATED_DIMENSIONS, name);
   if (renamed) return renamed;
   const prefix = Object.keys(DEPRECATED_PROPERTY_PREFIXES).find((old) => name.startsWith(old));
   return prefix ? `${DEPRECATED_PROPERTY_PREFIXES[prefix]}${name.slice(prefix.length)}` : name;
@@ -62,7 +67,8 @@ export function unknownMetricMessage(name: string): string {
 }
 
 export function unknownDimensionMessage(name: string): string {
-  if (name in REMOVED_NAMES) return REMOVED_NAMES[name];
+  const removed = lookup(REMOVED_NAMES, name);
+  if (removed) return removed;
   const current = currentDimensionName(name);
   if (current !== name && isDimensionName(current)) return `Unknown dimension "${name}". Use "${current}".`;
   const properties = PROPERTY_DIMENSIONS.map(({ prefix }) => `${prefix}<key>`).join(' or ');

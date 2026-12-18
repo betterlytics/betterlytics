@@ -69,6 +69,12 @@ function scopedDimensions(dimensions: readonly string[] | undefined): ScopedDime
   });
 }
 
+function breakdownHint(metric: string, dimension: string): string {
+  if (dimension === 'page') return ' Use entry_page to break sessions down by the page they started on.';
+  if (metric === 'pageviews') return ` Use pages_per_session for the pages viewed per session by ${dimension}.`;
+  return '';
+}
+
 function hasPage(query: Pick<AnalyticsQueryInput, 'dimensions' | 'filters'>) {
   return (query.dimensions ?? []).includes('page') || (query.filters ?? []).some((f) => f.dimension === 'page');
 }
@@ -96,11 +102,9 @@ export function planIssues(query: Pick<AnalyticsQueryInput, 'metrics' | 'dimensi
     const conflict = scope === 'event' ? sessionDimension : scope === 'session' ? eventDimension : undefined;
     if (conflict) {
       const what = scope === 'event' ? 'counts events' : 'describes whole sessions';
-      const hint =
-        conflict.name === 'page' ? ' Use entry_page to break sessions down by the page they started on.' : '';
       issues.push({
         path: ['metrics', index],
-        message: `${metric} can't be broken down by ${conflict.name}: ${metric} ${what}, and ${conflict.name} ${SCOPE_WORDS[conflict.scope as 'event' | 'session']}.${hint}`,
+        message: `${metric} can't be broken down by ${conflict.name}: ${metric} ${what}, and ${conflict.name} ${SCOPE_WORDS[conflict.scope as 'event' | 'session']}.${breakdownHint(metric, conflict.name)}`,
       });
     } else if (perPage && !hasPage(query)) {
       issues.push({
@@ -133,8 +137,14 @@ function eventParts(metrics: MetricKey[], granularity: QueryGranularity | undefi
   }));
 }
 
+function parsedDimension(name: string): ParsedDimension {
+  const parsed = parseDimension(name);
+  if (!parsed) throw new Error(`Unknown dimension "${name}"`);
+  return parsed;
+}
+
 function toPlannedFilter(filter: NonNullable<AnalyticsQueryInput['filters']>[number]): PlannedFilter {
-  const parsed = parseDimension(filter.dimension)!;
+  const parsed = parsedDimension(filter.dimension);
   const column: PlannedFilter['column'] =
     parsed.kind === 'fixed'
       ? parsed.definition.filterColumn
@@ -151,7 +161,7 @@ export function planQuery(query: AnalyticsQueryInput): QueryPlan {
   const dimensions = unique(query.dimensions).map((name, index) => ({
     name,
     alias: `dim_${index}`,
-    parsed: parseDimension(name)!,
+    parsed: parsedDimension(name),
   }));
   const dimensionScopes = dimensions.map((d) => dimensionScope(d.parsed));
 

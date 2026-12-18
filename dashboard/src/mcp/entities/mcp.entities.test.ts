@@ -97,7 +97,21 @@ describe('McpQueryInputSchema', () => {
 
   it('refuses a breakdown the planner refuses, naming both fields', () => {
     expect(messages({ metrics: ['pageviews', 'bounce_rate'], dimensions: ['entry_page'] })).toEqual([
-      "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session.",
+      "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session. Use pages_per_session for the pages viewed per session by entry_page.",
+    ]);
+  });
+
+  it.each([
+    ['metrics', 'toString', /^Unknown metric "toString"\. Use one of: visitors, /],
+    ['dimensions', 'constructor', /^Unknown dimension "constructor"\. Use one of: page, /],
+    ['dimensions', '__proto__', /^Unknown dimension "__proto__"\. Use one of: page, /],
+  ])('lists the valid names for a name of Object.prototype in %s: %s', (field, value, message) => {
+    expect(messages({ [field]: [value] })).toEqual([expect.stringMatching(message)]);
+  });
+
+  it('lists the valid names for a filter on a name of Object.prototype', () => {
+    expect(messages({ filters: [{ column: 'constructor', operator: '=', values: ['x'] }] })).toEqual([
+      expect.stringMatching(/^Unknown dimension "constructor"\. Use one of: page, /),
     ]);
   });
 

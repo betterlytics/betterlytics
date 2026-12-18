@@ -18,6 +18,11 @@ import {
 type SessionsPart = Extract<QueryPart, { table: 'sessions' }>;
 
 const SESSION_DIMENSION_COLUMNS = DIMENSIONS.flatMap((d) => ('sessionColumn' in d ? [d.sessionColumn] : []));
+
+// Event filters keep the sessions with a matching event. The dashboard matches hostname on the session row instead.
+const BRIDGED_COLUMNS = DIMENSIONS.flatMap((d) =>
+  d.scope === 'event' && !isSessionPageColumn(d.filterColumn) ? [d.filterColumn] : [],
+);
 const SessionColumnSchema = z.enum(
   SESSION_DIMENSION_COLUMNS as [SessionsTableSelectableColumn, ...SessionsTableSelectableColumn[]],
 );
@@ -91,6 +96,8 @@ export function buildSessionPart(part: SessionsPart, plan: QueryPlan, ctx: PartC
     ctx.siteId,
     ctx.startDateTime,
     ctx.endDateTime,
+    true,
+    { bridgedColumns: BRIDGED_COLUMNS },
   );
 
   const dimensionColumns = dimensions.map((d) => d.columnSql);

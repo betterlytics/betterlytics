@@ -71,7 +71,7 @@ function matchingSessionsSql(plan: QueryPlan, ctx: PartContext): SQLTaggedExpres
     ctx.startDateTime,
     ctx.endDateTime,
     true,
-    earliestStart,
+    { createdFrom: earliestStart },
   );
   return safeSql`session_id IN (SELECT session_id FROM ${sessions} WHERE ${andAll(pageFilterSql(filters, 'session_page_filter'))})`;
 }

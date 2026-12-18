@@ -85,5 +85,7 @@ export function findMetric(key: string): MetricDefinition | undefined {
 }
 
 export function getMetric(key: MetricKey): MetricDefinition {
-  return findMetric(key)!;
+  const metric = findMetric(key);
+  if (!metric) throw new Error(`Unknown metric "${key}"`);
+  return metric;
 }

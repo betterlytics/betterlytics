@@ -111,9 +111,15 @@ function buildSessionSelectColumn(column: SessionsTableSelectableColumn) {
   return columnSql;
 }
 
+type SessionTableSubQueryOptions = {
+  /** Replaces startDate as the earliest session start; event filters still read [startDate, endDate]. */
+  createdFrom?: SQLTaggedExpression;
+  /** Session columns whose filters match any event of the session, through the events bridge, instead of the session row. */
+  bridgedColumns?: TableFilterColumn[];
+};
+
 /**
  * Build subquery for session table
- * @param createdFrom Replaces startDate as the earliest session start; event filters still read [startDate, endDate].
  */
 function getSessionTableSubQuery(
   columns: SessionsTableSelectableColumn[],
@@ -122,10 +128,10 @@ function getSessionTableSubQuery(
   startDate: DateTimeString,
   endDate: DateTimeString,
   finalize: boolean = true,
-  createdFrom: SQLTaggedExpression = SQL.DateTime({ startDate }),
+  { createdFrom = SQL.DateTime({ startDate }), bridgedColumns = [] }: SessionTableSubQueryOptions = {},
 ) {
   const selectors = getSessionSelector(columns);
-  const filters = getSessionFilterQuery(queryFilters, siteId, startDate, endDate);
+  const filters = getSessionFilterQuery(queryFilters, siteId, startDate, endDate, bridgedColumns);
 
   const final = finalize ? safeSql`FINAL` : safeSql``;
   return safeSql`
@@ -148,6 +154,7 @@ function getSessionFilterQuery(
   siteId: string,
   startDate: DateTimeString,
   endDate: DateTimeString,
+  bridgedColumns: TableFilterColumn[],
 ) {
   const nonEmptyFilters = queryFilters.filter(
     (filter) =>
@@ -177,12 +184,13 @@ function getSessionFilterQuery(
     }
   }
 
-  const eventsFilters = stdFilters.filter((filter) => MAIN_TABLE_FILTERS.includes(filter.col));
+  const eventColumns = [...MAIN_TABLE_FILTERS, ...bridgedColumns];
+  const eventsFilters = stdFilters.filter((filter) => eventColumns.includes(filter.col));
 
   const gpWhere = gpFilters.map((filter) => buildGlobalPropertyFilterQuery(filter));
 
   const sessionWhere = stdFilters
-    .filter((filter) => !MAIN_TABLE_FILTERS.includes(filter.col))
+    .filter((filter) => !eventColumns.includes(filter.col))
     .map((filter) => buildSessionFilterQuery(filter));
 
   const baseWhere = [...gpWhere, ...sessionWhere];

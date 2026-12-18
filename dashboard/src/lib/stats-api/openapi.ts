@@ -126,7 +126,7 @@ export function createStatsApiDocument() {
                   {
                     path: 'metrics.0',
                     message:
-                      "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session.",
+                      "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session. Use pages_per_session for the pages viewed per session by entry_page.",
                   },
                   { path: 'startDate', message: 'startDate must be before or equal to endDate' },
                 ],

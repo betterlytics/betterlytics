@@ -11,7 +11,7 @@ describe('planIssues', () => {
     [
       'pageviews',
       'entry_page',
-      "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session.",
+      "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session. Use pages_per_session for the pages viewed per session by entry_page.",
     ],
     [
       'custom_events',

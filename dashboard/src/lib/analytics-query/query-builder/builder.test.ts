@@ -290,6 +290,26 @@ describe('buildAnalyticsQuery', () => {
     expect(result.taggedSql).toContain('session_id NOT IN ( SELECT session_id FROM analytics.events');
   });
 
+  it.each([
+    ['is', 'session_id IN'],
+    ['is_not', 'session_id NOT IN'],
+  ] as const)(
+    'matches a hostname filter with %s on session metrics against the events of each session',
+    (operator, bridge) => {
+      const result = build({
+        metrics: ['visitors', 'bounce_rate'],
+        filters: [{ dimension: 'hostname', operator, values: ['app.example.com'] }],
+      });
+
+      expect(result.taggedSql).toMatch(
+        new RegExp(
+          `${bridge} \\( SELECT session_id FROM analytics\\.events [^)]*arrayExists\\(pattern -> domain ILIKE pattern`,
+        ),
+      );
+      expect(count(result.taggedSql, 'domain ILIKE')).toBe(1);
+    },
+  );
+
   it('breaks a custom event property down on events', () => {
     const result = build({
       metrics: ['custom_events'],
@@ -315,4 +335,21 @@ describe('buildAnalyticsQuery', () => {
       expect(() => aliasSql(name)).toThrow();
     },
   );
+
+  it.each([
+    ['an unknown metric', { metrics: ['nope'] }, 'Unknown metric "nope"'],
+    ['an unknown dimension', { dimensions: ['nope'] }, 'Unknown dimension "nope"'],
+    [
+      'an unknown filter dimension',
+      { filters: [{ dimension: 'nope', operator: 'is', values: ['x'] }] },
+      'Unknown dimension "nope"',
+    ],
+    [
+      'a sort key outside the request',
+      { orderBy: 'pageviews; DROP TABLE analytics.events' },
+      'orderBy must be a requested metric or dimension',
+    ],
+  ])('refuses %s that skipped schema validation', (_label, overrides, message) => {
+    expect(() => build(overrides as unknown as Partial<AnalyticsQueryInput>)).toThrow(message);
+  });
 });

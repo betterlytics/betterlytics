@@ -93,6 +93,16 @@ describe('StatsApiQuerySchema', () => {
   });
 
   it.each([
+    ['metrics', 'toString', /^Unknown metric "toString"\. Use one of: visitors, /],
+    ['dimensions', 'constructor', /^Unknown dimension "constructor"\. Use one of: page, /],
+    ['dimensions', '__proto__', /^Unknown dimension "__proto__"\. Use one of: page, /],
+  ])('lists the valid names for a name of Object.prototype in %s: %s', (field, value, message) => {
+    expect(issues({ ...QUERY, [field]: [value] })).toEqual([
+      { path: [field, 0], message: expect.stringMatching(message) },
+    ]);
+  });
+
+  it.each([
     ['= from the dashboard filters', '='],
     ['an unknown operator', 'contains'],
   ])('rejects %s as an operator', (_label, operator) => {
@@ -106,7 +116,7 @@ describe('StatsApiQuerySchema', () => {
       'pageviews by entry_page',
       { metrics: ['sessions', 'pageviews'], dimensions: ['entry_page'] },
       ['metrics', 1],
-      "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session.",
+      "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session. Use pages_per_session for the pages viewed per session by entry_page.",
     ],
     [
       'custom_events by utm_source',
