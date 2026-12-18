@@ -148,7 +148,7 @@
             }
           },
           "400": {
-            "description": "invalid_json: the body is not valid JSON. invalid_query: the query is invalid, with each problem in issues.",
+            "description": "`invalid_json`: the body is not valid JSON. `invalid_query`: the query is invalid, with each problem in `issues`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -167,7 +167,7 @@
                       "description": "What went wrong, as a code that stays the same."
                     },
                     "issues": {
-                      "description": "Each problem with the query, with invalid_query.",
+                      "description": "Each problem with the query, with `invalid_query`.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Issue"
@@ -212,7 +212,7 @@
             }
           },
           "401": {
-            "description": "missing_api_key: no Authorization header, or not Bearer <token>. invalid_api_key: not a dashboard API key, or the key is unknown, revoked or belongs to a deleted dashboard. api_key_expired: the key has expired.",
+            "description": "`missing_api_key`: no `Authorization` header, or not `Bearer <token>`. `invalid_api_key`: not a dashboard API key, or the key is unknown, revoked or belongs to a deleted dashboard. `api_key_expired`: the key has expired.",
             "headers": {
               "WWW-Authenticate": {
                 "description": "The bearer challenge, with error=\"invalid_token\" when a key was sent.",
@@ -274,7 +274,7 @@
             }
           },
           "405": {
-            "description": "The request used a method other than POST.",
+            "description": "The request used a method other than `POST`.",
             "headers": {
               "Allow": {
                 "description": "The method the endpoint takes: POST.",
@@ -895,7 +895,7 @@
               "invalid_value",
               "incompatible_fields"
             ],
-            "description": "unknown_field: the API takes no field of that name. invalid_value: the value is wrong, e.g. its type, its format or an unknown name. incompatible_fields: the fields are valid alone but can't be combined in one query."
+            "description": "`unknown_field`: the API takes no field of that name. `invalid_value`: the value is wrong, e.g. its type, its format or an unknown name. `incompatible_fields`: the fields are valid alone but can't be combined in one query."
           },
           "path": {
             "type": "string",

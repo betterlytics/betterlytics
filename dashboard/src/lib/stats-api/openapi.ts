@@ -27,7 +27,7 @@ const IssueSchema = z
   .object({
     code: z.enum(STATS_API_ISSUE_CODES).meta({
       description:
-        "unknown_field: the API takes no field of that name. invalid_value: the value is wrong, e.g. its type, its format or an unknown name. incompatible_fields: the fields are valid alone but can't be combined in one query.",
+        "`unknown_field`: the API takes no field of that name. `invalid_value`: the value is wrong, e.g. its type, its format or an unknown name. `incompatible_fields`: the fields are valid alone but can't be combined in one query.",
     }),
     path: z.string().meta({ description: 'The field the problem is about, dot separated, e.g. metrics.0.' }),
     message: z.string(),
@@ -45,16 +45,16 @@ function errorSchema(codes: StatsApiErrorCode[]) {
     issues: z
       .array(IssueSchema)
       .optional()
-      .meta({ description: 'Each problem with the query, with invalid_query.' }),
+      .meta({ description: 'Each problem with the query, with `invalid_query`.' }),
   });
 }
 
 type StatsApiErrorStatus = (typeof STATS_API_ERRORS)[StatsApiErrorCode]['status'];
 
 const STATUS_DESCRIPTIONS: Record<StatsApiErrorStatus, string> = {
-  400: 'invalid_json: the body is not valid JSON. invalid_query: the query is invalid, with each problem in issues.',
-  401: 'missing_api_key: no Authorization header, or not Bearer <token>. invalid_api_key: not a dashboard API key, or the key is unknown, revoked or belongs to a deleted dashboard. api_key_expired: the key has expired.',
-  405: 'The request used a method other than POST.',
+  400: '`invalid_json`: the body is not valid JSON. `invalid_query`: the query is invalid, with each problem in `issues`.',
+  401: '`missing_api_key`: no `Authorization` header, or not `Bearer <token>`. `invalid_api_key`: not a dashboard API key, or the key is unknown, revoked or belongs to a deleted dashboard. `api_key_expired`: the key has expired.',
+  405: 'The request used a method other than `POST`.',
   429: `The dashboard is over its rate limit of ${STATS_API_REQUESTS_PER_WINDOW} requests per minute.`,
   500: 'The request failed on our side. Try again later.',
   504: `The query ran longer than ${QUERY_TIME_LIMIT_SECONDS} seconds and was stopped. The same query will time out again; narrow it first.`,

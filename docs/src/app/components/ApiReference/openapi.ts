@@ -102,7 +102,8 @@ function valuesOf(schema: Schema): Value[] | undefined {
 
 type Field = { name: string; schema: Schema; required: boolean };
 
-// Required fields first, and the fields of an array's objects after the array as name[].field
+// Required fields first, then after an object its fields as name.field, and after an array its objects' fields
+// as name[].field
 function fieldsOf(schema: Schema, prefix = ""): Field[] {
   const resolved = resolve(schema);
   const required = new Set(resolved.required ?? []);
@@ -110,7 +111,8 @@ function fieldsOf(schema: Schema, prefix = ""): Field[] {
     .map(([name, property]) => ({ name: prefix + name, schema: property, required: required.has(name) }))
     .sort((a, b) => Number(b.required) - Number(a.required))
     .flatMap((field) => {
-      const items = resolve(field.schema).items;
+      const { items, properties } = resolve(field.schema);
+      if (properties) return [field, ...fieldsOf(field.schema, `${field.name}.`)];
       return [field, ...(items && resolve(items).properties ? fieldsOf(items, `${field.name}[].`) : [])];
     });
 }
@@ -262,9 +264,16 @@ function requestMdx(ref: OperationRef, tokenVariable: string) {
   return panels.length > 1 ? tabs(labels, panels) : (panels[0] ?? "");
 }
 
+// Every example of a response, each titled with its summary: one per error code that shares the status
+function responseExamples(media: Media | undefined) {
+  if (!media) return [];
+  if (media.example !== undefined) return [{ title: "Response", value: media.example }];
+  const examples = Object.values(media.examples ?? {}).map(({ summary, value }) => ({ title: summary ?? "Response", value }));
+  return examples.length || !media.schema ? examples : [{ title: "Response", value: sample(media.schema) }];
+}
+
 function responseMdx(response: Response) {
   const media = Object.values(response.content ?? {})[0];
-  const example = media && (media.example ?? Object.values(media.examples ?? {})[0]?.value ?? (media.schema && sample(media.schema)));
   const headers = Object.entries(response.headers ?? {}).map(([name, header]) => `${code(name)} header: ${text(header.description)}`);
   const fields = media?.schema ? fieldsOf(media.schema) : [];
   const rows = fields.map((field) => {
@@ -274,7 +283,7 @@ function responseMdx(response: Response) {
     return { value: field.name, markdown: [text(description), values && !listed && `${valuesSentence(values, [])}.`].filter(Boolean).join(" ") };
   });
   return [
-    example !== undefined && fence("json", json(example), "Response"),
+    ...responseExamples(media).map(({ title, value }) => fence("json", json(value), title)),
     [text(response.description), ...headers].join(" "),
     rows.length && valueListMdx(rows),
   ]
