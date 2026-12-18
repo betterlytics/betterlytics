@@ -5,7 +5,6 @@ import type { RoleRequirement } from '@/lib/permissions';
 import type { McpWriteScope } from '@/mcp/auth/scopes';
 import type { ToolInput } from '@/mcp/tools/describe';
 
-/** The dashboard a write tool changes, and the user it acts as there. */
 export type WriteTarget = {
   userId: string;
   dashboardId: string;

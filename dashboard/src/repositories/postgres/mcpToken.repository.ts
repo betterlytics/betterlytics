@@ -76,6 +76,7 @@ export async function findMcpTokenByHash(tokenHash: string): Promise<McpTokenCre
     },
     select: {
       id: true,
+      name: true,
       createdBy: true,
       expiresAt: true,
       scopes: true,

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { DashboardRole } from '@prisma/client';
 import { UserException } from '@/lib/exceptions';
+import type { ClientTrust } from '@/mcp/auth/client-identity';
 import type { McpWriteScope } from '@/mcp/auth/scopes';
 
 export type McpDashboard = {
@@ -19,6 +20,10 @@ export type McpContext = {
   credentialKind: McpCredentialKind;
   // Rate-limit key for calls that read no single dashboard when the credential covers several.
   credentialId: string;
+  // the token's name, or the connection's client as settings names it
+  credentialName: string;
+  // null for a token
+  clientTrust: ClientTrust | null;
   // What it may change on top of reading. A connection needs each on its access token, its current consent and its
   // grant, so unticking one on a reconnect stops older tokens too.
   writeScopes: McpWriteScope[];

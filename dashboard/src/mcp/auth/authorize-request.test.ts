@@ -4,7 +4,7 @@ vi.mock('@/mcp/auth/oauth', () => ({ MCP_RESOURCE: 'https://betterlytics.example
 
 import { withMcpAuthorizationDefaults } from '@/mcp/auth/authorize-request';
 
-const WRITES = 'dashboards:create funnels:write annotations:write errors:write statuspage:write';
+const WRITES = 'dashboards:create funnels:write annotations:write errors:write';
 
 describe('withMcpAuthorizationDefaults', () => {
   it('asks for consent, a refresh token, every write permission and the MCP resource', () => {
@@ -25,8 +25,7 @@ describe('withMcpAuthorizationDefaults', () => {
         resource: 'https://other.example/api/mcp',
       }),
     ).toEqual({
-      scope:
-        'offline_access dashboards:read funnels:write dashboards:create annotations:write errors:write statuspage:write',
+      scope: 'offline_access dashboards:read funnels:write dashboards:create annotations:write errors:write',
       requested_scope: 'offline_access dashboards:read funnels:write',
       prompt: 'login consent',
       resource: 'https://other.example/api/mcp',

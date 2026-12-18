@@ -9,7 +9,7 @@ import {
   type McpActivityEntry,
 } from '@/entities/dashboard/mcpAuditLog.entities';
 import { LocalDate } from '@/app/(app)/(protected)/admin/_components/LocalDate';
-import { CREDENTIAL_KIND_LABELS, OutcomeText } from './McpCallLabels';
+import { ACCESS_LABELS, CREDENTIAL_KIND_LABELS, OutcomeText, UnverifiedBadge } from './McpCallLabels';
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -65,20 +65,32 @@ export function McpCallDialog({ entry, open, onOpenChange }: McpCallDialogProps)
                 </Link>
               </Detail>
               <Detail label='Credential'>
-                {entry.credentialName ?? 'Unnamed'} ({CREDENTIAL_KIND_LABELS[entry.credentialKind]})
+                <span>
+                  {entry.credentialName ?? 'Unnamed'} ({CREDENTIAL_KIND_LABELS[entry.credentialKind]})
+                </span>
+                <UnverifiedBadge entry={entry} />
               </Detail>
               <Detail label='Dashboard'>{entry.domain ?? entry.dashboardId ?? '-'}</Detail>
-              <Detail label='Access'>{entry.access === 'write' ? 'Write' : 'Read'}</Detail>
+              <Detail label='Access'>{ACCESS_LABELS[entry.access]}</Detail>
               <Detail label='Outcome'>
                 <OutcomeText entry={entry} showSuccess />
               </Detail>
               <Detail label='Duration'>{entry.durationMs === null ? '-' : `${entry.durationMs} ms`}</Detail>
+              {entry.userAgent && <Detail label='User agent'>{entry.userAgent}</Detail>}
+              {entry.traceId && (
+                <Detail label='Trace ID'>
+                  <span className='font-mono'>{entry.traceId}</span>
+                </Detail>
+              )}
             </dl>
 
             {entry.error && (
               <div className='space-y-2'>
                 <h3 className='text-sm font-medium'>{entry.outcome === 'refused' ? 'Refusal' : 'Error'}</h3>
                 <p className='text-sm break-words whitespace-pre-wrap'>{entry.error}</p>
+                {entry.internalError && (
+                  <p className='text-muted-foreground text-sm'>The agent got a generic error instead.</p>
+                )}
               </div>
             )}
 

@@ -66,6 +66,7 @@ describe('findMcpTokenByHash', () => {
       },
       select: {
         id: true,
+        name: true,
         createdBy: true,
         expiresAt: true,
         scopes: true,
@@ -74,9 +75,10 @@ describe('findMcpTokenByHash', () => {
     });
   });
 
-  it('returns the picked dashboard ids and write scopes', async () => {
+  it('returns the name, the picked dashboard ids and the write scopes', async () => {
     prismaMock.mcpToken.findFirst.mockResolvedValue({
       id: 'token-1',
+      name: 'Laptop',
       createdBy: 'user-1',
       expiresAt: null,
       scopes: ['funnels:write'],
@@ -85,6 +87,7 @@ describe('findMcpTokenByHash', () => {
 
     expect(await findMcpTokenByHash('hash-1')).toEqual({
       id: 'token-1',
+      name: 'Laptop',
       createdBy: 'user-1',
       expiresAt: null,
       scopes: ['funnels:write'],

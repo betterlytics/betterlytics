@@ -54,17 +54,21 @@ vi.mock('@/mcp/tools/write', async (importOriginal) => {
   return { ...actual, WRITE_TOOLS: [...actual.WRITE_TOOLS, stub] };
 });
 const audit = vi.hoisted(() => ({
-  recordToolCall: vi.fn().mockResolvedValue(undefined),
-  recordScopeRefusals: vi.fn().mockResolvedValue(undefined),
-  recordRejectedCall: vi.fn().mockResolvedValue(undefined),
+  recordToolCall: vi.fn(),
+  recordScopeRefusals: vi.fn(),
+  recordRejectedCall: vi.fn(),
 }));
 vi.mock('@/mcp/audit-log', () => audit);
 
+import { DEFAULT_MAX_REQUEST_BODY_SIZE } from '@modelcontextprotocol/sdk/server/requestBody.js';
 import { POST } from '@/app/api/mcp/route';
 import { dashboardToolNames } from '@/mcp/server';
 
 const LIMIT = 60;
 const QUERY_ARGS = { timeRange: '7d', timezone: 'UTC', metrics: ['visitors'] };
+const USER_AGENT = 'claude-code/2.1.0';
+// no trace is active without monitoring
+const REQUEST = { userAgent: USER_AGENT, traceId: null };
 
 // The limiter is per process, so each test gets its own credential and sites.
 function severalDashboards(name: string): McpContext {
@@ -84,7 +88,7 @@ const toolCall = (name: string, args: Record<string, unknown>, id = 1) => ({
   params: { name, arguments: args },
 });
 
-function post(body: unknown, authorization: string | null = 'Bearer btl_test') {
+function postText(body: string, authorization: string | null = 'Bearer btl_test') {
   mocks.executeQuery.mockClear();
   return POST(
     new NextRequest('http://localhost/api/mcp', {
@@ -93,10 +97,15 @@ function post(body: unknown, authorization: string | null = 'Bearer btl_test') {
         ...(authorization ? { authorization } : {}),
         'content-type': 'application/json',
         accept: 'application/json, text/event-stream',
+        'user-agent': USER_AGENT,
       },
-      body: JSON.stringify(body),
+      body,
     }),
   );
+}
+
+function post(body: unknown, authorization: string | null = 'Bearer btl_test') {
+  return postText(JSON.stringify(body), authorization);
 }
 
 function callTool(name: string, args: Record<string, unknown> = {}) {
@@ -110,7 +119,7 @@ async function exhaust(name: string, args: Record<string, unknown> = {}) {
 }
 
 describe('POST /api/mcp', () => {
-  it('reads the named dashboard after the rate limit has read the body', async () => {
+  it('reads the named dashboard from the body the route read for its checks', async () => {
     mocks.validateToken.mockResolvedValue({ valid: true, context: severalDashboards('read') });
 
     const response = await callTool('query', { ...QUERY_ARGS, dashboardId: 'dash-b' });
@@ -246,6 +255,41 @@ describe('POST /api/mcp', () => {
       error: { code: -32005, message: 'Rate limit exceeded' },
       id: null,
     });
+  });
+
+  it("answers a body that is not JSON with the SDK's parse error, and counts it once", async () => {
+    mocks.validateToken.mockResolvedValue({ valid: true, context: severalDashboards('not-json') });
+
+    const response = await postText('{"jsonrpc": "2.0", "id": 1,');
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      jsonrpc: '2.0',
+      error: { code: -32700, message: 'Parse error: Invalid JSON' },
+      id: null,
+    });
+    for (let i = 0; i < LIMIT - 1; i++) {
+      expect((await callTool('describe')).status).toBe(200);
+    }
+    expect((await callTool('describe')).status).toBe(429);
+  });
+
+  it("answers a body over the SDK's cap with 413 and runs nothing", async () => {
+    mocks.validateToken.mockResolvedValue({ valid: true, context: severalDashboards('too-large') });
+    const padding = 'x'.repeat(DEFAULT_MAX_REQUEST_BODY_SIZE);
+
+    const response = await post(toolCall('query', { ...QUERY_ARGS, dashboardId: 'dash-a', padding }));
+
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({
+      jsonrpc: '2.0',
+      error: {
+        code: -32000,
+        message: `Payload Too Large: Request body must not exceed ${DEFAULT_MAX_REQUEST_BODY_SIZE} bytes`,
+      },
+      id: null,
+    });
+    expect(mocks.executeQuery).not.toHaveBeenCalled();
   });
 });
 
@@ -522,7 +566,7 @@ describe('POST /api/mcp audit log', () => {
     mocks.oauthEnabled = false;
   });
 
-  it('records each tool call with the credential behind it', async () => {
+  it('records each tool call with the credential behind it and the request it came in', async () => {
     const context = severalDashboards('audit-call');
     mocks.validateToken.mockResolvedValue({ valid: true, context });
 
@@ -538,11 +582,12 @@ describe('POST /api/mcp audit log', () => {
         requestId: 1,
       },
       expect.objectContaining({ outcome: 'success' }),
+      REQUEST,
     );
     expect(audit.recordRejectedCall).not.toHaveBeenCalled();
   });
 
-  it('records a call to an unknown tool with the answer the agent got', async () => {
+  it('records a call to a tool the server does not have as unknown, with the answer the agent got', async () => {
     const context = severalDashboards('audit-unknown');
     mocks.validateToken.mockResolvedValue({ valid: true, context });
 
@@ -555,10 +600,26 @@ describe('POST /api/mcp audit log', () => {
     expect(audit.recordRejectedCall).toHaveBeenCalledWith(
       context,
       dashboardToolNames(),
-      { tool: 'drop_tables', access: 'read', args: { dashboardId: 'dash-a' } },
+      { tool: 'drop_tables', access: 'unknown', args: { dashboardId: 'dash-a' } },
       answer,
+      REQUEST,
     );
     expect(audit.recordToolCall).not.toHaveBeenCalled();
+  });
+
+  it('records a call to a read tool switched off on this server as unknown', async () => {
+    const context = severalDashboards('audit-switched-off');
+    mocks.validateToken.mockResolvedValue({ valid: true, context });
+
+    await callTool('list_monitors', { dashboardId: 'dash-a' });
+
+    expect(audit.recordRejectedCall).toHaveBeenCalledWith(
+      context,
+      dashboardToolNames(),
+      { tool: 'list_monitors', access: 'unknown', args: { dashboardId: 'dash-a' } },
+      expect.anything(),
+      REQUEST,
+    );
   });
 
   it("records a call whose arguments the tool's schema rejects, as a write for a write tool", async () => {
@@ -574,6 +635,7 @@ describe('POST /api/mcp audit log', () => {
       dashboardToolNames(),
       { tool: 'test_write', access: 'write', args: { name: 5, dashboardId: 'dash-a' } },
       answer,
+      REQUEST,
     );
     expect(mocks.executeWrite).not.toHaveBeenCalled();
     expect(audit.recordToolCall).not.toHaveBeenCalled();
@@ -589,13 +651,15 @@ describe('POST /api/mcp audit log', () => {
     expect(audit.recordToolCall).toHaveBeenCalledWith(
       expect.objectContaining({ tool: 'describe', requestId: 7 }),
       expect.objectContaining({ outcome: 'success' }),
+      REQUEST,
     );
     expect(audit.recordRejectedCall).toHaveBeenCalledTimes(1);
     expect(audit.recordRejectedCall).toHaveBeenCalledWith(
       context,
       dashboardToolNames(),
-      { tool: 'drop_tables', access: 'read', args: {} },
+      { tool: 'drop_tables', access: 'unknown', args: {} },
       answers.find((answer: { id: number }) => answer.id === 8),
+      REQUEST,
     );
   });
 
@@ -610,23 +674,28 @@ describe('POST /api/mcp audit log', () => {
     });
     mocks.validateOAuthToken.mockResolvedValue({ valid: true, context });
 
-    const response = await post(toolCall('test_write', { name: 'Signup' }), 'Bearer eyJ.oauth.token');
+    const write = toolCall('test_write', { name: 'Signup' });
+    const response = await post(write, 'Bearer eyJ.oauth.token');
 
     expect(response.status).toBe(403);
     expect(audit.recordScopeRefusals).toHaveBeenCalledWith(
       context,
       expect.any(Map),
       ['funnels:write'],
-      expect.any(Request),
+      [write],
+      REQUEST,
     );
     const toolScopes = audit.recordScopeRefusals.mock.calls[0]![1] as ReadonlyMap<string, string>;
     expect(toolScopes.get('test_write')).toBe('funnels:write');
     expect(audit.recordToolCall).not.toHaveBeenCalled();
   });
 
-  it('records nothing for a request without a valid token or over its rate limit', async () => {
+  it('records nothing for a request without a valid token, over its rate limit or not JSON', async () => {
     mocks.validateToken.mockResolvedValue({ valid: false, reason: 'Invalid MCP token' });
     expect((await callTool('query', QUERY_ARGS)).status).toBe(401);
+
+    mocks.validateToken.mockResolvedValue({ valid: true, context: severalDashboards('audit-not-json') });
+    expect((await postText('not json')).status).toBe(400);
 
     mocks.validateToken.mockResolvedValue({ valid: true, context: severalDashboards('audit-limited') });
     await exhaust('query', { ...QUERY_ARGS, dashboardId: 'dash-a' });

@@ -16,8 +16,11 @@ vi.mock('@/repositories/postgres/mcpConsentRequest.repository', () => ({
   markMcpConsentRequestAnswered: vi.fn(),
 }));
 vi.mock('@/repositories/postgres/user.repository', () => ({}));
-// two permissions have tools; the other three stay hidden
-vi.mock('@/mcp/tools/write', () => ({ offeredWriteScopes: () => ['funnels:write', 'annotations:write'] }));
+// two permissions have tools; the others stay hidden
+vi.mock('@/mcp/auth/scopes', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/mcp/auth/scopes')>()),
+  OFFERED_WRITE_SCOPES: ['funnels:write', 'annotations:write'],
+}));
 
 import { verifyOAuthQueryParams } from '@better-auth/oauth-provider';
 import { auth } from '@/lib/better-auth';
@@ -43,21 +46,21 @@ import {
 const EXP = 1_900_000_000;
 const QUERY = `client_id=c&redirect_uri=${encodeURIComponent('http://127.0.0.1:4000/callback')}&exp=${EXP}&sig=abc`;
 const ALL = { allDashboards: true, dashboardIds: [] };
+const CLIENT = {
+  clientId: 'c',
+  name: 'Agent',
+  redirectUris: ['http://127.0.0.1:4000/callback'],
+  discovered: false,
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(verifyOAuthQueryParams).mockResolvedValue(true);
   vi.mocked(isMcpConsentRequestAnswered).mockResolvedValue(false);
-  vi.mocked(findOauthClient).mockResolvedValue({
-    clientId: 'c',
-    name: 'Agent',
-    icon: null,
-    redirectUris: ['http://127.0.0.1:4000/callback'],
-    discovered: false,
-    disabled: false,
-  });
+  vi.mocked(findOauthClient).mockResolvedValue({ ...CLIENT, icon: null, disabled: false });
   vi.mocked(findMcpConsentGrant).mockResolvedValue({
     consentId: 'consent-1',
+    client: CLIENT,
     createdAt: null,
     scopes: ['dashboards:read', 'offline_access'],
     grant: null,
@@ -123,6 +126,7 @@ describe('tokens left from a revoked connection', () => {
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce({
         consentId: 'consent-2',
+        client: CLIENT,
         createdAt: new Date(),
         scopes: ['dashboards:read', 'offline_access'],
         grant: null,
@@ -151,7 +155,7 @@ describe('tokens left from a revoked connection', () => {
 describe('write permissions', () => {
   // as the authorize hook signs it: every write scope, and the client's own request stashed
   const WIDENED = encodeURIComponent(
-    'dashboards:read offline_access dashboards:create funnels:write annotations:write errors:write statuspage:write',
+    'dashboards:read offline_access dashboards:create funnels:write annotations:write errors:write',
   );
   const asking = (scopes: string) => `${QUERY}&scope=${WIDENED}&requested_scope=${encodeURIComponent(scopes)}`;
   const consentBody = () => vi.mocked(auth.api.oauth2Consent).mock.calls[0]![0]!.body;
@@ -169,6 +173,7 @@ describe('write permissions', () => {
   it('ticks the permissions the connection already has, so a plain reconnect keeps them', async () => {
     vi.mocked(findMcpConsentGrant).mockResolvedValue({
       consentId: 'consent-1',
+      client: CLIENT,
       createdAt: null,
       scopes: ['dashboards:read', 'annotations:write', 'offline_access'],
       grant: { ...ALL, excludedDashboardIds: [], writeScopes: ['annotations:write'] },
@@ -183,6 +188,7 @@ describe('write permissions', () => {
   it("ticks no permission the consent holds but the grant lacks, which the connection can't use", async () => {
     vi.mocked(findMcpConsentGrant).mockResolvedValue({
       consentId: 'consent-1',
+      client: CLIENT,
       createdAt: null,
       scopes: ['dashboards:read', 'funnels:write', 'annotations:write', 'offline_access'],
       grant: { ...ALL, excludedDashboardIds: [], writeScopes: ['annotations:write'] },
@@ -194,6 +200,7 @@ describe('write permissions', () => {
 
     vi.mocked(findMcpConsentGrant).mockResolvedValue({
       consentId: 'consent-1',
+      client: CLIENT,
       createdAt: null,
       scopes: ['dashboards:read', 'funnels:write', 'annotations:write', 'offline_access'],
       grant: null,
@@ -242,6 +249,7 @@ describe('write permissions', () => {
   it("replaces the grant's permissions with the ones ticked on a step-up", async () => {
     vi.mocked(findMcpConsentGrant).mockResolvedValue({
       consentId: 'consent-1',
+      client: CLIENT,
       createdAt: null,
       scopes: ['dashboards:read', 'annotations:write', 'offline_access'],
       grant: { ...ALL, excludedDashboardIds: [], writeScopes: ['annotations:write'] },

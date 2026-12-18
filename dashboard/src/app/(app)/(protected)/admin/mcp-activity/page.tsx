@@ -21,6 +21,7 @@ const EMPTY_MESSAGES: Record<McpActivityFilter, string> = {
   all: 'No MCP calls yet.',
   reads: 'No reads yet.',
   writes: 'No writes yet.',
+  unknown: 'No calls to unknown tools.',
   refusals: 'No refusals.',
 };
 
@@ -38,7 +39,7 @@ export default async function AdminMcpActivityPage({ searchParams }: McpActivity
     <AdminPage
       width='wide'
       title='MCP activity'
-      description={`Agents' tool calls. Reads are kept ${MCP_AUDIT_RETENTION.readDays} days, writes ${MCP_AUDIT_RETENTION.writeMonths} months.`}
+      description={`Agents' tool calls. Writes are kept ${MCP_AUDIT_RETENTION.writeMonths} months, the rest ${MCP_AUDIT_RETENTION.readDays} days.`}
     >
       <div className='mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
         <ActivityFilterTabs active={filter} search={search} />

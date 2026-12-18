@@ -11,7 +11,24 @@ import {
   OauthClientDetails,
   OauthClientDetailsSchema,
 } from '@/entities/dashboard/mcpOAuth.entities';
-import { McpWriteScopesSchema, type McpWriteScope } from '@/mcp/auth/scopes';
+import { MCP_READ_SCOPE, McpWriteScopesSchema, type McpWriteScope } from '@/mcp/auth/scopes';
+
+/**
+ * Gives a self-registered MCP client every scope in `scopes` when it misses one. better-auth keeps the scopes a DCR
+ * client registered with and refuses any other at authorize, and such a client never registers again by itself; a
+ * CIMD client's row follows its metadata document instead.
+ */
+export async function widenMcpClientScopes(clientId: string, scopes: readonly string[]): Promise<void> {
+  await prisma.oauthClient.updateMany({
+    where: {
+      clientId,
+      clientDiscoveryId: null,
+      scopes: { array_contains: [MCP_READ_SCOPE] },
+      NOT: { scopes: { array_contains: [...scopes] } },
+    },
+    data: { scopes: [...scopes] },
+  });
+}
 
 export async function findOauthClient(clientId: string): Promise<OauthClientDetails | null> {
   const row = await prisma.oauthClient.findUnique({
@@ -68,13 +85,16 @@ export async function findMcpConsentGrant(userId: string, clientId: string): Pro
       id: true,
       createdAt: true,
       scopes: true,
+      client: { select: { clientId: true, name: true, redirectUris: true, clientDiscoveryId: true } },
       grant: { select: GRANT_FIELDS },
     },
   });
   if (!consent) return null;
 
+  const { clientDiscoveryId, ...client } = consent.client;
   return McpConsentGrantSchema.parse({
     consentId: consent.id,
+    client: { ...client, discovered: clientDiscoveryId !== null },
     createdAt: consent.createdAt,
     scopes: consent.scopes,
     grant: consent.grant && grantRecord(consent.grant),

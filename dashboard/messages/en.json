@@ -760,20 +760,12 @@
             "errors:write": {
               "label": "Change error status",
               "description": "Resolve, ignore or reopen errors on the dashboards you pick."
-            },
-            "statuspage:write": {
-              "label": "Post status page incidents",
-              "description": "Post incidents and updates on the status pages of the dashboards you pick."
             }
           },
           "writeScopeGroups": {
             "inside": {
               "label": "Make changes inside dashboards",
               "description": "Funnels, annotations and error status."
-            },
-            "outside": {
-              "label": "Make changes outside dashboards",
-              "description": "New dashboards and public status page incidents."
             }
           },
           "groupCount": "{count} of {total}"
@@ -4560,20 +4552,12 @@
           "errors:write": {
             "label": "Change error status",
             "description": "Resolve, ignore or reopen errors on the dashboards you pick."
-          },
-          "statuspage:write": {
-            "label": "Post status page incidents",
-            "description": "Post incidents and updates on the status pages of the dashboards you pick."
           }
         },
         "writeScopeGroups": {
           "inside": {
             "label": "Make changes inside dashboards",
             "description": "Funnels, annotations and error status."
-          },
-          "outside": {
-            "label": "Make changes outside dashboards",
-            "description": "New dashboards and public status page incidents."
           }
         },
         "allDashboards": "All dashboards",

@@ -33,17 +33,17 @@ export type ToolCall = {
 
 export type ToolCallOutcome = { durationMs: number | null } & (
   | { outcome: 'success'; result: unknown }
-  | { outcome: 'error'; error: string }
+  // internal: the agent got UNEXPECTED_ERROR_MESSAGE instead of the error
+  | { outcome: 'error'; error: string; internal: boolean }
   | { outcome: 'refused'; reason: McpRefusalReason; error: string }
 );
 
-/** Takes a finished call to the audit log. Never rejects: a failed write is the recorder's to count. */
-export type RecordToolCall = (call: ToolCall, outcome: ToolCallOutcome) => Promise<void>;
+export type RecordToolCall = (call: ToolCall, outcome: ToolCallOutcome) => void;
 
-/** Hands the call to the recorder. A recorder that throws loses the row, never the call's answer. */
+// A recorder that throws loses the row, never the call's answer
 function keep(record: RecordToolCall | undefined, call: ToolCall, outcome: ToolCallOutcome): void {
   try {
-    void record?.(call, outcome);
+    record?.(call, outcome);
   } catch (error) {
     mcpAuditLogFailuresTotal.inc();
     console.error('Failed to record an MCP tool call in the audit log:', error);
@@ -66,7 +66,6 @@ function isMeantForAgent(error: unknown): boolean {
   return error instanceof ToolRefusal || error instanceof UserException;
 }
 
-/** Runs a tool call with metrics and the audit log, and answers anything it throws as a tool error. */
 export async function runTool(
   call: ToolCall,
   fn: () => Promise<unknown> | unknown,
@@ -93,7 +92,7 @@ export async function runTool(
       call,
       error instanceof ToolRefusal
         ? { outcome: 'refused', reason: error.reason, error: message, durationMs: durationMs() }
-        : { outcome: 'error', error: message, durationMs: durationMs() },
+        : { outcome: 'error', error: message, internal: !meantForAgent, durationMs: durationMs() },
     );
     const shown = meantForAgent ? message : UNEXPECTED_ERROR_MESSAGE;
     return { content: [{ type: 'text', text: `Error: ${shown}` }], isError: true };

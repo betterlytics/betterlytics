@@ -760,20 +760,12 @@
             "errors:write": {
               "label": "Ændre fejlstatus",
               "description": "Løse, ignorere eller genåbne fejl på de dashboards, du vælger."
-            },
-            "statuspage:write": {
-              "label": "Oprette hændelser på statussider",
-              "description": "Oprette hændelser og opdateringer på statussiderne for de dashboards, du vælger."
             }
           },
           "writeScopeGroups": {
             "inside": {
               "label": "Foretage ændringer i dashboards",
               "description": "Tragte, annotationer og fejlstatus."
-            },
-            "outside": {
-              "label": "Foretage ændringer uden for dashboards",
-              "description": "Nye dashboards og offentlige hændelser på statussider."
             }
           },
           "groupCount": "{count} af {total}"
@@ -4560,20 +4552,12 @@
           "errors:write": {
             "label": "Ændre fejlstatus",
             "description": "Løse, ignorere eller genåbne fejl på de dashboards, du vælger."
-          },
-          "statuspage:write": {
-            "label": "Oprette hændelser på statussider",
-            "description": "Oprette hændelser og opdateringer på statussiderne for de dashboards, du vælger."
           }
         },
         "writeScopeGroups": {
           "inside": {
             "label": "Foretage ændringer i dashboards",
             "description": "Tragte, annotationer og fejlstatus."
-          },
-          "outside": {
-            "label": "Foretage ændringer uden for dashboards",
-            "description": "Nye dashboards og offentlige hændelser på statussider."
           }
         },
         "allDashboards": "Alle dashboards",

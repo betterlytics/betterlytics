@@ -3,6 +3,7 @@ import 'server-only';
 import type { DashboardMembership, McpGrantSelection } from '@/entities/dashboard/mcpOAuth.entities';
 import { getTranslations } from 'next-intl/server';
 import { UserException } from '@/lib/exceptions';
+import { clientName, clientTrust } from '@/mcp/auth/client-identity';
 import { TOKEN_WRITE_SCOPES, writeScopesIn, type McpWriteScope } from '@/mcp/auth/scopes';
 import type { McpContext, McpDashboard } from '@/mcp/context';
 import { findUserMemberships } from '@/repositories/postgres/dashboard.repository';
@@ -42,7 +43,7 @@ export function grantedWriteScopes({ scopes, grant }: ConsentScopes): McpWriteSc
   return writeScopesIn(scopes).filter((scope) => grant.writeScopes.includes(scope));
 }
 
-type McpCredential = Pick<McpContext, 'userId' | 'credentialKind' | 'credentialId' | 'writeScopes'>;
+type McpCredential = Omit<McpContext, 'dashboards' | 'aiAccessDisabledDashboardIds'>;
 
 /** What a call may read: the granted dashboards with AI access on. The others are named only to refuse them. */
 function mcpContext(credential: McpCredential, granted: DashboardMembership[]): McpContext {
@@ -117,6 +118,8 @@ export async function resolveOAuthMcpContext(
       userId,
       credentialKind: 'oauth',
       credentialId: `oauth-consent:${consent.consentId}`,
+      credentialName: clientName(consent.client).name,
+      clientTrust: clientTrust(consent.client),
       // a refresh can't add scopes, but reconnecting can remove some, which older tokens still carry
       writeScopes: grantedWriteScopes(consent).filter((scope) => tokenScopes.includes(scope)),
     },
@@ -141,6 +144,8 @@ export async function resolveTokenMcpContext(token: McpTokenCredential): Promise
       userId: token.createdBy,
       credentialKind: 'token',
       credentialId: `mcp-token:${token.id}`,
+      credentialName: token.name,
+      clientTrust: null,
       // never a scope only connections can hold, whatever the row says
       writeScopes: TOKEN_WRITE_SCOPES.filter((scope) => token.scopes.includes(scope)),
     },

@@ -10,9 +10,14 @@ import { env } from '@/lib/env';
 import { UserException } from '@/lib/exceptions';
 import { REQUESTED_SCOPE_PARAM } from '@/mcp/auth/authorize-request';
 import { MCP_OAUTH_ISSUER } from '@/mcp/auth/oauth';
-import { MCP_READ_SCOPE, OFFLINE_ACCESS_SCOPE, writeScopesIn, type McpWriteScope } from '@/mcp/auth/scopes';
+import {
+  MCP_READ_SCOPE,
+  OFFERED_WRITE_SCOPES,
+  OFFLINE_ACCESS_SCOPE,
+  writeScopesIn,
+  type McpWriteScope,
+} from '@/mcp/auth/scopes';
 import { isLoopbackRedirect } from '@/mcp/auth/redirect-uri';
-import { offeredWriteScopes } from '@/mcp/tools/write';
 import {
   type ClientTrust,
   clientDisplayName,
@@ -111,7 +116,7 @@ function promptsOf(params: URLSearchParams): string[] {
 /** The write permissions a tool needs and the signed request asks for: the provider grants nothing outside it. */
 function grantableWriteScopes(params: URLSearchParams): McpWriteScope[] {
   const signed = wordsOf(params, 'scope');
-  return offeredWriteScopes().filter((scope) => signed.includes(scope));
+  return OFFERED_WRITE_SCOPES.filter((scope) => signed.includes(scope));
 }
 
 /**

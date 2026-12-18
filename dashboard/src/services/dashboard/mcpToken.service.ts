@@ -4,8 +4,13 @@ import { createHash, randomBytes } from 'crypto';
 import type { DashboardRole } from '@prisma/client';
 import { getTranslations } from 'next-intl/server';
 import { UserException } from '@/lib/exceptions';
-import { MCP_READ_SCOPE, TOKEN_WRITE_SCOPES, type McpScope, type McpWriteScope } from '@/mcp/auth/scopes';
-import { offeredWriteScopes } from '@/mcp/tools/write';
+import {
+  MCP_READ_SCOPE,
+  OFFERED_WRITE_SCOPES,
+  TOKEN_WRITE_SCOPES,
+  type McpScope,
+  type McpWriteScope,
+} from '@/mcp/auth/scopes';
 import {
   createMcpToken,
   deletePersonalMcpToken,
@@ -30,7 +35,6 @@ import {
 export type PersonalMcpToken = McpToken & {
   // the picked dashboards the creator is still a member of, including ones with AI access off
   dashboards: { id: string; domain: string; aiAccessEnabled: boolean }[];
-  // reading, plus the write scopes it was created with
   scopes: McpScope[];
 };
 
@@ -38,13 +42,11 @@ export type PersonalMcpTokensOverview = {
   tokens: PersonalMcpToken[];
   // every dashboard the user can pick, for creating or editing a token
   dashboards: { id: string; domain: string; role: DashboardRole; aiAccessEnabled: boolean }[];
-  // the write permissions a new token can be given
   offeredWriteScopes: McpWriteScope[];
 };
 
-/** Those a tool needs, except the ones only connections can hold. */
 function tokenWriteScopes(): McpWriteScope[] {
-  return offeredWriteScopes().filter((scope) => TOKEN_WRITE_SCOPES.includes(scope));
+  return OFFERED_WRITE_SCOPES.filter((scope) => TOKEN_WRITE_SCOPES.includes(scope));
 }
 
 function generateMcpToken(): string {

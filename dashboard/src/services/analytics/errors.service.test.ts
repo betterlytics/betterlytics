@@ -6,6 +6,7 @@ import {
   getErrorGroupForSite,
   getErrorGroupSidebarDataForSite,
   getErrorGroupsForSite,
+  getErrorGroupStatusesForSite,
   getErrorGroupTimestampsForSite,
   getErrorGroupVolumesForSite,
   getErrorOccurrenceForSite,
@@ -153,10 +154,20 @@ describe('error tracking on the public demo', () => {
     const siteQuery = siteQueryFor('7d', 'day');
     const [first, second] = DEMO_ERROR_GROUPS.map((group) => group.error_fingerprint);
 
-    const volumes = await getErrorGroupVolumesForSite(DEMO, siteQuery, [first, first, REAL_FINGERPRINT, second, first]);
+    const volumes = await getErrorGroupVolumesForSite(DEMO, siteQuery, [
+      first,
+      first,
+      REAL_FINGERPRINT,
+      second,
+      first,
+    ]);
     const tenYears = await getErrorGroupVolumesForSite(
       DEMO,
-      { ...siteQuery, startDate: new Date(NOW.getTime() - 10 * 365 * 24 * 60 * 60 * 1000), granularity: 'minute_1' },
+      {
+        ...siteQuery,
+        startDate: new Date(NOW.getTime() - 10 * 365 * 24 * 60 * 60 * 1000),
+        granularity: 'minute_1',
+      },
       [first],
     );
 
@@ -402,5 +413,17 @@ describe('demo errors linked to demo session replays', () => {
         recording.length,
       );
     }
+  });
+});
+
+describe('getErrorGroupStatusesForSite', () => {
+  it("reads each fingerprint's status on the dashboard, unresolved for one without a row", async () => {
+    vi.mocked(errorGroupRepository.getTrackedErrorGroups).mockResolvedValueOnce({ 'fp-ignored': 'ignored' });
+
+    expect(await getErrorGroupStatusesForSite('dash-1', ['fp-ignored', 'fp-new'])).toEqual({
+      'fp-ignored': 'ignored',
+      'fp-new': 'unresolved',
+    });
+    expect(errorGroupRepository.getTrackedErrorGroups).toHaveBeenCalledWith('dash-1', ['fp-ignored', 'fp-new']);
   });
 });

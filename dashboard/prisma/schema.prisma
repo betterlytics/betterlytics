@@ -73,9 +73,17 @@ enum McpCredentialKind {
   token
 }
 
+enum McpClientTrust {
+  verified
+  identified
+  selfRegistered @map("self_registered")
+}
+
 enum McpToolAccess {
   read
   write
+  // a call to a tool the server doesn't have
+  unknown
 }
 
 enum McpToolOutcome {
@@ -816,7 +824,7 @@ model AdminAuditLog {
   @@index([createdAt])
 }
 
-// One MCP tool call. Writes are kept 12 months and reads 90 days; the user's rows go with their account.
+// One MCP tool call. Writes are kept 12 months, the rest 90 days; the user's rows go with their account.
 model McpAuditLog {
   id             String            @id @default(cuid())
   userId         String
@@ -825,6 +833,8 @@ model McpAuditLog {
   credentialId   String
   // as it was named when the call was made
   credentialName String?
+  // a connection's client as settings marked it then; a revoke deletes the consent that names the client
+  clientTrust    McpClientTrust?
   // no relation, so the row keeps the domain after the dashboard is deleted
   dashboardId    String?
   domain         String?
@@ -832,13 +842,17 @@ model McpAuditLog {
   access         McpToolAccess
   outcome        McpToolOutcome
   refusalReason  McpRefusalReason?
-  // why the call failed or was refused; for an unexpected error, the raw text the agent never sees
   error          String?
+  // the agent got a generic message instead of the error
+  internalError  Boolean           @default(false)
   // none when the request was refused before the tool ran
   durationMs     Int?
   args           Json              @default("{}")
   // what a write created or changed; reads keep none
   result         Json?
+  userAgent      String?
+  // when monitoring is on
+  traceId        String?
   createdAt      DateTime          @default(now())
 
   @@index([createdAt])

@@ -4,13 +4,7 @@ import type { DashboardRole } from '@prisma/client';
 import { getTranslations } from 'next-intl/server';
 import type { McpGrantSelection } from '@/entities/dashboard/mcpOAuth.entities';
 import { UserException } from '@/lib/exceptions';
-import {
-  type ClientTrust,
-  clientDisplayName,
-  clientIdentityHost,
-  clientTrust,
-  urlHost,
-} from '@/mcp/auth/client-identity';
+import { type ClientTrust, clientName, clientTrust } from '@/mcp/auth/client-identity';
 import { MCP_READ_SCOPE, type McpScope } from '@/mcp/auth/scopes';
 import { findUserMemberships } from '@/repositories/postgres/dashboard.repository';
 import {
@@ -68,20 +62,6 @@ export type DashboardMcpConnection = {
 async function connectionNotFound(): Promise<UserException> {
   const t = await getTranslations('validation.mcpConnections');
   return new UserException(t('notFound'));
-}
-
-function clientName(client: {
-  clientId: string;
-  name: string | null;
-  redirectUris: string[];
-  discovered: boolean;
-}) {
-  const identityHost = clientIdentityHost(client);
-  const redirectHost = client.redirectUris.length > 0 ? urlHost(client.redirectUris[0]!) : null;
-  return {
-    host: identityHost ?? redirectHost,
-    name: clientDisplayName(client.name, identityHost, redirectHost) ?? client.clientId,
-  };
 }
 
 export async function listMcpConnections(userId: string): Promise<McpConnectionsOverview> {

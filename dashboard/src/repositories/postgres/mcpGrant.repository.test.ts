@@ -8,6 +8,7 @@ import {
   findMcpConsentGrant,
   removeDashboardFromMcpGrant,
   replaceMcpGrant,
+  widenMcpClientScopes,
 } from '@/repositories/postgres/mcpGrant.repository';
 
 const tx = vi.hoisted(() => ({
@@ -20,6 +21,7 @@ const tx = vi.hoisted(() => ({
 }));
 const prismaMock = vi.hoisted(() => ({
   oauthConsent: { findMany: vi.fn(), findFirst: vi.fn() },
+  oauthClient: { updateMany: vi.fn() },
   $transaction: vi.fn(),
 }));
 
@@ -29,6 +31,24 @@ beforeEach(() => {
   vi.clearAllMocks();
   prismaMock.$transaction.mockImplementation((run) => run(tx));
   tx.oauthConsent.deleteMany.mockResolvedValue({ count: 1 });
+});
+
+describe('widenMcpClientScopes', () => {
+  it('sets the scopes of a self-registered MCP client that misses one, and of no other client', async () => {
+    const scopes = ['dashboards:read', 'funnels:write', 'offline_access'];
+
+    await widenMcpClientScopes('client-1', scopes);
+
+    expect(prismaMock.oauthClient.updateMany).toHaveBeenCalledWith({
+      where: {
+        clientId: 'client-1',
+        clientDiscoveryId: null,
+        scopes: { array_contains: ['dashboards:read'] },
+        NOT: { scopes: { array_contains: scopes } },
+      },
+      data: { scopes },
+    });
+  });
 });
 
 describe('deleteMcpConnection', () => {
@@ -147,16 +167,18 @@ describe('replaceMcpGrant', () => {
 });
 
 describe('findMcpConsentGrant', () => {
-  it("reads the write scopes the grant keeps beside the consent's own", async () => {
+  it("reads the client and the write scopes the grant keeps beside the consent's own", async () => {
     prismaMock.oauthConsent.findFirst.mockResolvedValue({
       id: 'consent-1',
       createdAt: null,
       scopes: ['dashboards:read', 'funnels:write', 'errors:write'],
+      client: { clientId: 'client-1', name: 'Claude Code', redirectUris: [], clientDiscoveryId: 'discovery-1' },
       grant: { allDashboards: true, writeScopes: ['funnels:write'], dashboards: [], excludedDashboards: [] },
     });
 
     expect(await findMcpConsentGrant('user-1', 'client-1')).toEqual({
       consentId: 'consent-1',
+      client: { clientId: 'client-1', name: 'Claude Code', redirectUris: [], discovered: true },
       createdAt: null,
       scopes: ['dashboards:read', 'funnels:write', 'errors:write'],
       grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: [], writeScopes: ['funnels:write'] },

@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { after } from 'next/server';
 import {
   CallToolRequestSchema,
   CallToolResultSchema,
@@ -10,6 +11,7 @@ import {
 import type { McpToolAccess, Prisma } from '@prisma/client';
 import {
   MAX_AUDIT_JSON_LENGTH,
+  MAX_AUDIT_USER_AGENT_LENGTH,
   type McpAuditRecord,
   type TruncatedJson,
 } from '@/entities/dashboard/mcpAuditLog.entities';
@@ -18,7 +20,9 @@ import { connectionMissingScopesMessage } from '@/mcp/auth/write-access';
 import { resolveDashboard, type McpContext } from '@/mcp/context';
 import { mcpAuditLogFailuresTotal } from '@/mcp/metrics';
 import type { ToolCall, ToolCallOutcome } from '@/mcp/run-tool';
-import { createMcpAuditLogEntries, findMcpCredentialName } from '@/repositories/postgres/mcpAuditLog.repository';
+import { createMcpAuditLogEntries } from '@/repositories/postgres/mcpAuditLog.repository';
+
+export type McpRequestInfo = { userAgent: string | null; traceId: string | null };
 
 const MAX_AUDIT_ERROR_LENGTH = 1_000;
 // a dashboard's own id is 25 characters and a tool's name is short, but the agent may send any string for either
@@ -47,7 +51,6 @@ function storableJson(_key: string, value: unknown): unknown {
   return value;
 }
 
-/** The value as stored: whole, or the start of its JSON when that is too long. */
 export function cappedJson(value: unknown): Prisma.InputJsonValue | null {
   const json = JSON.stringify(value, storableJson);
   if (json === undefined) return null;
@@ -57,12 +60,6 @@ export function cappedJson(value: unknown): Prisma.InputJsonValue | null {
   return JSON.parse(json) as Prisma.InputJsonValue;
 }
 
-// The credential's own id follows its kind, as in "mcp-token:<id>" or "oauth-consent:<id>"
-function credentialRowId(credentialId: string): string {
-  return credentialId.slice(credentialId.indexOf(':') + 1);
-}
-
-/** The dashboard as the tool resolves it, or the id the agent gave when it doesn't resolve. */
 function auditedDashboard(call: ToolCall): { dashboardId: string | null; domain: string | null } {
   if (call.dashboardId === null) return { dashboardId: null, domain: null };
   try {
@@ -74,28 +71,34 @@ function auditedDashboard(call: ToolCall): { dashboardId: string | null; domain:
   }
 }
 
-async function writeRecords(context: McpContext, calls: ToolCall[], outcome: ToolCallOutcome): Promise<void> {
+async function writeRecords(
+  context: McpContext,
+  calls: ToolCall[],
+  outcome: ToolCallOutcome,
+  request: McpRequestInfo,
+): Promise<void> {
   if (calls.length === 0) return;
-  const credentialName = await findMcpCredentialName(
-    context.credentialKind,
-    credentialRowId(context.credentialId),
-  );
+  const userAgent = request.userAgent && storableText(request.userAgent.slice(0, MAX_AUDIT_USER_AGENT_LENGTH));
 
   await createMcpAuditLogEntries(
     calls.map((call): McpAuditRecord => ({
       userId: context.userId,
       credentialKind: context.credentialKind,
       credentialId: context.credentialId,
-      credentialName,
+      credentialName: context.credentialName,
+      clientTrust: context.clientTrust,
       ...auditedDashboard(call),
       tool: storableText(call.tool.slice(0, MAX_AUDIT_TOOL_LENGTH)),
       access: call.access,
       outcome: outcome.outcome,
       refusalReason: outcome.outcome === 'refused' ? outcome.reason : null,
       error: outcome.outcome === 'success' ? null : storableText(cappedError(outcome.error)),
+      internalError: outcome.outcome === 'error' && outcome.internal,
       durationMs: outcome.durationMs,
       args: cappedJson(call.args ?? {}) ?? {},
       result: call.access === 'write' && outcome.outcome === 'success' ? cappedJson(outcome.result) : null,
+      userAgent,
+      traceId: request.traceId,
     })),
   );
 }
@@ -105,16 +108,25 @@ function countFailure(error: unknown): void {
   console.error('Failed to record MCP tool calls in the audit log:', error);
 }
 
-/** Keeps a finished tool call in the audit log. Never rejects, so the call's answer never depends on it. */
-export async function recordToolCall(call: ToolCall, outcome: ToolCallOutcome): Promise<void> {
+/** Writes once the answer is sent, so the agent never waits on the audit log and a failed write never reaches it. */
+function writeAfterAnswer(write: () => Promise<void>): void {
   try {
-    await writeRecords(call.context, [call], outcome);
+    after(async () => {
+      try {
+        await write();
+      } catch (error) {
+        countFailure(error);
+      }
+    });
   } catch (error) {
     countFailure(error);
   }
 }
 
-/** What the agent was told: a tool error's text, or a JSON-RPC error's message. */
+export function recordToolCall(call: ToolCall, outcome: ToolCallOutcome, request: McpRequestInfo): void {
+  writeAfterAnswer(() => writeRecords(call.context, [call], outcome, request));
+}
+
 function answerText(answer: JSONRPCMessage): string {
   if (isJSONRPCErrorResponse(answer)) return answer.error.message;
   const result = isJSONRPCResultResponse(answer) ? CallToolResultSchema.safeParse(answer.result) : null;
@@ -125,43 +137,31 @@ function answerText(answer: JSONRPCMessage): string {
 /**
  * Keeps a call the SDK answered without running a tool, such as an unknown tool or arguments the tool's schema
  * rejects, as an error with the answer the agent got. A dashboard tool's call without a dashboardId keeps the
- * credential's only dashboard, as it would had the tool run. Never rejects.
+ * credential's only dashboard, as it would had the tool run.
  */
-export async function recordRejectedCall(
+export function recordRejectedCall(
   context: McpContext,
   dashboardTools: ReadonlySet<string>,
   call: { tool: string; access: McpToolAccess; args: Record<string, unknown> },
   answer: JSONRPCMessage,
-): Promise<void> {
-  try {
+  request: McpRequestInfo,
+): void {
+  writeAfterAnswer(async () => {
     const given = call.args.dashboardId;
     const dashboardId = typeof given === 'string' ? given : dashboardTools.has(call.tool) ? undefined : null;
-    await writeRecords(context, [{ context, ...call, dashboardId }], {
-      outcome: 'error',
-      error: answerText(answer),
-      durationMs: null,
-    });
-  } catch (error) {
-    countFailure(error);
-  }
+    const outcome = { outcome: 'error', error: answerText(answer), internal: false, durationMs: null } as const;
+    await writeRecords(context, [{ context, ...call, dashboardId }], outcome, request);
+  });
 }
 
-/**
- * Keeps the write calls of a connection's request that the route refused for missing scopes, before any tool ran.
- * The body is read before the first await, so this may finish after the answer is sent. Never rejects.
- */
-export async function recordScopeRefusals(
+export function recordScopeRefusals(
   context: McpContext,
   toolScopes: ReadonlyMap<string, McpWriteScope>,
   missing: readonly McpWriteScope[],
-  req: Request,
-): Promise<void> {
-  try {
-    const body: unknown = await req
-      .clone()
-      .json()
-      .catch(() => null);
-    const messages: unknown[] = Array.isArray(body) ? body : [body];
+  messages: readonly unknown[],
+  request: McpRequestInfo,
+): void {
+  writeAfterAnswer(async () => {
     const calls = messages.flatMap((message): ToolCall[] => {
       const parsed = CallToolRequestSchema.safeParse(message);
       if (!parsed.success) return [];
@@ -171,14 +171,12 @@ export async function recordScopeRefusals(
       const dashboardId = typeof args.dashboardId === 'string' ? args.dashboardId : undefined;
       return [{ context, tool: name, access: 'write', dashboardId, args }];
     });
-
-    await writeRecords(context, calls, {
-      outcome: 'refused',
-      reason: 'missing_scope',
-      error: connectionMissingScopesMessage(missing),
-      durationMs: null,
-    });
-  } catch (error) {
-    countFailure(error);
-  }
+    const error = connectionMissingScopesMessage(missing);
+    await writeRecords(
+      context,
+      calls,
+      { outcome: 'refused', reason: 'missing_scope', error, durationMs: null },
+      request,
+    );
+  });
 }

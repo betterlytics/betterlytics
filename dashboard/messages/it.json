@@ -760,20 +760,12 @@
             "errors:write": {
               "label": "Modificare lo stato degli errori",
               "description": "Risolvere, ignorare o riaprire gli errori sulle dashboard che scegli."
-            },
-            "statuspage:write": {
-              "label": "Pubblicare incidenti sulle pagine di stato",
-              "description": "Pubblicare incidenti e aggiornamenti sulle pagine di stato delle dashboard che scegli."
             }
           },
           "writeScopeGroups": {
             "inside": {
               "label": "Apportare modifiche nelle dashboard",
               "description": "Funnel, annotazioni e stato degli errori."
-            },
-            "outside": {
-              "label": "Apportare modifiche fuori dalle dashboard",
-              "description": "Nuove dashboard e incidenti pubblici sulle pagine di stato."
             }
           },
           "groupCount": "{count} di {total}"
@@ -4560,20 +4552,12 @@
           "errors:write": {
             "label": "Modificare lo stato degli errori",
             "description": "Risolvere, ignorare o riaprire gli errori sulle dashboard che scegli."
-          },
-          "statuspage:write": {
-            "label": "Pubblicare incidenti sulle pagine di stato",
-            "description": "Pubblicare incidenti e aggiornamenti sulle pagine di stato delle dashboard che scegli."
           }
         },
         "writeScopeGroups": {
           "inside": {
             "label": "Apportare modifiche nelle dashboard",
             "description": "Funnel, annotazioni e stato degli errori."
-          },
-          "outside": {
-            "label": "Apportare modifiche fuori dalle dashboard",
-            "description": "Nuove dashboard e incidenti pubblici sulle pagine di stato."
           }
         },
         "allDashboards": "Tutte le dashboard",

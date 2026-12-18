@@ -180,7 +180,14 @@ export function writeToolScopes(): ReadonlyMap<string, McpWriteScope> {
   return new Map(WRITE_TOOLS.map((tool) => [tool.name, tool.scope]));
 }
 
-/** Every tool for one request's credential. With `record`, each call also goes to the audit log. */
+export function toolAccess(): ReadonlyMap<string, 'read' | 'write'> {
+  const reads = ['describe', 'list_dashboards', ...dashboardTools(toolAvailability()).map((tool) => tool.name)];
+  return new Map([
+    ...reads.map((name) => [name, 'read'] as const),
+    ...WRITE_TOOLS.map((tool) => [tool.name, 'write'] as const),
+  ]);
+}
+
 export function createMcpServer(context: McpContext, record?: RecordToolCall): McpServer {
   const server = new McpServer({
     name: 'betterlytics',

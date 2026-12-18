@@ -87,7 +87,7 @@ vi.mock('@/mcp/tools/statusPages', async (importOriginal) => ({
 }));
 
 import { UserException } from '@/lib/exceptions';
-import { createMcpServer, dashboardToolNames, writeToolScopes } from '@/mcp/server';
+import { createMcpServer, dashboardToolNames, toolAccess, writeToolScopes } from '@/mcp/server';
 import { rateLimitKeys } from '@/mcp/rate-limit';
 import { WRITE_TOOLS } from '@/mcp/tools/write';
 import { testMcpContext } from '@/mcp/test-utils/mcpContext';
@@ -166,12 +166,8 @@ function text(result: Awaited<ReturnType<Client['callTool']>>) {
   return (result.content as { type: string; text: string }[])[0]!.text;
 }
 
-function toolCallRequest(name: string, args: Record<string, unknown>) {
-  return new Request('http://localhost/api/mcp', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }),
-  });
+function toolCallMessage(name: string, args: Record<string, unknown>) {
+  return { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } };
 }
 
 beforeEach(() => {
@@ -268,12 +264,19 @@ describe('createMcpServer', () => {
     expect(described.inputs.map((i: { name: string }) => i.name)).toEqual(['name', 'dashboardId']);
   });
 
-  it('charges a write call to the site it changes', async () => {
-    const keys = await rateLimitKeys(
-      several,
-      dashboardToolNames(),
-      toolCallRequest('test_write', { name: 'x', dashboardId: 'dash-blog' }),
+  it('knows whether each tool it lists reads or writes', async () => {
+    const client = await connect(single);
+    const { tools } = await client.listTools();
+
+    expect(Object.fromEntries(toolAccess())).toEqual(
+      Object.fromEntries(tools.map((t) => [t.name, t.annotations?.readOnlyHint ? 'read' : 'write'])),
     );
+  });
+
+  it('charges a write call to the site it changes', () => {
+    const keys = rateLimitKeys(several, dashboardToolNames(), [
+      toolCallMessage('test_write', { name: 'x', dashboardId: 'dash-blog' }),
+    ]);
     expect(keys).toEqual(['site-blog']);
   });
 
@@ -353,12 +356,10 @@ describe('createMcpServer', () => {
       expect(fn).not.toHaveBeenCalled();
     });
 
-    it('charges a site for valid arguments, the same site the call reads', async () => {
-      const keys = await rateLimitKeys(
-        several,
-        dashboardToolNames(),
-        toolCallRequest(name, { ...args, dashboardId: 'dash-blog' }),
-      );
+    it('charges a site for valid arguments, the same site the call reads', () => {
+      const keys = rateLimitKeys(several, dashboardToolNames(), [
+        toolCallMessage(name, { ...args, dashboardId: 'dash-blog' }),
+      ]);
       expect(keys).toEqual(['site-blog']);
     });
   });

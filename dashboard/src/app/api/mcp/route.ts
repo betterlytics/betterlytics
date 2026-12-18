@@ -1,4 +1,9 @@
 import { NextRequest } from 'next/server';
+import {
+  DEFAULT_MAX_REQUEST_BODY_SIZE,
+  readRequestBody,
+  requestBodyTooLargeMessage,
+} from '@modelcontextprotocol/sdk/server/requestBody.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import {
@@ -13,11 +18,12 @@ import { isMcpOAuthEnabled, MCP_RESOURCE_METADATA_URL } from '@/mcp/auth/oauth';
 import { MCP_READ_SCOPE, MCP_WRITE_SCOPES, type McpWriteScope } from '@/mcp/auth/scopes';
 import { connectionMissingScopesMessage, missingWriteScopes } from '@/mcp/auth/write-access';
 import type { McpContext } from '@/mcp/context';
-import { createMcpServer, dashboardToolNames, writeToolScopes } from '@/mcp/server';
+import { createMcpServer, dashboardToolNames, toolAccess, writeToolScopes } from '@/mcp/server';
 import { checkMcpRateLimit, rateLimitKeys } from '@/mcp/rate-limit';
 import { mcpRateLimitHitsTotal } from '@/mcp/metrics';
-import { recordRejectedCall, recordScopeRefusals, recordToolCall } from '@/mcp/audit-log';
+import { recordRejectedCall, recordScopeRefusals, recordToolCall, type McpRequestInfo } from '@/mcp/audit-log';
 import type { RecordToolCall } from '@/mcp/run-tool';
+import { currentTraceId } from '@/observability/otel';
 
 export const runtime = 'nodejs';
 
@@ -55,10 +61,7 @@ function unauthorized(message: string, error?: string) {
   );
 }
 
-/**
- * A connection calling a write tool without its scope. The challenge names the scopes it has plus the missing ones,
- * so a client that steps up asks the user for all of them at once.
- */
+// The challenge names the scopes the connection has plus the missing ones, so a client that steps up asks for all
 function insufficientScope(context: McpContext, missing: McpWriteScope[]) {
   const message = connectionMissingScopesMessage(missing);
   const scopes = MCP_WRITE_SCOPES.filter(
@@ -77,6 +80,21 @@ function insufficientScope(context: McpContext, missing: McpWriteScope[]) {
   );
 }
 
+function bodyError(status: number, code: number, message: string): { error: Response } {
+  return { error: Response.json({ jsonrpc: '2.0', error: { code, message }, id: null }, { status }) };
+}
+
+/** The body, read once for the route and the transport, or the transport's answer to one too large or not JSON. */
+async function readBody(req: Request): Promise<{ body: unknown } | { error: Response }> {
+  try {
+    const read = await readRequestBody(req);
+    if (read.tooLarge) return bodyError(413, -32000, requestBodyTooLargeMessage(DEFAULT_MAX_REQUEST_BODY_SIZE));
+    return { body: JSON.parse(read.text) };
+  } catch {
+    return bodyError(400, -32700, 'Parse error: Invalid JSON');
+  }
+}
+
 /**
  * The recorder for one request's tool calls. It also keeps the calls the SDK answers without running a tool, such as
  * an unknown tool or arguments the tool's schema rejects, by watching the transport: every message goes on unchanged.
@@ -84,8 +102,9 @@ function insufficientScope(context: McpContext, missing: McpWriteScope[]) {
 function auditRecorder(
   context: McpContext,
   transport: Transport,
-  writeTools: ReadonlySet<string>,
+  tools: ReadonlyMap<string, 'read' | 'write'>,
   dashboardTools: ReadonlySet<string>,
+  request: McpRequestInfo,
 ): RecordToolCall {
   const asked = new Map<RequestId, CallToolRequest['params']>();
   const ran = new Set<RequestId>();
@@ -102,12 +121,12 @@ function auditRecorder(
     const answerId = 'result' in message || 'error' in message ? message.id : undefined;
     const call = answerId === undefined || ran.has(answerId) ? undefined : asked.get(answerId);
     if (call) {
-      const access = writeTools.has(call.name) ? 'write' : 'read';
-      void recordRejectedCall(
+      recordRejectedCall(
         context,
         dashboardTools,
-        { tool: call.name, access, args: call.arguments ?? {} },
+        { tool: call.name, access: tools.get(call.name) ?? 'unknown', args: call.arguments ?? {} },
         message,
+        request,
       );
     }
     return send(message, options);
@@ -115,7 +134,7 @@ function auditRecorder(
 
   return (call, outcome) => {
     if (call.requestId !== undefined) ran.add(call.requestId);
-    return recordToolCall(call, outcome);
+    recordToolCall(call, outcome, request);
   };
 }
 
@@ -139,8 +158,10 @@ export async function POST(req: NextRequest) {
 
   const { context } = result;
   const dashboardTools = dashboardToolNames();
+  const read = await readBody(req);
+  const messages = 'body' in read ? (Array.isArray(read.body) ? read.body : [read.body]) : [];
 
-  const { allowed, retryAfterMs } = checkMcpRateLimit(await rateLimitKeys(context, dashboardTools, req));
+  const { allowed, retryAfterMs } = checkMcpRateLimit(rateLimitKeys(context, dashboardTools, messages));
   if (!allowed) {
     mcpRateLimitHitsTotal.inc();
     return Response.json(
@@ -148,14 +169,17 @@ export async function POST(req: NextRequest) {
       { status: 429, headers: { 'Retry-After': String(Math.ceil(retryAfterMs / 1000)) } },
     );
   }
+  if ('error' in read) return read.error;
+
+  const request: McpRequestInfo = { userAgent: req.headers.get('user-agent'), traceId: currentTraceId() };
 
   // A tool can only answer 200, so the route refuses the whole request. A personal token can't step up: its call
   // reaches the tool, whose guard explains how to get a token with the scope.
   const toolScopes = writeToolScopes();
   if (context.credentialKind === 'oauth') {
-    const missing = await missingWriteScopes(context, toolScopes, req);
+    const missing = missingWriteScopes(context, toolScopes, messages);
     if (missing.length > 0) {
-      void recordScopeRefusals(context, toolScopes, missing, req);
+      recordScopeRefusals(context, toolScopes, missing, messages, request);
       return insufficientScope(context, missing);
     }
   }
@@ -163,12 +187,12 @@ export async function POST(req: NextRequest) {
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
   const server = createMcpServer(
     context,
-    auditRecorder(context, transport, new Set(toolScopes.keys()), dashboardTools),
+    auditRecorder(context, transport, toolAccess(), dashboardTools, request),
   );
 
   try {
     await server.connect(transport);
-    return await transport.handleRequest(req);
+    return await transport.handleRequest(req, { parsedBody: read.body });
   } finally {
     await transport.close();
     await server.close();

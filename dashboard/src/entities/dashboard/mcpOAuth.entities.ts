@@ -21,8 +21,19 @@ export const McpGrantSelectionSchema = z
     message: 'Pick at least one dashboard',
   });
 
+export const OauthClientDetailsSchema = z.object({
+  clientId: z.string(),
+  name: z.string().nullable(),
+  icon: z.string().nullable(),
+  redirectUris: z.array(z.string()),
+  // registered from a Client ID Metadata Document, whose host vouches for it; otherwise through open DCR
+  discovered: z.boolean(),
+  disabled: z.boolean(),
+});
+
 export const McpConsentGrantSchema = z.object({
   consentId: z.string(),
+  client: OauthClientDetailsSchema.pick({ clientId: true, name: true, redirectUris: true, discovered: true }),
   // reconnecting after a revoke creates a new consent, so tokens issued before this belong to the revoked one
   createdAt: z.date().nullable(),
   // what the user approved last; access tokens issued before a reconnect may carry more
@@ -38,16 +49,6 @@ export const McpConsentGrantSchema = z.object({
       writeScopes: z.array(z.string()),
     })
     .nullable(),
-});
-
-export const OauthClientDetailsSchema = z.object({
-  clientId: z.string(),
-  name: z.string().nullable(),
-  icon: z.string().nullable(),
-  redirectUris: z.array(z.string()),
-  // registered from a Client ID Metadata Document, whose host vouches for it; otherwise through open DCR
-  discovered: z.boolean(),
-  disabled: z.boolean(),
 });
 
 // One per user and OAuth client: the latest consent, as findMcpConsentGrant reads it on every call

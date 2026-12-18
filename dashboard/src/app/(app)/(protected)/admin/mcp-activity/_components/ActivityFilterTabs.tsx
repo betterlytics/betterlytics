@@ -6,6 +6,7 @@ const TABS: Array<{ filter: McpActivityFilter; label: string }> = [
   { filter: 'all', label: 'All' },
   { filter: 'reads', label: 'Reads' },
   { filter: 'writes', label: 'Writes' },
+  { filter: 'unknown', label: 'Unknown' },
   { filter: 'refusals', label: 'Refusals' },
 ];
 
@@ -36,7 +37,7 @@ export function ActivityFilterTabs({ active, search }: ActivityFilterTabsProps) 
             href={hrefFor(filter)}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              'rounded px-3 py-1 text-sm font-medium transition-colors',
+              'rounded px-2.5 py-1 text-sm font-medium transition-colors sm:px-3',
               isActive ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
             )}
           >

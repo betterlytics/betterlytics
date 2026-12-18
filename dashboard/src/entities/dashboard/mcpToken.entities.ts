@@ -25,6 +25,7 @@ export const PersonalMcpTokenRecordSchema = McpTokenSchema.extend({
 
 export const McpTokenCredentialSchema = z.object({
   id: z.string(),
+  name: z.string(),
   createdBy: z.string(),
   expiresAt: z.date().nullable(),
   dashboardIds: z.array(z.string()),

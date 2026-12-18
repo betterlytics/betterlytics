@@ -6,6 +6,8 @@ export function testMcpContext(overrides: Partial<McpContext> = {}): McpContext 
     userId: 'user-1',
     credentialKind: 'token',
     credentialId: 'mcp-token:1',
+    credentialName: 'Laptop',
+    clientTrust: null,
     writeScopes: [],
     dashboards: [],
     aiAccessDisabledDashboardIds: [],

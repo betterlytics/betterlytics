@@ -23,6 +23,8 @@ import { deleteUserResetTokens, findResetTokenUserId } from '@/repositories/post
 import { getSignupAllowance } from '@/services/auth/signupGate.service';
 import { APIError, getSessionFromCtx } from 'better-auth/api';
 import { isMcpOAuthEnabled } from '@/mcp/auth/oauth';
+import { MCP_OAUTH_SCOPES } from '@/mcp/auth/scopes';
+import { widenMcpClientScopes } from '@/repositories/postgres/mcpGrant.repository';
 import { revokeAllMcpConnections } from '@/services/auth/mcpConnections.service';
 
 vi.mock('@/lib/env', () => ({
@@ -58,6 +60,9 @@ vi.mock('@/repositories/postgres/resetToken.repository', () => ({
   RESET_TOKEN_PREFIX: 'reset-password:',
   findResetTokenUserId: vi.fn(),
   deleteUserResetTokens: vi.fn(),
+}));
+vi.mock('@/repositories/postgres/mcpGrant.repository', () => ({
+  widenMcpClientScopes: vi.fn(),
 }));
 vi.mock('@/services/auth/mcpConnections.service', () => ({
   revokeAllMcpConnections: vi.fn(),
@@ -879,5 +884,52 @@ describe('before hook (DPoP inputs on cloud)', () => {
     const body: Record<string, unknown> = { dpop_bound_access_tokens: true };
     await runBeforeHook({ path: '/oauth2/register', method: 'POST', body });
     expect(body).toEqual({ dpop_bound_access_tokens: true });
+  });
+});
+
+describe('before hook (client scopes on cloud)', () => {
+  type AuthorizeHook = (ctx: {
+    path: string;
+    method: string;
+    body?: Record<string, unknown>;
+    query?: Record<string, unknown>;
+  }) => Promise<{ context: Record<string, Record<string, unknown>> } | undefined>;
+  const runBeforeHook = (ctx: Parameters<AuthorizeHook>[0]) =>
+    (auth.options.hooks!.before as unknown as AuthorizeHook)(ctx);
+
+  beforeEach(() => {
+    vi.mocked(isMcpOAuthEnabled).mockReturnValue(true);
+  });
+
+  it('gives the client every scope before the provider reads it, by query or by form', async () => {
+    await runBeforeHook({ path: '/oauth2/authorize', method: 'GET', query: { client_id: 'dcr-1' } });
+    await runBeforeHook({ path: '/oauth2/authorize', method: 'POST', body: { client_id: 'dcr-2' } });
+
+    expect(vi.mocked(widenMcpClientScopes).mock.calls).toEqual([
+      ['dcr-1', MCP_OAUTH_SCOPES],
+      ['dcr-2', MCP_OAUTH_SCOPES],
+    ]);
+  });
+
+  it('goes on with the authorization when the client cannot be updated', async () => {
+    vi.mocked(widenMcpClientScopes).mockRejectedValueOnce(new Error('database down'));
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const result = await runBeforeHook({
+      path: '/oauth2/authorize',
+      method: 'GET',
+      query: { client_id: 'dcr-1' },
+    });
+
+    expect(result?.context.query).toMatchObject({ client_id: 'dcr-1', prompt: 'consent' });
+    expect(logged).toHaveBeenCalledWith('Failed to give an MCP client every scope:', expect.anything());
+  });
+
+  it('updates nothing for a request without a client, or with OAuth off', async () => {
+    await runBeforeHook({ path: '/oauth2/authorize', method: 'GET', query: {} });
+    vi.mocked(isMcpOAuthEnabled).mockReturnValue(false);
+    await runBeforeHook({ path: '/oauth2/authorize', method: 'GET', query: { client_id: 'dcr-1' } });
+
+    expect(widenMcpClientScopes).not.toHaveBeenCalled();
   });
 });

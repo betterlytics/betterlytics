@@ -3,10 +3,14 @@ import { z } from 'zod';
 
 const repository = vi.hoisted(() => ({
   createMcpAuditLogEntries: vi.fn(),
-  findMcpCredentialName: vi.fn(),
 }));
 
 vi.mock('@/repositories/postgres/mcpAuditLog.repository', () => repository);
+vi.mock('next/server', () => ({
+  after: (task: () => Promise<void>) => {
+    void task();
+  },
+}));
 
 import { UserException } from '@/lib/exceptions';
 import { recordToolCall } from '@/mcp/audit-log';
@@ -32,8 +36,7 @@ let record: ReturnType<typeof vi.fn<RecordToolCall>>;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  record = vi.fn<RecordToolCall>(async () => {});
-  repository.findMcpCredentialName.mockResolvedValue(null);
+  record = vi.fn<RecordToolCall>(() => {});
   repository.createMcpAuditLogEntries.mockResolvedValue(undefined);
 });
 
@@ -62,6 +65,7 @@ describe('runTool', () => {
     expect(record).toHaveBeenCalledWith(CALL, {
       outcome: 'error',
       error: 'Dashboard not found',
+      internal: false,
       durationMs: expect.any(Number),
     });
   });
@@ -82,7 +86,12 @@ describe('runTool', () => {
       content: [{ type: 'text', text: `Error: ${UNEXPECTED_ERROR_MESSAGE}` }],
       isError: true,
     });
-    expect(record).toHaveBeenCalledWith(CALL, { outcome: 'error', error: raw, durationMs: expect.any(Number) });
+    expect(record).toHaveBeenCalledWith(CALL, {
+      outcome: 'error',
+      error: raw,
+      internal: true,
+      durationMs: expect.any(Number),
+    });
     expect(logged).toHaveBeenCalledWith('MCP tool query failed:', expect.objectContaining({ message: raw }));
   });
 
@@ -110,6 +119,7 @@ describe('runTool', () => {
     expect(record).toHaveBeenCalledWith(CALL, {
       outcome: 'error',
       error: 'Expected a number',
+      internal: true,
       durationMs: expect.any(Number),
     });
     expect(logged).toHaveBeenCalledWith('MCP tool query failed:', expect.any(z.ZodError));
@@ -162,13 +172,16 @@ describe('runTool', () => {
       throw new Error('Dashboard not found');
     };
 
+    const recordToRepository: RecordToolCall = (call, outcome) =>
+      recordToolCall(call, outcome, { userAgent: null, traceId: null });
+
     for (const fn of [() => ({ ok: true }), fail]) {
-      await expect(runTool(CALL, fn, recordToolCall)).resolves.toEqual(await runTool(CALL, fn));
+      await expect(runTool(CALL, fn, recordToRepository)).resolves.toEqual(await runTool(CALL, fn));
     }
     await vi.waitFor(() => expect(repository.createMcpAuditLogEntries).toHaveBeenCalledTimes(2));
   });
 
-  it('answers the same when the recorder throws instead of rejecting', async () => {
+  it('answers the same when the recorder throws', async () => {
     const throwing = vi.fn<RecordToolCall>(() => {
       throw new Error('recorder broke');
     });

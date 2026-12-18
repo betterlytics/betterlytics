@@ -3,15 +3,13 @@ import { Prisma } from '@prisma/client';
 
 const prismaMock = vi.hoisted(() => ({
   mcpAuditLog: { createMany: vi.fn(), findMany: vi.fn(), count: vi.fn(), deleteMany: vi.fn() },
-  mcpToken: { findUnique: vi.fn() },
-  oauthConsent: { findUnique: vi.fn() },
 }));
 
 vi.mock('@/lib/postgres', () => ({ default: prismaMock }));
 
 import {
   createMcpAuditLogEntries,
-  findMcpCredentialName,
+  deleteMcpAuditLogEntriesBefore,
   listMcpAuditLogEntries,
 } from '@/repositories/postgres/mcpAuditLog.repository';
 import type { McpAuditRecord } from '@/entities/dashboard/mcpAuditLog.entities';
@@ -21,6 +19,7 @@ const RECORD: McpAuditRecord = {
   credentialKind: 'token',
   credentialId: 'mcp-token:token-1',
   credentialName: 'Laptop',
+  clientTrust: null,
   dashboardId: 'dash-1',
   domain: 'shop.example.com',
   tool: 'query',
@@ -28,9 +27,12 @@ const RECORD: McpAuditRecord = {
   outcome: 'success',
   refusalReason: null,
   error: null,
+  internalError: false,
   durationMs: 12,
   args: { timeRange: '7d' },
   result: null,
+  userAgent: 'claude-code/2.1.0',
+  traceId: null,
 };
 
 beforeEach(() => {
@@ -52,22 +54,15 @@ describe('createMcpAuditLogEntries', () => {
   });
 });
 
-describe('findMcpCredentialName', () => {
-  it("reads a token's name, and a connection's from its client", async () => {
-    prismaMock.mcpToken.findUnique.mockResolvedValue({ name: 'Laptop' });
-    prismaMock.oauthConsent.findUnique.mockResolvedValue({ client: { name: 'Claude' } });
+describe('deleteMcpAuditLogEntriesBefore', () => {
+  it('deletes the rows of one access older than the cutoff and counts them', async () => {
+    prismaMock.mcpAuditLog.deleteMany.mockResolvedValue({ count: 3 });
+    const before = new Date('2026-09-15T03:30:00Z');
 
-    expect(await findMcpCredentialName('token', 'token-1')).toBe('Laptop');
-    expect(await findMcpCredentialName('oauth', 'consent-1')).toBe('Claude');
-    expect(prismaMock.oauthConsent.findUnique).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 'consent-1' } }),
-    );
-  });
-
-  it('gives none for a credential that is gone', async () => {
-    prismaMock.mcpToken.findUnique.mockResolvedValue(null);
-
-    expect(await findMcpCredentialName('token', 'token-gone')).toBeNull();
+    expect(await deleteMcpAuditLogEntriesBefore('unknown', before)).toBe(3);
+    expect(prismaMock.mcpAuditLog.deleteMany).toHaveBeenCalledWith({
+      where: { access: 'unknown', createdAt: { lt: before } },
+    });
   });
 });
 
@@ -76,6 +71,7 @@ describe('listMcpAuditLogEntries', () => {
     ['all', {}],
     ['reads', { access: 'read' }],
     ['writes', { access: 'write' }],
+    ['unknown', { access: 'unknown' }],
     ['refusals', { outcome: 'refused' }],
   ] as const)('filters %s, newest first', async (filter, where) => {
     await listMcpAuditLogEntries({ filter, page: 2 });

@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { McpActivityEntry } from '@/entities/dashboard/mcpAuditLog.entities';
 import { groupByDay } from '@/app/(app)/(protected)/admin/mcp-activity/_lib/dayGroups';
 import { McpCallDialog } from './McpCallDialog';
-import { OutcomeText } from './McpCallLabels';
+import { ACCESS_LABELS, OutcomeText, UnverifiedBadge } from './McpCallLabels';
 
 const TIME = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit' });
 
@@ -80,8 +80,10 @@ export function McpActivityTable({ entries, emptyMessage }: McpActivityTableProp
                         >
                           {entry.tool}
                         </button>
-                        {entry.access === 'write' && (
-                          <span className='text-muted-foreground shrink-0 text-xs'>Write</span>
+                        {entry.access !== 'read' && (
+                          <span className='text-muted-foreground shrink-0 text-xs'>
+                            {ACCESS_LABELS[entry.access]}
+                          </span>
                         )}
                       </div>
                     </TableCell>
@@ -89,8 +91,11 @@ export function McpActivityTable({ entries, emptyMessage }: McpActivityTableProp
                       {entry.domain ?? entry.dashboardId ?? '-'}
                     </TableCell>
                     <TableCell className='hidden max-w-56 truncate sm:table-cell'>{entry.userEmail}</TableCell>
-                    <TableCell className='text-muted-foreground hidden max-w-40 truncate xl:table-cell'>
-                      {entry.credentialName ?? 'Unnamed'}
+                    <TableCell className='text-muted-foreground hidden max-w-56 xl:table-cell'>
+                      <div className='flex min-w-0 items-center gap-2'>
+                        <span className='truncate'>{entry.credentialName ?? 'Unnamed'}</span>
+                        <UnverifiedBadge entry={entry} />
+                      </div>
                     </TableCell>
                     {/* a long refusal reason wraps where space is short, so the tool name keeps it */}
                     <TableCell className='max-w-24 pr-4 text-right whitespace-normal lg:max-w-none lg:whitespace-nowrap'>

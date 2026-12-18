@@ -760,20 +760,12 @@
             "errors:write": {
               "label": "Endre feilstatus",
               "description": "Løse, ignorere eller gjenåpne feil på dashbordene du velger."
-            },
-            "statuspage:write": {
-              "label": "Legge ut hendelser på statussider",
-              "description": "Legge ut hendelser og oppdateringer på statussidene til dashbordene du velger."
             }
           },
           "writeScopeGroups": {
             "inside": {
               "label": "Gjøre endringer i dashbord",
               "description": "Trakter, merknader og feilstatus."
-            },
-            "outside": {
-              "label": "Gjøre endringer utenfor dashbord",
-              "description": "Nye dashbord og offentlige hendelser på statussider."
             }
           },
           "groupCount": "{count} av {total}"
@@ -4560,20 +4552,12 @@
           "errors:write": {
             "label": "Endre feilstatus",
             "description": "Løse, ignorere eller gjenåpne feil på dashbordene du velger."
-          },
-          "statuspage:write": {
-            "label": "Legge ut hendelser på statussider",
-            "description": "Legge ut hendelser og oppdateringer på statussidene til dashbordene du velger."
           }
         },
         "writeScopeGroups": {
           "inside": {
             "label": "Gjøre endringer i dashbord",
             "description": "Trakter, merknader og feilstatus."
-          },
-          "outside": {
-            "label": "Gjøre endringer utenfor dashbord",
-            "description": "Nye dashbord og offentlige hendelser på statussider."
           }
         },
         "allDashboards": "Alle dashbord",

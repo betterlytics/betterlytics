@@ -55,10 +55,20 @@ const ISSUED_AT = 1_795_000_000;
 // what every connection consented to before write scopes, and what its access tokens carry
 const READ = ['dashboards:read', 'offline_access'];
 
+// registered through open DCR, so settings mark it unverified
+const CLIENT = {
+  clientId: 'client-1',
+  name: 'Claude Code',
+  redirectUris: ['http://localhost:33418/callback'],
+  discovered: false,
+};
+
 const connectionContext = (rest: object) => ({
   userId: 'user-1',
   credentialKind: 'oauth',
   credentialId: 'oauth-consent:consent-1',
+  credentialName: 'Claude Code',
+  clientTrust: 'selfRegistered',
   writeScopes: [],
   ...rest,
 });
@@ -66,6 +76,8 @@ const tokenContext = (rest: object) => ({
   userId: 'user-1',
   credentialKind: 'token',
   credentialId: 'mcp-token:token-1',
+  credentialName: 'Laptop',
+  clientTrust: null,
   writeScopes: [],
   ...rest,
 });
@@ -115,6 +127,7 @@ describe('resolveOAuthMcpContext', () => {
   it("keys the context on the consent and lists the grant's dashboards", async () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      client: CLIENT,
       scopes: READ,
       grant: { allDashboards: false, dashboardIds: ['dash-a'] },
     });
@@ -125,9 +138,38 @@ describe('resolveOAuthMcpContext', () => {
     expect(mocks.findMcpConsentGrant).toHaveBeenCalledWith('user-1', 'client-1');
   });
 
+  it('names the connection by its client as settings do, with how far we vouch for that client', async () => {
+    const credentialOf = async (client: object) => {
+      mocks.findMcpConsentGrant.mockResolvedValue({ consentId: 'consent-1', client, scopes: READ, grant: null });
+      const context = await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, READ);
+      return { name: context?.credentialName, trust: context?.clientTrust };
+    };
+
+    expect(
+      await credentialOf({
+        clientId: 'https://claude.ai/oauth/claude-code-client-metadata',
+        name: 'Claude Code',
+        redirectUris: [],
+        discovered: true,
+      }),
+    ).toEqual({ name: 'Claude Code', trust: 'verified' });
+    expect(
+      await credentialOf({ ...CLIENT, clientId: 'https://agent.example/client.json', discovered: true }),
+    ).toEqual({ name: 'Claude Code', trust: 'identified' });
+    expect(await credentialOf({ ...CLIENT, name: '✅ Claude' })).toEqual({
+      name: 'Claude',
+      trust: 'selfRegistered',
+    });
+    expect(await credentialOf({ ...CLIENT, name: null })).toEqual({
+      name: 'localhost:33418',
+      trust: 'selfRegistered',
+    });
+  });
+
   it('writes only with a scope on both the access token and the current consent', async () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      client: CLIENT,
       // reconnected without annotations, and with errors the token was issued before
       scopes: [...READ, 'funnels:write', 'errors:write'],
       grant: { allDashboards: false, dashboardIds: ['dash-a'], writeScopes: ['funnels:write', 'errors:write'] },
@@ -145,6 +187,7 @@ describe('resolveOAuthMcpContext', () => {
     const writeScopesWith = async (grant: { writeScopes: string[] } | null) => {
       mocks.findMcpConsentGrant.mockResolvedValue({
         consentId: 'consent-1',
+        client: CLIENT,
         scopes: everyScope,
         grant: grant && { allDashboards: true, dashboardIds: [], ...grant },
       });
@@ -159,6 +202,7 @@ describe('resolveOAuthMcpContext', () => {
   it('stays valid with an empty list when the user left every picked dashboard', async () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      client: CLIENT,
       scopes: READ,
       grant: { allDashboards: false, dashboardIds: ['dash-left'] },
     });
@@ -183,6 +227,7 @@ describe('resolveOAuthMcpContext', () => {
   it('refuses a token issued before the consent: revoked, then the client connected again', async () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-2',
+      client: CLIENT,
       createdAt: new Date((ISSUED_AT + 1) * 1000),
       scopes: READ,
       grant: { allDashboards: true, dashboardIds: [] },
@@ -195,6 +240,7 @@ describe('resolveOAuthMcpContext', () => {
   it('accepts a token issued in the second the consent was created', async () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      client: CLIENT,
       createdAt: new Date(ISSUED_AT * 1000),
       scopes: READ,
       grant: { allDashboards: true, dashboardIds: [] },
@@ -208,6 +254,7 @@ describe('resolveOAuthMcpContext', () => {
   it('stays valid and names the dashboard whose AI access is off instead of reading it', async () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      client: CLIENT,
       scopes: READ,
       grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: [] },
     });
@@ -221,6 +268,7 @@ describe('resolveOAuthMcpContext', () => {
   it('reads the dashboard again on the next call once AI access is back on', async () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      client: CLIENT,
       scopes: READ,
       grant: { allDashboards: false, dashboardIds: ['dash-a'], excludedDashboardIds: [] },
     });
@@ -233,6 +281,7 @@ describe('resolveOAuthMcpContext', () => {
   it('reads no dashboard an owner removed from an All dashboards connection, and keeps the others', async () => {
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      client: CLIENT,
       scopes: READ,
       grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: ['dash-a'] },
     });
@@ -243,7 +292,12 @@ describe('resolveOAuthMcpContext', () => {
   });
 
   it('records the use on the consent it authorized', async () => {
-    mocks.findMcpConsentGrant.mockResolvedValue({ consentId: 'consent-1', scopes: READ, grant: null });
+    mocks.findMcpConsentGrant.mockResolvedValue({
+      consentId: 'consent-1',
+      client: CLIENT,
+      scopes: READ,
+      grant: null,
+    });
 
     await resolveOAuthMcpContext('user-1', 'client-1', ISSUED_AT, READ);
 
@@ -254,6 +308,7 @@ describe('resolveOAuthMcpContext', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     mocks.findMcpConsentGrant.mockResolvedValue({
       consentId: 'consent-1',
+      client: CLIENT,
       scopes: READ,
       grant: { allDashboards: true, dashboardIds: [] },
     });
@@ -268,6 +323,7 @@ describe('resolveOAuthMcpContext', () => {
 describe('resolveTokenMcpContext', () => {
   const TOKEN = {
     id: 'token-1',
+    name: 'Laptop',
     createdBy: 'user-1',
     expiresAt: null,
     dashboardIds: ['dash-a', 'dash-left'],

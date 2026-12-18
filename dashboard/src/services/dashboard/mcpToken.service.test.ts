@@ -26,7 +26,10 @@ vi.mock('@/repositories/postgres/dashboard.repository', () => ({
 vi.mock('@/repositories/postgres/mcpGrant.repository', () => ({}));
 vi.mock('@/repositories/postgres/user.repository', () => ({}));
 // tools need creating dashboards and funnels; the other write scopes stay hidden
-vi.mock('@/mcp/tools/write', () => ({ offeredWriteScopes: () => ['dashboards:create', 'funnels:write'] }));
+vi.mock('@/mcp/auth/scopes', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/mcp/auth/scopes')>()),
+  OFFERED_WRITE_SCOPES: ['dashboards:create', 'funnels:write'],
+}));
 
 import {
   createPersonalMcpToken,

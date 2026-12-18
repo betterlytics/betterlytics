@@ -15,22 +15,19 @@ export function checkMcpRateLimit(keys: readonly string[]): RateLimitResult {
   return { allowed: true, retryAfterMs: 0 };
 }
 
-// Each message of a request counts, so a batch costs what its calls would cost one at a time. A credential
-// with one dashboard counts them all against its site. With several, a call to a dashboard tool counts
-// against the site of the allowed dashboard it names, and anything else counts against the credential.
-export async function rateLimitKeys(
+// Each message of a request counts, so a batch costs what its calls would cost one at a time, and a request
+// with none counts once. A credential with one dashboard counts them all against its site. With several, a
+// call to a dashboard tool counts against the site of the allowed dashboard it names, and anything else
+// counts against the credential.
+export function rateLimitKeys(
   context: McpContext,
   dashboardTools: ReadonlySet<string>,
-  req: Request,
-): Promise<string[]> {
-  const body = await req
-    .clone()
-    .json()
-    .catch(() => null);
-  const messages: unknown[] = Array.isArray(body) && body.length > 0 ? body : [body];
-  if (context.dashboards.length === 1) return messages.map(() => context.dashboards[0]!.siteId);
+  messages: readonly unknown[],
+): string[] {
+  const counted = messages.length > 0 ? messages : [undefined];
+  if (context.dashboards.length === 1) return counted.map(() => context.dashboards[0]!.siteId);
 
-  return messages.map((message) => {
+  return counted.map((message) => {
     const dashboardId = namedDashboardId(message, dashboardTools);
     const dashboard = context.dashboards.find((d) => d.dashboardId === dashboardId);
     return dashboard?.siteId ?? context.credentialId;

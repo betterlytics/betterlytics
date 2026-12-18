@@ -9,7 +9,18 @@ import {
 } from '@/mcp/auth/write-access';
 import { MCP_WRITE_SCOPES, type McpWriteScope } from '@/mcp/auth/scopes';
 import { AI_ACCESS_DISABLED, DASHBOARD_ID_REQUIRED, DASHBOARD_NOT_FOUND } from '@/mcp/context';
+import { ToolRefusal } from '@/mcp/run-tool';
 import { testMcpContext } from '@/mcp/test-utils/mcpContext';
+
+function refusal(check: () => unknown): ToolRefusal {
+  try {
+    check();
+  } catch (error) {
+    if (error instanceof ToolRefusal) return error;
+    throw error;
+  }
+  throw new Error('Expected a refusal');
+}
 
 const SHOP = {
   dashboardId: 'dash-shop',
@@ -57,6 +68,11 @@ describe('requireScope', () => {
     expect(() => requireScope(connection, 'annotations:write')).toThrow(
       "This connection doesn't have the Add annotations permission (annotations:write). Approve it when your agent asks, or reconnect Betterlytics in your agent and tick Add annotations.",
     );
+  });
+
+  it('refuses for the missing scope, which the audit log keeps apart from errors', () => {
+    expect(refusal(() => requireScope(token, 'annotations:write')).reason).toBe('missing_scope');
+    expect(refusal(() => requireScope(connection, 'annotations:write')).reason).toBe('missing_scope');
   });
 });
 
@@ -111,9 +127,10 @@ describe('requireDashboardWrite', () => {
   });
 
   it('checks the scope before the dashboard, so a missing scope reveals nothing about dashboards', () => {
-    expect(() => requireDashboardWrite(token, 'dash-unknown', 'annotations:write')).toThrow(
-      tokenMissingScopeMessage('annotations:write'),
-    );
+    const refused = refusal(() => requireDashboardWrite(token, 'dash-unknown', 'annotations:write'));
+
+    expect(refused.message).toBe(tokenMissingScopeMessage('annotations:write'));
+    expect(refused.reason).toBe('missing_scope');
   });
 
   it('refuses a dashboard the credential was not granted', () => {
@@ -130,19 +147,22 @@ describe('requireDashboardWrite', () => {
     expect(() => requireDashboardWrite(blogOff, 'dash-blog', 'funnels:write')).toThrow(AI_ACCESS_DISABLED);
   });
 
-  it('refuses a viewer by default and names the role that may make the change', () => {
-    expect(() => requireDashboardWrite(token, 'dash-blog', 'funnels:write')).toThrow(
+  it('refuses a viewer by default for the role, and names the role that may make the change', () => {
+    const refused = refusal(() => requireDashboardWrite(token, 'dash-blog', 'funnels:write'));
+
+    expect(refused.message).toBe(
       "Your role on blog.example.com is Viewer, which can't create funnels. An owner or admin can make you an Editor.",
     );
+    expect(refused.reason).toBe('role');
   });
 
   it('applies the role requirement a tool asks for', () => {
-    const publisher = testMcpContext({ dashboards: [SHOP], writeScopes: ['statuspage:write'] });
+    const editor = testMcpContext({ dashboards: [SHOP], writeScopes: ['errors:write'] });
 
     expect(() =>
-      requireDashboardWrite(publisher, 'dash-shop', 'statuspage:write', { permission: 'canPublishStatusPages' }),
+      requireDashboardWrite(editor, 'dash-shop', 'errors:write', { permission: 'canPublishStatusPages' }),
     ).toThrow(
-      "Your role on shop.example.com is Editor, which can't post status page incidents. An owner or admin can make you an Admin.",
+      "Your role on shop.example.com is Editor, which can't change error status. An owner or admin can make you an Admin.",
     );
   });
 });
@@ -162,11 +182,6 @@ describe('missingWriteScopes', () => {
     ['set_error_status', 'errors:write'],
   ]);
 
-  const post = (body: unknown) =>
-    new Request('http://localhost/api/mcp', {
-      method: 'POST',
-      body: typeof body === 'string' ? body : JSON.stringify(body),
-    });
   const call = (name: string, id = 1) => ({
     jsonrpc: '2.0',
     id,
@@ -174,23 +189,24 @@ describe('missingWriteScopes', () => {
     params: { name, arguments: {} },
   });
 
-  it('names the scope a write call needs and the credential lacks', async () => {
-    expect(await missingWriteScopes(connection, WRITE_TOOL_SCOPES, post(call('add_annotation')))).toEqual([
+  it('names the scope a write call needs and the credential lacks', () => {
+    expect(missingWriteScopes(connection, WRITE_TOOL_SCOPES, [call('add_annotation')])).toEqual([
       'annotations:write',
     ]);
   });
 
-  it('needs nothing for a write the credential holds', async () => {
-    expect(await missingWriteScopes(connection, WRITE_TOOL_SCOPES, post(call('create_funnel')))).toEqual([]);
+  it('needs nothing for a write the credential holds', () => {
+    expect(missingWriteScopes(connection, WRITE_TOOL_SCOPES, [call('create_funnel')])).toEqual([]);
   });
 
-  it('needs nothing for read tools, unknown tools or other methods', async () => {
+  it('needs nothing for read tools, unknown tools, other methods or no messages', () => {
     for (const message of [call('query'), call('no_such_tool'), { jsonrpc: '2.0', id: 1, method: 'tools/list' }]) {
-      expect(await missingWriteScopes(connection, WRITE_TOOL_SCOPES, post(message))).toEqual([]);
+      expect(missingWriteScopes(connection, WRITE_TOOL_SCOPES, [message])).toEqual([]);
     }
+    expect(missingWriteScopes(connection, WRITE_TOOL_SCOPES, [])).toEqual([]);
   });
 
-  it('collects the scopes of every call in a batch, each once and in registry order', async () => {
+  it('collects the scopes of every call in a batch, each once and in registry order', () => {
     const batch = [
       call('set_error_status', 1),
       call('create_funnel', 2),
@@ -198,25 +214,13 @@ describe('missingWriteScopes', () => {
       call('set_error_status', 4),
     ];
 
-    expect(await missingWriteScopes(connection, WRITE_TOOL_SCOPES, post(batch))).toEqual([
+    expect(missingWriteScopes(connection, WRITE_TOOL_SCOPES, batch)).toEqual([
       'annotations:write',
       'errors:write',
     ]);
   });
 
-  it('leaves a body that is not JSON to the transport', async () => {
-    expect(await missingWriteScopes(connection, WRITE_TOOL_SCOPES, post('{not json'))).toEqual([]);
-  });
-
-  it('leaves the body readable for the transport', async () => {
-    const req = post(call('add_annotation'));
-
-    await missingWriteScopes(connection, WRITE_TOOL_SCOPES, req);
-
-    expect(await req.json()).toEqual(call('add_annotation'));
-  });
-
-  it('needs nothing while no write tool is registered', async () => {
-    expect(await missingWriteScopes(connection, new Map(), post(call('add_annotation')))).toEqual([]);
+  it('needs nothing while no write tool is registered', () => {
+    expect(missingWriteScopes(connection, new Map(), [call('add_annotation')])).toEqual([]);
   });
 });

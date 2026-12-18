@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const service = vi.hoisted(() => ({
   getErrorGroupTimestampsForSite: vi.fn(),
+  getErrorGroupStatusesForSite: vi.fn(),
   bulkUpsertErrorGroupForSite: vi.fn(),
 }));
 
@@ -37,6 +38,9 @@ describe('update_error_status', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     service.getErrorGroupTimestampsForSite.mockResolvedValue(recorded(KNOWN, OTHER));
+    service.getErrorGroupStatusesForSite.mockImplementation(async (_dashboardId: string, fingerprints: string[]) =>
+      Object.fromEntries(fingerprints.map((fingerprint) => [fingerprint, 'unresolved'])),
+    );
     service.bulkUpsertErrorGroupForSite.mockResolvedValue(undefined);
   });
 
@@ -47,9 +51,23 @@ describe('update_error_status', () => {
     expect(result).toEqual({
       status: 'resolved',
       updated: [KNOWN, OTHER],
+      previous_status: { unresolved: [KNOWN, OTHER] },
       not_found: [],
       url: 'https://app.example.com/dashboard/dash-1/errors',
     });
+  });
+
+  it('lists the changed error groups by the status they had before, read on the dashboard', async () => {
+    service.getErrorGroupStatusesForSite.mockResolvedValue({
+      [KNOWN]: 'ignored',
+      [OTHER]: 'resolved',
+      [TYPO]: 'unresolved',
+    });
+
+    const result = await run({ fingerprints: [KNOWN, TYPO, OTHER], status: 'unresolved' });
+
+    expect(service.getErrorGroupStatusesForSite).toHaveBeenCalledWith('dash-1', [KNOWN, TYPO, OTHER]);
+    expect(result).toMatchObject({ previous_status: { ignored: [KNOWN], resolved: [OTHER] }, not_found: [TYPO] });
   });
 
   it.each(['unresolved', 'resolved', 'ignored'] as const)('sets the status %s', async (status) => {
@@ -87,7 +105,7 @@ describe('update_error_status', () => {
     const result = await run({ fingerprints: [TYPO], status: 'resolved' });
 
     expect(service.bulkUpsertErrorGroupForSite).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ updated: [], not_found: [TYPO] });
+    expect(result).toMatchObject({ updated: [], previous_status: {}, not_found: [TYPO] });
   });
 
   it.each([
@@ -104,6 +122,7 @@ describe('update_error_status', () => {
     await expect(run(params)).rejects.toThrow();
 
     expect(service.getErrorGroupTimestampsForSite).not.toHaveBeenCalled();
+    expect(service.getErrorGroupStatusesForSite).not.toHaveBeenCalled();
     expect(service.bulkUpsertErrorGroupForSite).not.toHaveBeenCalled();
   });
 });

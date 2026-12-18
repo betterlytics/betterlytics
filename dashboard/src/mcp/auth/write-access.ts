@@ -1,9 +1,9 @@
 import { CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import type { DashboardRole } from '@prisma/client';
-import { UserException } from '@/lib/exceptions';
 import { isRoleAuthorized, ROLE_HIERARCHY, type RoleRequirement } from '@/lib/permissions';
 import { MCP_WRITE_SCOPE_DEFINITIONS, MCP_WRITE_SCOPES, type McpWriteScope } from '@/mcp/auth/scopes';
 import { resolveDashboard, type McpContext } from '@/mcp/context';
+import { ToolRefusal } from '@/mcp/run-tool';
 import type { WriteTarget } from '@/mcp/tools/write/types';
 
 // The texts below are ASCII without quotes or backslashes, since a connection's also goes into a WWW-Authenticate
@@ -21,7 +21,6 @@ function roleName(role: DashboardRole): string {
   return role.charAt(0).toUpperCase() + role.slice(1);
 }
 
-/** For a connection whose access token lacks the scopes: the agent can ask the user for them and retry. */
 export function connectionMissingScopesMessage(scopes: readonly McpWriteScope[]): string {
   const labels = joinWords(scopes.map(label));
   const ids = scopes.join(', ');
@@ -30,14 +29,13 @@ export function connectionMissingScopesMessage(scopes: readonly McpWriteScope[])
     : `This connection doesn't have the ${labels} permissions (${ids}). Approve them when your agent asks, or reconnect Betterlytics in your agent and tick them.`;
 }
 
-/** For a personal token without the scope: tokens are never changed, only created again. */
 export function tokenMissingScopeMessage(scope: McpWriteScope): string {
   return MCP_WRITE_SCOPE_DEFINITIONS[scope].tokens
     ? `This token doesn't have the ${label(scope)} permission (${scope}). Create a token with ${label(scope)} ticked under Account settings > MCP.`
     : `Tokens can't have the ${label(scope)} permission (${scope}). Connect Betterlytics in your agent instead and tick ${label(scope)}.`;
 }
 
-/** For a role that may not make the change, which no scope fixes: names the weakest role that may. */
+/** Names the weakest role that may make the change. */
 export function roleRefusalMessage(
   domain: string,
   role: DashboardRole,
@@ -50,11 +48,12 @@ export function roleRefusalMessage(
   return `Your role on ${domain} is ${roleName(role)}, which can't ${action}.${remedy}`;
 }
 
-/** Refuses a credential without the scope. Enough on its own for a tool that changes no one dashboard. */
+/** Enough on its own for a tool that changes no single dashboard. */
 export function requireScope(context: McpContext, scope: McpWriteScope): void {
   if (context.writeScopes.includes(scope)) return;
-  throw new UserException(
+  throw new ToolRefusal(
     context.credentialKind === 'oauth' ? connectionMissingScopesMessage([scope]) : tokenMissingScopeMessage(scope),
+    'missing_scope',
   );
 }
 
@@ -71,7 +70,7 @@ export function requireDashboardWrite(
   requireScope(context, scope);
   const dashboard = resolveDashboard(context, dashboardId);
   if (!isRoleAuthorized(dashboard.role, roles)) {
-    throw new UserException(roleRefusalMessage(dashboard.domain, dashboard.role, scope, roles));
+    throw new ToolRefusal(roleRefusalMessage(dashboard.domain, dashboard.role, scope, roles), 'role');
   }
   return {
     userId: context.userId,
@@ -82,22 +81,12 @@ export function requireDashboardWrite(
   };
 }
 
-/**
- * The scopes the request's write tool calls need and the credential lacks, every message of a batch included, in
- * registry order. A body that isn't JSON, and messages other than tool calls, need none: the transport answers them.
- */
-export async function missingWriteScopes(
+// Messages other than tool calls need no scope: the transport answers them
+export function missingWriteScopes(
   context: McpContext,
   writeToolScopes: ReadonlyMap<string, McpWriteScope>,
-  req: Request,
-): Promise<McpWriteScope[]> {
-  if (writeToolScopes.size === 0) return [];
-
-  const body = await req
-    .clone()
-    .json()
-    .catch(() => null);
-  const messages: unknown[] = Array.isArray(body) ? body : [body];
+  messages: readonly unknown[],
+): McpWriteScope[] {
   const missing = new Set<McpWriteScope>();
   for (const message of messages) {
     const call = CallToolRequestSchema.safeParse(message);

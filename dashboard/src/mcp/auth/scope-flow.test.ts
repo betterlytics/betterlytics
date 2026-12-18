@@ -16,22 +16,51 @@ vi.mock('@/lib/env', () => ({
     IS_CLOUD: true,
   },
 }));
+const memory = vi.hoisted(() => {
+  const db: Record<string, Record<string, unknown>[]> = {};
+  const client = (clientId: string) => db.oauthClient?.find((row) => row.clientId === clientId);
+  const scopesOf = (clientId: string): string[] => {
+    const stored = client(clientId)?.scopes;
+    return typeof stored === 'string' ? JSON.parse(stored) : ((stored as string[] | undefined) ?? []);
+  };
+  const setScopes = (clientId: string, scopes: readonly string[]) => {
+    const row = client(clientId)!;
+    row.scopes = typeof row.scopes === 'string' ? JSON.stringify(scopes) : [...scopes];
+  };
+  return { db, client, scopesOf, setScopes, widen: true };
+});
+
 vi.mock('@/lib/feature-flags', () => ({ isFeatureEnabled: () => true }));
 vi.mock('@/lib/postgres', () => ({ default: {} }));
 vi.mock('@/lib/better-auth-prisma', () => ({ authPrisma: {} }));
 vi.mock('better-auth/adapters/prisma', async () => {
   const { memoryAdapter } = await import('better-auth/adapters/memory');
   const { getAuthTables } = await import('better-auth/db');
-  const db: Record<string, Record<string, unknown>[]> = {};
   return {
     prismaAdapter:
       () =>
       (options: Parameters<typeof getAuthTables>[0]): ReturnType<ReturnType<typeof memoryAdapter>> => {
-        for (const table of Object.values(getAuthTables(options))) db[table.modelName] ??= [];
-        return memoryAdapter(db)(options);
+        for (const table of Object.values(getAuthTables(options))) memory.db[table.modelName] ??= [];
+        return memoryAdapter(memory.db)(options);
       },
   };
 });
+// the rows the repository's update picks, on the in-memory clients
+vi.mock('@/repositories/postgres/mcpGrant.repository', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/repositories/postgres/mcpGrant.repository')>()),
+  widenMcpClientScopes: async (clientId: string, scopes: readonly string[]) => {
+    const held = memory.scopesOf(clientId);
+    const selfRegistered = memory.client(clientId) && !memory.client(clientId)!.clientDiscoveryId;
+    if (
+      memory.widen &&
+      selfRegistered &&
+      held.includes('dashboards:read') &&
+      !scopes.every((s) => held.includes(s))
+    ) {
+      memory.setScopes(clientId, scopes);
+    }
+  },
+}));
 vi.mock('better-auth/next-js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('better-auth/next-js')>()),
   nextCookies: () => ({ id: 'next-cookies' }),
@@ -76,7 +105,7 @@ import { GET as getProtectedResourceMetadata } from '@/app/.well-known/oauth-pro
 import { GET as getAuthorizationServerMetadata } from '@/app/.well-known/oauth-authorization-server/[[...path]]/route';
 
 const READ = ['dashboards:read', 'offline_access'];
-const WRITES = ['dashboards:create', 'funnels:write', 'annotations:write', 'errors:write', 'statuspage:write'];
+const WRITES = ['dashboards:create', 'funnels:write', 'annotations:write', 'errors:write'];
 
 const b64url = (data: Buffer) => data.toString('base64url');
 
@@ -251,6 +280,37 @@ describe('MCP OAuth scopes', () => {
     const tokens = await allow(request, 'dashboards:read offline_access annotations:write');
 
     expect(claimedScopes(tokens.access_token)).toContain('annotations:write');
+  });
+
+  it('lets a client that registered when fewer scopes existed connect again, holding every scope', async () => {
+    const clientId = await registerClient();
+    const stale = () => memory.setScopes(clientId, READ);
+    const authorize = (scope: string) =>
+      authRequest(
+        `/oauth2/authorize?${new URLSearchParams({
+          response_type: 'code',
+          client_id: clientId,
+          redirect_uri: REDIRECT_URI,
+          state: 'state-1',
+          code_challenge: b64url(createHash('sha256').update('verifier').digest()),
+          code_challenge_method: 'S256',
+          scope,
+        })}`,
+        { headers: { cookie } },
+      );
+
+    // as registered during a rollback to before the write scopes, without the hook's update
+    stale();
+    memory.widen = false;
+    const refused = new URL((await authorize('dashboards:read')).headers.get('location') ?? '', BASE);
+    memory.widen = true;
+    expect(refused.searchParams.get('error')).toBe('invalid_scope');
+
+    stale();
+    const { query } = await toConsent(clientId, 'dashboards:read');
+
+    expect(query.get('scope')?.split(' ').sort()).toEqual([...READ, ...WRITES].sort());
+    expect(memory.scopesOf(clientId).sort()).toEqual([...READ, ...WRITES].sort());
   });
 
   it('offers a CIMD client the same permissions', async () => {
