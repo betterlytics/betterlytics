@@ -7,6 +7,14 @@ vi.mock('@/lib/clickhouse', () => ({
   clickhouse: { query },
 }));
 
+vi.mock('@/lib/env', () => ({
+  env: {
+    SAMPLING_TRAFFIC_THRESHOLD: 100_000,
+    SAMPLING_FACTOR: 0.25,
+    HIGH_TRAFFIC_CONCURRENCY_LIMIT: 20,
+  },
+}));
+
 import { runAnalyticsQuery } from './query.repository';
 import { QueryTimeoutError } from '@/lib/exceptions';
 import { planQuery } from '@/lib/analytics-query/planner';
