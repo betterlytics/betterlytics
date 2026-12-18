@@ -18,7 +18,10 @@ export const MAX_AUDIT_JSON_LENGTH = 4_000;
 
 export const MAX_AUDIT_USER_AGENT_LENGTH = 256;
 
-/** What an agent reads for an error no tool raised on purpose. The audit log keeps the raw text. */
+/**
+ * What an agent reads for an error no tool raised on purpose. The audit log keeps the raw text, and the admin
+ * dialog quotes this for every stored internal error, older ones too.
+ */
 export const UNEXPECTED_ERROR_MESSAGE = 'Betterlytics ran into an unexpected error. Try again later.';
 
 export type TruncatedJson = { truncated: true; json: string };

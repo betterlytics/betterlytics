@@ -13,8 +13,7 @@ import { cn } from '@/lib/utils';
 import { LocalDate } from '@/app/(app)/(protected)/admin/_components/LocalDate';
 import { ACCESS_LABELS, CREDENTIAL_KIND_LABELS, OutcomeText, UnverifiedBadge } from './McpCallLabels';
 
-const CODE_BLOCK =
-  'bg-muted max-h-64 overflow-auto rounded-md p-3 font-mono text-xs break-all whitespace-pre-wrap';
+const CODE_BLOCK = 'bg-muted max-h-64 overflow-auto rounded-md p-3 font-mono text-xs whitespace-pre-wrap';
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -32,7 +31,7 @@ function JsonBlock({ label, value }: { label: string; value: unknown }) {
   return (
     <div className='space-y-2'>
       <h3 className='text-sm font-medium'>{label}</h3>
-      <pre className={CODE_BLOCK}>{truncated ? value.json : JSON.stringify(value, null, 2)}</pre>
+      <pre className={cn(CODE_BLOCK, 'break-all')}>{truncated ? value.json : JSON.stringify(value, null, 2)}</pre>
       {truncated && (
         <p className='text-muted-foreground text-xs'>
           Cut at {MAX_AUDIT_JSON_LENGTH.toLocaleString('en-US')} characters.
@@ -82,7 +81,7 @@ export function McpCallDialog({ entry, open, onOpenChange }: McpCallDialogProps)
               {entry.userAgent && <Detail label='User agent'>{entry.userAgent}</Detail>}
               {entry.traceId && (
                 <Detail label='Trace ID'>
-                  <span className='font-mono'>{entry.traceId}</span>
+                  <span className='font-mono break-all'>{entry.traceId}</span>
                 </Detail>
               )}
             </dl>
@@ -93,7 +92,7 @@ export function McpCallDialog({ entry, open, onOpenChange }: McpCallDialogProps)
                 {entry.outcome === 'refused' ? (
                   <p className='text-sm break-words whitespace-pre-wrap'>{entry.error}</p>
                 ) : (
-                  <pre className={cn(CODE_BLOCK, 'text-destructive')}>{entry.error}</pre>
+                  <pre className={cn(CODE_BLOCK, 'text-destructive break-words')}>{entry.error}</pre>
                 )}
                 {entry.internalError && (
                   <p className='text-muted-foreground text-sm'>The agent saw “{UNEXPECTED_ERROR_MESSAGE}”</p>

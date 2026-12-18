@@ -169,7 +169,7 @@ describe('runTool', () => {
     });
   });
 
-  it('records the messages of a validation error, one per line', async () => {
+  it('records each message of a failed check on our own data on its own line', async () => {
     await runTool(
       CALL,
       () =>
