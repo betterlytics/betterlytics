@@ -34,7 +34,7 @@ const SCRIPTS = {
     {
       kind: 'tool',
       name: 'betterlytics – query',
-      args: '(metrics: ["pageviews"], dimensions: ["url"], timeRange: "custom", startDate: "2026-07-01", endDate: "2026-08-31", granularity: "day")',
+      args: '(metrics: ["pageviews"], dimensions: ["page"], timeRange: "custom", startDate: "2026-07-01", endDate: "2026-08-31", granularity: "day")',
     },
     { kind: 'result', text: t('redesign.pages') },
     { kind: 'tool', name: 'betterlytics – list_errors', args: '(filters: [url in (6 paths)], timeRange: "90d")' },

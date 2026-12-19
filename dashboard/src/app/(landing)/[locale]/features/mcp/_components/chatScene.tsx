@@ -35,7 +35,7 @@ const CALLS = [
     tool: 'query',
     args: [
       'metrics: ["custom_events"]',
-      'filters: [custom_event_name = "signup"]',
+      'filters: [event_name = "signup"]',
       'timeRange: "yesterday"',
       'granularity: "hour"',
     ],
