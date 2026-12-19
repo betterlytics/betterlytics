@@ -26,7 +26,7 @@
       "post": {
         "operationId": "query",
         "summary": "Query analytics",
-        "description": "Runs a query on the dashboard of the API key, the same query as the query tool of the MCP server. Each metric is read from the table that holds it: event metrics from the dashboard's events, session metrics from its sessions, and a request with both gets one row per date and group with all of them.",
+        "description": "Runs a query on the dashboard of the API key.",
         "requestBody": {
           "required": true,
           "content": {
@@ -35,59 +35,6 @@
                 "$ref": "#/components/schemas/Query"
               },
               "examples": {
-                "overview": {
-                  "summary": "Overview totals",
-                  "value": {
-                    "metrics": [
-                      "visitors",
-                      "pageviews",
-                      "bounce_rate",
-                      "avg_session_duration"
-                    ],
-                    "timeRange": "28d",
-                    "timezone": "Europe/Berlin"
-                  }
-                },
-                "pages": {
-                  "summary": "Top pages",
-                  "value": {
-                    "metrics": [
-                      "visitors",
-                      "pageviews"
-                    ],
-                    "dimensions": [
-                      "page"
-                    ],
-                    "timeRange": "28d",
-                    "timezone": "Europe/Berlin",
-                    "limit": 10
-                  }
-                },
-                "landingPages": {
-                  "summary": "Landing pages on mobile",
-                  "value": {
-                    "metrics": [
-                      "sessions",
-                      "bounce_rate",
-                      "avg_session_duration"
-                    ],
-                    "dimensions": [
-                      "entry_page"
-                    ],
-                    "filters": [
-                      {
-                        "dimension": "device_type",
-                        "operator": "is",
-                        "values": [
-                          "mobile"
-                        ]
-                      }
-                    ],
-                    "timeRange": "28d",
-                    "timezone": "Europe/Berlin",
-                    "limit": 20
-                  }
-                },
                 "series": {
                   "summary": "Daily series",
                   "value": {
@@ -148,7 +95,7 @@
             }
           },
           "400": {
-            "description": "`invalid_json`: the body is not valid JSON. `invalid_query`: the query is invalid, with each problem in `issues`.",
+            "description": "`invalid_json`: the body isn't valid JSON. `invalid_query`: the query is invalid. `issues` lists each problem with its field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -195,14 +142,14 @@
                       "code": "invalid_query",
                       "issues": [
                         {
-                          "code": "incompatible_fields",
-                          "path": "metrics.0",
-                          "message": "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session. Use pages_per_session for the pages viewed per session by entry_page."
+                          "code": "unknown_field",
+                          "path": "dashboardId",
+                          "message": "Unknown field \"dashboardId\""
                         },
                         {
-                          "code": "invalid_value",
-                          "path": "startDate",
-                          "message": "startDate must be before or equal to endDate"
+                          "code": "incompatible_fields",
+                          "path": "metrics.0",
+                          "message": "bounce_rate can't be broken down by page: bounce_rate describes whole sessions, and page belongs to each event. Use entry_page to break sessions down by the page they started on."
                         }
                       ]
                     }
@@ -259,7 +206,7 @@
             }
           },
           "401": {
-            "description": "`missing_api_key`: no `Authorization` header, or not `Bearer <token>`. `invalid_api_key`: not a dashboard API key, or the key is unknown, revoked or belongs to a deleted dashboard. `api_key_expired`: the key has expired.",
+            "description": "`missing_api_key`: there is no `Authorization` header, or it isn't `Bearer` and a key. `invalid_api_key`: the key is unknown, revoked or belongs to a deleted dashboard, or isn't a dashboard API key. `api_key_expired`: the key has expired. Create a new one.",
             "headers": {
               "WWW-Authenticate": {
                 "description": "The bearer challenge, with error=\"invalid_token\" when a key was sent.",
@@ -321,7 +268,7 @@
             }
           },
           "405": {
-            "description": "The request used a method other than `POST`.",
+            "description": "The request isn't a `POST`.",
             "headers": {
               "Allow": {
                 "description": "The method the endpoint takes: POST.",
@@ -367,7 +314,7 @@
             }
           },
           "429": {
-            "description": "The dashboard is over its rate limit of 60 requests per minute.",
+            "description": "The dashboard is over its rate limit of 60 requests per minute. Wait the number of seconds in the `Retry-After` header.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before the next request.",
@@ -451,7 +398,7 @@
             }
           },
           "504": {
-            "description": "The query ran longer than 10 seconds and was stopped. The same query will time out again; narrow it first.",
+            "description": "The query ran longer than 10 seconds and was stopped. Try a shorter time range or fewer filters.",
             "content": {
               "application/json": {
                 "schema": {
@@ -513,23 +460,23 @@
               "1y",
               "custom"
             ],
-            "description": "Time range preset. Valid values: realtime, today, yesterday, 1h, 24h, 7d, 28d, 90d, mtd, last_month, ytd, 1y, custom. Use \"custom\" with startDate/endDate for any other range of up to 5 years (1,827 days)."
+            "description": "Time range preset. Valid values: `realtime`, `today`, `yesterday`, `1h`, `24h`, `7d`, `28d`, `90d`, `mtd`, `last_month`, `ytd`, `1y`, `custom`. Use `\"custom\"` with `startDate` and `endDate` for any other range of up to 5 years (1,827 days)."
           },
           "startDate": {
-            "description": "Start date in YYYY-MM-DD format. Required when timeRange is \"custom\", and refused with a preset.",
+            "description": "Start date in `YYYY-MM-DD` format. Required when `timeRange` is `\"custom\"`, and refused with a preset.",
             "example": "2026-01-01",
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "endDate": {
-            "description": "End date in YYYY-MM-DD format (inclusive). Required when timeRange is \"custom\", and refused with a preset.",
+            "description": "End date in `YYYY-MM-DD` format (inclusive). Required when `timeRange` is `\"custom\"`, and refused with a preset.",
             "example": "2026-01-31",
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "timezone": {
             "type": "string",
-            "description": "IANA time zone identifier, e.g. \"Europe/Berlin\", \"America/New_York\" or \"UTC\". Unknown time zones are rejected.",
+            "description": "IANA time zone identifier, e.g. `\"Europe/Berlin\"`, `\"America/New_York\"` or `\"UTC\"`. Unknown time zones are rejected.",
             "example": "Europe/Berlin"
           },
           "metrics": {
@@ -555,17 +502,17 @@
                 "pageviews": "Pageviews in the range. Unit: count.",
                 "custom_events": "Custom events in the range. Unit: count.",
                 "outbound_clicks": "Clicks on links to other sites. Unit: count.",
-                "avg_scroll_depth": "Average of each session's deepest scroll on the page. Needs page as a dimension or a filter. Unit: percent (0 to 100).",
-                "avg_time_on_page": "Average active seconds on the page per session, while the tab has focus. Needs page as a dimension or a filter. Unit: seconds.",
+                "avg_scroll_depth": "Average of each session's deepest scroll on the page. Needs `page` as a dimension or a filter. Unit: percent (0 to 100).",
+                "avg_time_on_page": "Average active seconds on the page per session, while the tab has focus. Needs `page` as a dimension or a filter. Unit: seconds.",
                 "bounce_rate": "Share of sessions with at most one pageview. Unit: percent (0 to 100, one decimal).",
-                "avg_session_duration": "Average session length, first to last event: the total time of the sessions divided by the sessions with more than one pageview. 0 when every session bounced. Unit: seconds (whole).",
+                "avg_session_duration": "Average session length, first to last event: the total time of the sessions divided by the sessions with more than one pageview. `0` when every session bounced. Unit: seconds (whole).",
                 "pages_per_session": "Pageviews per session, counting every pageview of the session. Unit: pageviews per session (one decimal)."
               }
             },
-            "description": "Metrics to query, e.g. [\"visitors\", \"pageviews\"]"
+            "description": "Metrics to query, e.g. `[\"visitors\", \"pageviews\"]`."
           },
           "dimensions": {
-            "description": "Dimensions to group by, e.g. [\"device_type\"]. At most 10.",
+            "description": "Dimensions to group by, e.g. `[\"device_type\"]`. At most 10.",
             "maxItems": 10,
             "type": "array",
             "items": {
@@ -598,28 +545,28 @@
                     "outbound_link"
                   ],
                   "x-enumDescriptions": {
-                    "page": "Path of the page, without host or query, e.g. /blog/post. Custom events and outbound clicks carry the page they happened on.",
-                    "hostname": "Host of the page, e.g. www.example.com.",
-                    "entry_page": "Path of the session's first pageview, e.g. /pricing.",
+                    "page": "Path of the page, without host or query, e.g. `/blog/post`. Custom events and outbound clicks carry the page they happened on.",
+                    "hostname": "Host of the page, e.g. `www.example.com`.",
+                    "entry_page": "Path of the session's first pageview, e.g. `/pricing`.",
                     "exit_page": "Path of the session's last pageview.",
-                    "device_type": "mobile, tablet, laptop or desktop, from the screen width; unknown without one.",
-                    "browser": "Browser name, e.g. Chrome or Safari.",
-                    "browser_version": "Browser major version, e.g. 120.",
-                    "os": "Operating system, e.g. iOS or Windows.",
-                    "os_version": "Operating system major version, e.g. 17.",
-                    "country_code": "ISO 3166-1 alpha-2 country code, e.g. DE.",
-                    "region_code": "ISO 3166-2 region code, e.g. US-CA.",
+                    "device_type": "`mobile`, `tablet`, `laptop` or `desktop`, from the screen width; `unknown` without one.",
+                    "browser": "Browser name, e.g. `Chrome` or `Safari`.",
+                    "browser_version": "Browser major version, e.g. `120`.",
+                    "os": "Operating system, e.g. `iOS` or `Windows`.",
+                    "os_version": "Operating system major version, e.g. `17`.",
+                    "country_code": "ISO 3166-1 alpha-2 country code, e.g. `DE`.",
+                    "region_code": "ISO 3166-2 region code, e.g. `US-CA`.",
                     "city": "City name in English.",
-                    "channel": "Kind of source that brought the session: search, social, ai, email, direct, other or internal.",
-                    "referrer_domain": "Domain of the site that brought the session, e.g. google.com.",
-                    "referrer_url": "Page that brought the session, as host and path without protocol, www or query, e.g. news.ycombinator.com/item.",
+                    "channel": "Kind of source that brought the session: `search`, `social`, `ai`, `email`, `direct`, `other` or `internal`.",
+                    "referrer_domain": "Domain of the site that brought the session, e.g. `google.com`.",
+                    "referrer_url": "Page that brought the session, as host and path without protocol, www or query, e.g. `news.ycombinator.com/item`.",
                     "utm_source": "UTM source of the session's first event.",
                     "utm_medium": "UTM medium of the session's first event.",
                     "utm_campaign": "UTM campaign of the session's first event.",
                     "utm_term": "UTM term of the session's first event.",
                     "utm_content": "UTM content of the session's first event.",
-                    "event_name": "Name of a custom event, e.g. signup. Pageviews have none.",
-                    "outbound_link": "Destination of an outbound click, as host and path without protocol, e.g. checkout.stripe.com/pay."
+                    "event_name": "Name of a custom event, e.g. `signup`. Pageviews have none.",
+                    "outbound_link": "Destination of an outbound click, as host and path without protocol, e.g. `checkout.stripe.com/pay`."
                   },
                   "x-enumGroups": {
                     "page": "Page",
@@ -649,13 +596,13 @@
                 {
                   "type": "string",
                   "pattern": "^event_property\\.[^\\p{C}]{1,64}$",
-                  "description": "`<key>` is the property key. A property sent with a custom event, e.g. event_property.currency. Pair it with an event_name filter.",
+                  "description": "`<key>` is the property key. A property sent with a custom event, e.g. `event_property.currency`. Pair it with an `event_name` filter.",
                   "x-group": "Properties"
                 },
                 {
                   "type": "string",
                   "pattern": "^global_property\\.[^\\p{C}]{1,64}$",
-                  "description": "`<key>` is the property key. A global property the event carried, e.g. global_property.plan. As a filter on session metrics: sessions where any event carried it.",
+                  "description": "`<key>` is the property key. A global property the event carried, e.g. `global_property.plan`. As a filter on session metrics: sessions where any event carried it.",
                   "x-group": "Properties"
                 }
               ]
@@ -699,28 +646,28 @@
                         "outbound_link"
                       ],
                       "x-enumDescriptions": {
-                        "page": "Path of the page, without host or query, e.g. /blog/post. Custom events and outbound clicks carry the page they happened on.",
-                        "hostname": "Host of the page, e.g. www.example.com.",
-                        "entry_page": "Path of the session's first pageview, e.g. /pricing.",
+                        "page": "Path of the page, without host or query, e.g. `/blog/post`. Custom events and outbound clicks carry the page they happened on.",
+                        "hostname": "Host of the page, e.g. `www.example.com`.",
+                        "entry_page": "Path of the session's first pageview, e.g. `/pricing`.",
                         "exit_page": "Path of the session's last pageview.",
-                        "device_type": "mobile, tablet, laptop or desktop, from the screen width; unknown without one.",
-                        "browser": "Browser name, e.g. Chrome or Safari.",
-                        "browser_version": "Browser major version, e.g. 120.",
-                        "os": "Operating system, e.g. iOS or Windows.",
-                        "os_version": "Operating system major version, e.g. 17.",
-                        "country_code": "ISO 3166-1 alpha-2 country code, e.g. DE.",
-                        "region_code": "ISO 3166-2 region code, e.g. US-CA.",
+                        "device_type": "`mobile`, `tablet`, `laptop` or `desktop`, from the screen width; `unknown` without one.",
+                        "browser": "Browser name, e.g. `Chrome` or `Safari`.",
+                        "browser_version": "Browser major version, e.g. `120`.",
+                        "os": "Operating system, e.g. `iOS` or `Windows`.",
+                        "os_version": "Operating system major version, e.g. `17`.",
+                        "country_code": "ISO 3166-1 alpha-2 country code, e.g. `DE`.",
+                        "region_code": "ISO 3166-2 region code, e.g. `US-CA`.",
                         "city": "City name in English.",
-                        "channel": "Kind of source that brought the session: search, social, ai, email, direct, other or internal.",
-                        "referrer_domain": "Domain of the site that brought the session, e.g. google.com.",
-                        "referrer_url": "Page that brought the session, as host and path without protocol, www or query, e.g. news.ycombinator.com/item.",
+                        "channel": "Kind of source that brought the session: `search`, `social`, `ai`, `email`, `direct`, `other` or `internal`.",
+                        "referrer_domain": "Domain of the site that brought the session, e.g. `google.com`.",
+                        "referrer_url": "Page that brought the session, as host and path without protocol, www or query, e.g. `news.ycombinator.com/item`.",
                         "utm_source": "UTM source of the session's first event.",
                         "utm_medium": "UTM medium of the session's first event.",
                         "utm_campaign": "UTM campaign of the session's first event.",
                         "utm_term": "UTM term of the session's first event.",
                         "utm_content": "UTM content of the session's first event.",
-                        "event_name": "Name of a custom event, e.g. signup. Pageviews have none.",
-                        "outbound_link": "Destination of an outbound click, as host and path without protocol, e.g. checkout.stripe.com/pay."
+                        "event_name": "Name of a custom event, e.g. `signup`. Pageviews have none.",
+                        "outbound_link": "Destination of an outbound click, as host and path without protocol, e.g. `checkout.stripe.com/pay`."
                       },
                       "x-enumGroups": {
                         "page": "Page",
@@ -750,13 +697,13 @@
                     {
                       "type": "string",
                       "pattern": "^event_property\\.[^\\p{C}]{1,64}$",
-                      "description": "`<key>` is the property key. A property sent with a custom event, e.g. event_property.currency. Pair it with an event_name filter.",
+                      "description": "`<key>` is the property key. A property sent with a custom event, e.g. `event_property.currency`. Pair it with an `event_name` filter.",
                       "x-group": "Properties"
                     },
                     {
                       "type": "string",
                       "pattern": "^global_property\\.[^\\p{C}]{1,64}$",
-                      "description": "`<key>` is the property key. A global property the event carried, e.g. global_property.plan. As a filter on session metrics: sessions where any event carried it.",
+                      "description": "`<key>` is the property key. A global property the event carried, e.g. `global_property.plan`. As a filter on session metrics: sessions where any event carried it.",
                       "x-group": "Properties"
                     }
                   ]
@@ -767,7 +714,7 @@
                     "is",
                     "is_not"
                   ],
-                  "description": "Matching ignores case, and * matches any run of characters.",
+                  "description": "Matching ignores case, and `*` matches any run of characters.",
                   "x-enumDescriptions": {
                     "is": "Keeps a row when its value matches any of the values.",
                     "is_not": "Keeps a row when its value matches none of the values."
@@ -793,7 +740,7 @@
             }
           },
           "granularity": {
-            "description": "Time-series bucket size, used as requested. minute works with realtime and 1h, and hour with realtime, 1h, 24h, today, yesterday, 7d and custom ranges up to 7 days; every other size works with any range. Omit for aggregate totals.",
+            "description": "Bucket size of a time series. `minute` works with `realtime` and `1h`, and `hour` with `realtime`, `1h`, `24h`, `today`, `yesterday`, `7d` and custom ranges up to 7 days. Every other size works with any range. Omit it for totals.",
             "type": "string",
             "enum": [
               "minute",
@@ -805,7 +752,7 @@
             ]
           },
           "orderBy": {
-            "description": "Requested metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.",
+            "description": "Requested metric or dimension to sort by, or `\"date\"` in a time series. Defaults to the first metric. A time series is always sorted by date, oldest first.",
             "type": "string"
           },
           "order": {
@@ -818,13 +765,13 @@
             ]
           },
           "limit": {
-            "description": "Max rows to return. Defaults to 100, or 1000 with a granularity.",
+            "description": "Max rows to return. Defaults to `100`, or `1000` with a `granularity`.",
             "type": "integer",
             "minimum": 1,
             "maximum": 10000
           },
           "offset": {
-            "description": "Rows to skip before the first row returned, to page through results with limit. Defaults to 0. meta.hasMore in the response says whether more rows follow.",
+            "description": "Rows to skip before the first row returned, to page through results with `limit`. Defaults to `0`. `meta.hasMore` in the response says whether more rows follow.",
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
@@ -855,7 +802,7 @@
                 ]
               }
             },
-            "description": "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus date in a time series. Values are numbers or strings, or null when there is no value. A day row's date is the local date in the timezone, e.g. 2026-12-11, a week row's its Monday, a month row's its 1st and a year row's Jan 1; an hour or minute row's date is its local start time with the UTC offset, e.g. 2026-10-25T02:00:00+01:00. The first and last week, month or year can be partial, and a series stops at the current bucket."
+            "description": "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus `date` in a time series. Values are numbers or strings, or `null` when there is no value. A day row's `date` is the local date in the `timezone`, e.g. `2026-12-11`, a week row's its Monday, a month row's its 1st and a year row's Jan 1; an hour or minute row's `date` is its local start time with the UTC offset, e.g. `2026-10-25T02:00:00+01:00`. The first and last week, month or year can be partial, and a series stops at the current bucket."
           },
           "meta": {
             "type": "object",
@@ -883,7 +830,7 @@
               },
               "timezone": {
                 "type": "string",
-                "description": "The time zone the query ran in, by its IANA name in the correct case: europe/berlin comes back as Europe/Berlin."
+                "description": "The time zone the query ran in, by its IANA name in the correct case: `europe/berlin` comes back as `Europe/Berlin`."
               },
               "granularity": {
                 "anyOf": [
@@ -902,7 +849,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "The bucket size of the rows, as requested, or null without a granularity."
+                "description": "The bucket size of the rows, or `null` without a `granularity`."
               },
               "limit": {
                 "type": "integer",
@@ -918,7 +865,7 @@
               },
               "hasMore": {
                 "type": "boolean",
-                "description": "Whether more rows follow. Ask for the next page with offset increased by limit."
+                "description": "Whether more rows follow. Ask for the next page with `offset` increased by `limit`."
               }
             },
             "required": [
@@ -953,7 +900,7 @@
           },
           "path": {
             "type": "string",
-            "description": "The field the problem is about, dot separated, e.g. metrics.0."
+            "description": "The field the problem is about, dot separated, e.g. `metrics.0`."
           },
           "message": {
             "type": "string"
@@ -971,7 +918,7 @@
       "dashboardApiKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "A dashboard API key (bla_...), created under Dashboard > Settings > API. Personal access tokens and MCP tokens are refused."
+        "description": "A dashboard API key (`bla_...`), created under Dashboard > Settings > API. Personal access tokens and MCP tokens are refused."
       }
     }
   }

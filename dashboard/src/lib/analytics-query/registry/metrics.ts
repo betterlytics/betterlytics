@@ -48,7 +48,7 @@ export const METRICS = [
     key: 'avg_scroll_depth',
     scope: 'event',
     unit: 'percent (0 to 100)',
-    description: "Average of each session's deepest scroll on the page. Needs page as a dimension or a filter.",
+    description: "Average of each session's deepest scroll on the page. Needs `page` as a dimension or a filter.",
     perPage: true,
   },
   {
@@ -56,7 +56,7 @@ export const METRICS = [
     scope: 'event',
     unit: 'seconds',
     description:
-      'Average active seconds on the page per session, while the tab has focus. Needs page as a dimension or a filter.',
+      'Average active seconds on the page per session, while the tab has focus. Needs `page` as a dimension or a filter.',
     perPage: true,
   },
   {
@@ -70,7 +70,7 @@ export const METRICS = [
     scope: 'session',
     unit: 'seconds (whole)',
     description:
-      'Average session length, first to last event: the total time of the sessions divided by the sessions with more than one pageview. 0 when every session bounced.',
+      'Average session length, first to last event: the total time of the sessions divided by the sessions with more than one pageview. `0` when every session bounced.',
   },
   {
     key: 'pages_per_session',

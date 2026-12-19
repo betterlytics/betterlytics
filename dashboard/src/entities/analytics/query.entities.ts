@@ -49,28 +49,32 @@ export const TIMEZONE_REQUIRED_MESSAGE =
 
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-// Field descriptions of MCP query and query_sessions, which the stats API reference reuses word for word.
+const code = (value: string) => `\`${value}\``;
+
+// Field descriptions of MCP query and query_sessions, which the stats API reference reuses word for word. Code
+// spans keep the reference from curling the quotes and linking the hosts.
 export const QUERY_FIELD_DESCRIPTIONS = {
-  timeRange: `Time range preset. Valid values: ${TIME_RANGE_VALUES.join(', ')}. Use "custom" with startDate/endDate for any other range of up to 5 years (${QUERY_MAX_CUSTOM_DAYS.toLocaleString('en-US')} days).`,
-  startDate: 'Start date in YYYY-MM-DD format. Required when timeRange is "custom", and refused with a preset.',
+  timeRange: `Time range preset. Valid values: ${TIME_RANGE_VALUES.map(code).join(', ')}. Use \`"custom"\` with \`startDate\` and \`endDate\` for any other range of up to 5 years (${QUERY_MAX_CUSTOM_DAYS.toLocaleString('en-US')} days).`,
+  startDate:
+    'Start date in `YYYY-MM-DD` format. Required when `timeRange` is `"custom"`, and refused with a preset.',
   endDate:
-    'End date in YYYY-MM-DD format (inclusive). Required when timeRange is "custom", and refused with a preset.',
+    'End date in `YYYY-MM-DD` format (inclusive). Required when `timeRange` is `"custom"`, and refused with a preset.',
   timezone:
-    'IANA time zone identifier, e.g. "Europe/Berlin", "America/New_York" or "UTC". Unknown time zones are rejected.',
-  metrics: 'Metrics to query, e.g. ["visitors", "pageviews"]',
-  dimensions: `Dimensions to group by, e.g. ["device_type"]. At most ${QUERY_MAX_DIMENSIONS}.`,
+    'IANA time zone identifier, e.g. `"Europe/Berlin"`, `"America/New_York"` or `"UTC"`. Unknown time zones are rejected.',
+  metrics: 'Metrics to query, e.g. `["visitors", "pageviews"]`.',
+  dimensions: `Dimensions to group by, e.g. \`["device_type"]\`. At most ${QUERY_MAX_DIMENSIONS}.`,
   filters: `Filters to apply. Every filter must match. At most ${QUERY_MAX_FILTERS}.`,
-  // The middle sentence names only some sizes: the reference drops a sentence that lists every allowed value
-  granularity: `Time-series bucket size, used as requested. minute works with ${GRANULARITY_RANGES.minute}, and hour with ${GRANULARITY_RANGES.hour}; every other size works with any range. Omit for aggregate totals.`,
+  // The sentence on limits names only minute and hour: the reference drops a sentence that lists every allowed value
+  granularity: `Bucket size of a time series. \`minute\` works with ${MINUTE_TIME_RANGES.map(code).join(' and ')}, and \`hour\` with ${HOUR_TIME_RANGES.map(code).join(', ')} and custom ranges up to ${QUERY_HOUR_MAX_CUSTOM_DAYS} days. Every other size works with any range. Omit it for totals.`,
   orderBy:
-    'Requested metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.',
+    'Requested metric or dimension to sort by, or `"date"` in a time series. Defaults to the first metric. A time series is always sorted by date, oldest first.',
   order: 'Sort direction. Defaults to desc.',
-  limit: 'Max rows to return. Defaults to 100, or 1000 with a granularity.',
+  limit: 'Max rows to return. Defaults to `100`, or `1000` with a `granularity`.',
   offset:
-    'Rows to skip before the first row returned, to page through results with limit. Defaults to 0. meta.hasMore in the response says whether more rows follow.',
+    'Rows to skip before the first row returned, to page through results with `limit`. Defaults to `0`. `meta.hasMore` in the response says whether more rows follow.',
 } as const;
 
-const FILTER_MATCHING = 'Matching ignores case, and * matches any run of characters.';
+const FILTER_MATCHING = 'Matching ignores case, and `*` matches any run of characters.';
 
 export const QUERY_FILTER_OPERATOR_DESCRIPTIONS: Record<QueryFilterOperator, string> = {
   is: 'Keeps a row when its value matches any of the values.',
@@ -79,7 +83,7 @@ export const QUERY_FILTER_OPERATOR_DESCRIPTIONS: Record<QueryFilterOperator, str
 
 export const QUERY_FILTER_FIELD_DESCRIPTIONS = {
   dimension: 'The dimension to filter on.',
-  operator: `is keeps a row when its value matches any of the values, is_not when it matches none of them. ${FILTER_MATCHING}`,
+  operator: `\`is\` keeps a row when its value matches any of the values, \`is_not\` when it matches none of them. ${FILTER_MATCHING}`,
   matching: FILTER_MATCHING,
   values: `The values to match, always an array of strings. At most ${QUERY_MAX_FILTER_VALUES}, each at most ${QUERY_MAX_FILTER_VALUE_LENGTH} characters.`,
 } as const;
@@ -280,10 +284,10 @@ export const QueryMetaSchema = z.object({
     .meta({ description: 'The range the query read, in the time zone of the query.' }),
   timezone: z.string().meta({
     description:
-      'The time zone the query ran in, by its IANA name in the correct case: europe/berlin comes back as Europe/Berlin.',
+      'The time zone the query ran in, by its IANA name in the correct case: `europe/berlin` comes back as `Europe/Berlin`.',
   }),
   granularity: z.enum(QUERY_GRANULARITIES).nullable().meta({
-    description: 'The bucket size of the rows, as requested, or null without a granularity.',
+    description: 'The bucket size of the rows, or `null` without a `granularity`.',
   }),
   limit: z
     .number()
@@ -293,7 +297,7 @@ export const QueryMetaSchema = z.object({
     .meta({ description: 'The row limit the query ran with, requested or default.' }),
   offset: z.number().int().min(0).meta({ description: 'The rows skipped before the first row.' }),
   hasMore: z.boolean().meta({
-    description: 'Whether more rows follow. Ask for the next page with offset increased by limit.',
+    description: 'Whether more rows follow. Ask for the next page with `offset` increased by `limit`.',
   }),
 });
 export type QueryMeta = z.infer<typeof QueryMetaSchema>;

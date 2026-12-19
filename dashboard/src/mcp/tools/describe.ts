@@ -180,7 +180,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
     granularityRules: `${QUERY_FIELD_DESCRIPTIONS.granularity} A size the range doesn't take returns an error that names the sizes that fit. Pick the coarsest size that answers the question: 1y by day is 365 rows, by week 53.`,
     orderBy: {
       description:
-        'A requested metric or dimension to sort by. Defaults to the first metric. Time-series queries (with granularity) are always sorted by date.',
+        'A requested metric or dimension to sort by, or "date" in a time series. Defaults to the first metric. A time series is always sorted by date, oldest first.',
     },
     order: {
       validValues: ['asc', 'desc'],
@@ -415,7 +415,7 @@ const QUERY_INPUTS: ToolInput[] = [
     name: 'granularity',
     type: 'string',
     required: false,
-    description: `Time-series bucket size: ${QUERY_GRANULARITIES.map((size) => `"${size}"`).join(', ')} (see granularityRules above). Omit for aggregate totals.`,
+    description: `Bucket size of a time series: ${QUERY_GRANULARITIES.map((size) => `"${size}"`).join(', ')} (see granularityRules above). Omit for aggregate totals.`,
   },
   {
     name: 'orderBy',

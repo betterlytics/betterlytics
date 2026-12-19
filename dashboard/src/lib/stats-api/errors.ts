@@ -1,23 +1,51 @@
 import { z } from 'zod';
 import { QUERY_TIME_LIMIT_SECONDS } from '@/entities/analytics/query.entities';
 import { QueryTimeoutError } from '@/lib/exceptions';
+import { STATS_API_REQUESTS_PER_WINDOW } from '@/lib/stats-api/rate-limit';
 
 // Every error response of the stats API, so its codes, statuses and messages live in one place.
 
 const API_REALM = 'betterlytics-api';
 
-/** Each error code with its status and message. The route answers with these, and the OpenAPI spec lists them. */
+/**
+ * Each error code with its status, its message and when it is sent. The route answers with these, and the OpenAPI
+ * spec lists them. The guide's error table repeats each `when` word for word, which its test checks.
+ */
 export const STATS_API_ERRORS = {
-  invalid_json: { status: 400, message: 'Request body must be valid JSON' },
-  invalid_query: { status: 400, message: 'Invalid query' },
-  missing_api_key: { status: 401, message: 'Missing Authorization header' },
-  invalid_api_key: { status: 401, message: 'Invalid API key' },
-  api_key_expired: { status: 401, message: 'API key has expired' },
-  method_not_allowed: { status: 405, message: 'Method not allowed' },
-  rate_limited: { status: 429, message: 'Rate limit exceeded' },
-  internal_error: { status: 500, message: 'Internal server error' },
-  query_timeout: { status: 504, message: new QueryTimeoutError(QUERY_TIME_LIMIT_SECONDS).message },
-} as const satisfies Record<string, { status: number; message: string }>;
+  invalid_json: { status: 400, message: 'Request body must be valid JSON', when: "The body isn't valid JSON." },
+  invalid_query: {
+    status: 400,
+    message: 'Invalid query',
+    when: 'The query is invalid. `issues` lists each problem with its field.',
+  },
+  missing_api_key: {
+    status: 401,
+    message: 'Missing Authorization header',
+    when: "There is no `Authorization` header, or it isn't `Bearer` and a key.",
+  },
+  invalid_api_key: {
+    status: 401,
+    message: 'Invalid API key',
+    when: "The key is unknown, revoked or belongs to a deleted dashboard, or isn't a dashboard API key.",
+  },
+  api_key_expired: { status: 401, message: 'API key has expired', when: 'The key has expired. Create a new one.' },
+  method_not_allowed: { status: 405, message: 'Method not allowed', when: "The request isn't a `POST`." },
+  rate_limited: {
+    status: 429,
+    message: 'Rate limit exceeded',
+    when: `The dashboard is over its rate limit of ${STATS_API_REQUESTS_PER_WINDOW} requests per minute. Wait the number of seconds in the \`Retry-After\` header.`,
+  },
+  internal_error: {
+    status: 500,
+    message: 'Internal server error',
+    when: 'The request failed on our side. Try again later.',
+  },
+  query_timeout: {
+    status: 504,
+    message: new QueryTimeoutError(QUERY_TIME_LIMIT_SECONDS).message,
+    when: `The query ran longer than ${QUERY_TIME_LIMIT_SECONDS} seconds and was stopped. Try a shorter time range or fewer filters.`,
+  },
+} as const satisfies Record<string, { status: number; message: string; when: string }>;
 
 export type StatsApiErrorCode = keyof typeof STATS_API_ERRORS;
 

@@ -193,7 +193,7 @@ describe('getSchemaDescription', () => {
     const { granularities, granularityRules, timeSeries, customDateRange } = getSchemaDescription(ALL_ENABLED);
 
     expect(granularities).toEqual(['minute', 'hour', 'day', 'week', 'month', 'year']);
-    expect(granularityRules).toContain('minute works with realtime and 1h');
+    expect(granularityRules).toContain('`minute` works with `realtime` and `1h`');
     expect(granularityRules).toContain('custom ranges up to 7 days');
     expect(timeSeries).toContain('Rows stop at the current bucket');
     expect(timeSeries).toContain('can be partial');

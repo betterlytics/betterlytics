@@ -194,9 +194,9 @@ Errors are JSON with an `error` message for people and a `code` for programs. Ch
 | `401` | `invalid_api_key` | The key is unknown, revoked or belongs to a deleted dashboard, or isn't a dashboard API key. |
 | `401` | `api_key_expired` | The key has expired. Create a new one. |
 | `405` | `method_not_allowed` | The request isn't a `POST`. |
-| `429` | `rate_limited` | The dashboard is over its [rate limit](#limits). Wait the number of seconds in the `Retry-After` header. |
+| `429` | `rate_limited` | The dashboard is over its [rate limit](#limits) of 60 requests per minute. Wait the number of seconds in the `Retry-After` header. |
 | `500` | `internal_error` | The request failed on our side. Try again later. |
-| `504` | `query_timeout` | The query ran longer than 10 seconds and was stopped. Sending it again gets the same answer: shorten the range or use fewer filters first. |
+| `504` | `query_timeout` | The query ran longer than 10 seconds and was stopped. Try a shorter time range or fewer filters. |
 
 Each problem in `issues` has a code too: `unknown_field` for a field the API doesn't take, `incompatible_fields` for fields that are valid alone but can't be combined in one query, such as a session metric by `page`, and `invalid_value` for anything else.
 

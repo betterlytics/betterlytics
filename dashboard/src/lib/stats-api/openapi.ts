@@ -1,14 +1,8 @@
 import { z } from 'zod';
 import { createDocument } from 'zod-openapi';
 import { StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
-import {
-  QUERY_TIME_LIMIT_SECONDS,
-  QueryMetaSchema,
-  QueryResultSchema,
-  queryRangeIssues,
-} from '@/entities/analytics/query.entities';
+import { QueryMetaSchema, QueryResultSchema, queryRangeIssues } from '@/entities/analytics/query.entities';
 import { STATS_API_DOCS_URL } from '@/constants/statsApi';
-import { STATS_API_REQUESTS_PER_WINDOW } from '@/lib/stats-api/rate-limit';
 import {
   STATS_API_ERROR_CODES,
   STATS_API_ERRORS,
@@ -22,7 +16,7 @@ const QueryResponseSchema = z
   .object({
     results: QueryResultSchema.meta({
       description:
-        "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus date in a time series. Values are numbers or strings, or null when there is no value. A day row's date is the local date in the timezone, e.g. 2026-12-11, a week row's its Monday, a month row's its 1st and a year row's Jan 1; an hour or minute row's date is its local start time with the UTC offset, e.g. 2026-10-25T02:00:00+01:00. The first and last week, month or year can be partial, and a series stops at the current bucket.",
+        "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus `date` in a time series. Values are numbers or strings, or `null` when there is no value. A day row's `date` is the local date in the `timezone`, e.g. `2026-12-11`, a week row's its Monday, a month row's its 1st and a year row's Jan 1; an hour or minute row's `date` is its local start time with the UTC offset, e.g. `2026-10-25T02:00:00+01:00`. The first and last week, month or year can be partial, and a series stops at the current bucket.",
     }),
     meta: QueryMetaSchema.meta({ description: 'What ran: the range, time zone and bucket size, and the page.' }),
   })
@@ -34,7 +28,7 @@ const IssueSchema = z
       description:
         "`unknown_field`: the API takes no field of that name. `invalid_value`: the value is wrong, e.g. its type, its format or an unknown name. `incompatible_fields`: the fields are valid alone but can't be combined in one query.",
     }),
-    path: z.string().meta({ description: 'The field the problem is about, dot separated, e.g. metrics.0.' }),
+    path: z.string().meta({ description: 'The field the problem is about, dot separated, e.g. `metrics.0`.' }),
     message: z.string(),
   })
   .meta({ id: 'Issue' });
@@ -56,14 +50,16 @@ function errorSchema(codes: StatsApiErrorCode[]) {
 
 type StatsApiErrorStatus = (typeof STATS_API_ERRORS)[StatsApiErrorCode]['status'];
 
-const STATUS_DESCRIPTIONS: Record<StatsApiErrorStatus, string> = {
-  400: '`invalid_json`: the body is not valid JSON. `invalid_query`: the query is invalid, with each problem in `issues`.',
-  401: '`missing_api_key`: no `Authorization` header, or not `Bearer <token>`. `invalid_api_key`: not a dashboard API key, or the key is unknown, revoked or belongs to a deleted dashboard. `api_key_expired`: the key has expired.',
-  405: 'The request used a method other than `POST`.',
-  429: `The dashboard is over its rate limit of ${STATS_API_REQUESTS_PER_WINDOW} requests per minute.`,
-  500: 'The request failed on our side. Try again later.',
-  504: `The query ran longer than ${QUERY_TIME_LIMIT_SECONDS} seconds and was stopped. The same query will time out again; narrow it first.`,
-};
+// The guide's error table in the same words: when one code, or each code and when, for a status several share
+function statusDescription(codes: StatsApiErrorCode[]) {
+  if (codes.length === 1) return STATS_API_ERRORS[codes[0]].when;
+  return codes
+    .map((code) => {
+      const { when } = STATS_API_ERRORS[code];
+      return `\`${code}\`: ${when.charAt(0).toLowerCase()}${when.slice(1)}`;
+    })
+    .join(' ');
+}
 
 const STATUS_HEADERS: Partial<Record<StatsApiErrorStatus, Record<string, object>>> = {
   401: {
@@ -85,16 +81,16 @@ const STATUS_HEADERS: Partial<Record<StatsApiErrorStatus, Record<string, object>
   },
 };
 
-// Codes whose example needs more than the code's message
+// Codes whose example needs more than the code's message. The guide shows the same invalid_query body.
 const EXAMPLES: Partial<Record<StatsApiErrorCode, StatsApiErrorBody>> = {
   invalid_query: errorBody('invalid_query', undefined, [
+    { code: 'unknown_field', path: 'dashboardId', message: 'Unknown field "dashboardId"' },
     {
       code: 'incompatible_fields',
       path: 'metrics.0',
       message:
-        "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session. Use pages_per_session for the pages viewed per session by entry_page.",
+        "bounce_rate can't be broken down by page: bounce_rate describes whole sessions, and page belongs to each event. Use entry_page to break sessions down by the page they started on.",
     },
-    { code: 'invalid_value', path: 'startDate', message: 'startDate must be before or equal to endDate' },
   ]),
 };
 
@@ -138,7 +134,7 @@ function errorResponses() {
         ...(codes.includes('invalid_query') ? Object.entries(RANGE_EXAMPLES) : []),
       ];
       const response = {
-        description: STATUS_DESCRIPTIONS[status],
+        description: statusDescription(codes),
         headers: STATUS_HEADERS[status],
         content: { 'application/json': { schema: errorSchema(codes), examples: Object.fromEntries(examples) } },
       };
@@ -169,7 +165,7 @@ export function createStatsApiDocument() {
           type: 'http',
           scheme: 'bearer',
           description:
-            'A dashboard API key (bla_...), created under Dashboard > Settings > API. Personal access tokens and MCP tokens are refused.',
+            'A dashboard API key (`bla_...`), created under Dashboard > Settings > API. Personal access tokens and MCP tokens are refused.',
         },
       },
     },
@@ -178,43 +174,14 @@ export function createStatsApiDocument() {
         post: {
           operationId: 'query',
           summary: 'Query analytics',
-          description:
-            "Runs a query on the dashboard of the API key, the same query as the query tool of the MCP server. Each metric is read from the table that holds it: event metrics from the dashboard's events, session metrics from its sessions, and a request with both gets one row per date and group with all of them.",
+          description: 'Runs a query on the dashboard of the API key.',
           requestBody: {
             required: true,
             content: {
               'application/json': {
                 schema: StatsApiQuerySchema,
+                // One request, the one the 200 example answers. The guide holds the other recipes.
                 examples: {
-                  overview: {
-                    summary: 'Overview totals',
-                    value: {
-                      metrics: ['visitors', 'pageviews', 'bounce_rate', 'avg_session_duration'],
-                      timeRange: '28d',
-                      timezone: 'Europe/Berlin',
-                    },
-                  },
-                  pages: {
-                    summary: 'Top pages',
-                    value: {
-                      metrics: ['visitors', 'pageviews'],
-                      dimensions: ['page'],
-                      timeRange: '28d',
-                      timezone: 'Europe/Berlin',
-                      limit: 10,
-                    },
-                  },
-                  landingPages: {
-                    summary: 'Landing pages on mobile',
-                    value: {
-                      metrics: ['sessions', 'bounce_rate', 'avg_session_duration'],
-                      dimensions: ['entry_page'],
-                      filters: [{ dimension: 'device_type', operator: 'is', values: ['mobile'] }],
-                      timeRange: '28d',
-                      timezone: 'Europe/Berlin',
-                      limit: 20,
-                    },
-                  },
                   series: {
                     summary: 'Daily series',
                     value: {

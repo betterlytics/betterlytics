@@ -33,9 +33,13 @@ describe('stats API OpenAPI document', () => {
     expect(media.examples[code].value).toMatchObject({ code, error: expect.any(String) });
   });
 
-  it('lists every error code in the guide', async () => {
+  it("lists every error code in the guide's table, in the reference's words", async () => {
     const guide = await readFile(new URL(GUIDE_PATH, import.meta.url), 'utf8');
+    // A row may link its words, such as the rate limit to the Limits section
+    const text = guide.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
 
-    for (const code of STATS_API_ERROR_CODES) expect(guide, code).toContain(`\`${code}\``);
+    for (const code of STATS_API_ERROR_CODES) {
+      expect(text, code).toContain(`| \`${code}\` | ${STATS_API_ERRORS[code].when} |`);
+    }
   });
 });
