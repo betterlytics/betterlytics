@@ -328,9 +328,13 @@ function metaMdx(field: Field) {
   const items: string[] = [];
   if (field.required) items.push("<FieldRequired />");
   if (schema.default !== undefined) items.push(`<span>Default ${code(schema.default)}</span>`);
-  if (schema.minimum !== undefined && schema.maximum !== undefined) items.push(`<span>${schema.minimum} to ${schema.maximum}</span>`);
+  // A maximum of Number.MAX_SAFE_INTEGER is Zod's bound on any integer, not a limit of the API
+  if (schema.minimum !== undefined && schema.maximum !== undefined && schema.maximum !== Number.MAX_SAFE_INTEGER) {
+    items.push(`<span>${schema.minimum} to ${schema.maximum}</span>`);
+  }
   if (schema.minItems) items.push(`<span>At least ${schema.minItems}</span>`);
-  if (schema.pattern) items.push(`<span>Pattern ${code(schema.pattern)}</span>`);
+  // A description that names the format, such as YYYY-MM-DD, already says what the pattern checks
+  if (schema.pattern && !/\bformat\b/.test(schema.description ?? "")) items.push(`<span>Pattern ${code(schema.pattern)}</span>`);
   return `<FieldMeta type={${JSON.stringify(typeOf(field.schema))}}>${items.join("")}</FieldMeta>`;
 }
 
