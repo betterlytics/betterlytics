@@ -189,6 +189,18 @@ describe('getSchemaDescription', () => {
     expect(dimensions.find((d) => d.key === 'page')?.scope).toBe('event');
   });
 
+  it('names the six bucket sizes, what each works with, and how series and custom ranges end', () => {
+    const { granularities, granularityRules, timeSeries, customDateRange } = getSchemaDescription(ALL_ENABLED);
+
+    expect(granularities).toEqual(['minute', 'hour', 'day', 'week', 'month', 'year']);
+    expect(granularityRules).toContain('minute with realtime and 1h');
+    expect(granularityRules).toContain('custom ranges up to 7 days');
+    expect(timeSeries).toContain('Rows stop at the current bucket');
+    expect(timeSeries).toContain('can be partial');
+    expect(customDateRange.description).toContain('1,827 days');
+    expect(customDateRange.description).toContain('any other timeRange are an error');
+  });
+
   it('documents how event and session fields combine', () => {
     const { combining, emptyValues, timeSeries } = getSchemaDescription(ALL_ENABLED);
 

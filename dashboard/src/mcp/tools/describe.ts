@@ -11,9 +11,11 @@ import { FILTER_COLUMNS, FILTER_OPERATORS } from '@/entities/analytics/filter.en
 import { getFilterColumnDescription } from '@/lib/analytics-query/registry/filterColumns';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import {
+  QUERY_FIELD_DESCRIPTIONS,
   QUERY_FILTER_FIELD_DESCRIPTIONS,
   QUERY_FILTER_OPERATORS,
   QUERY_GRANULARITIES,
+  QUERY_MAX_CUSTOM_DAYS,
   QUERY_MAX_DIMENSIONS,
 } from '@/entities/analytics/query.entities';
 import { DASHBOARD_ID_DESCRIPTION } from '@/mcp/context';
@@ -68,6 +70,7 @@ type SchemaDescription = {
   timeRanges: string[];
   customDateRange: { description: string; example: { timeRange: string; startDate: string; endDate: string } };
   granularities: readonly string[];
+  granularityRules: string;
   orderBy: { description: string };
   order: { validValues: string[]; default: string };
   timezone: { format: string; examples: string[]; unknown: string };
@@ -136,7 +139,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
     emptyValues:
       'Breakdowns leave out rows with an empty value for a requested dimension: untagged sessions in a utm_* breakdown, pageviews in an event_name breakdown, an unknown country, and so on. Totals without dimensions still count everything, so a breakdown can add up to less than the total. To limit totals to tagged traffic, filter with { dimension: "utm_source", operator: "is", values: ["*"] }: "*" alone matches any non-empty value, and is_not "*" keeps only rows where the value is empty.',
     timeSeries:
-      'With a granularity, rows are bucketed in the requested timezone: event counts by when the event happened, sessions and session metrics by when the session started, and each visitor only in the bucket of their first session, so the buckets add up to the total. Without dimensions, dates without data are filled with zeros; with dimensions, a missing date means zero. A day row\'s date is the local date ("2026-12-11"); an hour or minute row\'s date is its local start time with the UTC offset ("2026-10-25T02:00:00+01:00"), so the hour a DST change repeats comes as two rows.',
+      'With a granularity, rows are bucketed in the requested timezone, in the size you asked for: event counts by when the event happened, sessions and session metrics by when the session started, and each visitor only in the bucket of their first session, so the buckets add up to the total. Without dimensions, dates without data are filled with zeros; with dimensions, a missing date means zero. Rows stop at the current bucket, so today, mtd, ytd, 1y and custom ranges that end today or later get no rows for time that hasn\'t happened. A day row\'s date is the local date ("2026-12-11"), a week row\'s its Monday ("2026-12-07"), a month row\'s its 1st ("2026-12-01") and a year row\'s Jan 1 ("2026-01-01"); an hour or minute row\'s date is its local start time with the UTC offset ("2026-10-25T02:00:00+01:00"), so the hour a DST change repeats comes as two rows. The first and last week, month or year can be partial: they hold only the days of the range, which meta.range names.',
     deprecatedNames: {
       description:
         'query and query_sessions still take the names they took before, and each result row keeps the name you sent. They are deprecated and will be removed, so use the current names.',
@@ -170,11 +173,11 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
     },
     timeRanges: TIME_RANGE_VALUES.filter((t) => t !== 'custom'),
     customDateRange: {
-      description:
-        'Set timeRange to "custom" and provide startDate and endDate (YYYY-MM-DD) for arbitrary date ranges.',
+      description: `Set timeRange to "custom" and provide startDate and endDate (YYYY-MM-DD, both included) for any other range of up to 5 years (${QUERY_MAX_CUSTOM_DAYS.toLocaleString('en-US')} days). In query and query_sessions, startDate and endDate with any other timeRange are an error.`,
       example: { timeRange: 'custom', startDate: '2026-01-01', endDate: '2026-01-31' },
     },
     granularities: QUERY_GRANULARITIES,
+    granularityRules: `${QUERY_FIELD_DESCRIPTIONS.granularity} A size the range doesn't take returns an error that names the sizes that fit. Pick the coarsest size that answers the question: 1y by day is 365 rows, by week 53.`,
     orderBy: {
       description:
         'A requested metric or dimension to sort by. Defaults to the first metric. Time-series queries (with granularity) are always sorted by date.',
@@ -392,13 +395,14 @@ const QUERY_INPUTS: ToolInput[] = [
     name: 'startDate',
     type: 'string',
     required: false,
-    description: 'YYYY-MM-DD. Required when timeRange is "custom".',
+    description: 'YYYY-MM-DD. Required when timeRange is "custom", and an error with any other timeRange.',
   },
   {
     name: 'endDate',
     type: 'string',
     required: false,
-    description: 'YYYY-MM-DD. Required when timeRange is "custom".',
+    description:
+      'YYYY-MM-DD, included. Required when timeRange is "custom", and an error with any other timeRange. A custom range can be at most 5 years (1,827 days).',
   },
   TIMEZONE_INPUT,
   {
@@ -411,7 +415,7 @@ const QUERY_INPUTS: ToolInput[] = [
     name: 'granularity',
     type: 'string',
     required: false,
-    description: 'Time-series granularity: "hour" or "day". Omit for aggregate totals.',
+    description: `Time-series bucket size: ${QUERY_GRANULARITIES.map((size) => `"${size}"`).join(', ')} (see granularityRules above). Omit for aggregate totals.`,
   },
   {
     name: 'orderBy',
