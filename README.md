@@ -6,7 +6,7 @@
   <img alt="Betterlytics" src=".github/assets/betterlytics-logo-full-inline-dark.svg" width="320">
 </picture>
 
-**Web analytics, session replay, error tracking, Core Web Vitals and uptime monitoring in one open-source tool**
+**Web analytics, session replay, heatmaps, error tracking, Core Web Vitals and uptime monitoring in one open-source tool**
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 <br>
@@ -29,7 +29,7 @@ Most teams piece together how their website is doing from four or five tools: on
 | Category                   | Features                                                                                                                 |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | **Core Analytics**         | Page views, visitors, bounce rate, traffic sources, geographic insights, device analytics, real-time data, custom events |
-| **Advanced Analytics**     | Session replay, user journeys, funnels, time period comparisons, annotations, outbound link tracking                     |
+| **Advanced Analytics**     | Session replay, click heatmaps, user journeys, funnels, time period comparisons, annotations, outbound link tracking |
 | **Performance Monitoring** | Core Web Vitals (LCP, INP, CLS, TTFB), uptime monitoring, SSL certificate monitoring, public status pages with custom domain support |
 | **Error Tracking**         | Client-side errors captured and grouped automatically, with stack traces and links to the session replay |
 | **Privacy & Compliance**   | Cookieless tracking, GDPR/CCPA/PECR ready, EU hosting, data anonymization, open source                                   |
@@ -67,7 +67,7 @@ Betterlytics can be used as a managed cloud service or self-hosted on your own i
 
 ### Geography Insights
 
-![Real-time Analytics](.github/assets/betterlytics-showcase-geography.webp)
+![Geography Insights](.github/assets/betterlytics-showcase-geography.webp)
 
 ### User Journey Diagram
 
@@ -77,13 +77,29 @@ Betterlytics can be used as a managed cloud service or self-hosted on your own i
 
 ![Events Analytics](.github/assets/betterlytics-showcase-events.webp)
 
+### Session Replay
+
+![Session Replay](.github/assets/betterlytics-showcase-session-replay.webp)
+
+### Click Heatmaps
+
+![Click Heatmaps](.github/assets/betterlytics-showcase-heatmaps.webp)
+
 ### Core Web Vitals
 
 ![Core Web Vitals](.github/assets/betterlytics-showcase-cwv.webp)
 
+### Error Tracking
+
+![Error Tracking](.github/assets/betterlytics-showcase-error-tracking.webp)
+
 ### Uptime & SSL Monitoring
 
 ![Uptime SSL Monitoring](.github/assets/betterlytics-showcase-monitoring.webp)
+
+### Public Status Pages
+
+![Public Status Page](.github/assets/betterlytics-showcase-status-page.webp)
 
 ... and much more
 
