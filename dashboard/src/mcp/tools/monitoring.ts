@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import moment from 'moment-timezone';
 import { McpDateRangeSchema, customDateRangeRefinement, dateOrderRefinement } from '@/mcp/entities/mcp.entities';
+import { parseToolInput } from '@/mcp/utils/parseToolInput';
 import { resolveTimeRange } from '@/mcp/utils/resolveTimeRange';
 import { floorUptime, round } from '@/mcp/utils/round';
 import {
@@ -8,13 +9,14 @@ import {
   type MonitorIncidentWithMonitor,
   type MonitorRangeSummary,
 } from '@/entities/analytics/monitoring.entities';
+import { UserException } from '@/lib/exceptions';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { getReasonTranslationKey, reasonCodeFallbackMessages } from '@/lib/monitorReasonCodes';
 import { getMonitorIncidentsForRange, getMonitorSummariesForRange } from '@/services/analytics/monitoring.service';
 
 function assertMonitoringEnabled() {
   if (!isFeatureEnabled('enableUptimeMonitoring')) {
-    throw new Error('Uptime monitoring is not enabled on this Betterlytics deployment.');
+    throw new UserException('Uptime monitoring is not enabled on this Betterlytics deployment.');
   }
 }
 
@@ -77,7 +79,7 @@ function resolveMonitoringRange(input: z.infer<typeof McpDateRangeSchema>) {
 export async function executeListMonitors(rawInput: unknown, siteId: string, dashboardId: string) {
   assertMonitoringEnabled();
 
-  const input = McpListMonitorsInputSchema.parse(rawInput);
+  const input = parseToolInput(McpListMonitorsInputSchema, rawInput);
   const { start, end } = resolveMonitoringRange(input);
 
   // The resolved end is the range's last second, and uptime needs an exclusive end to include it
@@ -132,7 +134,7 @@ function formatIncident(incident: MonitorIncidentWithMonitor) {
 export async function executeListMonitorIncidents(rawInput: unknown, siteId: string, dashboardId: string) {
   assertMonitoringEnabled();
 
-  const input = McpListMonitorIncidentsInputSchema.parse(rawInput);
+  const input = parseToolInput(McpListMonitorIncidentsInputSchema, rawInput);
   const { start, end } = resolveMonitoringRange(input);
 
   const fetched = await getMonitorIncidentsForRange(dashboardId, siteId, {

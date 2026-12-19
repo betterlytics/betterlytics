@@ -5,8 +5,10 @@ import {
   deleteOrphanedMcpTokens,
   findDashboardMcpConnections,
   findMcpConnections,
+  findMcpConsentGrant,
   removeDashboardFromMcpGrant,
   replaceMcpGrant,
+  widenMcpClientScopes,
 } from '@/repositories/postgres/mcpGrant.repository';
 
 const tx = vi.hoisted(() => ({
@@ -18,7 +20,8 @@ const tx = vi.hoisted(() => ({
   mcpGrantExcludedDashboard: { deleteMany: vi.fn(), createMany: vi.fn() },
 }));
 const prismaMock = vi.hoisted(() => ({
-  oauthConsent: { findMany: vi.fn() },
+  oauthConsent: { findMany: vi.fn(), findFirst: vi.fn() },
+  oauthClient: { updateMany: vi.fn() },
   $transaction: vi.fn(),
 }));
 
@@ -28,6 +31,24 @@ beforeEach(() => {
   vi.clearAllMocks();
   prismaMock.$transaction.mockImplementation((run) => run(tx));
   tx.oauthConsent.deleteMany.mockResolvedValue({ count: 1 });
+});
+
+describe('widenMcpClientScopes', () => {
+  it('sets the scopes of a self-registered MCP client that misses one, and of no other client', async () => {
+    const scopes = ['dashboards:read', 'funnels:write', 'offline_access'];
+
+    await widenMcpClientScopes('client-1', scopes);
+
+    expect(prismaMock.oauthClient.updateMany).toHaveBeenCalledWith({
+      where: {
+        clientId: 'client-1',
+        clientDiscoveryId: null,
+        scopes: { array_contains: ['dashboards:read'] },
+        NOT: { scopes: { array_contains: scopes } },
+      },
+      data: { scopes },
+    });
+  });
 });
 
 describe('deleteMcpConnection', () => {
@@ -70,7 +91,7 @@ describe('findMcpConnections', () => {
     createdAt: new Date('2026-11-01T10:00:00Z'),
     updatedAt: new Date(updatedAt),
     client: { clientId, name: clientId, redirectUris: ['https://agent.example/cb'], clientDiscoveryId: null },
-    grant: { allDashboards: true, lastUsedAt: null, dashboards: [], excludedDashboards: [] },
+    grant: { allDashboards: true, writeScopes: [], lastUsedAt: null, dashboards: [], excludedDashboards: [] },
   });
 
   it("keeps the user's latest consent per enabled client, newest first", async () => {
@@ -121,6 +142,48 @@ describe('replaceMcpGrant', () => {
     expect(tx.mcpGrantExcludedDashboard.deleteMany).toHaveBeenCalledWith({ where: { grantId: 'grant-1' } });
     expect(tx.mcpGrantExcludedDashboard.createMany).not.toHaveBeenCalled();
   });
+
+  it('replaces the write scopes with the ones ticked on consent', async () => {
+    await replaceMcpGrant('consent-1', { allDashboards: true, dashboardIds: [] }, ['funnels:write']);
+
+    expect(tx.mcpGrant.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: { consentId: 'consent-1', allDashboards: true, writeScopes: ['funnels:write'] },
+        update: { allDashboards: true, writeScopes: ['funnels:write'] },
+      }),
+    );
+  });
+
+  it('keeps the write scopes when settings change only the dashboards', async () => {
+    await replaceMcpGrant('consent-1', { allDashboards: false, dashboardIds: ['dash-2'] });
+
+    expect(tx.mcpGrant.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: { consentId: 'consent-1', allDashboards: false },
+        update: { allDashboards: false },
+      }),
+    );
+  });
+});
+
+describe('findMcpConsentGrant', () => {
+  it("reads the client and the write scopes the grant keeps beside the consent's own", async () => {
+    prismaMock.oauthConsent.findFirst.mockResolvedValue({
+      id: 'consent-1',
+      createdAt: null,
+      scopes: ['dashboards:read', 'funnels:write', 'errors:write'],
+      client: { clientId: 'client-1', name: 'Claude Code', redirectUris: [], clientDiscoveryId: 'discovery-1' },
+      grant: { allDashboards: true, writeScopes: ['funnels:write'], dashboards: [], excludedDashboards: [] },
+    });
+
+    expect(await findMcpConsentGrant('user-1', 'client-1')).toEqual({
+      consentId: 'consent-1',
+      client: { clientId: 'client-1', name: 'Claude Code', redirectUris: [], discovered: true },
+      createdAt: null,
+      scopes: ['dashboards:read', 'funnels:write', 'errors:write'],
+      grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: [], writeScopes: ['funnels:write'] },
+    });
+  });
 });
 
 describe('findDashboardMcpConnections', () => {
@@ -138,6 +201,7 @@ describe('findDashboardMcpConnections', () => {
     client: { clientId, name: clientId, redirectUris: [], clientDiscoveryId: null },
     grant: grant && {
       allDashboards: grant.allDashboards,
+      writeScopes: [],
       lastUsedAt: null,
       dashboards: grant.picked ? [{ dashboardId: 'dash-1' }] : [],
       excludedDashboards: grant.excluded ? [{ dashboardId: 'dash-1' }] : [],
@@ -154,10 +218,13 @@ describe('findDashboardMcpConnections', () => {
     const connections = await findDashboardMcpConnections('dash-1');
 
     expect(connections.map(({ consentId, grant }) => ({ consentId, grant }))).toEqual([
-      { consentId: 'picked', grant: { allDashboards: false, dashboardIds: ['dash-1'], excludedDashboardIds: [] } },
+      {
+        consentId: 'picked',
+        grant: { allDashboards: false, dashboardIds: ['dash-1'], excludedDashboardIds: [], writeScopes: [] },
+      },
       {
         consentId: 'excluded',
-        grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: ['dash-1'] },
+        grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: ['dash-1'], writeScopes: [] },
       },
       { consentId: 'no-grant', grant: null },
     ]);

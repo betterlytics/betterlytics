@@ -345,6 +345,13 @@
     gap: 12px;
     padding: 13px 14px;
   }
+  .rowToggle {
+    cursor: pointer;
+    transition: background-color 0.18s var(--ease-out-expo);
+  }
+  .rowToggle:hover {
+    background: var(--field-hover);
+  }
   .rowMain {
     flex: 1;
     min-width: 0;
@@ -363,6 +370,51 @@
     font-size: var(--text-caption);
     line-height: 18px;
     text-wrap: pretty;
+  }
+  .groupToggle {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    /* reaches the row's edges, so the whole row past the checkbox opens the group */
+    margin: -13px -14px -13px 0;
+    padding: 13px 14px 13px 0;
+    text-align: left;
+    cursor: pointer;
+  }
+  .groupToggle:focus-visible {
+    outline: 2px solid var(--color-volt-lift);
+    outline-offset: -2px;
+  }
+  .groupCount {
+    flex: none;
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .chevron {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--color-muted);
+    transition:
+      color 0.18s var(--ease-out-expo),
+      rotate 0.2s var(--ease-out-expo);
+  }
+  .groupToggle:hover .chevron {
+    color: var(--color-fg);
+  }
+  .groupToggle[aria-expanded='true'] .chevron {
+    rotate: 180deg;
+  }
+  .nested {
+    padding-left: 30px;
+  }
+  .nested > * + * {
+    border-top: 1px solid var(--color-rule-10);
   }
   .noteRow {
     display: flex;

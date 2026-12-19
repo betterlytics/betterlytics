@@ -31,6 +31,7 @@ import {
 } from '@/app/actions/account/mcpConnections.action';
 import { usePublicEnvironmentVariablesContext } from '@/contexts/PublicEnvironmentVariablesContextProvider';
 import type { McpConnection, McpConnectionsOverview } from '@/services/auth/mcpConnections.service';
+import { useMcpPermissionsLine } from '@/hooks/use-mcp-permissions-line';
 import { formatLocalDateTime } from '@/utils/dateFormatters';
 
 const MCP_CONNECTIONS_QUERY_KEY = ['mcpConnections'] as const;
@@ -208,7 +209,7 @@ function ConnectionRow({ connection, disabled, onEdit, onRevoke }: ConnectionRow
     ? connection.excludedDashboards.map((dashboard) => dashboard.domain)
     : undefined;
   const aiAccessOff = aiAccessOffDomains(connection.dashboards);
-  const scopes = connection.scopes.map((scope) => t(`scopes.${scope}`)).join(', ');
+  const scopes = useMcpPermissionsLine(connection.scopes);
   const connected = connection.connectedAt && t('connected', { date: formatDate(connection.connectedAt) });
 
   return (
@@ -244,7 +245,7 @@ function ConnectionRow({ connection, disabled, onEdit, onRevoke }: ConnectionRow
             ...(aiAccessOff.length > 0
               ? [{ label: t('details.aiAccessOff'), value: aiAccessOff.join(', ') }]
               : []),
-            { label: t('details.permissions'), value: scopes },
+            { label: t('details.permissions'), value: scopes, wrap: true },
             {
               label: t('columns.lastUsed'),
               value: connection.lastUsedAt ? formatDate(connection.lastUsedAt) : t('details.never'),
@@ -257,7 +258,7 @@ function ConnectionRow({ connection, disabled, onEdit, onRevoke }: ConnectionRow
       </TableCell>
       <TableCell className='hidden py-3 lg:table-cell'>
         <DashboardsSummary dashboards={connection.dashboards} allDashboardsExcept={allDashboardsExcept} />
-        <p className='text-muted-foreground truncate text-xs'>{scopes}</p>
+        <p className='text-muted-foreground text-xs whitespace-normal'>{scopes}</p>
       </TableCell>
       <TableCell className='hidden py-3 lg:table-cell'>
         {connection.lastUsedAt ? (

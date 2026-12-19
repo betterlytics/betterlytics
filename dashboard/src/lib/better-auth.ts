@@ -40,7 +40,9 @@ import {
   deleteUserResetTokens,
   findResetTokenUserId,
 } from '@/repositories/postgres/resetToken.repository';
-import { isMcpOAuthEnabled, MCP_CONSENT_PATH, MCP_READ_SCOPE, MCP_RESOURCE } from '@/mcp/auth/oauth';
+import { widenMcpClientScopes } from '@/repositories/postgres/mcpGrant.repository';
+import { isMcpOAuthEnabled, MCP_CONSENT_PATH, MCP_RESOURCE } from '@/mcp/auth/oauth';
+import { MCP_OAUTH_SCOPES, MCP_READ_SCOPE, OFFLINE_ACCESS_SCOPE } from '@/mcp/auth/scopes';
 import { acceptMcpRedirectUri } from '@/mcp/auth/redirect-uri';
 import { withMcpAuthorizationDefaults } from '@/mcp/auth/authorize-request';
 import { withoutDpopClientMetadata, withoutDpopInput } from '@/mcp/auth/dpop';
@@ -84,7 +86,10 @@ function mcpOAuthPlugins() {
       resource: MCP_RESOURCE,
       loginPage: '/signin',
       consentPage: MCP_CONSENT_PATH,
-      scopes: [MCP_READ_SCOPE, 'offline_access'],
+      scopes: MCP_OAUTH_SCOPES,
+      // Spec-following clients ask for every advertised scope on first connect, so only reading is advertised. Write
+      // scopes are ticked on the consent page or asked for by a client stepping up after a 403.
+      advertisedMetadata: { scopes_supported: [MCP_READ_SCOPE, OFFLINE_ACCESS_SCOPE] },
       grantTypes: ['authorization_code', 'refresh_token'],
       allowDynamicClientRegistration: true,
       allowUnauthenticatedClientRegistration: true,
@@ -200,7 +205,9 @@ export const auth = betterAuth({
       }
 
       if (ctx.path === '/oauth2/authorize' && isMcpOAuthEnabled()) {
-        withoutDpopInput(ctx.method === 'POST' ? ctx.body : ctx.query, 'dpop_jkt');
+        const params = ctx.method === 'POST' ? ctx.body : ctx.query;
+        withoutDpopInput(params, 'dpop_jkt');
+        await giveMcpClientEveryScope(params?.client_id);
         if (ctx.method === 'POST') {
           return { context: { body: withMcpAuthorizationDefaults(ctx.body ?? {}) } };
         }
@@ -424,6 +431,18 @@ export const auth = betterAuth({
     nextCookies(),
   ],
 });
+
+// The authorize request asks for every scope, which a DCR client registered before one of them existed was never
+// given, as after a rollback. better-auth reads the client after this hook, so the request then passes. A CIMD
+// client's row follows its metadata document instead.
+async function giveMcpClientEveryScope(clientId: unknown) {
+  if (typeof clientId !== 'string') return;
+  try {
+    await widenMcpClientScopes(clientId, MCP_OAUTH_SCOPES);
+  } catch (error) {
+    console.error('Failed to give an MCP client every scope:', { clientId, error });
+  }
+}
 
 // Like the sessions revoked next to it: an agent connected by whoever knew the old password has to connect again
 async function revokeMcpConnectionsAfterPasswordEvent(userId: string) {

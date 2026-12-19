@@ -8,7 +8,15 @@ import { MCP_CONSENT_REQUEST_INVALID } from '@/constants/auth';
 import { auth } from '@/lib/better-auth';
 import { env } from '@/lib/env';
 import { UserException } from '@/lib/exceptions';
+import { REQUESTED_SCOPE_PARAM } from '@/mcp/auth/authorize-request';
 import { MCP_OAUTH_ISSUER } from '@/mcp/auth/oauth';
+import {
+  MCP_READ_SCOPE,
+  OFFERED_WRITE_SCOPES,
+  OFFLINE_ACCESS_SCOPE,
+  writeScopesIn,
+  type McpWriteScope,
+} from '@/mcp/auth/scopes';
 import { isLoopbackRedirect } from '@/mcp/auth/redirect-uri';
 import {
   type ClientTrust,
@@ -32,6 +40,7 @@ import {
   assertPickedDashboardsAvailable,
   grantableDashboards,
   grantedDashboards,
+  grantedWriteScopes,
   selectionKeepingExclusions,
 } from '@/services/auth/mcpAccess.service';
 
@@ -50,6 +59,12 @@ export type McpConsentRequest = {
   dashboards: { id: string; domain: string; role: DashboardRole; aiAccessEnabled: boolean }[];
   // the dashboards the current grant still covers, when the client was connected before
   previous: McpGrantSelection | null;
+  // the permissions offered on top of reading, and those ticked at first: what the client asks for and what the
+  // connection already has, so a plain reconnect keeps them
+  offeredWriteScopes: McpWriteScope[];
+  tickedWriteScopes: McpWriteScope[];
+  // what the client asks for, which the page shows without a click
+  requestedWriteScopes: McpWriteScope[];
   // the request without its signature, which sends a signed-out visitor through sign-in and back here
   authorizeUrl: string;
 };
@@ -90,8 +105,18 @@ async function verifiedRequest(oauthQuery: string): Promise<URLSearchParams | nu
 
 const AUTHORIZE_URL = `${MCP_OAUTH_ISSUER}/oauth2/authorize`;
 
+function wordsOf(params: URLSearchParams, name: string): string[] {
+  return (params.get(name) ?? '').split(' ').filter(Boolean);
+}
+
 function promptsOf(params: URLSearchParams): string[] {
-  return (params.get('prompt') ?? '').split(' ').filter(Boolean);
+  return wordsOf(params, 'prompt');
+}
+
+/** The write permissions a tool needs and the signed request asks for: the provider grants nothing outside it. */
+function grantableWriteScopes(params: URLSearchParams): McpWriteScope[] {
+  const signed = wordsOf(params, 'scope');
+  return OFFERED_WRITE_SCOPES.filter((scope) => signed.includes(scope));
 }
 
 /**
@@ -200,6 +225,10 @@ export async function getMcpConsentRequest(userId: string, oauthQuery: string): 
       }
     : null;
 
+  const offered = grantableWriteScopes(params);
+  const asked = wordsOf(params, REQUESTED_SCOPE_PARAM);
+  const held = consent ? grantedWriteScopes(consent) : [];
+
   return {
     clientName: clientDisplayName(client.name, identityHost, redirectHost) ?? redirectHost,
     trust: clientTrust(client),
@@ -210,16 +239,27 @@ export async function getMcpConsentRequest(userId: string, oauthQuery: string): 
     onlyLoopbackRedirects: client.redirectUris.length > 0 && client.redirectUris.every(isLoopbackRedirect),
     dashboards: grantableDashboards(memberships),
     previous,
+    offeredWriteScopes: offered,
+    tickedWriteScopes: offered.filter((scope) => asked.includes(scope) || held.includes(scope)),
+    requestedWriteScopes: offered.filter((scope) => asked.includes(scope)),
     authorizeUrl: authorizeUrl(params),
   };
 }
 
-async function submitConsent(accept: boolean, oauthQuery: string, requestHeaders: Headers): Promise<string> {
+/**
+ * `scope` is what an accepted consent grants. Left out, the provider grants the whole request, which asks for every
+ * write permission, so an accept always names it.
+ */
+async function submitConsent(
+  oauthQuery: string,
+  requestHeaders: Headers,
+  answer: { accept: true; scope: string } | { accept: false },
+): Promise<string> {
   const response = await auth.api.oauth2Consent({
     headers: requestHeaders,
     // an accepted consent reruns the authorization, which wants the request it came in on
     request: new Request(`${MCP_OAUTH_ISSUER}/oauth2/consent`, { method: 'POST', headers: requestHeaders }),
-    body: { accept, oauth_query: oauthQuery },
+    body: { ...answer, oauth_query: oauthQuery },
     asResponse: true,
   });
   const body = (await response.json().catch(() => null)) as { url?: unknown } | null;
@@ -237,22 +277,31 @@ export async function allowMcpConsent(
   userId: string,
   oauthQuery: string,
   selection: McpGrantSelection,
+  writeScopes: readonly McpWriteScope[],
   requestHeaders: Headers,
 ): Promise<string> {
   const params = await requireOpenRequest(oauthQuery);
   const clientId = params.get('client_id')!;
+  // a page left open while a tool was removed, or a forged answer
+  const grantable = grantableWriteScopes(params);
+  if (!writeScopes.every((scope) => grantable.includes(scope))) {
+    throw new UserException('This connection request is no longer valid', MCP_CONSENT_REQUEST_INVALID);
+  }
 
   const previous = await findMcpConsentGrant(userId, clientId);
   await assertPickedDashboardsAvailable(userId, selection, previous?.grant ?? null);
 
-  const url = await submitConsent(true, oauthQuery, requestHeaders);
+  const ticked = writeScopesIn(writeScopes);
+  const scope = [MCP_READ_SCOPE, OFFLINE_ACCESS_SCOPE, ...ticked].join(' ');
+  const url = await submitConsent(oauthQuery, requestHeaders, { accept: true, scope });
 
   const consent = await findMcpConsentGrant(userId, clientId);
   if (!consent) throw new Error('The OAuth provider stored no consent');
   // Connecting a client the user had no consent for, after a revoke say: any token it still has stored was minted
   // for the revoked connection, and goes before this connection's code leaves.
   if (!previous) await deleteOrphanedMcpTokens(userId, clientId);
-  await replaceMcpGrant(consent.consentId, selectionKeepingExclusions(selection, previous?.grant ?? null));
+  // a write scope works only when the grant also keeps it, which only this page does
+  await replaceMcpGrant(consent.consentId, selectionKeepingExclusions(selection, previous?.grant ?? null), ticked);
   await markAnswered(params);
 
   return url;
@@ -261,7 +310,7 @@ export async function allowMcpConsent(
 /** The client's redirect with `error=access_denied` and its state. */
 export async function denyMcpConsent(oauthQuery: string, requestHeaders: Headers): Promise<string> {
   const params = await requireOpenRequest(oauthQuery);
-  const url = await submitConsent(false, oauthQuery, requestHeaders);
+  const url = await submitConsent(oauthQuery, requestHeaders, { accept: false });
   await markAnswered(params);
   return url;
 }
