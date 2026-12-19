@@ -14,6 +14,8 @@ import { LocalDate } from '@/app/(app)/(protected)/admin/_components/LocalDate';
 import { ACCESS_LABELS, CREDENTIAL_KIND_LABELS, OutcomeText, UnverifiedBadge } from './McpCallLabels';
 
 const CODE_BLOCK = 'bg-muted max-h-64 overflow-auto rounded-md p-3 font-mono text-xs whitespace-pre-wrap';
+// The shared destructive red measures 3.4:1 on bg-muted in light mode, under AA for this small text
+const ERROR_TEXT = 'text-red-700 dark:text-destructive';
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -39,6 +41,10 @@ function JsonBlock({ label, value }: { label: string; value: unknown }) {
       )}
     </div>
   );
+}
+
+function AgentSaw({ message }: { message: string }) {
+  return <p className='text-muted-foreground text-sm break-words'>The agent saw “{message}”</p>;
 }
 
 type McpCallDialogProps = {
@@ -90,13 +96,11 @@ export function McpCallDialog({ entry, open, onOpenChange }: McpCallDialogProps)
               <div className='space-y-2'>
                 <h3 className='text-sm font-medium'>{entry.outcome === 'refused' ? 'Refusal' : 'Error'}</h3>
                 {entry.outcome === 'refused' ? (
-                  <p className='text-sm break-words whitespace-pre-wrap'>{entry.error}</p>
+                  <AgentSaw message={entry.error} />
                 ) : (
-                  <pre className={cn(CODE_BLOCK, 'text-destructive break-words')}>{entry.error}</pre>
+                  <pre className={cn(CODE_BLOCK, ERROR_TEXT, 'break-words')}>{entry.error}</pre>
                 )}
-                {entry.internalError && (
-                  <p className='text-muted-foreground text-sm'>The agent saw “{UNEXPECTED_ERROR_MESSAGE}”</p>
-                )}
+                {entry.internalError && <AgentSaw message={UNEXPECTED_ERROR_MESSAGE} />}
               </div>
             )}
 
