@@ -24,8 +24,8 @@ const GRANULARITY_RANGES: Record<'minute' | 'hour', string> = {
 export const QUERY_MAX_LIMIT = 10_000;
 export const QUERY_DEFAULT_LIMIT = 100;
 /**
- * A time series keeps its earliest rows when cut, and meta.hasMore says that more follow. The default holds every
- * minute or hour series and every day of up to 1,000 days.
+ * A time series keeps its earliest rows when cut, and meta.hasMore says that more follow. Without dimensions, the
+ * default holds every minute or hour series and every day of up to 1,000 days.
  */
 export const QUERY_TIME_SERIES_DEFAULT_LIMIT = 1_000;
 
@@ -60,7 +60,8 @@ export const QUERY_FIELD_DESCRIPTIONS = {
   metrics: 'Metrics to query, e.g. ["visitors", "pageviews"]',
   dimensions: `Dimensions to group by, e.g. ["device_type"]. At most ${QUERY_MAX_DIMENSIONS}.`,
   filters: `Filters to apply. Every filter must match. At most ${QUERY_MAX_FILTERS}.`,
-  granularity: `Time-series bucket size, used as requested: minute with ${GRANULARITY_RANGES.minute}, hour with ${GRANULARITY_RANGES.hour}, and day, week, month or year with any range. Omit for aggregate totals.`,
+  // The middle sentence names only some sizes: the reference drops a sentence that lists every allowed value
+  granularity: `Time-series bucket size, used as requested. minute works with ${GRANULARITY_RANGES.minute}, and hour with ${GRANULARITY_RANGES.hour}; every other size works with any range. Omit for aggregate totals.`,
   orderBy:
     'Requested metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.',
   order: 'Sort direction. Defaults to desc.',

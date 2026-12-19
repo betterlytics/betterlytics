@@ -793,7 +793,7 @@
             }
           },
           "granularity": {
-            "description": "Time-series bucket size, used as requested: minute with realtime and 1h, hour with realtime, 1h, 24h, today, yesterday, 7d and custom ranges up to 7 days, and day, week, month or year with any range. Omit for aggregate totals.",
+            "description": "Time-series bucket size, used as requested. minute works with realtime and 1h, and hour with realtime, 1h, 24h, today, yesterday, 7d and custom ranges up to 7 days; every other size works with any range. Omit for aggregate totals.",
             "type": "string",
             "enum": [
               "minute",
