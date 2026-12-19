@@ -121,10 +121,10 @@ A series stops at the current bucket: `today` by hour ends with the current hour
 
 Some metrics and dimensions belong to each event, and others to the whole session:
 
-| Belongs to | Metrics | Dimensions and filters |
+| Belongs&nbsp;to | Metrics | Dimensions and filters |
 |---|---|---|
-| Each event | `pageviews`, `custom_events`, `outbound_clicks`, `avg_scroll_depth`, `avg_time_on_page` | `page`, `hostname`, `event_name`, `outbound_link`, the properties |
-| The session | `bounce_rate`, `avg_session_duration`, `pages_per_session` | `entry_page`, `exit_page`, `channel`, `referrer_domain`, `referrer_url`, `utm_*` |
+| Each&nbsp;event | `pageviews`, `custom_events`, `outbound_clicks`, `avg_scroll_depth`, `avg_time_on_page` | `page`, `hostname`, `event_name`, `outbound_link`, the properties |
+| The&nbsp;session | `bounce_rate`, `avg_session_duration`, `pages_per_session` | `entry_page`, `exit_page`, `channel`, `referrer_domain`, `referrer_url`, `utm_*` |
 | Either | `visitors`, `sessions` | the device and geography dimensions |
 
 - Event and session metrics can be asked for together: each is read from the table that holds it, and the rows are merged on the date and the dimensions.
