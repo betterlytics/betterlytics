@@ -12,7 +12,7 @@ import { Link } from "nextra-theme-docs";
 
 The request and response of `POST /api/v1/query`, generated from the API's own validation. For keys, filter matching, time series and examples, see the [Stats API guide](/stats-api). <Link href="/openapi.json" download prefetch={false}>Download the OpenAPI spec</Link> to import it into Postman or a code generator.
 
-Every request needs a dashboard API key (`bla_...`) as a Bearer token, created under **Dashboard > Settings > API**; see [Authentication](/stats-api#authentication).
+Every request sends a dashboard API key (`bla_...`) in the `Authorization` header. Create keys under **Dashboard > Settings > API**; see [Keys](/stats-api#keys).
 
 <ApiDescription path="/api/v1/query" method="post" />
 
