@@ -6,7 +6,7 @@ import { STATS_API_ERROR_CODES, STATS_API_ERRORS } from '@/lib/stats-api/errors'
 
 // The docs can't import dashboard code, so the reference page reads this committed copy of the spec.
 const SPEC_PATH = '../../../../docs/public/openapi.json';
-const GUIDE_PATH = '../../../../docs/src/content/dashboard/stats-api.mdx';
+const GUIDE_PATH = '../../../../docs/src/content/stats-api/index.mdx';
 const REGENERATE =
   'The stats API spec in docs/public/openapi.json is out of date. Regenerate it with: pnpm --filter dashboard exec vitest run src/lib/stats-api/openapi.test.ts -u';
 

@@ -3,7 +3,7 @@
   "info": {
     "title": "Betterlytics Stats API",
     "version": "1.0.0",
-    "description": "Query a dashboard's analytics over HTTP with a dashboard API key. Guide: https://betterlytics.io/docs/dashboard/stats-api"
+    "description": "Query a dashboard's analytics over HTTP with a dashboard API key. Guide: https://betterlytics.io/docs/stats-api"
   },
   "servers": [
     {
