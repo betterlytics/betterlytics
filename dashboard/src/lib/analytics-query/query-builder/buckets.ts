@@ -1,7 +1,6 @@
 import moment from 'moment-timezone';
 import { safeSql, SQL, type SQLTaggedExpression } from '@/lib/safe-sql';
 import { BAQuery } from '@/lib/ba-query';
-import { BASessionQuery } from '@/lib/ba-session-query';
 import type { QueryGranularity } from '@/entities/analytics/query.entities';
 import type { PartContext } from '@/lib/analytics-query/query-builder/sql';
 
@@ -15,7 +14,7 @@ const DATE_BUCKETS = {
   year: { fn: 'toStartOfYear', step: '1 YEAR' },
 } as const;
 
-// Time buckets by the dashboard's name for them, which its query helpers take
+// With the dashboard's name for each, which its query helper takes
 const TIME_BUCKETS = {
   minute: { granularity: 'minute_1', step: '1 MINUTE' },
   hour: { granularity: 'hour', step: '1 HOUR' },
@@ -40,26 +39,23 @@ function timeBucket(value: SQLTaggedExpression, granularity: TimeGranularity, ti
   return safeSql`toStartOfInterval(${value}, INTERVAL ${step}, ${SQL.String({ timezone })})`;
 }
 
-// Hour and minute buckets and their UTC output are the dashboard's, so a chart and the API agree on them
-function timeBuckets(granularity: TimeGranularity, { timezone, startDateTime, endDateTime }: BucketRange) {
-  return BAQuery.getTimestampRange(TIME_BUCKETS[granularity].granularity, timezone, startDateTime, endDateTime);
+function bucket(value: SQLTaggedExpression, granularity: QueryGranularity, timezone: string) {
+  return isDateGranularity(granularity)
+    ? dateBucket(value, granularity, timezone)
+    : timeBucket(value, granularity, timezone);
 }
 
 /**
- * The bucket of a timestamp in the zone. Day, week, month and year buckets are calendar dates (a week by its
- * Monday, a month by its 1st, a year by Jan 1), so a day that starts at 01:00 because the zone skipped midnight is
- * still one bucket.
+ * The bucket of a timestamp in the zone, the same expression the fill steps through. Day, week, month and year
+ * buckets are calendar dates (a week by its Monday, a month by its 1st, a year by Jan 1), so a day that starts at
+ * 01:00 because the zone skipped midnight is still one bucket. Hour and minute buckets match the dashboard's.
  */
-export function bucketSql(column: BucketColumn, granularity: QueryGranularity, range: BucketRange) {
-  if (isDateGranularity(granularity)) return dateBucket(SQL.Unsafe(column), granularity, range.timezone);
-  if (column !== 'session_created_at') return timeBuckets(granularity, range).granularityFunc(column);
-  const { timezone, startDateTime, endDateTime } = range;
-  return BASessionQuery.getSessionStartRange(
-    TIME_BUCKETS[granularity].granularity,
-    timezone,
-    startDateTime,
-    endDateTime,
-  ).granularityFunc(column);
+export function bucketSql(
+  column: BucketColumn,
+  granularity: QueryGranularity,
+  { timezone }: Pick<BucketRange, 'timezone'>,
+) {
+  return bucket(SQL.Unsafe(column), granularity, timezone);
 }
 
 /**
@@ -68,20 +64,27 @@ export function bucketSql(column: BucketColumn, granularity: QueryGranularity, r
  * ends inside one, so the API writes its own.
  */
 export function bucketFillSql(granularity: QueryGranularity, range: BucketRange, until: string) {
-  const bucket = (value: SQLTaggedExpression) =>
-    isDateGranularity(granularity)
-      ? dateBucket(value, granularity, range.timezone)
-      : timeBucket(value, granularity, range.timezone);
-  const from = bucket(SQL.DateTime({ startDate: range.startDateTime }));
-  const to = bucket(SQL.DateTime({ fillEnd: until }));
+  const from = bucket(SQL.DateTime({ startDate: range.startDateTime }), granularity, range.timezone);
+  const to = bucket(SQL.DateTime({ fillEnd: until }), granularity, range.timezone);
   const step = isDateGranularity(granularity) ? DATE_BUCKETS[granularity].step : TIME_BUCKETS[granularity].step;
   const interval = safeSql`INTERVAL ${SQL.Unsafe(step)}`;
   return safeSql`WITH FILL FROM ${from} TO ${to} + ${interval} STEP ${interval}`;
 }
 
-/** Sends a time bucket as its UTC time, which formatBucketDate reads; a date goes out as it is. */
+/**
+ * Sends a time bucket as its UTC time, which formatBucketDate reads, with the dashboard's wrapper; a date goes out as
+ * it is.
+ */
 export function bucketOutputSql(granularity: QueryGranularity, range: BucketRange, query: SQLTaggedExpression) {
-  return isDateGranularity(granularity) ? query : timeBuckets(granularity, range).timeWrapper(query);
+  if (isDateGranularity(granularity)) return query;
+  const { timezone, startDateTime, endDateTime } = range;
+  const helper = BAQuery.getTimestampRange(
+    TIME_BUCKETS[granularity].granularity,
+    timezone,
+    startDateTime,
+    endDateTime,
+  );
+  return helper.timeWrapper(query);
 }
 
 /**
