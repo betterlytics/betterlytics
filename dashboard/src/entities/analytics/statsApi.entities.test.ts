@@ -12,6 +12,8 @@ import { StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
 import { McpQueryInputSchema } from '@/mcp/entities/mcp.entities';
 import { buildAnalyticsQuery } from '@/lib/analytics-query/query-builder/builder';
 import { planQuery } from '@/lib/analytics-query/planner';
+import { QUERY_GRANULARITIES, type QueryGranularity } from '@/entities/analytics/query.entities';
+import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 
 const RANGE = { timeRange: '7d', timezone: 'UTC' };
 const QUERY = { ...RANGE, metrics: ['visitors'] };
@@ -243,10 +245,111 @@ describe('StatsApiQuerySchema', () => {
     ['a limit over 10000', { limit: 10_001 }],
     ['a negative offset', { offset: -1 }],
     ['an offset that is not a whole number', { offset: 2.5 }],
-    ['an unknown granularity', { granularity: 'week' }],
+    ['an unknown granularity', { granularity: 'second' }],
     ['an empty filter value list', { filters: [{ dimension: 'page', operator: 'is', values: [] }] }],
   ])('keeps the MCP limits: rejects %s', (_label, extra) => {
     expect(StatsApiQuerySchema.safeParse({ ...QUERY, ...extra }).success).toBe(false);
+  });
+});
+
+describe('granularities and ranges, over REST and MCP', () => {
+  function mcpIssues(body: unknown) {
+    const result = McpQueryInputSchema.safeParse(body);
+    expect(result.success).toBe(false);
+    return result.success
+      ? []
+      : result.error.issues.map((issue) => ({ path: issue.path, message: issue.message }));
+  }
+
+  const custom = (startDate: string, endDate: string) => ({ timeRange: 'custom', startDate, endDate });
+  const PRESETS = TIME_RANGE_VALUES.filter((range) => range !== 'custom');
+  const TAKES: Record<QueryGranularity, readonly string[]> = {
+    minute: ['realtime', '1h'],
+    hour: ['realtime', '1h', '24h', 'today', 'yesterday', '7d'],
+    day: PRESETS,
+    week: PRESETS,
+    month: PRESETS,
+    year: PRESETS,
+  };
+
+  it.each(QUERY_GRANULARITIES.flatMap((granularity) => PRESETS.map((timeRange) => [granularity, timeRange])))(
+    'takes %s with %s only within its limits',
+    (granularity, timeRange) => {
+      const body = { ...QUERY, timeRange, granularity };
+      const takes = TAKES[granularity as QueryGranularity].includes(timeRange);
+
+      expect(StatsApiQuerySchema.safeParse(body).success).toBe(takes);
+      expect(McpQueryInputSchema.safeParse(body).success).toBe(takes);
+    },
+  );
+
+  it.each([
+    [
+      '7d by the minute',
+      { timeRange: '7d', granularity: 'minute' },
+      "7d can't be split by minute: minute works with realtime and 1h. Use hour or day.",
+    ],
+    [
+      'a day by the minute',
+      { ...custom('2026-12-01', '2026-12-01'), granularity: 'minute' },
+      "2026-12-01 to 2026-12-01 (1 day) can't be split by minute: minute works with realtime and 1h. Use hour or day.",
+    ],
+    [
+      '28d by the hour',
+      { timeRange: '28d', granularity: 'hour' },
+      "28d can't be split by hour: hour works with realtime, 1h, 24h, today, yesterday, 7d and custom ranges up to 7 days. Use day or week.",
+    ],
+    [
+      '8 days by the hour',
+      { ...custom('2026-12-01', '2026-12-08'), granularity: 'hour' },
+      "2026-12-01 to 2026-12-08 (8 days) can't be split by hour: hour works with realtime, 1h, 24h, today, yesterday, 7d and custom ranges up to 7 days. Use day or week.",
+    ],
+  ])('refuses %s at granularity, naming the sizes that fit', (_label, fields, message) => {
+    const body = { ...QUERY, ...fields };
+    const expected = [{ path: ['granularity'], message }];
+
+    expect(issues(body)).toEqual(expected);
+    expect(mcpIssues(body)).toEqual(expected);
+  });
+
+  it('takes 7 days by the hour', () => {
+    const body = { ...QUERY, ...custom('2026-12-01', '2026-12-07'), granularity: 'hour' };
+
+    expect(StatsApiQuerySchema.safeParse(body).success).toBe(true);
+    expect(McpQueryInputSchema.safeParse(body).success).toBe(true);
+  });
+
+  it('takes a custom range of 1,827 days, and refuses one of 1,828 at endDate', () => {
+    const fiveYears = { ...QUERY, ...custom('2021-12-20', '2026-12-20'), granularity: 'year' };
+    const longer = { ...QUERY, ...custom('2021-12-19', '2026-12-20') };
+    const expected = [
+      {
+        path: ['endDate'],
+        message:
+          'A custom range can be at most 1,827 days (5 years), and 2021-12-19 to 2026-12-20 is 1,828 days. Shorten it, or split it into ranges of up to 5 years.',
+      },
+    ];
+
+    expect(StatsApiQuerySchema.safeParse(fiveYears).success).toBe(true);
+    expect(McpQueryInputSchema.safeParse(fiveYears).success).toBe(true);
+    expect(issues(longer)).toEqual(expected);
+    expect(mcpIssues(longer)).toEqual(expected);
+  });
+
+  it('refuses each date sent with a preset', () => {
+    const message = (field: string) =>
+      `${field} only works with timeRange "custom". Remove it, or set timeRange to "custom".`;
+    const both = { ...QUERY, timeRange: '7d', startDate: '2026-01-01', endDate: '2026-01-31' };
+    const expected = [
+      { path: ['startDate'], message: message('startDate') },
+      { path: ['endDate'], message: message('endDate') },
+    ];
+
+    expect(issues(both)).toEqual(expected);
+    expect(mcpIssues(both)).toEqual(expected);
+    expect(issues({ ...QUERY, timeRange: 'ytd', endDate: '2026-01-31' })).toEqual([
+      { path: ['endDate'], message: message('endDate') },
+    ]);
   });
 });
 

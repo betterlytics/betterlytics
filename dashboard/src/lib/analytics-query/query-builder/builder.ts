@@ -1,19 +1,20 @@
 import { safeSql, SQL, type SQLTaggedExpression } from '@/lib/safe-sql';
-import { resolveTimeRange, type ResolvedTimeRange } from '@/lib/analytics-query/resolveTimeRange';
+import { resolveQueryRange, type QueryRange } from '@/lib/analytics-query/resolveTimeRange';
 import type { QueryPlan } from '@/lib/analytics-query/planner';
 import { buildEventPart } from '@/lib/analytics-query/query-builder/eventPart';
 import { buildSessionPart } from '@/lib/analytics-query/query-builder/sessionPart';
 import { aliasSql, dimensionAliases, type PartContext } from '@/lib/analytics-query/query-builder/sql';
 import { bucketFillSql, bucketOutputSql } from '@/lib/analytics-query/query-builder/buckets';
-import type { GranularityRangeValues } from '@/utils/granularityRanges';
+import type { QueryGranularity } from '@/entities/analytics/query.entities';
+import { toDateTimeString } from '@/utils/dateFormatters';
 
 export type BuiltQuery = {
   taggedSql: string;
   taggedParams: Record<string, unknown>;
   /** The range the query reads. */
-  range: ResolvedTimeRange;
-  /** The bucket size of a time series, after the range rules; undefined for an aggregate. */
-  granularity?: GranularityRangeValues;
+  range: QueryRange;
+  /** The bucket size of a time series; undefined for an aggregate. */
+  granularity?: QueryGranularity;
 };
 
 /**
@@ -21,13 +22,13 @@ export type BuiltQuery = {
  * dimensions, so a row missing from one part reads 0 for that part's metrics.
  */
 export function buildAnalyticsQuery(plan: QueryPlan, siteId: string): BuiltQuery {
-  const range = resolveTimeRange(plan);
+  const range = resolveQueryRange(plan);
   const ctx: PartContext = {
     siteId,
     startDateTime: range.startDateTime,
     endDateTime: range.endDateTime,
     timezone: plan.timezone,
-    granularity: plan.granularity ? range.granularity : undefined,
+    granularity: plan.granularity,
   };
 
   const parts = plan.parts.map((part) =>
@@ -61,9 +62,13 @@ export function buildAnalyticsQuery(plan: QueryPlan, siteId: string): BuiltQuery
     return { taggedSql: query.taggedSql, taggedParams: query.taggedParams, range };
   }
 
-  // Zero-filled rows would carry an empty dimension value, so only plain series are filled.
+  // The fill stops with the bucket of now, so time that hasn't happened gets no rows. A range that starts after now
+  // has nothing to fill, and zero-filled rows would carry an empty dimension value, so only plain series are filled.
+  const until = Math.min(range.end.getTime(), Date.now());
   const dateOrder: SQLTaggedExpression =
-    plan.dimensions.length === 0 ? safeSql`date ASC ${bucketFillSql(ctx.granularity, ctx)}` : safeSql`date ASC`;
+    plan.dimensions.length === 0 && until >= range.start.getTime()
+      ? safeSql`date ASC ${bucketFillSql(ctx.granularity, ctx, toDateTimeString(new Date(until)))}`
+      : safeSql`date ASC`;
   const query = bucketOutputSql(
     ctx.granularity,
     ctx,

@@ -4,7 +4,6 @@ import { QueryTimeoutError } from '@/lib/exceptions';
 import {
   QUERY_TIME_LIMIT_SECONDS,
   QueryResultSchema,
-  responseGranularity,
   type QueryResponse,
   type QueryResult,
 } from '@/entities/analytics/query.entities';
@@ -54,7 +53,7 @@ export async function runAnalyticsQuery(plan: QueryPlan, siteId: string): Promis
     meta: {
       range: { start: formatLocalTime(range.start, timezone), end: formatLocalTime(range.end, timezone) },
       timezone,
-      granularity: granularity ? responseGranularity(granularity) : null,
+      granularity: granularity ?? null,
       limit: plan.limit,
       offset: plan.offset,
       hasMore: rows.length > plan.limit,

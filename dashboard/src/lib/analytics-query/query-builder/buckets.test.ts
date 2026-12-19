@@ -38,9 +38,15 @@ describe('formatBucketDate', () => {
   });
 
   it('writes minute rows with the offset, and UTC rows with +00:00', () => {
-    expect(format(['2026-12-18 09:41:00'], 'minute_1', 'Europe/Copenhagen')).toEqual([
-      '2026-12-18T10:41:00+01:00',
-    ]);
+    expect(format(['2026-12-18 09:41:00'], 'minute', 'Europe/Copenhagen')).toEqual(['2026-12-18T10:41:00+01:00']);
     expect(format(['2026-12-18 09:00:00'], 'hour', 'UTC')).toEqual(['2026-12-18T09:00:00+00:00']);
+  });
+
+  it.each([
+    ['week', ['2026-10-19', '2026-10-26']],
+    ['month', ['2026-10-01', '2026-11-01']],
+    ['year', ['2025-01-01', '2026-01-01']],
+  ] as const)('leaves %s rows as the local dates that label them, across a DST change', (granularity, dates) => {
+    expect(format([...dates], granularity, 'Europe/Copenhagen')).toEqual(dates);
   });
 });

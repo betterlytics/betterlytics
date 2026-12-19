@@ -322,6 +322,24 @@ describe('POST /api/v1/query validation', () => {
     expect(body.issues).toEqual([expect.objectContaining({ path: 'orderBy' })]);
   });
 
+  it('marks dates with a preset, a custom range over 5 years and a granularity too fine as invalid values', async () => {
+    const issues = async (query: object) =>
+      ((await rejected({ ...QUERY, ...query })).issues as { code: string; path: string }[]).map(
+        ({ code, path }) => ({ code, path }),
+      );
+
+    expect(await issues({ timeRange: '7d', startDate: '2026-01-01', endDate: '2026-01-31' })).toEqual([
+      { code: 'invalid_value', path: 'startDate' },
+      { code: 'invalid_value', path: 'endDate' },
+    ]);
+    expect(await issues({ timeRange: 'custom', startDate: '2019-01-01', endDate: '2026-12-19' })).toEqual([
+      { code: 'invalid_value', path: 'endDate' },
+    ]);
+    expect(await issues({ timeRange: '7d', granularity: 'minute' })).toEqual([
+      { code: 'invalid_value', path: 'granularity' },
+    ]);
+  });
+
   it('requires a timezone', async () => {
     expect((await rejected({ timeRange: '7d', metrics: ['visitors'] })).issues).toEqual([
       {

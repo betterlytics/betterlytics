@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('@/lib/env', () => ({
   env: {
@@ -157,32 +157,170 @@ describe('buildAnalyticsQuery', () => {
     });
 
     expect(result.taggedSql).toContain(
-      'ORDER BY date ASC WITH FILL FROM toDate({startDate:DateTime}, {timezone:String}) TO toDate({endDate:DateTime}, {timezone:String}) + INTERVAL 1 DAY STEP INTERVAL 1 DAY',
+      'ORDER BY date ASC WITH FILL FROM toDate({startDate:DateTime}, {timezone:String}) TO toDate({fillEnd:DateTime}, {timezone:String}) + INTERVAL 1 DAY STEP INTERVAL 1 DAY',
     );
     expect(result.taggedSql).not.toContain('toTimezone');
     expect(result.taggedParams).toMatchObject({
       timezone: 'America/Santiago',
       startDate: '2026-09-04 04:00:00',
-      endDate: '2026-09-09 02:59:59',
+      fillEnd: '2026-09-09 02:59:59',
     });
     expect(result.granularity).toBe('day');
   });
 
-  it('zero-fills an hourly series in fixed steps and returns its dates in UTC', () => {
-    const result = build({
-      metrics: ['pageviews'],
-      granularity: 'hour',
-      timeRange: '24h',
-      timezone: 'Europe/Berlin',
+  describe('at 12:38:20 in Berlin on 2026-12-19', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ now: new Date('2026-12-19T11:38:20Z'), toFake: ['Date'] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
     });
 
-    expect(result.taggedSql).toContain(
-      'WITH FILL FROM toStartOfInterval({startDate:DateTime}, INTERVAL 1 HOUR, {timezone:String}) TO toStartOfInterval(addSeconds({endDate:DateTime}, 1), INTERVAL 1 HOUR, {timezone:String}) STEP INTERVAL 1 HOUR',
-    );
-    expect(result.taggedSql).toMatch(
-      /^SELECT toTimezone\(toDateTime64\(date, 0, \{timezone:String\}\), 'UTC'\) as date, q\.\* EXCEPT \(date\) FROM/,
-    );
-    expect(result.taggedParams.timezone).toBe('Europe/Berlin');
+    const BERLIN = { metrics: ['pageviews'], timezone: 'Europe/Berlin' } as const;
+
+    it('zero-fills an hourly series through the current hour and returns its dates in UTC', () => {
+      const result = build({ ...BERLIN, granularity: 'hour', timeRange: '24h' });
+
+      expect(result.taggedSql).toContain(
+        'WITH FILL FROM toStartOfInterval({startDate:DateTime}, INTERVAL 1 HOUR, {timezone:String}) TO toStartOfInterval({fillEnd:DateTime}, INTERVAL 1 HOUR, {timezone:String}) + INTERVAL 1 HOUR STEP INTERVAL 1 HOUR',
+      );
+      expect(result.taggedSql).toMatch(
+        /^SELECT toTimezone\(toDateTime64\(date, 0, \{timezone:String\}\), 'UTC'\) as date, q\.\* EXCEPT \(date\) FROM/,
+      );
+      // 13:00 yesterday to 12:59:59 today in Berlin; the fill holds the hour of now, 12:00
+      expect(result.taggedParams).toMatchObject({
+        timezone: 'Europe/Berlin',
+        startDate: '2026-12-18 12:00:00',
+        fillEnd: '2026-12-19 11:38:20',
+      });
+    });
+
+    it('stops today by the hour at the current hour, not at midnight', () => {
+      const result = build({ ...BERLIN, granularity: 'hour', timeRange: 'today' });
+
+      expect(result.range.endDateTime).toBe('2026-12-19 22:59:59');
+      expect(result.taggedParams.fillEnd).toBe('2026-12-19 11:38:20');
+    });
+
+    it('stops mtd, ytd and 1y at today, and a custom range that ends later too', () => {
+      for (const timeRange of ['mtd', 'ytd', '1y'] as const) {
+        expect(build({ ...BERLIN, granularity: 'day', timeRange }).taggedParams.fillEnd).toBe(
+          '2026-12-19 11:38:20',
+        );
+      }
+      const custom = build({
+        ...BERLIN,
+        granularity: 'week',
+        timeRange: 'custom',
+        startDate: '2026-12-01',
+        endDate: '2027-01-31',
+      });
+      expect(custom.range.endDateTime).toBe('2027-01-31 22:59:59');
+      expect(custom.taggedParams.fillEnd).toBe('2026-12-19 11:38:20');
+    });
+
+    it('fills a range that ended before now to its end', () => {
+      expect(build({ ...BERLIN, granularity: 'hour', timeRange: 'yesterday' }).taggedParams.fillEnd).toBe(
+        '2026-12-18 22:59:59',
+      );
+    });
+
+    it('fills no rows for a custom range that starts after now', () => {
+      const result = build({
+        ...BERLIN,
+        granularity: 'day',
+        timeRange: 'custom',
+        startDate: '2026-12-20',
+        endDate: '2026-12-31',
+      });
+
+      expect(result.taggedSql).toContain('ORDER BY date ASC');
+      expect(result.taggedSql).not.toContain('WITH FILL');
+    });
+
+    it('reads 24h from the same range with every size it takes', () => {
+      const ranges = (['hour', 'day', 'week', 'month', 'year'] as const).map(
+        (granularity) => build({ ...BERLIN, granularity, timeRange: '24h' }).range,
+      );
+
+      for (const range of ranges) {
+        expect(range).toMatchObject({ startDateTime: '2026-12-18 12:00:00', endDateTime: '2026-12-19 11:59:59' });
+      }
+    });
+
+    it('starts ytd on Jan 1 by the week too', () => {
+      expect(build({ ...BERLIN, granularity: 'week', timeRange: 'ytd' }).range.startDateTime).toBe(
+        '2025-12-31 23:00:00',
+      );
+    });
+
+    it('buckets minutes by the start of the minute in the zone, through the current minute', () => {
+      const result = build({
+        ...BERLIN,
+        metrics: ['pageviews', 'sessions'],
+        granularity: 'minute',
+        timeRange: '1h',
+      });
+
+      expect(result.taggedSql).toContain(
+        'toStartOfInterval(timestamp, INTERVAL 1 MINUTE, {timezone:String}) AS date',
+      );
+      expect(result.taggedSql).toContain(
+        'toStartOfInterval(session_created_at, INTERVAL 1 MINUTE, {timezone:String}) AS date',
+      );
+      expect(result.taggedSql).toContain(
+        'TO toStartOfInterval({fillEnd:DateTime}, INTERVAL 1 MINUTE, {timezone:String}) + INTERVAL 1 MINUTE STEP INTERVAL 1 MINUTE',
+      );
+      expect(result.taggedParams).toMatchObject({
+        startDate: '2026-12-19 10:39:00',
+        fillEnd: '2026-12-19 11:38:20',
+      });
+    });
+  });
+
+  it.each([
+    ['week', 'toMonday', '1 WEEK'],
+    ['month', 'toStartOfMonth', '1 MONTH'],
+    ['year', 'toStartOfYear', '1 YEAR'],
+  ] as const)(
+    'buckets by the %s as a calendar date and fills from the partial first one',
+    (granularity, fn, step) => {
+      // Copenhagen falls back on 2026-10-25, in the week and month this range starts in
+      const result = build({
+        metrics: ['visitors', 'pageviews', 'bounce_rate'],
+        granularity,
+        timeRange: 'custom',
+        startDate: '2026-10-21',
+        endDate: '2026-11-08',
+        timezone: 'Europe/Copenhagen',
+      });
+
+      expect(result.taggedSql).toContain(`${fn}(timestamp, {timezone:String}) AS date`);
+      expect(result.taggedSql).toContain(`${fn}(session_created_at, {timezone:String}) AS date`);
+      expect(result.taggedSql).toContain(
+        `WITH FILL FROM ${fn}({startDate:DateTime}, {timezone:String}) TO ${fn}({fillEnd:DateTime}, {timezone:String}) + INTERVAL ${step} STEP INTERVAL ${step}`,
+      );
+      expect(result.taggedSql).not.toContain('toTimezone');
+      expect(result.taggedParams).toMatchObject({
+        startDate: '2026-10-20 22:00:00',
+        fillEnd: '2026-11-08 22:59:59',
+      });
+      expect(result.granularity).toBe(granularity);
+    },
+  );
+
+  it('reads a custom range over 366 days whole', () => {
+    const result = build({
+      granularity: 'month',
+      timeRange: 'custom',
+      startDate: '2022-01-01',
+      endDate: '2026-11-30',
+    });
+
+    expect(result.range).toMatchObject({
+      startDateTime: '2022-01-01 00:00:00',
+      endDateTime: '2026-11-30 23:59:59',
+    });
   });
 
   it('does not zero-fill a series with dimensions', () => {

@@ -184,6 +184,21 @@ function getMainRange(
   return { start: rangeStart, end: rangeEnd };
 }
 
+/**
+ * The range of a preset or of custom dates, without the chart rules of getResolvedRanges: no cut at 366 days and no
+ * change of granularity. The range doesn't depend on a bucket size: 24h ends with the current hour and ytd starts
+ * on Jan 1. The end is its last second.
+ */
+export function getRequestedRange(
+  timeRange: TimeRangeValue,
+  timezone: string,
+  customStart?: Date,
+  customEnd?: Date,
+): { start: Date; end: Date } {
+  const range = getMainRange(timeRange, 'hour', timezone, 0, customStart, customEnd);
+  return { start: range.start.toDate(), end: range.end.clone().subtract(1, 'second').toDate() };
+}
+
 function alignWeekday(
   mainEnd: moment.Moment,
   compareEnd: moment.Moment,

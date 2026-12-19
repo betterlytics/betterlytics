@@ -38,6 +38,7 @@ import {
   queryFilterSchema,
   queryFiltersSchema,
   queryMetricsSchema,
+  queryRangeIssues,
   requestedOrderByRefinement,
   timezoneTransform,
   type AnalyticsQueryInput,
@@ -193,6 +194,7 @@ export const McpQueryInputSchema = McpQueryInputBaseSchema.transform((input, ctx
   for (const { rule, path } of rules) {
     if (!rule.check(query)) ctx.addIssue({ code: 'custom', message: rule.error, path: [path] });
   }
+  for (const { path, message } of queryRangeIssues(query)) ctx.addIssue({ code: 'custom', message, path: [path] });
   for (const { path, message } of planIssues(query)) ctx.addIssue({ code: 'custom', message, path });
   return { query, sentNames };
 });

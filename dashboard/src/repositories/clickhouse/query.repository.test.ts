@@ -169,22 +169,34 @@ describe('query repository', () => {
       });
     });
 
-    it('names the bucket size the range rules picked, and none for totals', async () => {
+    it('names the requested bucket size, which no range changes, and none for totals', async () => {
       returns([]);
 
       const hourly = await runAnalyticsQuery(
-        planQuery({ ...RANGE, timeRange: '28d', metrics: ['visitors'], granularity: 'hour' }),
+        planQuery({ ...RANGE, timeRange: '1h', metrics: ['visitors'], granularity: 'hour' }),
         's',
       );
-      const minutes = await runAnalyticsQuery(
-        planQuery({ ...RANGE, timeRange: '1h', metrics: ['visitors'], granularity: 'hour' }),
+      const daily = await runAnalyticsQuery(
+        planQuery({ ...RANGE, timeRange: 'today', metrics: ['visitors'], granularity: 'day' }),
         's',
       );
       const totals = await runAnalyticsQuery(planQuery({ ...RANGE, metrics: ['visitors'] }), 's');
 
-      expect(hourly.meta.granularity).toBe('day');
-      expect(minutes.meta.granularity).toBe('minute');
+      expect(hourly.meta.granularity).toBe('hour');
+      expect(daily.meta.granularity).toBe('day');
       expect(totals.meta.granularity).toBeNull();
+    });
+
+    it('returns week, month and year rows as the dates that label them', async () => {
+      returns([{ date: '2026-11-16', visitors: 2 }]);
+
+      for (const granularity of ['week', 'month', 'year'] as const) {
+        const { results } = await runAnalyticsQuery(
+          planQuery({ ...RANGE, timeRange: '28d', metrics: ['visitors'], granularity }),
+          's',
+        );
+        expect(results).toEqual([{ date: '2026-11-16', visitors: 2 }]);
+      }
     });
   });
 });

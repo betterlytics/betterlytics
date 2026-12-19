@@ -1,18 +1,32 @@
 import { z } from 'zod';
 import { FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
 import type { TimeRangeValue } from '@/utils/timeRanges';
-import type { GranularityRangeValues } from '@/utils/granularityRanges';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import { isValidDayKey, normalizeTimezone } from '@/utils/timezone';
 import type { MetricKey } from '@/lib/analytics-query/registry/metrics';
 import type { DimensionName } from '@/lib/analytics-query/registry/dimensions';
 
-export const QUERY_GRANULARITIES = ['hour', 'day'] as const satisfies readonly GranularityRangeValues[];
+/** Bucket sizes of a time series, finest first. */
+export const QUERY_GRANULARITIES = ['minute', 'hour', 'day', 'week', 'month', 'year'] as const;
 export type QueryGranularity = (typeof QUERY_GRANULARITIES)[number];
+
+/** The presets minute and hour work with; hour also takes custom ranges of up to QUERY_HOUR_MAX_CUSTOM_DAYS. */
+const MINUTE_TIME_RANGES: readonly TimeRangeValue[] = ['realtime', '1h'];
+const HOUR_TIME_RANGES: readonly TimeRangeValue[] = ['realtime', '1h', '24h', 'today', 'yesterday', '7d'];
+export const QUERY_HOUR_MAX_CUSTOM_DAYS = 7;
+export const QUERY_MAX_CUSTOM_DAYS = 1_827;
+
+const GRANULARITY_RANGES: Record<'minute' | 'hour', string> = {
+  minute: 'realtime and 1h',
+  hour: `${HOUR_TIME_RANGES.join(', ')} and custom ranges up to ${QUERY_HOUR_MAX_CUSTOM_DAYS} days`,
+};
 
 export const QUERY_MAX_LIMIT = 10_000;
 export const QUERY_DEFAULT_LIMIT = 100;
-/** A time series keeps its earliest rows when cut, so its default fits every bucket of a 366-day range. */
+/**
+ * A time series keeps its earliest rows when cut, and meta.hasMore says that more follow. The default holds every
+ * minute or hour series and every day of up to 1,000 days.
+ */
 export const QUERY_TIME_SERIES_DEFAULT_LIMIT = 1_000;
 
 export const QUERY_MAX_DIMENSIONS = 10;
@@ -37,15 +51,16 @@ const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 // Field descriptions of MCP query and query_sessions, which the stats API reference reuses word for word.
 export const QUERY_FIELD_DESCRIPTIONS = {
-  timeRange: `Time range preset. Valid values: ${TIME_RANGE_VALUES.join(', ')}. Use "custom" with startDate/endDate for arbitrary ranges.`,
-  startDate: 'Start date in YYYY-MM-DD format. Required when timeRange is "custom".',
-  endDate: 'End date in YYYY-MM-DD format (inclusive). Required when timeRange is "custom".',
+  timeRange: `Time range preset. Valid values: ${TIME_RANGE_VALUES.join(', ')}. Use "custom" with startDate/endDate for any other range of up to 5 years (${QUERY_MAX_CUSTOM_DAYS.toLocaleString('en-US')} days).`,
+  startDate: 'Start date in YYYY-MM-DD format. Required when timeRange is "custom", and refused with a preset.',
+  endDate:
+    'End date in YYYY-MM-DD format (inclusive). Required when timeRange is "custom", and refused with a preset.',
   timezone:
     'IANA time zone identifier, e.g. "Europe/Berlin", "America/New_York" or "UTC". Unknown time zones are rejected.',
   metrics: 'Metrics to query, e.g. ["visitors", "pageviews"]',
   dimensions: `Dimensions to group by, e.g. ["device_type"]. At most ${QUERY_MAX_DIMENSIONS}.`,
   filters: `Filters to apply. Every filter must match. At most ${QUERY_MAX_FILTERS}.`,
-  granularity: 'Time-series granularity. Omit for aggregate totals.',
+  granularity: `Time-series bucket size, used as requested: minute with ${GRANULARITY_RANGES.minute}, hour with ${GRANULARITY_RANGES.hour}, and day, week, month or year with any range. Omit for aggregate totals.`,
   orderBy:
     'Requested metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.',
   order: 'Sort direction. Defaults to desc.',
@@ -127,6 +142,68 @@ export const dateOrderRefinement = {
   error: 'startDate must be before or equal to endDate',
 };
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The days a custom range covers, both dates included; undefined without a custom range of real, ordered dates. */
+function customRangeDays({ timeRange, startDate, endDate }: DateRangeFields): number | undefined {
+  if (timeRange !== 'custom' || !startDate || !endDate || !isValidDayKey(startDate) || !isValidDayKey(endDate)) {
+    return undefined;
+  }
+  const days = (Date.parse(endDate) - Date.parse(startDate)) / DAY_MS + 1;
+  return days > 0 ? days : undefined;
+}
+
+function fitsRange(granularity: QueryGranularity, timeRange: TimeRangeValue, customDays: number | undefined) {
+  if (granularity === 'minute') return MINUTE_TIME_RANGES.includes(timeRange);
+  if (granularity === 'hour') {
+    return timeRange === 'custom'
+      ? customDays !== undefined && customDays <= QUERY_HOUR_MAX_CUSTOM_DAYS
+      : HOUR_TIME_RANGES.includes(timeRange);
+  }
+  return true;
+}
+
+const formatDays = (days: number) => `${days.toLocaleString('en-US')} ${days === 1 ? 'day' : 'days'}`;
+
+export type QueryRangeIssue = { path: 'startDate' | 'endDate' | 'granularity'; message: string };
+
+/**
+ * Why the range or the granularity can't run: dates sent with a preset, a custom range over 5 years, and a
+ * granularity finer than the range takes. Each message names what to send instead.
+ */
+export function queryRangeIssues(query: DateRangeFields & { granularity?: QueryGranularity }): QueryRangeIssue[] {
+  const { timeRange, startDate, endDate, granularity } = query;
+  const issues: QueryRangeIssue[] = [];
+  if (timeRange !== 'custom') {
+    for (const field of ['startDate', 'endDate'] as const) {
+      if (query[field] === undefined) continue;
+      issues.push({
+        path: field,
+        message: `${field} only works with timeRange "custom". Remove it, or set timeRange to "custom".`,
+      });
+    }
+  }
+
+  const days = customRangeDays(query);
+  if (days !== undefined && days > QUERY_MAX_CUSTOM_DAYS) {
+    issues.push({
+      path: 'endDate',
+      message: `A custom range can be at most ${formatDays(QUERY_MAX_CUSTOM_DAYS)} (5 years), and ${startDate} to ${endDate} is ${formatDays(days)}. Shorten it, or split it into ranges of up to 5 years.`,
+    });
+  }
+
+  const limited = granularity === 'minute' || granularity === 'hour' ? granularity : undefined;
+  if (limited && (timeRange !== 'custom' || days !== undefined) && !fitsRange(limited, timeRange, days)) {
+    const range = timeRange === 'custom' ? `${startDate} to ${endDate} (${formatDays(days!)})` : timeRange;
+    const sizes = QUERY_GRANULARITIES.filter((size) => fitsRange(size, timeRange, days)).slice(0, 2);
+    issues.push({
+      path: 'granularity',
+      message: `${range} can't be split by ${limited}: ${limited} works with ${GRANULARITY_RANGES[limited]}. Use ${sizes.join(' or ')}.`,
+    });
+  }
+  return issues;
+}
+
 type OrderFields = {
   metrics: readonly string[];
   dimensions?: readonly string[];
@@ -187,18 +264,6 @@ export function resolveQueryLimit({
 export const QueryResultSchema = z.array(z.record(z.string(), z.union([z.string(), z.number(), z.null()])));
 export type QueryResult = z.infer<typeof QueryResultSchema>;
 
-/** Bucket sizes in a response: the requested ones, and minute for the minute rows of the shortest ranges. */
-export const QUERY_RESPONSE_GRANULARITIES = ['minute', ...QUERY_GRANULARITIES] as const;
-export type QueryResponseGranularity = (typeof QUERY_RESPONSE_GRANULARITIES)[number];
-
-/** A bucket size after the range rules, by its name in a response. */
-export function responseGranularity(granularity: GranularityRangeValues): QueryResponseGranularity {
-  if (granularity === 'minute_1') return 'minute';
-  const name = QUERY_GRANULARITIES.find((requested) => requested === granularity);
-  if (!name) throw new Error(`Granularity ${granularity} has no name in a response`);
-  return name;
-}
-
 export const QueryMetaSchema = z.object({
   range: z
     .object({
@@ -216,9 +281,8 @@ export const QueryMetaSchema = z.object({
     description:
       'The time zone the query ran in, by its IANA name in the correct case: europe/berlin comes back as Europe/Berlin.',
   }),
-  granularity: z.enum(QUERY_RESPONSE_GRANULARITIES).nullable().meta({
-    description:
-      'The bucket size of the rows, or null without a granularity. The time range can change the requested one: ranges up to 2 hours go by the minute, ranges up to 2 days by the hour, and ranges over 7 days by the day.',
+  granularity: z.enum(QUERY_GRANULARITIES).nullable().meta({
+    description: 'The bucket size of the rows, as requested, or null without a granularity.',
   }),
   limit: z
     .number()

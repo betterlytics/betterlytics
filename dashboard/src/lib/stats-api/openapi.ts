@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { createDocument } from 'zod-openapi';
 import { StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
-import { QUERY_TIME_LIMIT_SECONDS, QueryMetaSchema, QueryResultSchema } from '@/entities/analytics/query.entities';
+import {
+  QUERY_TIME_LIMIT_SECONDS,
+  QueryMetaSchema,
+  QueryResultSchema,
+  queryRangeIssues,
+} from '@/entities/analytics/query.entities';
 import { STATS_API_DOCS_URL } from '@/constants/statsApi';
 import { STATS_API_REQUESTS_PER_WINDOW } from '@/lib/stats-api/rate-limit';
 import {
@@ -17,7 +22,7 @@ const QueryResponseSchema = z
   .object({
     results: QueryResultSchema.meta({
       description:
-        "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus date in a time series. Values are numbers or strings, or null when there is no value. A day row's date is the local date in the timezone, e.g. 2026-12-11; an hour or minute row's date is its local start time with the UTC offset, e.g. 2026-10-25T02:00:00+01:00.",
+        "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus date in a time series. Values are numbers or strings, or null when there is no value. A day row's date is the local date in the timezone, e.g. 2026-12-11, a week row's its Monday, a month row's its 1st and a year row's Jan 1; an hour or minute row's date is its local start time with the UTC offset, e.g. 2026-10-25T02:00:00+01:00. The first and last week, month or year can be partial, and a series stops at the current bucket.",
     }),
     meta: QueryMetaSchema.meta({ description: 'What ran: the range, time zone and bucket size, and the page.' }),
   })
@@ -93,13 +98,45 @@ const EXAMPLES: Partial<Record<StatsApiErrorCode, StatsApiErrorBody>> = {
   ]),
 };
 
+type RangeExampleQuery = Parameters<typeof queryRangeIssues>[0];
+
+// The range rules' own messages, so an example can't drift from what the API sends
+function rangeExample(summary: string, query: RangeExampleQuery) {
+  const issues = queryRangeIssues(query).map(({ path, message }) => ({
+    code: 'invalid_value' as const,
+    path,
+    message,
+  }));
+  return { summary: `invalid_query: ${summary}`, value: errorBody('invalid_query', undefined, issues) };
+}
+
+const RANGE_EXAMPLES = {
+  invalid_query_granularity: rangeExample("a granularity the range doesn't take", {
+    timeRange: '7d',
+    granularity: 'minute',
+  }),
+  invalid_query_custom_range: rangeExample('a custom range over 5 years', {
+    timeRange: 'custom',
+    startDate: '2019-01-01',
+    endDate: '2026-12-19',
+  }),
+  invalid_query_dates_with_preset: rangeExample('dates with a preset', {
+    timeRange: '7d',
+    startDate: '2026-01-01',
+    endDate: '2026-01-31',
+  }),
+};
+
 /** A response per error status, with the codes the route sends with it and an example of each. */
 function errorResponses() {
   const statuses = [...new Set(STATS_API_ERROR_CODES.map((code) => STATS_API_ERRORS[code].status))];
   return Object.fromEntries(
     statuses.map((status) => {
       const codes = STATS_API_ERROR_CODES.filter((code) => STATS_API_ERRORS[code].status === status);
-      const examples = codes.map((code) => [code, { summary: code, value: EXAMPLES[code] ?? errorBody(code) }]);
+      const examples = [
+        ...codes.map((code) => [code, { summary: code, value: EXAMPLES[code] ?? errorBody(code) }]),
+        ...(codes.includes('invalid_query') ? Object.entries(RANGE_EXAMPLES) : []),
+      ];
       const response = {
         description: STATUS_DESCRIPTIONS[status],
         headers: STATUS_HEADERS[status],

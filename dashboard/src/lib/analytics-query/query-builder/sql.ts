@@ -5,7 +5,7 @@ import type { QueryFilter } from '@/entities/analytics/filter.entities';
 import { METRIC_KEYS } from '@/lib/analytics-query/registry/metrics';
 import type { SessionPageColumn } from '@/lib/analytics-query/registry/dimensions';
 import type { PlannedFilter, QueryPlan } from '@/lib/analytics-query/planner';
-import type { GranularityRangeValues } from '@/utils/granularityRanges';
+import type { QueryGranularity } from '@/entities/analytics/query.entities';
 
 /** The range and series settings every part of one query shares. */
 export type PartContext = {
@@ -13,8 +13,8 @@ export type PartContext = {
   startDateTime: string;
   endDateTime: string;
   timezone: string;
-  /** The bucket size of a time series, after the range rules; undefined for an aggregate. */
-  granularity?: GranularityRangeValues;
+  /** The bucket size of a time series; undefined for an aggregate. */
+  granularity?: QueryGranularity;
 };
 
 // The names the builders write into SQL text besides registry columns: the row keys of every part.
