@@ -173,7 +173,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
     },
     timeRanges: TIME_RANGE_VALUES.filter((t) => t !== 'custom'),
     customDateRange: {
-      description: `Set timeRange to "custom" and provide startDate and endDate (YYYY-MM-DD, both included) for any other range of up to 5 years (${QUERY_MAX_CUSTOM_DAYS.toLocaleString('en-US')} days). In query and query_sessions, startDate and endDate with any other timeRange are an error.`,
+      description: `Set timeRange to "custom" and provide startDate and endDate (YYYY-MM-DD, both included) for any other range. In query and query_sessions a custom range can be up to 5 years (${QUERY_MAX_CUSTOM_DAYS.toLocaleString('en-US')} days), and startDate and endDate with any other timeRange are an error. The other tools read at most 366 days of a custom range, and ignore startDate and endDate with any other timeRange.`,
       example: { timeRange: 'custom', startDate: '2026-01-01', endDate: '2026-01-31' },
     },
     granularities: QUERY_GRANULARITIES,

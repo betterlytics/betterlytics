@@ -45,10 +45,18 @@ import {
   type QueryFilterOperator,
 } from '@/entities/analytics/query.entities';
 
+// The tools besides query and query_sessions read their range with resolveTimeRange, which ignores dates sent with a
+// preset and cuts custom ranges at 366 days, so they don't promise query's range rules
+const DATE_RANGE_DESCRIPTIONS = {
+  timeRange: `Time range preset. Valid values: ${TIME_RANGE_VALUES.join(', ')}. Use "custom" with startDate/endDate for arbitrary ranges.`,
+  startDate: 'Start date in YYYY-MM-DD format. Required when timeRange is "custom".',
+  endDate: 'End date in YYYY-MM-DD format (inclusive). Required when timeRange is "custom".',
+};
+
 export const McpDateRangeSchema = z.object({
-  timeRange: z.enum(TIME_RANGE_VALUES).describe(QUERY_FIELD_DESCRIPTIONS.timeRange),
-  startDate: QueryStartDateSchema.describe(QUERY_FIELD_DESCRIPTIONS.startDate),
-  endDate: QueryEndDateSchema.describe(QUERY_FIELD_DESCRIPTIONS.endDate),
+  timeRange: z.enum(TIME_RANGE_VALUES).describe(DATE_RANGE_DESCRIPTIONS.timeRange),
+  startDate: QueryStartDateSchema.describe(DATE_RANGE_DESCRIPTIONS.startDate),
+  endDate: QueryEndDateSchema.describe(DATE_RANGE_DESCRIPTIONS.endDate),
   timezone: z
     .string({ error: (issue) => (issue.input === undefined ? TIMEZONE_REQUIRED_MESSAGE : undefined) })
     .describe(QUERY_FIELD_DESCRIPTIONS.timezone)
@@ -108,6 +116,9 @@ const McpFilterSchema = z
 
 /** The arguments MCP query and query_sessions register, which the SDK checks before the tool runs. */
 export const McpQueryInputBaseSchema = McpDateRangeSchema.extend({
+  timeRange: z.enum(TIME_RANGE_VALUES).describe(QUERY_FIELD_DESCRIPTIONS.timeRange),
+  startDate: QueryStartDateSchema.describe(QUERY_FIELD_DESCRIPTIONS.startDate),
+  endDate: QueryEndDateSchema.describe(QUERY_FIELD_DESCRIPTIONS.endDate),
   metrics: queryMetricsSchema(McpMetricSchema).describe(QUERY_FIELD_DESCRIPTIONS.metrics),
   dimensions: queryDimensionsSchema(McpDimensionSchema)
     .optional()

@@ -92,7 +92,7 @@ const ANALYTICS_TOOLS: DashboardTool[] = [
     name: 'query',
     title: 'Query analytics',
     description:
-      'Query analytics: visitors, sessions, pageviews, custom events, outbound clicks, scroll depth, time on page, bounce rate, session duration and pages per session, as totals or as an hourly or daily series, broken down and filtered by page, landing and exit page, device, geography, channel, referrer, UTM, event name and properties. The server picks the table from the requested fields. Use describe first: it lists the metrics and dimensions, whether each belongs to each event or to the whole session, and which combine.',
+      'Query analytics: visitors, sessions, pageviews, custom events, outbound clicks, scroll depth, time on page, bounce rate, session duration and pages per session, as totals or as a series by minute, hour, day, week, month or year, broken down and filtered by page, landing and exit page, device, geography, channel, referrer, UTM, event name and properties. The server picks the table from the requested fields. Use describe first: it lists the metrics and dimensions, whether each belongs to each event or to the whole session, and which combine.',
     inputSchema: McpQueryInputBaseSchema,
     execute: queryBlocks,
   },

@@ -232,6 +232,24 @@ describe('createMcpServer', () => {
     expect(query.inputSchema.properties).toHaveProperty('metrics');
   });
 
+  it("publishes query's range rules on query and query_sessions only, which the other tools don't follow", async () => {
+    const client = await connect(single);
+    const { tools } = await client.listTools();
+
+    const description = (name: string, field: string) =>
+      (tools.find((t) => t.name === name)!.inputSchema.properties?.[field] as { description?: string })
+        .description;
+    for (const name of ['query', 'query_sessions']) {
+      expect(description(name, 'timeRange'), name).toContain('up to 5 years');
+      expect(description(name, 'startDate'), name).toContain('refused with a preset');
+    }
+    for (const name of ['list_funnels', 'funnel_preview', 'user_journeys', 'list_errors', 'list_monitors']) {
+      expect(description(name, 'timeRange'), name).not.toContain('5 years');
+      expect(description(name, 'startDate'), name).not.toContain('refused');
+      expect(description(name, 'endDate'), name).not.toContain('refused');
+    }
+  });
+
   it('publishes no Unicode property escapes, which clients without Unicode regex support cannot compile', async () => {
     const client = await connect(single);
     const { tools } = await client.listTools();
