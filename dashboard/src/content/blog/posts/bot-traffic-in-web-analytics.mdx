@@ -1,0 +1,161 @@
+---
+title: 'How much website traffic is bots? At least 25% on the typical site'
+description: "Bots sent at least 25% of pageviews on the typical site in November 2026. Meta's AI crawlers now run analytics scripts, and some bots hide in direct traffic."
+publishedAt: '2026-12-18 09:00'
+author: team
+cover:
+  src: /blog/bot-traffic-in-web-analytics/cover.jpg
+  alt: '1 in 4 pageviews comes from a bot: a strip of pageviews on the typical site in November 2026, with the last quarter lit in blue and labeled bots'
+---
+
+Some of the visitors to your website aren't people. Betterlytics checks every pageview and blocks the bots it finds before they're counted. In November 2026, bots sent at least one pageview in four on the typical site. That is about half the share usually quoted for the web as a whole, because many bots never run the JavaScript that analytics depends on. Most of the ones we blocked were crawlers that said what they were, like Googlebot and two of Meta's AI crawlers. A few posed as ordinary visitors, and one of those changed its disguise within two days of being blocked.
+
+> **In short**
+>
+> - Bots sent at least 25% of the pageviews on the typical site in November 2026. On about one site in five, they sent more than half.
+> - Most of the bots we block say what they are. On the typical site, 86% of the bot pageviews we blocked came from bots that name themselves, mostly crawlers such as Googlebot.
+> - Meta's AI crawlers now run analytics scripts. Meta-WebIndexer reached more sites than Bingbot, and since August, Meta-ExternalAgent has sent more pageviews than Googlebot on about one in eight of the sites it visited.
+> - The disguised bots we catch pose as desktop Chrome and arrive without a referrer, so they look like direct traffic. One changed its disguise within two days of being blocked.
+> - To spot bots in your own reports, look for direct visits that view one page and leave, sudden jumps from one country, and referrers you have never heard of.
+
+## How much of your traffic is bots
+
+On the typical site, bots sent 25% of November's pageviews. Half of all sites had a higher share, and half a lower one. A bot counted as a visitor never signs up or buys anything. Say 300 people visit and 12 buy, a 4% conversion rate. Add 100 bots, a quarter of the 400 visits, and the same 12 sales show up as 3%.
+
+The share varies widely from site to site:
+
+| Sites | Share of pageviews from bots |
+|---|---|
+| The lowest tenth | 6% or less |
+| The lowest quarter | 13% or less |
+| The median site | 25% |
+| The highest quarter | 47% or more |
+| The highest tenth | 62% or more |
+
+How busy a site is doesn't predict its bot share: the busiest quarter of sites had a median of 27%, the quietest quarter 31%, and the half in between 21%. The median has stayed between 24% and 29% each month since early September, when we added more crawlers to the block list.
+
+That 25% counts only the pageviews we could show were bots. Some traffic is harder to call, mostly visits from data centers, where bots look just like people on VPNs and office networks. If all of it were bots, the typical site would be at 40%. But some of it is people, so the true share most likely lies between the two.
+
+### Why analytics sees fewer bots than server logs
+
+You may have read that half of all web traffic is bots. Imperva's [2025 Bad Bot Report](https://www.imperva.com/resources/resource-library/reports/2025-bad-bot-report/) put automated traffic at 51% of all web traffic, and its [2026 edition](https://www.imperva.com/resources/resource-library/reports/2026-bad-bot-report/) says bots are still the majority. Those reports count requests across Imperva's network, whether or not the client runs JavaScript.
+
+An analytics script only hears from clients that load the page in a browser and run its JavaScript, and many bots never do. They download the HTML and move on. Our 25% is the share among the clients that do run it, which are the ones an analytics tool has to filter out.
+
+### How we measured
+
+The numbers come from the pageviews sent to Betterlytics in November 2026, on every site where we counted at least 100 pageviews that month. For each site, we worked out the share of its pageviews that we blocked. The typical site is the median of those shares, which keeps the busiest sites from skewing it. Blocked pageviews never reach your dashboard. We log them separately, without IP addresses or visitor IDs, and that log is the basis for this post. For what we store about the pageviews we do count, see [how we count visitors without cookies](/blog/how-we-count-visitors-without-cookies).
+
+## Which bots reach your analytics
+
+On the typical site, 86% of the bot pageviews we blocked came from bots that name themselves in the user agent, the string a browser sends to say what it is. Most of them were crawlers. Some were headless browsers, which run without a window for scraping and testing. Most of the rest came from browsers that report being run by automation software. The smallest group was disguised bots, which pose as an ordinary Chrome.
+
+These were the named bots that reached the most sites in November. The last column is the bot's share of all pageviews on a typical site it reached. Anyone can copy a name into a user agent, so we checked where the traffic came from: Googlebot, Bingbot and both Meta crawlers came from their companies' own networks, and almost all GoogleOther traffic came from Google's. For the rest, the name is all we have.
+
+| Bot | What it is | Sites it reached | Share of pageviews on a typical site it reached |
+|---|---|---|---|
+| Googlebot | Google's search crawler | Nearly 9 in 10 | 5% |
+| Meta-WebIndexer | Meta's crawler for AI search | More than 8 in 10 | 2% |
+| HeadlessChrome | Chrome run by software, under its default name | More than 8 in 10 | 0.7% |
+| Bingbot | Microsoft's search crawler | 8 in 10 | 0.5% |
+| Dataprovider.com | A crawler that builds a database of websites | 7 in 10 | Under 0.1% |
+| AhrefsBot | Ahrefs' SEO crawler | More than half | 0.2% |
+| Lightpanda | A headless browser built for automation | About half | 0.3% |
+| GoogleOther | Google's crawler for research and one-off crawls | About 2 in 5 | 0.4% |
+| Baiduspider | Baidu's search crawler | About 2 in 5 | 0.9% |
+| Bytespider | ByteDance's crawler | About 2 in 5 | 0.7% |
+| Meta-ExternalAgent | Meta's crawler for AI training | More than 1 in 3 | 1.5% |
+
+Googlebot runs your analytics script because Google renders pages in a real browser to see what they look like, and that browser runs every script on the page.
+
+## Which AI crawlers run analytics scripts
+
+At the end of 2024, [a study by Vercel and MERJ](https://vercel.com/blog/the-rise-of-the-ai-crawler) found that none of the major AI crawlers rendered JavaScript, Meta-ExternalAgent and Bytespider included, so analytics never saw them. Meta's two crawlers now run our script on at least some of the pages they visit: Meta-ExternalAgent, and Meta-WebIndexer, which the study didn't cover. Traffic calling itself Bytespider runs it too.
+
+OpenAI's GPTBot never ran our script from August to November, and OpenAI's other crawlers and Perplexity's almost never did. Anthropic's ClaudeBot ran it on some sites every month from August to October, then not at all in November.
+
+Meta-ExternalAgent usually arrives looking like an ordinary desktop Chrome, Edge or Firefox, with its own name added to the user agent. Meta [describes its two crawlers](https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers) like this:
+
+- **Meta-WebIndexer** improves the quality of Meta's AI search and helps Meta cite and link to sites in its AI products.
+- **Meta-ExternalAgent** is used for purposes such as training Meta's AI models.
+
+Meta-WebIndexer reached more than eight sites in ten in November, more than Bingbot did. Meta-ExternalAgent reached more than a third. On half of those sites it sent 1.5% of pageviews or less, but on nearly a quarter it sent more than a tenth, and on one site 98%. Since August, it has sent more pageviews than Googlebot on about one in eight of the sites it visited.
+
+Since September, we have also seen Reflectionbot, which [Reflection AI says](https://reflection.ai/bot) collects data to build and improve its open AI models.
+
+### Blocking AI crawlers with robots.txt
+
+Filtering keeps these crawlers out of your numbers, but they still load your pages. To ask one to stop, use robots.txt. Meta's crawler page lists the names its crawlers answer to, and Reflection documents the `Reflectionbot` token. To turn away Meta's training crawler, for example:
+
+```txt
+User-agent: meta-externalagent
+Disallow: /
+```
+
+That still lets in Meta-WebIndexer, the crawler Meta uses to cite sites in its AI products. Turning away an AI search crawler can keep your pages out of that company's AI answers.
+
+## Disguised bots that look like direct traffic
+
+The disguised bots we catch pose as desktop Chrome, the most common browser. In November, 99.7% of the disguised bot pageviews we blocked arrived with no referrer, which is what tells you where a visit came from. In a dashboard that counts them, they look like direct traffic: people who typed your address or clicked a bookmark. On the typical site, disguised bots made up under 3% of the bot pageviews we blocked, but we caught some on nearly nine sites in ten.
+
+Real desktop Chrome updates itself and sends client hints, extra headers that describe the browser. Our checks look for Chrome whose details don't fit together the way a real visitor's do.
+
+### Direct traffic from Singapore and China
+
+Since the fall of 2025, many site owners have seen sudden jumps in direct traffic from China and Singapore in Google Analytics, as [Delante describes](https://delante.co/unusual-increases-in-traffic-from-china-and-singapore-in-ga4/). We can't tell whether that wave comes from the operator below, but from the outside the two look alike.
+
+One operator has been active since at least August. Its bots posed as Windows Chrome, rotated through more than a dozen Chrome versions and usually viewed one page. Most came from Tencent Cloud servers, which anyone can rent and which show up in analytics as visitors from Singapore and China. The rest came from other networks, mostly home internet connections in Vietnam. Those were likely rented from a residential proxy service, which routes traffic through real households' connections. Visits from every network had the same user agents, Chrome versions and screen size, which is how we know they belong together.
+
+Since August, they have done almost nothing a person does. None clicked a link to another site, and almost none sent the time-on-page and scroll data our script sends when a visitor leaves.
+
+- **Early September:** a new check blocked about four in five of its visits. The rest were still counted.
+- **Late October:** it started sending client hints on about one visit in five and claimed nearly three times as many Chrome versions.
+- **Early November:** it went back to its original Chrome versions, without client hints.
+- **November 8:** we shipped a check that blocked all of its visits.
+- **November 10:** it started sending client hints again, each set matching the Chrome version the visit claimed.
+- **November 17:** every visit carried them, and none were blocked. Over the next week, it sent more than two thirds of all pageviews on one site.
+- **November 25:** we shipped a check for the new disguise. It has blocked every visit since.
+
+<Figure
+  wide
+  src='/blog/bot-traffic-in-web-analytics/operator-blocked-share.webp'
+  width={1680}
+  height={896}
+  alt="A line chart of the share of the operator's visits we blocked each day, from September 1 to December 15, 2026. It is 0% until a new check on September 7 lifts it to about 80%, where it stays apart from a dip to about 64% from October 30 to November 3. A new check on November 8 takes it to 100% the next day. From November 10 it falls, reaching 0% on November 17 and staying there through November 24. A new check on November 25 takes it back to 100% the next day, and it stays there every day through December 15."
+>Each new check raised the share of the operator's visits we blocked, and the November 25 check has blocked every visit since.</Figure>
+
+When every one of its visits was blocked, it took two days to change. A filter built on a single detail may not hold for long.
+
+## Fake referrals from aocr.org
+
+From September 22 to November 13, visits with `www.aocr.org` as the referrer reached about one site in four. The site belongs to the American Osteopathic College of Radiology, and nothing suggests the college had any part in it. If aocr.org shows up among your referrers for those weeks, the visits were almost certainly bots, unless the college really links to your site. Exclude them from your reports for that period.
+
+Unlike the operator above, these bots forged a referrer, so their visits looked like referral traffic rather than direct. They came mostly from hosting companies and the rest from home connections, and almost all of them showed the same signs of an automated browser. Most of them appeared as visitors from the United States.
+
+This one got past us for almost seven weeks. The checks it tripped were only watching at the time, and its visits were counted. A referrer spam list wouldn't have helped: the college's site is real, and blocking it as a referrer would also drop people who follow a genuine link from it. The same November 8 check that blocked the operator above looks at the bot, not the referrer, and it blocked this campaign for its last five days.
+
+## Why new checks watch before they block
+
+We would rather count a bot than drop a person. Only 5 of our 22 checks block today. The other 17 watch: they flag pageviews but still count them, and a copy goes to our log. Every new blocking check is built from that log.
+
+After a few weeks, we look for signs of a person in the flagged sessions: a click, tap or key press, a click on a link to another site, or a custom event the site sends. Clicks, taps and key presses only show up on sites that use our optional Core Web Vitals tracking, and there, about one in five sessions that no check flagged has one. Any group of real visitors shows some. A check gets to block only when the sessions it flags show almost none.
+
+Many checks catch people too, and may never block. WeChat's built-in browser, Samsung Internet and Chrome on Indian mobile networks have all sent pageviews without client hints. Data centers carry VPNs, office networks and cloud desktops as well as bots. Apple's iCloud Private Relay and Google's VPN for Pixel phones put many phone users on data-center addresses, and our network check leaves those out. Some analytics tools drop all data-center traffic, which removes the bots and the people on those VPNs together.
+
+Like the rest of Betterlytics, the checks are [open source](https://github.com/betterlytics/betterlytics).
+
+## How to spot bots in your own analytics
+
+Every analytics tool filters bots differently, and none catch them all. These patterns are worth a second look in any of them:
+
+- **Direct visits that view one page and leave.** Direct traffic on its own is normal: on the typical site, a little over half of visits start without a referrer. A sudden jump in one-page direct visits is not.
+- **Visits with no engagement.** No scrolling, no clicks and no time spent on the page. The bots in this post almost never sent any.
+- **A jump in visitors from one country.** The bots in this post showed up as visitors from Singapore, China, Vietnam and the United States. Real people visit from there too. Check the other signs before you exclude anyone.
+- **Old desktop browsers.** Desktop Chrome updates itself. Many visits from a version several years old are suspicious.
+- **One screen size, over and over.** Real visitors use hundreds of different screen sizes. A bot fleet often uses just one.
+- **Data-center networks.** If your tool shows each visitor's network (sometimes listed as the ASN), look for cloud providers such as Tencent Cloud, Alibaba Cloud, AWS or Google Cloud. On the typical site, 14% of the pageviews we counted came from a data center, some of them from people on VPNs. Look for a jump, not for any at all.
+- **Referrers you have never heard of.** Referral spam forges the referrer, and the site it names is often a bystander, as aocr.org was.
+
+When you find a group like this, exclude it in your reports: filter out its referrer, network or country for the days it ran. Blocking whole countries on your site turns away the real people there too, and the same bots also arrive through home connections elsewhere. For crawlers that name themselves, robots.txt is the better tool.
+
+Betterlytics runs its checks on every pageview before counting it, so the bots it catches never reach your dashboard or count toward your [monthly events](/pricing). If something still looks like a bot to you, [tell us](/contact). You can see the dashboard in the [live demo](/demo), or [start a free account](/signup) to try it on your own site.
