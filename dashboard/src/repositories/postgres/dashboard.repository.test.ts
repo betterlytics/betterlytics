@@ -20,6 +20,7 @@ const prismaMock = vi.hoisted(() => ({
   statusPage: { updateManyAndReturn: vi.fn() },
   dashboardInvitation: { updateMany: vi.fn() },
   heatmapCaptureLink: { deleteMany: vi.fn() },
+  dashboardApiKey: { updateMany: vi.fn(), deleteMany: vi.fn() },
   $transaction: vi.fn(),
 }));
 
@@ -64,6 +65,15 @@ describe('removeMember', () => {
     expect(prismaMock.heatmapCaptureLink.deleteMany).toHaveBeenCalledWith({
       where: { dashboardId: 'dash-1', createdById: 'user-2' },
     });
+  });
+
+  it("leaves the dashboard's API keys the member created alone", async () => {
+    prismaMock.userDashboard.updateMany.mockResolvedValue({ count: 1 });
+
+    await removeMember('dash-1', 'user-2', 'user-1');
+
+    expect(prismaMock.dashboardApiKey.updateMany).not.toHaveBeenCalled();
+    expect(prismaMock.dashboardApiKey.deleteMany).not.toHaveBeenCalled();
   });
 
   it('fails when there is no live membership to end', async () => {

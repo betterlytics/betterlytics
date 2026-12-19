@@ -11,7 +11,7 @@ vi.mock('@/repositories/postgres/mcpToken.repository', () => ({
 vi.mock('@/services/auth/mcpAccess.service', () => ({
   resolveTokenMcpContext: mocks.resolveTokenMcpContext,
 }));
-vi.mock('@/services/dashboard/mcpToken.service', () => ({ hashToken: (token: string) => `hash:${token}` }));
+vi.mock('@/lib/access-tokens', () => ({ hashToken: (token: string) => `hash:${token}` }));
 
 import { validateToken } from '@/mcp/auth/token';
 

@@ -1,197 +1,198 @@
 import { z } from 'zod';
-import { METRIC_KEYS } from '@/mcp/registry/metrics';
-import { DIMENSION_KEYS } from '@/mcp/registry/dimensions';
-import { SESSION_METRIC_KEYS } from '@/mcp/registry/sessionMetrics';
-import { SESSION_DIMENSION_KEYS } from '@/mcp/registry/sessionDimensions';
-import { FilterColumnSchema, FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
-import { TIME_RANGE_VALUES, type TimeRangeValue } from '@/utils/timeRanges';
-import type { GranularityRangeValues } from '@/utils/granularityRanges';
-import { isValidDayKey, normalizeTimezone } from '@/utils/timezone';
-
-export const MCP_GRANULARITIES = ['hour', 'day'] as const satisfies readonly GranularityRangeValues[];
-
-const VALID_ORDER_BY = new Set<string>([...METRIC_KEYS, ...DIMENSION_KEYS, 'date']);
+import { METRIC_KEYS, type MetricKey } from '@/lib/analytics-query/registry/metrics';
+import {
+  DIMENSION_KEYS,
+  PROPERTY_DIMENSIONS,
+  isDimensionName,
+  type DimensionName,
+} from '@/lib/analytics-query/registry/dimensions';
+import {
+  DEPRECATED_DIMENSIONS,
+  DEPRECATED_METRICS,
+  DEPRECATED_OPERATORS,
+  DEPRECATED_PROPERTY_PREFIXES,
+  currentDimensionName,
+  currentMetricName,
+  unknownDimensionMessage,
+  unknownMetricMessage,
+} from '@/lib/analytics-query/registry/names';
+import { planIssues } from '@/lib/analytics-query/planner';
+import { FILTER_OPERATORS, FilterColumnSchema, PROPERTY_KEY_PATTERN } from '@/entities/analytics/filter.entities';
+import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
+import {
+  QUERY_FIELD_DESCRIPTIONS,
+  QUERY_FILTER_FIELD_DESCRIPTIONS,
+  QUERY_FILTER_OPERATORS,
+  QUERY_GRANULARITIES,
+  QueryEndDateSchema,
+  QueryFilterValuesSchema,
+  QueryLimitSchema,
+  QueryOffsetSchema,
+  QueryOrderSchema,
+  QueryStartDateSchema,
+  TIMEZONE_REQUIRED_MESSAGE,
+  customDateRangeRefinement,
+  dateOrderRefinement,
+  orderByDateRefinement,
+  queryDimensionsSchema,
+  queryFilterSchema,
+  queryFiltersSchema,
+  queryMetricsSchema,
+  requestedOrderByRefinement,
+  timezoneTransform,
+  type AnalyticsQueryInput,
+  type QueryFilterOperator,
+} from '@/entities/analytics/query.entities';
 
 export const McpDateRangeSchema = z.object({
-  timeRange: z
-    .enum(TIME_RANGE_VALUES)
-    .describe(
-      `Time range preset. Valid values: ${TIME_RANGE_VALUES.join(', ')}. Use "custom" with startDate/endDate for arbitrary ranges.`,
-    ),
-  startDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'startDate must be in YYYY-MM-DD format')
-    .optional()
-    .describe('Start date in YYYY-MM-DD format. Required when timeRange is "custom".'),
-  endDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'endDate must be in YYYY-MM-DD format')
-    .optional()
-    .describe('End date in YYYY-MM-DD format (inclusive). Required when timeRange is "custom".'),
+  timeRange: z.enum(TIME_RANGE_VALUES).describe(QUERY_FIELD_DESCRIPTIONS.timeRange),
+  startDate: QueryStartDateSchema.describe(QUERY_FIELD_DESCRIPTIONS.startDate),
+  endDate: QueryEndDateSchema.describe(QUERY_FIELD_DESCRIPTIONS.endDate),
   timezone: z
-    .string({
-      error: (issue) =>
-        issue.input === undefined
-          ? 'timezone is required. Use an IANA time zone identifier such as "Europe/Berlin" or "UTC".'
-          : undefined,
-    })
-    .describe(
-      'IANA time zone identifier, e.g. "Europe/Berlin", "America/New_York" or "UTC". Unknown time zones are rejected.',
-    )
-    .transform((tz, ctx) => {
-      const zone = normalizeTimezone(tz);
-      if (!zone) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: `Unknown timezone ${JSON.stringify(tz)}. Use an IANA time zone identifier such as "Europe/Berlin".`,
-        });
-        return z.NEVER;
-      }
-      return zone;
-    }),
+    .string({ error: (issue) => (issue.input === undefined ? TIMEZONE_REQUIRED_MESSAGE : undefined) })
+    .describe(QUERY_FIELD_DESCRIPTIONS.timezone)
+    .transform(timezoneTransform),
 });
 
-export const McpFiltersSchema = z
-  .array(
-    z.object({
-      column: FilterColumnSchema,
-      operator: z.enum(FILTER_OPERATORS),
-      values: z.array(z.string()).min(1),
-    }),
-  )
+/** The dashboard's filter form, which user_journeys and list_errors take. */
+export const McpFiltersSchema = queryFiltersSchema(queryFilterSchema(FilterColumnSchema))
   .optional()
   .describe('Filters to apply');
 
-const McpQueryInputBaseSchema = McpDateRangeSchema.extend({
-  metrics: z.array(z.enum(METRIC_KEYS)).min(1).describe('Metrics to query, e.g. ["visitors", "pageviews"]'),
-  dimensions: z.array(z.enum(DIMENSION_KEYS)).optional().describe('Dimensions to group by, e.g. ["device_type"]'),
-  filters: McpFiltersSchema,
-  granularity: z
-    .enum(MCP_GRANULARITIES)
-    .optional()
-    .describe('Time-series granularity. Omit for aggregate totals.'),
-  orderBy: z
-    .string()
-    .refine((val) => VALID_ORDER_BY.has(val), {
-      message: `orderBy must be one of: date, ${[...METRIC_KEYS, ...DIMENSION_KEYS].join(', ')}`,
-    })
-    .optional()
-    .describe(
-      'Metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.',
-    ),
-  order: z.enum(['asc', 'desc']).optional().default('desc').describe('Sort direction. Defaults to desc.'),
-  limit: z
-    .number()
-    .int()
-    .min(1)
-    .max(10000)
-    .optional()
-    .default(100)
-    .describe('Max rows to return. Defaults to 100.'),
+const DEPRECATED_METRIC_NAMES = Object.keys(DEPRECATED_METRICS) as (keyof typeof DEPRECATED_METRICS)[];
+const DEPRECATED_DIMENSION_NAMES = Object.keys(DEPRECATED_DIMENSIONS) as (keyof typeof DEPRECATED_DIMENSIONS)[];
+
+const McpMetricSchema = z.enum([...METRIC_KEYS, ...DEPRECATED_METRIC_NAMES], {
+  error: ({ input }) => (typeof input === 'string' ? unknownMetricMessage(input) : undefined),
 });
 
-type DateRangeFields = { timeRange: TimeRangeValue; startDate?: string; endDate?: string };
+const PROPERTY_PREFIXES = [
+  ...PROPERTY_DIMENSIONS.map(({ prefix }) => prefix),
+  ...Object.keys(DEPRECATED_PROPERTY_PREFIXES),
+];
+const unknownDimensionError = ({ input }: { input?: unknown }) =>
+  typeof input === 'string' ? unknownDimensionMessage(input) : undefined;
 
-export const customDateRangeRefinement = {
-  check: (data: DateRangeFields) =>
-    data.timeRange !== 'custom' ||
-    (!!data.startDate && !!data.endDate && isValidDayKey(data.startDate) && isValidDayKey(data.endDate)),
-  message: 'startDate and endDate are required when timeRange is "custom", and must be real calendar dates',
-};
+const PROPERTY_NAME_PATTERN = new RegExp(
+  `^(?:${PROPERTY_PREFIXES.map((prefix) => prefix.replace('.', '\\.')).join('|')})${PROPERTY_KEY_PATTERN.source.slice(1)}`,
+  PROPERTY_KEY_PATTERN.flags,
+);
 
-export const dateOrderRefinement = {
-  check: (data: DateRangeFields) => !(data.startDate && data.endDate) || data.startDate <= data.endDate,
-  message: 'startDate must be before or equal to endDate',
-};
+// A refinement rather than a regex, so the published schema carries no \p{C} pattern, which needs Unicode regex
+// support that not every MCP client has. A string that is no fixed name fails here last, so this branch's error is
+// the one the caller sees.
+const PropertyNameSchema = z
+  .string()
+  .refine((name) => PROPERTY_NAME_PATTERN.test(name), { error: unknownDimensionError });
 
-export const McpQueryInputSchema = McpQueryInputBaseSchema.refine(
-  customDateRangeRefinement.check,
-  customDateRangeRefinement,
-).refine(dateOrderRefinement.check, dateOrderRefinement);
+const McpDimensionSchema = z.union(
+  [z.enum([...DIMENSION_KEYS, ...DEPRECATED_DIMENSION_NAMES]), PropertyNameSchema],
+  {
+    error: unknownDimensionError,
+  },
+);
 
-export type McpQueryInput = z.infer<typeof McpQueryInputSchema>;
+const McpFilterSchema = z
+  .object({
+    dimension: McpDimensionSchema.optional().describe(QUERY_FILTER_FIELD_DESCRIPTIONS.dimension),
+    column: McpDimensionSchema.optional().describe('Deprecated name of dimension.'),
+    operator: z
+      .enum([...QUERY_FILTER_OPERATORS, ...FILTER_OPERATORS])
+      .describe(`${QUERY_FILTER_FIELD_DESCRIPTIONS.operator} = and != are deprecated names of is and is_not.`),
+    values: QueryFilterValuesSchema.describe(QUERY_FILTER_FIELD_DESCRIPTIONS.values),
+  })
+  .refine((filter) => (filter.dimension === undefined) !== (filter.column === undefined), {
+    error: 'A filter needs a dimension (or column, its deprecated name), but not both.',
+  });
 
-export const SESSION_PAGE_FILTER_COLUMNS = ['entry_page', 'exit_page'] as const;
-export type SessionPageFilterColumn = (typeof SESSION_PAGE_FILTER_COLUMNS)[number];
-
-const McpSessionFiltersSchema = z
-  .array(
-    z.object({
-      column: z.union([z.enum(SESSION_PAGE_FILTER_COLUMNS), FilterColumnSchema]),
-      operator: z.enum(FILTER_OPERATORS),
-      values: z.array(z.string()).min(1),
-    }),
-  )
-  .optional()
-  .describe('Filters to apply. Accepts the query filter columns plus entry_page and exit_page.');
-
-const McpQuerySessionsInputBaseSchema = McpDateRangeSchema.extend({
-  metrics: z
-    .array(z.enum(SESSION_METRIC_KEYS))
-    .min(1)
-    .describe('Session metrics to query, e.g. ["sessions", "bounce_rate"]'),
-  dimensions: z
-    .array(z.enum(SESSION_DIMENSION_KEYS))
-    .optional()
-    .describe('Session dimensions to group by, e.g. ["entry_page"]'),
-  filters: McpSessionFiltersSchema,
-  granularity: z
-    .enum(MCP_GRANULARITIES)
-    .optional()
-    .describe('Time-series granularity. Omit for aggregate totals.'),
-  orderBy: z
-    .enum(['date', ...SESSION_METRIC_KEYS, ...SESSION_DIMENSION_KEYS])
+/** The arguments MCP query and query_sessions register, which the SDK checks before the tool runs. */
+export const McpQueryInputBaseSchema = McpDateRangeSchema.extend({
+  metrics: queryMetricsSchema(McpMetricSchema).describe(QUERY_FIELD_DESCRIPTIONS.metrics),
+  dimensions: queryDimensionsSchema(McpDimensionSchema)
     .optional()
     .describe(
-      'Requested metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.',
+      `${QUERY_FIELD_DESCRIPTIONS.dimensions} Properties take the form event_property.<key> or global_property.<key>.`,
     ),
-  order: z.enum(['asc', 'desc']).optional().default('desc').describe('Sort direction. Defaults to desc.'),
-  limit: z
-    .number()
-    .int()
-    .min(1)
-    .max(10000)
+  filters: queryFiltersSchema(McpFilterSchema)
     .optional()
-    .default(100)
-    .describe('Max rows to return. Defaults to 100.'),
+    .describe(`${QUERY_FIELD_DESCRIPTIONS.filters} Each is { dimension, operator, values }.`),
+  granularity: z.enum(QUERY_GRANULARITIES).optional().describe(QUERY_FIELD_DESCRIPTIONS.granularity),
+  orderBy: z.string().optional().describe(QUERY_FIELD_DESCRIPTIONS.orderBy),
+  order: QueryOrderSchema.describe(QUERY_FIELD_DESCRIPTIONS.order),
+  limit: QueryLimitSchema.describe(QUERY_FIELD_DESCRIPTIONS.limit),
+  offset: QueryOffsetSchema.describe(QUERY_FIELD_DESCRIPTIONS.offset),
 });
 
-type SessionOrderFields = {
-  metrics: readonly string[];
-  dimensions?: readonly string[];
-  granularity?: string;
-  orderBy?: string;
-};
+/** The query in current names, and for each result key the caller named differently, the name they sent. */
+export type McpQuery = { query: AnalyticsQueryInput; sentNames: Record<string, string> };
 
-const sessionOrderByRefinement = {
-  check: (data: SessionOrderFields) =>
-    data.orderBy === undefined ||
-    data.orderBy === 'date' ||
-    data.metrics.includes(data.orderBy) ||
-    (data.dimensions ?? []).includes(data.orderBy),
-  message: 'orderBy must be "date" or one of the requested metrics or dimensions',
-};
+const OPERATORS: Record<string, QueryFilterOperator> = { is: 'is', is_not: 'is_not', ...DEPRECATED_OPERATORS };
 
-const sessionOrderByDateRefinement = {
-  check: (data: SessionOrderFields) => data.orderBy !== 'date' || data.granularity !== undefined,
-  message: 'orderBy "date" needs a granularity; aggregate results have no date',
-};
-
-export const McpQuerySessionsInputSchema = McpQuerySessionsInputBaseSchema.refine(
-  customDateRangeRefinement.check,
-  customDateRangeRefinement,
-)
-  .refine(dateOrderRefinement.check, dateOrderRefinement)
-  .refine(sessionOrderByRefinement.check, sessionOrderByRefinement)
-  .refine(sessionOrderByDateRefinement.check, sessionOrderByDateRefinement);
-
-export type McpQuerySessionsInput = z.infer<typeof McpQuerySessionsInputSchema>;
-export type McpSessionFilter = NonNullable<McpQuerySessionsInput['filters']>[number];
-export type McpSessionPageFilter = McpSessionFilter & { column: SessionPageFilterColumn };
-
-export function isSessionPageFilterColumn(column: string): column is SessionPageFilterColumn {
-  return (SESSION_PAGE_FILTER_COLUMNS as readonly string[]).includes(column);
+function currentSortKey(name: string): string {
+  const metric = currentMetricName(name);
+  return metric !== name ? metric : currentDimensionName(name);
 }
 
-export const McpQueryResultSchema = z.array(z.record(z.string(), z.union([z.string(), z.number(), z.null()])));
-export type McpQueryResult = z.infer<typeof McpQueryResultSchema>;
+function isSortKey(name: string): boolean {
+  return name === 'date' || (METRIC_KEYS as readonly string[]).includes(name) || isDimensionName(name);
+}
+
+function toCurrentNames(input: z.output<typeof McpQueryInputBaseSchema>): McpQuery {
+  const sentNames: Record<string, string> = {};
+  const rename = (sent: string, current: string) => {
+    if (sent !== current) sentNames[current] ??= sent;
+    return current;
+  };
+
+  const query: AnalyticsQueryInput = {
+    timeRange: input.timeRange,
+    startDate: input.startDate,
+    endDate: input.endDate,
+    timezone: input.timezone,
+    metrics: input.metrics.map((metric) => rename(metric, currentMetricName(metric)) as MetricKey),
+    dimensions: input.dimensions?.map(
+      (dimension) => rename(dimension, currentDimensionName(dimension)) as DimensionName,
+    ),
+    filters: input.filters?.map((filter) => ({
+      dimension: currentDimensionName((filter.dimension ?? filter.column)!) as DimensionName,
+      operator: OPERATORS[filter.operator],
+      values: filter.values,
+    })),
+    granularity: input.granularity,
+    orderBy: input.orderBy === undefined ? undefined : currentSortKey(input.orderBy),
+    order: input.order,
+    limit: input.limit,
+    offset: input.offset,
+  };
+  return { query, sentNames };
+}
+
+/**
+ * MCP query and query_sessions take the stats API's query, and the names from before it as deprecated aliases.
+ * A time series ignores orderBy, as MCP query always did.
+ */
+export const McpQueryInputSchema = McpQueryInputBaseSchema.transform((input, ctx): McpQuery => {
+  const { query, sentNames } = toCurrentNames(input);
+  if (query.granularity !== undefined && query.orderBy !== undefined) {
+    if (!isSortKey(query.orderBy)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'orderBy must be "date", a metric or a dimension',
+        path: ['orderBy'],
+      });
+    }
+    query.orderBy = undefined;
+  }
+
+  const rules = [
+    { rule: customDateRangeRefinement, path: 'startDate' },
+    { rule: dateOrderRefinement, path: 'startDate' },
+    { rule: requestedOrderByRefinement, path: 'orderBy' },
+    { rule: orderByDateRefinement, path: 'orderBy' },
+  ];
+  for (const { rule, path } of rules) {
+    if (!rule.check(query)) ctx.addIssue({ code: 'custom', message: rule.error, path: [path] });
+  }
+  for (const { path, message } of planIssues(query)) ctx.addIssue({ code: 'custom', message, path });
+  return { query, sentNames };
+});

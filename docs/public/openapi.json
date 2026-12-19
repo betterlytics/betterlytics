@@ -1,0 +1,924 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Betterlytics Stats API",
+    "version": "1.0.0",
+    "description": "Query a dashboard's analytics over HTTP with a dashboard API key. Guide: https://betterlytics.io/docs/dashboard/stats-api"
+  },
+  "servers": [
+    {
+      "url": "{baseUrl}",
+      "description": "Betterlytics Cloud, or the URL of your self-hosted instance",
+      "variables": {
+        "baseUrl": {
+          "default": "https://betterlytics.io"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "dashboardApiKey": []
+    }
+  ],
+  "paths": {
+    "/api/v1/query": {
+      "post": {
+        "operationId": "query",
+        "summary": "Query analytics",
+        "description": "Runs a query on the dashboard of the API key, the same query as the query tool of the MCP server. Each metric is read from the table that holds it: event metrics from the dashboard's events, session metrics from its sessions, and a request with both gets one row per date and group with all of them.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Query"
+              },
+              "examples": {
+                "overview": {
+                  "summary": "Overview totals",
+                  "value": {
+                    "metrics": [
+                      "visitors",
+                      "pageviews",
+                      "bounce_rate",
+                      "avg_session_duration"
+                    ],
+                    "timeRange": "28d",
+                    "timezone": "Europe/Berlin"
+                  }
+                },
+                "pages": {
+                  "summary": "Top pages",
+                  "value": {
+                    "metrics": [
+                      "visitors",
+                      "pageviews"
+                    ],
+                    "dimensions": [
+                      "page"
+                    ],
+                    "timeRange": "28d",
+                    "timezone": "Europe/Berlin",
+                    "limit": 10
+                  }
+                },
+                "landingPages": {
+                  "summary": "Landing pages on mobile",
+                  "value": {
+                    "metrics": [
+                      "sessions",
+                      "bounce_rate",
+                      "avg_session_duration"
+                    ],
+                    "dimensions": [
+                      "entry_page"
+                    ],
+                    "filters": [
+                      {
+                        "dimension": "device_type",
+                        "operator": "is",
+                        "values": [
+                          "mobile"
+                        ]
+                      }
+                    ],
+                    "timeRange": "28d",
+                    "timezone": "Europe/Berlin",
+                    "limit": 20
+                  }
+                },
+                "series": {
+                  "summary": "Daily series",
+                  "value": {
+                    "metrics": [
+                      "visitors",
+                      "pageviews"
+                    ],
+                    "granularity": "day",
+                    "timeRange": "custom",
+                    "startDate": "2026-12-11",
+                    "endDate": "2026-12-13",
+                    "timezone": "Europe/Berlin"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The query ran.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "results": [
+                    {
+                      "date": "2026-12-11",
+                      "visitors": 39,
+                      "pageviews": 144
+                    },
+                    {
+                      "date": "2026-12-12",
+                      "visitors": 27,
+                      "pageviews": 120
+                    },
+                    {
+                      "date": "2026-12-13",
+                      "visitors": 31,
+                      "pageviews": 98
+                    }
+                  ],
+                  "meta": {
+                    "range": {
+                      "start": "2026-12-11T00:00:00+01:00",
+                      "end": "2026-12-13T23:59:59+01:00"
+                    },
+                    "timezone": "Europe/Berlin",
+                    "granularity": "day",
+                    "limit": 1000,
+                    "offset": 0,
+                    "hasMore": false
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/QueryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_json`: the body is not valid JSON. `invalid_query`: the query is invalid, with each problem in `issues`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in words."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_json",
+                        "invalid_query"
+                      ],
+                      "description": "What went wrong, as a code that stays the same."
+                    },
+                    "issues": {
+                      "description": "Each problem with the query, with `invalid_query`.",
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Issue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "invalid_json": {
+                    "summary": "invalid_json",
+                    "value": {
+                      "error": "Request body must be valid JSON",
+                      "code": "invalid_json"
+                    }
+                  },
+                  "invalid_query": {
+                    "summary": "invalid_query",
+                    "value": {
+                      "error": "Invalid query",
+                      "code": "invalid_query",
+                      "issues": [
+                        {
+                          "code": "incompatible_fields",
+                          "path": "metrics.0",
+                          "message": "pageviews can't be broken down by entry_page: pageviews counts events, and entry_page belongs to the whole session. Use pages_per_session for the pages viewed per session by entry_page."
+                        },
+                        {
+                          "code": "invalid_value",
+                          "path": "startDate",
+                          "message": "startDate must be before or equal to endDate"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`missing_api_key`: no `Authorization` header, or not `Bearer <token>`. `invalid_api_key`: not a dashboard API key, or the key is unknown, revoked or belongs to a deleted dashboard. `api_key_expired`: the key has expired.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The bearer challenge, with error=\"invalid_token\" when a key was sent.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in words."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_api_key",
+                        "invalid_api_key",
+                        "api_key_expired"
+                      ],
+                      "description": "What went wrong, as a code that stays the same."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "missing_api_key": {
+                    "summary": "missing_api_key",
+                    "value": {
+                      "error": "Missing Authorization header",
+                      "code": "missing_api_key"
+                    }
+                  },
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": "Invalid API key",
+                      "code": "invalid_api_key"
+                    }
+                  },
+                  "api_key_expired": {
+                    "summary": "api_key_expired",
+                    "value": {
+                      "error": "API key has expired",
+                      "code": "api_key_expired"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "The request used a method other than `POST`.",
+            "headers": {
+              "Allow": {
+                "description": "The method the endpoint takes: POST.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in words."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "method_not_allowed"
+                      ],
+                      "description": "What went wrong, as a code that stays the same."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "method_not_allowed": {
+                    "summary": "method_not_allowed",
+                    "value": {
+                      "error": "Method not allowed",
+                      "code": "method_not_allowed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The dashboard is over its rate limit of 60 requests per minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before the next request.",
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in words."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited"
+                      ],
+                      "description": "What went wrong, as a code that stays the same."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "rate_limited": {
+                    "summary": "rate_limited",
+                    "value": {
+                      "error": "Rate limit exceeded",
+                      "code": "rate_limited"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed on our side. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in words."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "internal_error"
+                      ],
+                      "description": "What went wrong, as a code that stays the same."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": "Internal server error",
+                      "code": "internal_error"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The query ran longer than 10 seconds and was stopped. The same query will time out again; narrow it first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in words."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "query_timeout"
+                      ],
+                      "description": "What went wrong, as a code that stays the same."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "query_timeout": {
+                    "summary": "query_timeout",
+                    "value": {
+                      "error": "The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters.",
+                      "code": "query_timeout"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Query": {
+        "type": "object",
+        "properties": {
+          "timeRange": {
+            "type": "string",
+            "enum": [
+              "realtime",
+              "today",
+              "yesterday",
+              "1h",
+              "24h",
+              "7d",
+              "28d",
+              "90d",
+              "mtd",
+              "last_month",
+              "ytd",
+              "1y",
+              "custom"
+            ],
+            "description": "Time range preset. Valid values: realtime, today, yesterday, 1h, 24h, 7d, 28d, 90d, mtd, last_month, ytd, 1y, custom. Use \"custom\" with startDate/endDate for arbitrary ranges."
+          },
+          "startDate": {
+            "description": "Start date in YYYY-MM-DD format. Required when timeRange is \"custom\".",
+            "example": "2026-01-01",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "endDate": {
+            "description": "End date in YYYY-MM-DD format (inclusive). Required when timeRange is \"custom\".",
+            "example": "2026-01-31",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA time zone identifier, e.g. \"Europe/Berlin\", \"America/New_York\" or \"UTC\". Unknown time zones are rejected.",
+            "example": "Europe/Berlin"
+          },
+          "metrics": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "visitors",
+                "sessions",
+                "pageviews",
+                "custom_events",
+                "outbound_clicks",
+                "avg_scroll_depth",
+                "avg_time_on_page",
+                "bounce_rate",
+                "avg_session_duration",
+                "pages_per_session"
+              ],
+              "x-enumDescriptions": {
+                "visitors": "Unique visitors of the sessions that started in the range. The visitor id rotates daily. In a time series each visitor counts only in the bucket of their first session, so the buckets add up to the total. Unit: count.",
+                "sessions": "Sessions that started in the range. A session ends after 30 minutes without activity. Unit: count.",
+                "pageviews": "Pageviews in the range. Unit: count.",
+                "custom_events": "Custom events in the range. Unit: count.",
+                "outbound_clicks": "Clicks on links to other sites. Unit: count.",
+                "avg_scroll_depth": "Average of each session's deepest scroll on the page. Needs page as a dimension or a filter. Unit: percent (0 to 100).",
+                "avg_time_on_page": "Average active seconds on the page per session, while the tab has focus. Needs page as a dimension or a filter. Unit: seconds.",
+                "bounce_rate": "Share of sessions with at most one pageview. Unit: percent (0 to 100, one decimal).",
+                "avg_session_duration": "Average session length, first to last event: the total time of the sessions divided by the sessions with more than one pageview. 0 when every session bounced. Unit: seconds (whole).",
+                "pages_per_session": "Pageviews per session, counting every pageview of the session. Unit: pageviews per session (one decimal)."
+              }
+            },
+            "description": "Metrics to query, e.g. [\"visitors\", \"pageviews\"]"
+          },
+          "dimensions": {
+            "description": "Dimensions to group by, e.g. [\"device_type\"]. At most 10.",
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "page",
+                    "hostname",
+                    "entry_page",
+                    "exit_page",
+                    "device_type",
+                    "browser",
+                    "browser_version",
+                    "os",
+                    "os_version",
+                    "country_code",
+                    "region_code",
+                    "city",
+                    "channel",
+                    "referrer_domain",
+                    "referrer_url",
+                    "utm_source",
+                    "utm_medium",
+                    "utm_campaign",
+                    "utm_term",
+                    "utm_content",
+                    "event_name",
+                    "outbound_link"
+                  ],
+                  "x-enumDescriptions": {
+                    "page": "Path of the page, without host or query, e.g. /blog/post. Custom events and outbound clicks carry the page they happened on.",
+                    "hostname": "Host of the page, e.g. www.example.com.",
+                    "entry_page": "Path of the session's first pageview, e.g. /pricing.",
+                    "exit_page": "Path of the session's last pageview.",
+                    "device_type": "mobile, tablet, laptop or desktop, from the screen width; unknown without one.",
+                    "browser": "Browser name, e.g. Chrome or Safari.",
+                    "browser_version": "Browser major version, e.g. 120.",
+                    "os": "Operating system, e.g. iOS or Windows.",
+                    "os_version": "Operating system major version, e.g. 17.",
+                    "country_code": "ISO 3166-1 alpha-2 country code, e.g. DE.",
+                    "region_code": "ISO 3166-2 region code, e.g. US-CA.",
+                    "city": "City name in English.",
+                    "channel": "Kind of source that brought the session: search, social, ai, email, direct, other or internal.",
+                    "referrer_domain": "Domain of the site that brought the session, e.g. google.com.",
+                    "referrer_url": "Page that brought the session, as host and path without protocol, www or query, e.g. news.ycombinator.com/item.",
+                    "utm_source": "UTM source of the session's first event.",
+                    "utm_medium": "UTM medium of the session's first event.",
+                    "utm_campaign": "UTM campaign of the session's first event.",
+                    "utm_term": "UTM term of the session's first event.",
+                    "utm_content": "UTM content of the session's first event.",
+                    "event_name": "Name of a custom event, e.g. signup. Pageviews have none.",
+                    "outbound_link": "Destination of an outbound click, as host and path without protocol, e.g. checkout.stripe.com/pay."
+                  },
+                  "x-enumGroups": {
+                    "page": "Page",
+                    "hostname": "Page",
+                    "entry_page": "Page",
+                    "exit_page": "Page",
+                    "device_type": "Device",
+                    "browser": "Device",
+                    "browser_version": "Device",
+                    "os": "Device",
+                    "os_version": "Device",
+                    "country_code": "Geography",
+                    "region_code": "Geography",
+                    "city": "Geography",
+                    "channel": "Source",
+                    "referrer_domain": "Source",
+                    "referrer_url": "Source",
+                    "utm_source": "UTM",
+                    "utm_medium": "UTM",
+                    "utm_campaign": "UTM",
+                    "utm_term": "UTM",
+                    "utm_content": "UTM",
+                    "event_name": "Event",
+                    "outbound_link": "Event"
+                  }
+                },
+                {
+                  "type": "string",
+                  "pattern": "^event_property\\.[^\\p{C}]{1,64}$",
+                  "description": "`<key>` is the property key. A property sent with a custom event, e.g. event_property.currency. Pair it with an event_name filter.",
+                  "x-group": "Properties"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^global_property\\.[^\\p{C}]{1,64}$",
+                  "description": "`<key>` is the property key. A global property the event carried, e.g. global_property.plan. As a filter on session metrics: sessions where any event carried it.",
+                  "x-group": "Properties"
+                }
+              ]
+            }
+          },
+          "filters": {
+            "description": "Filters to apply. Every filter must match. At most 20.",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "dimension": {
+                  "description": "The dimension to filter on.",
+                  "type": "string",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "page",
+                        "hostname",
+                        "entry_page",
+                        "exit_page",
+                        "device_type",
+                        "browser",
+                        "browser_version",
+                        "os",
+                        "os_version",
+                        "country_code",
+                        "region_code",
+                        "city",
+                        "channel",
+                        "referrer_domain",
+                        "referrer_url",
+                        "utm_source",
+                        "utm_medium",
+                        "utm_campaign",
+                        "utm_term",
+                        "utm_content",
+                        "event_name",
+                        "outbound_link"
+                      ],
+                      "x-enumDescriptions": {
+                        "page": "Path of the page, without host or query, e.g. /blog/post. Custom events and outbound clicks carry the page they happened on.",
+                        "hostname": "Host of the page, e.g. www.example.com.",
+                        "entry_page": "Path of the session's first pageview, e.g. /pricing.",
+                        "exit_page": "Path of the session's last pageview.",
+                        "device_type": "mobile, tablet, laptop or desktop, from the screen width; unknown without one.",
+                        "browser": "Browser name, e.g. Chrome or Safari.",
+                        "browser_version": "Browser major version, e.g. 120.",
+                        "os": "Operating system, e.g. iOS or Windows.",
+                        "os_version": "Operating system major version, e.g. 17.",
+                        "country_code": "ISO 3166-1 alpha-2 country code, e.g. DE.",
+                        "region_code": "ISO 3166-2 region code, e.g. US-CA.",
+                        "city": "City name in English.",
+                        "channel": "Kind of source that brought the session: search, social, ai, email, direct, other or internal.",
+                        "referrer_domain": "Domain of the site that brought the session, e.g. google.com.",
+                        "referrer_url": "Page that brought the session, as host and path without protocol, www or query, e.g. news.ycombinator.com/item.",
+                        "utm_source": "UTM source of the session's first event.",
+                        "utm_medium": "UTM medium of the session's first event.",
+                        "utm_campaign": "UTM campaign of the session's first event.",
+                        "utm_term": "UTM term of the session's first event.",
+                        "utm_content": "UTM content of the session's first event.",
+                        "event_name": "Name of a custom event, e.g. signup. Pageviews have none.",
+                        "outbound_link": "Destination of an outbound click, as host and path without protocol, e.g. checkout.stripe.com/pay."
+                      },
+                      "x-enumGroups": {
+                        "page": "Page",
+                        "hostname": "Page",
+                        "entry_page": "Page",
+                        "exit_page": "Page",
+                        "device_type": "Device",
+                        "browser": "Device",
+                        "browser_version": "Device",
+                        "os": "Device",
+                        "os_version": "Device",
+                        "country_code": "Geography",
+                        "region_code": "Geography",
+                        "city": "Geography",
+                        "channel": "Source",
+                        "referrer_domain": "Source",
+                        "referrer_url": "Source",
+                        "utm_source": "UTM",
+                        "utm_medium": "UTM",
+                        "utm_campaign": "UTM",
+                        "utm_term": "UTM",
+                        "utm_content": "UTM",
+                        "event_name": "Event",
+                        "outbound_link": "Event"
+                      }
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^event_property\\.[^\\p{C}]{1,64}$",
+                      "description": "`<key>` is the property key. A property sent with a custom event, e.g. event_property.currency. Pair it with an event_name filter.",
+                      "x-group": "Properties"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^global_property\\.[^\\p{C}]{1,64}$",
+                      "description": "`<key>` is the property key. A global property the event carried, e.g. global_property.plan. As a filter on session metrics: sessions where any event carried it.",
+                      "x-group": "Properties"
+                    }
+                  ]
+                },
+                "operator": {
+                  "type": "string",
+                  "enum": [
+                    "is",
+                    "is_not"
+                  ],
+                  "description": "Matching ignores case, and * matches any run of characters.",
+                  "x-enumDescriptions": {
+                    "is": "Keeps a row when its value matches any of the values.",
+                    "is_not": "Keeps a row when its value matches none of the values."
+                  }
+                },
+                "values": {
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "description": "The values to match, always an array of strings. At most 100, each at most 500 characters."
+                }
+              },
+              "required": [
+                "dimension",
+                "operator",
+                "values"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "granularity": {
+            "description": "Time-series granularity. Omit for aggregate totals.",
+            "type": "string",
+            "enum": [
+              "hour",
+              "day"
+            ]
+          },
+          "orderBy": {
+            "description": "Requested metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.",
+            "type": "string"
+          },
+          "order": {
+            "default": "desc",
+            "description": "Sort direction. Defaults to desc.",
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          },
+          "limit": {
+            "description": "Max rows to return. Defaults to 100, or 1000 with a granularity.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "offset": {
+            "description": "Rows to skip before the first row returned, to page through results with limit. Defaults to 0. meta.hasMore in the response says whether more rows follow.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "timeRange",
+          "timezone",
+          "metrics"
+        ],
+        "additionalProperties": false
+      },
+      "QueryResponse": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "description": "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus date in a time series. Values are numbers or strings, or null when there is no value. A day row's date is the local date in the timezone, e.g. 2026-12-11; an hour or minute row's date is its local start time with the UTC offset, e.g. 2026-10-25T02:00:00+01:00."
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "range": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "description": "The first second of the range, in local time with its UTC offset.",
+                    "example": "2026-12-11T00:00:00+01:00"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "The last second of the range, which the range includes.",
+                    "example": "2026-12-17T23:59:59+01:00"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false,
+                "description": "The range the query read, in the time zone of the query."
+              },
+              "timezone": {
+                "type": "string",
+                "description": "The time zone the query ran in, by its IANA name in the correct case: europe/berlin comes back as Europe/Berlin."
+              },
+              "granularity": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "minute",
+                      "hour",
+                      "day"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The bucket size of the rows, or null without a granularity. The time range can change the requested one: ranges up to 2 hours go by the minute, ranges up to 2 days by the hour, and ranges over 7 days by the day."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000,
+                "description": "The row limit the query ran with, requested or default."
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "The rows skipped before the first row."
+              },
+              "hasMore": {
+                "type": "boolean",
+                "description": "Whether more rows follow. Ask for the next page with offset increased by limit."
+              }
+            },
+            "required": [
+              "range",
+              "timezone",
+              "granularity",
+              "limit",
+              "offset",
+              "hasMore"
+            ],
+            "additionalProperties": false,
+            "description": "What ran: the range, time zone and bucket size, and the page."
+          }
+        },
+        "required": [
+          "results",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "Issue": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "unknown_field",
+              "invalid_value",
+              "incompatible_fields"
+            ],
+            "description": "`unknown_field`: the API takes no field of that name. `invalid_value`: the value is wrong, e.g. its type, its format or an unknown name. `incompatible_fields`: the fields are valid alone but can't be combined in one query."
+          },
+          "path": {
+            "type": "string",
+            "description": "The field the problem is about, dot separated, e.g. metrics.0."
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "path",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "dashboardApiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A dashboard API key (bla_...), created under Dashboard > Settings > API. Personal access tokens and MCP tokens are refused."
+      }
+    }
+  }
+}

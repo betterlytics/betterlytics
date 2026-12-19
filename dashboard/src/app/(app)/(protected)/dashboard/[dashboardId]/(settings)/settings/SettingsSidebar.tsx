@@ -1,4 +1,4 @@
-import { Database, Shield, AlertTriangle, Users, ChevronLeft, Mail, Webhook } from 'lucide-react';
+import { Database, Shield, AlertTriangle, Users, ChevronLeft, Mail, Webhook, KeyRound } from 'lucide-react';
 import { MCPIcon } from '@/components/icons';
 import {
   Sidebar,
@@ -68,6 +68,12 @@ export default async function SettingsSidebar({ dashboardId }: SettingsSidebarPr
       key: 'mcp',
       href: `/dashboard/${dashboardId}/settings/mcp`,
       icon: <MCPIcon width={16} height={16} />,
+    },
+    {
+      name: t('api'),
+      key: 'api',
+      href: `/dashboard/${dashboardId}/settings/api`,
+      icon: <KeyRound size={16} />,
     },
     {
       name: t('integrations'),

@@ -11,6 +11,11 @@ import {
   IntegrationIcon,
 } from "./app/components/IntegrationIconRow";
 import { McpSetup } from "./app/components/McpSetup/McpSetup";
+import {
+  ApiBodyFields,
+  ApiDescription,
+  ApiExampleCard,
+} from "./app/components/ApiReference/ApiReference";
 
 const themeComponents = getThemeComponents();
 
@@ -27,6 +32,9 @@ export function useMDXComponents(components) {
     IntegrationIconRow,
     IntegrationIcon,
     McpSetup,
+    ApiBodyFields,
+    ApiDescription,
+    ApiExampleCard,
     ...components,
   };
 }
