@@ -29,7 +29,7 @@ Most teams piece together how their website is doing from four or five tools: on
 | Category                   | Features                                                                                                                 |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | **Core Analytics**         | Page views, visitors, bounce rate, traffic sources, geographic insights, device analytics, real-time data, custom events |
-| **Advanced Analytics**     | Session replay, click heatmaps, user journeys, funnels, time period comparisons, annotations, outbound link tracking |
+| **Advanced Analytics**     | Session replay, heatmaps, user journeys, funnels, time period comparisons, annotations, outbound link tracking           |
 | **Performance Monitoring** | Core Web Vitals (LCP, INP, CLS, TTFB), uptime monitoring, SSL certificate monitoring, public status pages with custom domain support |
 | **Error Tracking**         | Client-side errors captured and grouped automatically, with stack traces and links to the session replay |
 | **Privacy & Compliance**   | Cookieless tracking, GDPR/CCPA/PECR ready, EU hosting, data anonymization, open source                                   |
@@ -81,9 +81,9 @@ Betterlytics can be used as a managed cloud service or self-hosted on your own i
 
 ![Session Replay](.github/assets/betterlytics-showcase-session-replay.webp)
 
-### Click Heatmaps
+### Heatmaps
 
-![Click Heatmaps](.github/assets/betterlytics-showcase-heatmaps.webp)
+![Heatmaps](.github/assets/betterlytics-showcase-heatmaps.webp)
 
 ### Core Web Vitals
 
