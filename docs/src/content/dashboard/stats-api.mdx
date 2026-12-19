@@ -74,7 +74,7 @@ curl https://betterlytics.io/api/v1/query \
 
 ## Request Body
 
-The body is a JSON object. `metrics`, `timeRange` and `timezone` are required; `startDate` and `endDate` are required when `timeRange` is `"custom"`.
+The body is a JSON object. `metrics`, `timeRange` and `timezone` are required; `startDate` and `endDate` are required when `timeRange` is `"custom"`, and refused with any other `timeRange`.
 
 The [Stats API Reference](/dashboard/stats-api-reference) lists every field with its type, whether it is required, its default and its allowed values. The same reference is available as an <Link href="/openapi.json" download prefetch={false}>OpenAPI spec</Link> for Postman and code generators.
 
@@ -108,22 +108,45 @@ Any filter works with any metric. A session filter (`channel`, the referrer fiel
 
 ### Time Ranges
 
-`timeRange` takes one of these presets: `realtime`, `today`, `yesterday`, `1h`, `24h`, `7d`, `28d`, `90d`, `mtd` (month to date), `last_month`, `ytd` (year to date) and `1y`. For any other range, send `"custom"` with `startDate` and `endDate`:
+`timeRange` takes one of these presets: `realtime`, `today`, `yesterday`, `1h`, `24h`, `7d`, `28d`, `90d`, `mtd` (month to date), `last_month`, `ytd` (year to date) and `1y`. For any other range, send `"custom"` with `startDate` and `endDate`, both included:
 
 ```json
 { "timeRange": "custom", "startDate": "2026-01-01", "endDate": "2026-01-31", "timezone": "UTC" }
 ```
 
+A custom range can be at most 5 years (1,827 days); a longer one gets a `400` at `endDate`. `startDate` and `endDate` only work with `"custom"`: sent with a preset, each of them gets a `400`, so a request for `7d` can't silently ignore the dates it was sent.
+
 Sessions are picked by when they started: a session that started before the range is left out, and one that started inside it counts in full.
+
+### Granularity
+
+`granularity` turns the results into a time series, in buckets of the size you send. Each size works with these time ranges:
+
+| `granularity` | Time ranges | A row's `date` |
+|---|---|---|
+| `minute` | `realtime` and `1h` | `2026-12-19T12:31:00+01:00` |
+| `hour` | `realtime`, `1h`, `24h`, `today`, `yesterday`, `7d`, and custom ranges up to 7 days | `2026-12-19T12:00:00+01:00` |
+| `day` | any | `2026-12-19` |
+| `week` | any | `2026-12-14`, the Monday of the week |
+| `month` | any | `2026-12-01` |
+| `year` | any | `2026-01-01` |
+
+A size the time range doesn't take gets a `400` at `granularity` that names sizes that fit, such as "7d can't be split by minute: minute works with realtime and 1h. Use hour or day."
+
+Days, weeks, months and years are local dates in the requested time zone. Hours and minutes are their local start time with the UTC offset, so the hour a DST change repeats comes as two rows with different offsets, and the hour it skips has no row.
+
+The first and last week, month or year of a range can be partial. `28d` by week starts with the week of its first day, labelled by that week's Monday, which can come before `meta.range.start`. A partial row holds only the days of the range, so the rows add up to the total. `ytd` starts on January 1.
+
+A series stops at the current bucket: `today` by hour ends with the current hour, and `mtd` by day with today. No rows come for time that hasn't happened.
 
 ### Time Series, Ordering and Limit
 
-With a `granularity`, each row has a `date` column in the requested time zone: the local date for a day (`2026-12-11`), and the local start time with its UTC offset for an hour or a minute (`2026-10-25T02:00:00+01:00`). The hour a DST change repeats comes as two rows with different offsets, and the hour it skips has no row. A time series is always sorted by date, oldest first; `orderBy` and `order` don't change that. Event counts fall in the bucket of when they happened, sessions and session metrics in the bucket where the session started, and each visitor only in the bucket of their first session, so the buckets add up to the total. Which dates come back depends on the query:
+A time series is always sorted by date, oldest first; `orderBy` and `order` don't change that. Event counts fall in the bucket of when they happened, sessions and session metrics in the bucket where the session started, and each visitor only in the bucket of their first session, so the buckets add up to the total. Which dates come back depends on the query:
 
-- Without dimensions, every hour or day of the range has a row, with zeros where nothing happened.
+- Without dimensions, every bucket of the range up to the current one has a row, with zeros where nothing happened.
 - With dimensions, a series has rows only for the dates and values with data, so a missing row means zero.
 
-In a time series `limit` counts rows: every date is a row, or every date and value with dimensions. It defaults to 1000, which fits every hour or day of a range without dimensions. A series that reaches the limit keeps its earliest rows, so with many dimension values it can end before the range does; raise `limit` or shorten the range.
+In a time series `limit` counts rows: every date is a row, or every date and value with dimensions. It defaults to 1000, which holds every minute or hour series and every day of up to 1,000 days. A series that reaches the limit keeps its earliest rows, and `meta.hasMore` says that more follow: ask for the next page with `offset`, or use a larger `granularity`.
 
 Without a granularity, rows are sorted by `orderBy` (the first metric by default) in `order`, and at most `limit` rows are returned, 100 by default. `orderBy` must be one of the requested metrics or dimensions, or `"date"` in a time series; anything else gets a `400`, with or without a granularity. Breakdowns leave out rows with an empty value for a requested dimension, so they can add up to less than the totals.
 
@@ -155,7 +178,7 @@ Each row has a key for every requested dimension and metric, plus `date` in a ti
 |---|---|
 | `range` | The first and last second the query read, as local time with the UTC offset. The range includes `end`. |
 | `timezone` | The time zone the query ran in, by its IANA name: `europe/berlin` comes back as `Europe/Berlin`. |
-| `granularity` | The bucket size of the rows, or `null` without a granularity. The time range can change the requested one: ranges up to 2 hours go by the minute, ranges up to 2 days by the hour, and ranges over 7 days by the day. |
+| `granularity` | The bucket size of the rows, as requested, or `null` without a granularity. |
 | `limit`, `offset` | The page the rows are: `limit` is the requested one or its default. |
 | `hasMore` | `true` when more rows follow. Ask again with `offset` increased by `limit`. |
 
