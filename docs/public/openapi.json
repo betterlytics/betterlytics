@@ -209,7 +209,7 @@
             "description": "`missing_api_key`: there is no `Authorization` header, or it isn't `Bearer` and a key. `invalid_api_key`: the key is unknown, revoked or belongs to a deleted dashboard, or isn't a dashboard API key. `api_key_expired`: the key has expired. Create a new one.",
             "headers": {
               "WWW-Authenticate": {
-                "description": "The bearer challenge, with error=\"invalid_token\" when a key was sent.",
+                "description": "The `Bearer` challenge, with `error=\"invalid_token\"` when a key was sent.",
                 "required": true,
                 "schema": {
                   "type": "string"
@@ -271,7 +271,7 @@
             "description": "The request isn't a `POST`.",
             "headers": {
               "Allow": {
-                "description": "The method the endpoint takes: POST.",
+                "description": "The method the endpoint takes: `POST`.",
                 "required": true,
                 "schema": {
                   "type": "string"
@@ -398,7 +398,7 @@
             }
           },
           "504": {
-            "description": "The query ran longer than 10 seconds and was stopped. Try a shorter time range or fewer filters.",
+            "description": "The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters.",
             "content": {
               "application/json": {
                 "schema": {

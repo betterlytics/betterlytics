@@ -178,10 +178,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
     },
     granularities: QUERY_GRANULARITIES,
     granularityRules: `${QUERY_FIELD_DESCRIPTIONS.granularity} A size the range doesn't take returns an error that names the sizes that fit. Pick the coarsest size that answers the question: 1y by day is 365 rows, by week 53.`,
-    orderBy: {
-      description:
-        'A requested metric or dimension to sort by, or "date" in a time series. Defaults to the first metric. A time series is always sorted by date, oldest first.',
-    },
+    orderBy: { description: QUERY_FIELD_DESCRIPTIONS.orderBy },
     order: {
       validValues: ['asc', 'desc'],
       default: 'desc',

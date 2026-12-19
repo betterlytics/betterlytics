@@ -43,7 +43,7 @@ export const STATS_API_ERRORS = {
   query_timeout: {
     status: 504,
     message: new QueryTimeoutError(QUERY_TIME_LIMIT_SECONDS).message,
-    when: `The query ran longer than ${QUERY_TIME_LIMIT_SECONDS} seconds and was stopped. Try a shorter time range or fewer filters.`,
+    when: new QueryTimeoutError(QUERY_TIME_LIMIT_SECONDS).message,
   },
 } as const satisfies Record<string, { status: number; message: string; when: string }>;
 

@@ -39,7 +39,8 @@ describe('stats API OpenAPI document', () => {
     const text = guide.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
 
     for (const code of STATS_API_ERROR_CODES) {
-      expect(text, code).toContain(`| \`${code}\` | ${STATS_API_ERRORS[code].when} |`);
+      const { status, when } = STATS_API_ERRORS[code];
+      expect(text, code).toContain(`| \`${status}\` | \`${code}\` | ${when} |`);
     }
   });
 });

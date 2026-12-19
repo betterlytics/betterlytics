@@ -16,10 +16,14 @@ const HOUR_TIME_RANGES: readonly TimeRangeValue[] = ['realtime', '1h', '24h', 't
 export const QUERY_HOUR_MAX_CUSTOM_DAYS = 7;
 export const QUERY_MAX_CUSTOM_DAYS = 1_827;
 
-const GRANULARITY_RANGES: Record<'minute' | 'hour', string> = {
-  minute: 'realtime and 1h',
-  hour: `${HOUR_TIME_RANGES.join(', ')} and custom ranges up to ${QUERY_HOUR_MAX_CUSTOM_DAYS} days`,
-};
+const listOf = (items: readonly string[]) =>
+  items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : (items[0] ?? '');
+
+/** The ranges minute or hour works with, each preset through `format`: as is in messages, as code in descriptions. */
+function granularityRanges(granularity: 'minute' | 'hour', format = (preset: string) => preset) {
+  if (granularity === 'minute') return listOf(MINUTE_TIME_RANGES.map(format));
+  return listOf([...HOUR_TIME_RANGES.map(format), `custom ranges up to ${QUERY_HOUR_MAX_CUSTOM_DAYS} days`]);
+}
 
 export const QUERY_MAX_LIMIT = 10_000;
 export const QUERY_DEFAULT_LIMIT = 100;
@@ -65,7 +69,7 @@ export const QUERY_FIELD_DESCRIPTIONS = {
   dimensions: `Dimensions to group by, e.g. \`["device_type"]\`. At most ${QUERY_MAX_DIMENSIONS}.`,
   filters: `Filters to apply. Every filter must match. At most ${QUERY_MAX_FILTERS}.`,
   // The sentence on limits names only minute and hour: the reference drops a sentence that lists every allowed value
-  granularity: `Bucket size of a time series. \`minute\` works with ${MINUTE_TIME_RANGES.map(code).join(' and ')}, and \`hour\` with ${HOUR_TIME_RANGES.map(code).join(', ')} and custom ranges up to ${QUERY_HOUR_MAX_CUSTOM_DAYS} days. Every other size works with any range. Omit it for totals.`,
+  granularity: `Bucket size of a time series. \`minute\` works with ${granularityRanges('minute', code)}, and \`hour\` with ${granularityRanges('hour', code)}. Every other size works with any range. Omit it for totals.`,
   orderBy:
     'Requested metric or dimension to sort by, or `"date"` in a time series. Defaults to the first metric. A time series is always sorted by date, oldest first.',
   order: 'Sort direction. Defaults to desc.',
@@ -203,7 +207,7 @@ export function queryRangeIssues(query: DateRangeFields & { granularity?: QueryG
     const sizes = QUERY_GRANULARITIES.filter((size) => fitsRange(size, timeRange, days)).slice(0, 2);
     issues.push({
       path: 'granularity',
-      message: `${range} can't be split by ${limited}: ${limited} works with ${GRANULARITY_RANGES[limited]}. Use ${sizes.join(' or ')}.`,
+      message: `${range} can't be split by ${limited}: ${limited} works with ${granularityRanges(limited)}. Use ${sizes.join(' or ')}.`,
     });
   }
   return issues;

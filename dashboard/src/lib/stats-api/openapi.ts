@@ -64,13 +64,13 @@ function statusDescription(codes: StatsApiErrorCode[]) {
 const STATUS_HEADERS: Partial<Record<StatsApiErrorStatus, Record<string, object>>> = {
   401: {
     'WWW-Authenticate': {
-      description: 'The bearer challenge, with error="invalid_token" when a key was sent.',
+      description: 'The `Bearer` challenge, with `error="invalid_token"` when a key was sent.',
       required: true,
       schema: { type: 'string' },
     },
   },
   405: {
-    Allow: { description: 'The method the endpoint takes: POST.', required: true, schema: { type: 'string' } },
+    Allow: { description: 'The method the endpoint takes: `POST`.', required: true, schema: { type: 'string' } },
   },
   429: {
     'Retry-After': {

@@ -45,7 +45,7 @@ curl https://betterlytics.io/api/v1/query \
 }
 ```
 
-`metrics`, `timeRange` and `timezone` are required. The [reference](/stats-api/reference) lists every field of the request and the response, and is also an <Link href="/openapi.json" download prefetch={false}>OpenAPI spec</Link> for Postman and code generators. A self-hosted instance uses its own URL.
+`metrics`, `timeRange` and `timezone` are required. The [reference](/stats-api/reference) lists every field of the request and the response, and is also available as an <Link href="/openapi.json" download prefetch={false}>OpenAPI spec</Link> for Postman and code generators. A self-hosted instance uses its own URL.
 
 ## Keys
 
@@ -79,13 +79,13 @@ The endpoint runs the same query as the `query` tool of the [MCP Server](/dashbo
 
 ## Time ranges
 
-`timeRange` takes one of these presets: `realtime`, `today`, `yesterday`, `1h`, `24h`, `7d`, `28d`, `90d`, `mtd` (month to date), `last_month`, `ytd` (year to date) and `1y`. For any other range, send `"custom"` with `startDate` and `endDate`, both included:
+`timeRange` takes one of these presets: `realtime`, `today`, `yesterday`, `1h`, `24h`, `7d`, `28d`, `90d`, `mtd` (month to date), `last_month`, `ytd` (year to date) and `1y`. `7d`, `28d` and `90d` end at the start of today, so they leave today out. `today`, `mtd`, `ytd` and `1y` include today.
+
+For any other range, send `"custom"` with `startDate` and `endDate`, both included:
 
 ```json
 { "timeRange": "custom", "startDate": "2026-01-01", "endDate": "2026-01-31", "timezone": "UTC" }
 ```
-
-`7d`, `28d` and `90d` end at the start of today, so they leave today out. `today`, `mtd`, `ytd` and `1y` include today.
 
 A custom range can be at most 5 years (1,827 days); a longer one gets a `400` at `endDate`. `startDate` and `endDate` only work with `"custom"`: sent with a preset, each of them gets a `400`, so a request for `7d` can't silently ignore the dates it was sent.
 
@@ -176,7 +176,7 @@ Errors are JSON with an `error` message for people and a `code` for programs. Ch
 | `405` | `method_not_allowed` | The request isn't a `POST`. |
 | `429` | `rate_limited` | The dashboard is over its [rate limit](#limits) of 60 requests per minute. Wait the number of seconds in the `Retry-After` header. |
 | `500` | `internal_error` | The request failed on our side. Try again later. |
-| `504` | `query_timeout` | The query ran longer than 10 seconds and was stopped. Try a shorter time range or fewer filters. |
+| `504` | `query_timeout` | The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters. |
 
 Each problem in `issues` has a code too: `unknown_field` for a field the API doesn't take, `incompatible_fields` for fields that are valid alone but can't be combined in one query, such as a session metric by `page`, and `invalid_value` for anything else.
 
