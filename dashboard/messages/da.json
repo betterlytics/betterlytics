@@ -2970,7 +2970,7 @@
           "title": "Stats-API",
           "description": "Hent dashboardets statistik fra dine egne scripts og værktøjer.",
           "label": "Endpoint-URL",
-          "hint": "Send en nøgle som bearer-token med hver forespørgsel. <link>Dokumentation for Stats-API</link>",
+          "hint": "Send nøglen i Authorization-headeren i hver forespørgsel. <link>Dokumentation for Stats-API</link>",
           "copy": "Kopier endpoint-URL",
           "copied": "Endpoint-URL kopieret"
         },

@@ -2970,7 +2970,7 @@
           "title": "API delle statistiche",
           "description": "Interroga le statistiche di questa dashboard dai tuoi script e strumenti.",
           "label": "URL dell'endpoint",
-          "hint": "Invia una chiave come bearer token in ogni richiesta. <link>Documentazione dell'API</link>",
+          "hint": "Invia la chiave nell'header Authorization di ogni richiesta. <link>Documentazione dell'API</link>",
           "copy": "Copia URL dell'endpoint",
           "copied": "URL dell'endpoint copiato"
         },

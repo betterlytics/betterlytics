@@ -2970,7 +2970,7 @@
           "title": "Stats API",
           "description": "Query this dashboard's analytics from your own scripts and tools.",
           "label": "Endpoint URL",
-          "hint": "Send a key as a bearer token with each request. <link>Stats API docs</link>",
+          "hint": "Send the key in the Authorization header of each request. <link>Stats API docs</link>",
           "copy": "Copy endpoint URL",
           "copied": "Endpoint URL copied"
         },
