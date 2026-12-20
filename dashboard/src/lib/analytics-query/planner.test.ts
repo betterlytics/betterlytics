@@ -147,7 +147,14 @@ describe('planQuery', () => {
   it('sorts by the first metric, by a dimension alias, or by date in a time series', () => {
     expect(planQuery(input({ metrics: ['sessions', 'visitors'] })).orderBy).toBe('sessions');
     expect(planQuery(input({ dimensions: ['os'], orderBy: 'os' })).orderBy).toBe('dim_0');
-    expect(planQuery(input({ granularity: 'day', orderBy: 'visitors' })).orderBy).toBe('date');
+    expect(planQuery(input({ granularity: 'day' })).orderBy).toBe('date');
+  });
+
+  it('sorts totals and breakdowns descending and a time series ascending by default', () => {
+    expect(planQuery(input({ order: undefined })).order).toBe('desc');
+    expect(planQuery(input({ dimensions: ['os'], order: undefined })).order).toBe('desc');
+    expect(planQuery(input({ granularity: 'day', order: undefined })).order).toBe('asc');
+    expect(planQuery(input({ order: 'asc' })).order).toBe('asc');
   });
 
   it('throws on an unrequested sort key or a query the planner refuses', () => {

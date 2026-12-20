@@ -25,7 +25,7 @@ function issues(body: unknown) {
 }
 
 describe('StatsApiQuerySchema', () => {
-  it('accepts a query with every field and applies the defaults', () => {
+  it('accepts a query with every field, and leaves the defaults to the planner', () => {
     const result = StatsApiQuerySchema.parse({
       ...QUERY,
       metrics: ['visitors', 'pageviews', 'bounce_rate'],
@@ -39,12 +39,8 @@ describe('StatsApiQuerySchema', () => {
       offset: 20_000,
     });
 
-    expect(result).toMatchObject({
-      order: 'desc',
-      orderBy: 'pageviews',
-      dimensions: ['device_type'],
-      offset: 20_000,
-    });
+    expect(result).toMatchObject({ orderBy: 'pageviews', dimensions: ['device_type'], offset: 20_000 });
+    expect(result.order).toBeUndefined();
   });
 
   it('accepts property dimensions', () => {
@@ -158,17 +154,25 @@ describe('StatsApiQuerySchema', () => {
     ['an unknown sort key', { orderBy: 'nope' }],
     ['an unrequested sort key', { orderBy: 'pageviews' }],
     ['an unrequested sort key in a time series', { granularity: 'day', orderBy: 'pageviews' }],
+    ['a requested sort key in a time series', { granularity: 'day', orderBy: 'visitors' }],
     ['date on an aggregate', { orderBy: 'date' }],
   ])('rejects %s on orderBy', (_label, extra) => {
     expect(issues({ ...QUERY, ...extra })).toEqual([expect.objectContaining({ path: ['orderBy'] })]);
   });
 
-  it('accepts a requested sort key and date in a time series', () => {
-    expect(StatsApiQuerySchema.safeParse({ ...QUERY, granularity: 'day', orderBy: 'visitors' }).success).toBe(
-      true,
-    );
-    expect(StatsApiQuerySchema.safeParse({ ...QUERY, granularity: 'day', orderBy: 'date' }).success).toBe(true);
-    expect(StatsApiQuerySchema.safeParse({ ...QUERY, dimensions: ['os'], orderBy: 'os' }).success).toBe(true);
+  it('sorts an aggregate by a requested field either way, and a time series only by date, oldest first', () => {
+    expect(
+      StatsApiQuerySchema.safeParse({ ...QUERY, dimensions: ['os'], orderBy: 'os', order: 'asc' }).success,
+    ).toBe(true);
+    expect(
+      StatsApiQuerySchema.safeParse({ ...QUERY, granularity: 'day', orderBy: 'date', order: 'asc' }).success,
+    ).toBe(true);
+    expect(issues({ ...QUERY, granularity: 'day', order: 'desc' })).toEqual([
+      {
+        path: ['order'],
+        message: 'A time series is sorted by date, oldest first. Leave out order, or send "asc".',
+      },
+    ]);
   });
 
   it('requires a known timezone', () => {

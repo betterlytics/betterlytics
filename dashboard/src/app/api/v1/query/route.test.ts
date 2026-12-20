@@ -72,7 +72,7 @@ describe('POST /api/v1/query', () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(RESPONSE);
     expect(mocks.queryAnalytics).toHaveBeenCalledWith(
-      expect.objectContaining({ metrics: ['visitors'], dimensions: ['device_type'], order: 'desc' }),
+      expect.objectContaining({ metrics: ['visitors'], dimensions: ['device_type'] }),
       key.siteId,
     );
   });
@@ -320,6 +320,23 @@ describe('POST /api/v1/query validation', () => {
   ])('answers %s with 400, not a builder error', async (_label, query) => {
     const body = await rejected(query);
     expect(body.issues).toEqual([expect.objectContaining({ path: 'orderBy' })]);
+  });
+
+  it('refuses a time series sorted other than by date, oldest first, instead of ignoring the sort', async () => {
+    const body = await rejected({ ...QUERY, granularity: 'day', orderBy: 'visitors', order: 'desc' });
+
+    expect(body.issues).toEqual([
+      {
+        code: 'invalid_value',
+        path: 'orderBy',
+        message: 'A time series is sorted by date, oldest first. Leave out orderBy, or send "date".',
+      },
+      {
+        code: 'invalid_value',
+        path: 'order',
+        message: 'A time series is sorted by date, oldest first. Leave out order, or send "asc".',
+      },
+    ]);
   });
 
   it('marks dates with a preset, a custom range over 5 years and a granularity too fine as invalid values', async () => {

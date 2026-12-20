@@ -753,12 +753,11 @@
             ]
           },
           "orderBy": {
-            "description": "Requested metric or dimension to sort by, or `\"date\"` in a time series. Defaults to the first metric. A time series is always sorted by date, oldest first.",
+            "description": "Requested metric or dimension to sort by. Defaults to the first metric. A time series is sorted by date, so it takes only `\"date\"`.",
             "type": "string"
           },
           "order": {
-            "default": "desc",
-            "description": "Sort direction. Defaults to desc.",
+            "description": "Sort direction. Defaults to `desc` without a `granularity`. A time series is sorted oldest first, so it takes only `asc`.",
             "type": "string",
             "enum": [
               "asc",

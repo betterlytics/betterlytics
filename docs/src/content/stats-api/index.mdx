@@ -156,9 +156,9 @@ Any filter works with any metric. A session filter on event metrics keeps the ev
 
 ## Sorting and paging
 
-Without a granularity, rows are sorted by `orderBy` (the first metric by default) in `order`, and at most `limit` rows are returned, 100 by default. `orderBy` must be one of the requested metrics or dimensions, or `"date"` in a time series; anything else gets a `400`, with or without a granularity. Breakdowns leave out rows with an empty value for a requested dimension, so they can add up to less than the totals.
+Without a granularity, rows are sorted by `orderBy` (the first metric by default) in `order` (`desc` by default), and at most `limit` rows are returned, 100 by default. `orderBy` must be one of the requested metrics or dimensions; anything else gets a `400`. Breakdowns leave out rows with an empty value for a requested dimension, so they can add up to less than the totals.
 
-A time series is always sorted by date, oldest first; `orderBy` and `order` don't change that. In a time series `limit` counts rows: every date is a row, or every date and value with dimensions. It defaults to 1000, which holds every minute or hour series without dimensions, and every day of up to 1,000 days. A series that reaches the limit keeps its earliest rows, and `meta.hasMore` says that more follow: ask for the next page with `offset`, or use a larger `granularity`.
+A time series is always sorted by date, oldest first. Leave out `orderBy` and `order`, or send `"date"` and `"asc"`: any other sort gets a `400`. In a time series `limit` counts rows: every date is a row, or every date and value with dimensions. It defaults to 1000, which holds every minute or hour series without dimensions, and every day of up to 1,000 days. A series that reaches the limit keeps its earliest rows, and `meta.hasMore` says that more follow: ask for the next page with `offset`, or use a larger `granularity`.
 
 Rows with the same `orderBy` value are sorted by the dimensions, A to Z, and a time series by date and then by the dimensions, so every request returns the rows in the same order. To read past `limit`, send `offset`, the number of rows to skip: `"limit": 100, "offset": 100` returns rows 101 to 200. `meta.hasMore` in the response says whether more rows follow.
 

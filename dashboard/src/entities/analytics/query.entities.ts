@@ -71,8 +71,9 @@ export const QUERY_FIELD_DESCRIPTIONS = {
   // The sentence on limits names only minute and hour: the reference drops a sentence that lists every allowed value
   granularity: `Bucket size of a time series. \`minute\` works with ${granularityRanges('minute', code)}, and \`hour\` with ${granularityRanges('hour', code)}. Every other size works with any range. Omit it for totals.`,
   orderBy:
-    'Requested metric or dimension to sort by, or `"date"` in a time series. Defaults to the first metric. A time series is always sorted by date, oldest first.',
-  order: 'Sort direction. Defaults to desc.',
+    'Requested metric or dimension to sort by. Defaults to the first metric. A time series is sorted by date, so it takes only `"date"`.',
+  order:
+    'Sort direction. Defaults to `desc` without a `granularity`. A time series is sorted oldest first, so it takes only `asc`.',
   limit: 'Max rows to return. Defaults to `100`, or `1000` with a `granularity`.',
   offset:
     'Rows to skip before the first row returned, to page through results with `limit`. Defaults to `0`. `meta.hasMore` in the response says whether more rows follow.',
@@ -101,7 +102,7 @@ export const QueryEndDateSchema = z
   .string()
   .regex(DAY_KEY_PATTERN, 'endDate must be in YYYY-MM-DD format')
   .optional();
-export const QueryOrderSchema = z.enum(['asc', 'desc']).optional().default('desc');
+export const QueryOrderSchema = z.enum(['asc', 'desc']).optional();
 export const QueryLimitSchema = z.number().int().min(1).max(QUERY_MAX_LIMIT).optional();
 export const QueryOffsetSchema = z.number().int().min(0).optional();
 
@@ -225,21 +226,38 @@ type OrderFields = {
   dimensions?: readonly string[];
   granularity?: string;
   orderBy?: string;
+  order?: string;
 };
 
 // The builder throws on an aggregate sorted by anything else, so these keep a bad sort key a validation error.
+// "date" passes here so that orderByDateRefinement says why an aggregate can't take it.
 export const requestedOrderByRefinement = {
   check: (data: OrderFields) =>
+    data.granularity !== undefined ||
     data.orderBy === undefined ||
     data.orderBy === 'date' ||
     data.metrics.includes(data.orderBy) ||
     (data.dimensions ?? []).includes(data.orderBy),
-  error: 'orderBy must be "date" or one of the requested metrics or dimensions',
+  error: 'orderBy must be one of the requested metrics or dimensions',
 };
 
 export const orderByDateRefinement = {
   check: (data: OrderFields) => data.orderBy !== 'date' || data.granularity !== undefined,
   error: 'orderBy "date" needs a granularity; aggregate results have no date',
+};
+
+// A time series always comes oldest first, so any other sort is refused rather than ignored
+const SERIES_ORDER = 'A time series is sorted by date, oldest first.';
+
+export const seriesOrderByRefinement = {
+  check: (data: OrderFields) =>
+    data.granularity === undefined || data.orderBy === undefined || data.orderBy === 'date',
+  error: `${SERIES_ORDER} Leave out orderBy, or send "date".`,
+};
+
+export const seriesOrderRefinement = {
+  check: (data: OrderFields) => data.granularity === undefined || data.order === undefined || data.order === 'asc',
+  error: `${SERIES_ORDER} Leave out order, or send "asc".`,
 };
 
 export function timezoneTransform(tz: string, ctx: z.RefinementCtx) {
@@ -262,9 +280,10 @@ export type AnalyticsQueryInput = QueryDateRange & {
   dimensions?: readonly DimensionName[];
   filters?: readonly AnalyticsFilterInput[];
   granularity?: QueryGranularity;
-  /** Must be a requested metric or dimension, or the builder throws; ignored by time series. */
+  /** Must be a requested metric or dimension, or the builder throws; a time series takes only "date". */
   orderBy?: string;
-  order: 'asc' | 'desc';
+  /** Defaults to desc, or asc in a time series, which takes only asc. */
+  order?: 'asc' | 'desc';
   limit?: number;
   offset?: number;
 };

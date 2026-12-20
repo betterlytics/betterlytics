@@ -3,7 +3,6 @@ import { METRIC_KEYS, type MetricKey } from '@/lib/analytics-query/registry/metr
 import {
   DIMENSION_KEYS,
   PROPERTY_DIMENSIONS,
-  isDimensionName,
   type DimensionName,
 } from '@/lib/analytics-query/registry/dimensions';
 import {
@@ -40,6 +39,8 @@ import {
   queryMetricsSchema,
   queryRangeIssues,
   requestedOrderByRefinement,
+  seriesOrderByRefinement,
+  seriesOrderRefinement,
   timezoneTransform,
   type AnalyticsQueryInput,
   type QueryFilterOperator,
@@ -145,10 +146,6 @@ function currentSortKey(name: string): string {
   return metric !== name ? metric : currentDimensionName(name);
 }
 
-function isSortKey(name: string): boolean {
-  return name === 'date' || (METRIC_KEYS as readonly string[]).includes(name) || isDimensionName(name);
-}
-
 function toCurrentNames(input: z.output<typeof McpQueryInputBaseSchema>): McpQuery {
   const sentNames: Record<string, string> = {};
   const rename = (sent: string, current: string) => {
@@ -179,28 +176,16 @@ function toCurrentNames(input: z.output<typeof McpQueryInputBaseSchema>): McpQue
   return { query, sentNames };
 }
 
-/**
- * MCP query and query_sessions take the stats API's query, and the names from before it as deprecated aliases.
- * A time series ignores orderBy, as MCP query always did.
- */
+/** MCP query and query_sessions take the stats API's query, and the names from before it as deprecated aliases. */
 export const McpQueryInputSchema = McpQueryInputBaseSchema.transform((input, ctx): McpQuery => {
   const { query, sentNames } = toCurrentNames(input);
-  if (query.granularity !== undefined && query.orderBy !== undefined) {
-    if (!isSortKey(query.orderBy)) {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'orderBy must be "date", a metric or a dimension',
-        path: ['orderBy'],
-      });
-    }
-    query.orderBy = undefined;
-  }
-
   const rules = [
     { rule: customDateRangeRefinement, path: 'startDate' },
     { rule: dateOrderRefinement, path: 'startDate' },
     { rule: requestedOrderByRefinement, path: 'orderBy' },
     { rule: orderByDateRefinement, path: 'orderBy' },
+    { rule: seriesOrderByRefinement, path: 'orderBy' },
+    { rule: seriesOrderRefinement, path: 'order' },
   ];
   for (const { rule, path } of rules) {
     if (!rule.check(query)) ctx.addIssue({ code: 'custom', message: rule.error, path: [path] });

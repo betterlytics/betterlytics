@@ -17,17 +17,17 @@ describe('McpQueryInputSchema', () => {
       ...RANGE,
       timeRange: '28d',
       granularity: 'day',
-      orderBy: 'visitors',
-      order: 'desc',
+      orderBy: 'date',
+      order: 'asc',
       limit: 50,
     });
     expect(result.success).toBe(true);
   });
 
-  it('applies the order default and leaves the limit default to the planner', () => {
+  it('leaves the order and limit defaults to the planner', () => {
     const { query } = McpQueryInputSchema.parse({ metrics: ['visitors'], ...RANGE });
     expect(query.limit).toBeUndefined();
-    expect(query.order).toBe('desc');
+    expect(query.order).toBeUndefined();
   });
 
   it.each([
@@ -223,24 +223,23 @@ describe('McpQueryInputSchema', () => {
 
     it('rejects an unrequested key or date in an aggregate', () => {
       expect(messages({ ...base, orderBy: 'pageviews' })).toEqual([
-        'orderBy must be "date" or one of the requested metrics or dimensions',
+        'orderBy must be one of the requested metrics or dimensions',
       ]);
       expect(messages({ ...base, orderBy: 'date' })).toEqual([
         'orderBy "date" needs a granularity; aggregate results have no date',
       ]);
     });
 
-    it('ignores any known key in a time series', () => {
-      expect(messages({ ...base, granularity: 'day', orderBy: 'pageviews' })).toEqual([]);
-      expect(messages({ ...base, granularity: 'hour', orderBy: 'date' })).toEqual([]);
-      expect(
-        McpQueryInputSchema.parse({ ...base, ...RANGE, granularity: 'day', orderBy: 'url' }).query.orderBy,
-      ).toBe(undefined);
-    });
+    it('takes only "date" and "asc" in a time series, as the stats API does', () => {
+      const series = { ...base, granularity: 'day' };
 
-    it('rejects an unknown key in a time series', () => {
-      expect(messages({ ...base, granularity: 'day', orderBy: 'nope' })).toEqual([
-        'orderBy must be "date", a metric or a dimension',
+      expect(messages({ ...series, orderBy: 'date', order: 'asc' })).toEqual([]);
+      expect(messages({ ...series, orderBy: 'url', order: 'desc' })).toEqual([
+        'A time series is sorted by date, oldest first. Leave out orderBy, or send "date".',
+        'A time series is sorted by date, oldest first. Leave out order, or send "asc".',
+      ]);
+      expect(messages({ ...series, orderBy: 'nope' })).toEqual([
+        'A time series is sorted by date, oldest first. Leave out orderBy, or send "date".',
       ]);
     });
   });

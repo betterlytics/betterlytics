@@ -36,7 +36,7 @@ export type PlannedFilter = {
   values: string[];
 };
 
-export type QueryPlan = Pick<AnalyticsQueryInput, 'timeRange' | 'startDate' | 'endDate' | 'timezone' | 'order'> & {
+export type QueryPlan = Pick<AnalyticsQueryInput, 'timeRange' | 'startDate' | 'endDate' | 'timezone'> & {
   granularity?: QueryGranularity;
   metrics: MetricKey[];
   dimensions: PlannedDimension[];
@@ -44,6 +44,7 @@ export type QueryPlan = Pick<AnalyticsQueryInput, 'timeRange' | 'startDate' | 'e
   parts: QueryPart[];
   /** A metric key, a dimension alias or date. */
   orderBy: string;
+  order: 'asc' | 'desc';
   limit: number;
   offset: number;
 };
@@ -194,7 +195,7 @@ export function planQuery(query: AnalyticsQueryInput): QueryPlan {
     filters: (query.filters ?? []).map(toPlannedFilter),
     parts,
     orderBy: query.granularity ? 'date' : (sortDimension?.alias ?? orderBy),
-    order: query.order,
+    order: query.order ?? (query.granularity ? 'asc' : 'desc'),
     limit: resolveQueryLimit(query),
     offset: query.offset ?? 0,
   };

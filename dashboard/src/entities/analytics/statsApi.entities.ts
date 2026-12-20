@@ -32,6 +32,8 @@ import {
   queryMetricsSchema,
   queryRangeIssues,
   requestedOrderByRefinement,
+  seriesOrderByRefinement,
+  seriesOrderRefinement,
   timezoneTransform,
 } from '@/entities/analytics/query.entities';
 
@@ -124,13 +126,15 @@ export const StatsApiQuerySchema = z
     offset: QueryOffsetSchema.meta({ description: QUERY_FIELD_DESCRIPTIONS.offset }),
   })
   .meta({ id: 'Query' })
-  // Each rule points at the field it is about. A time series also refuses an unrequested sort key.
+  // Each rule points at the field it is about
   .superRefine((query, ctx) => {
     const rules = [
       { rule: customDateRangeRefinement, path: 'startDate' },
       { rule: dateOrderRefinement, path: 'startDate' },
       { rule: requestedOrderByRefinement, path: 'orderBy' },
       { rule: orderByDateRefinement, path: 'orderBy' },
+      { rule: seriesOrderByRefinement, path: 'orderBy' },
+      { rule: seriesOrderRefinement, path: 'order' },
     ];
     for (const { rule, path } of rules) {
       if (!rule.check(query)) ctx.addIssue({ code: 'custom', message: rule.error, path: [path] });
