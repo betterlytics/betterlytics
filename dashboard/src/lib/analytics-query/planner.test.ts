@@ -134,12 +134,6 @@ describe('planQuery', () => {
     ]);
   });
 
-  it('skips a filter with an empty value', () => {
-    const plan = planQuery(input({ filters: [{ dimension: 'page', operator: 'is', values: ['/', ''] }] }));
-
-    expect(plan.filters).toEqual([]);
-  });
-
   it('drops duplicate metrics and dimensions and names each dimension by its position', () => {
     const plan = planQuery(input({ metrics: ['visitors', 'visitors'], dimensions: ['os', 'browser', 'os'] }));
 

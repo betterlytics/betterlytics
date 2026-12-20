@@ -136,7 +136,7 @@ The [reference](/stats-api/reference) lists them all with a description, and the
 
 ## Filters
 
-Each filter is an object with a `dimension`, an `operator` (`"is"` or `"is_not"`) and `values`, always an array of strings, even for a single value. With `is` a row matches when its value is any of the values, and with `is_not` when it is none of them. Values are matched case-insensitively, and every filter must match.
+Each filter is an object with a `dimension`, an `operator` (`"is"` or `"is_not"`) and `values`, always an array of non-empty strings, even for a single value. With `is` a row matches when its value is any of the values, and with `is_not` when it is none of them. Values are matched case-insensitively, and every filter must match.
 
 ```json
 "filters": [

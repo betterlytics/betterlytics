@@ -191,8 +191,7 @@ export function planQuery(query: AnalyticsQueryInput): QueryPlan {
     granularity: query.granularity,
     metrics,
     dimensions,
-    // A filter with an empty value is skipped, as the dashboard skips incomplete filters
-    filters: (query.filters ?? []).filter((filter) => filter.values.every(Boolean)).map(toPlannedFilter),
+    filters: (query.filters ?? []).map(toPlannedFilter),
     parts,
     orderBy: query.granularity ? 'date' : (sortDimension?.alias ?? orderBy),
     order: query.order,

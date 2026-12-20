@@ -363,6 +363,20 @@ describe('POST /api/v1/query validation', () => {
       { code: 'invalid_value', path: 'filters.0.values', message: 'A filter can have at most 100 values' },
     ]);
   });
+
+  it('refuses an empty filter value instead of dropping the filter', async () => {
+    const filters = [{ dimension: 'page', operator: 'is', values: ['/pricing', ''] }];
+
+    const body = await rejected({ ...QUERY, metrics: ['avg_time_on_page'], filters });
+
+    expect(body.issues).toEqual([
+      {
+        code: 'invalid_value',
+        path: 'filters.0.values.1',
+        message: 'A filter value can\'t be empty. To match rows without a value, use is_not with "*".',
+      },
+    ]);
+  });
 });
 
 describe('POST /api/v1/query failures', () => {

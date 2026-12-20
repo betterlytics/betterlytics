@@ -89,7 +89,7 @@ export const QUERY_FILTER_FIELD_DESCRIPTIONS = {
   dimension: 'The dimension to filter on.',
   operator: `\`is\` keeps a row when its value matches any of the values, \`is_not\` when it matches none of them. ${FILTER_MATCHING}`,
   matching: FILTER_MATCHING,
-  values: `The values to match, always an array of strings. At most ${QUERY_MAX_FILTER_VALUES}, each at most ${QUERY_MAX_FILTER_VALUE_LENGTH} characters.`,
+  values: `The values to match, always an array of non-empty strings. At most ${QUERY_MAX_FILTER_VALUES}, each at most ${QUERY_MAX_FILTER_VALUE_LENGTH} characters.`,
 } as const;
 
 // Fields of MCP query and query_sessions that the stats API takes too. MCP adds its descriptions.
@@ -119,14 +119,21 @@ const FilterValueSchema = z
   .string()
   .max(QUERY_MAX_FILTER_VALUE_LENGTH, `A filter value can be at most ${QUERY_MAX_FILTER_VALUE_LENGTH} characters`);
 
-export const QueryFilterValuesSchema = z
-  .array(FilterValueSchema)
-  .min(1)
-  .max(QUERY_MAX_FILTER_VALUES, `A filter can have at most ${QUERY_MAX_FILTER_VALUES} values`);
+function filterValuesSchema(value: z.ZodString) {
+  return z
+    .array(value)
+    .min(1)
+    .max(QUERY_MAX_FILTER_VALUES, `A filter can have at most ${QUERY_MAX_FILTER_VALUES} values`);
+}
+
+/** The values of a stats API or MCP query filter. The dashboard skips a filter with an empty value; these refuse it. */
+export const QueryFilterValuesSchema = filterValuesSchema(
+  FilterValueSchema.min(1, 'A filter value can\'t be empty. To match rows without a value, use is_not with "*".'),
+);
 
 /** A filter in the dashboard's own form, as the MCP tools other than query and query_sessions take it. */
 export function queryFilterSchema<Column extends z.ZodType>(column: Column) {
-  return z.object({ column, operator: z.enum(FILTER_OPERATORS), values: QueryFilterValuesSchema });
+  return z.object({ column, operator: z.enum(FILTER_OPERATORS), values: filterValuesSchema(FilterValueSchema) });
 }
 
 export function queryFiltersSchema<Filter extends z.ZodType>(filter: Filter) {

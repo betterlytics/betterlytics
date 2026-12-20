@@ -132,7 +132,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
       'visitors and sessions count the sessions that started in the range, and session metrics cover the whole session, also after the range end.',
     ],
     filters: {
-      description: `Each filter is { dimension, operator, values }, and every filter must match. ${QUERY_FILTER_FIELD_DESCRIPTIONS.operator} values is always an array of strings, even for one value.`,
+      description: `Each filter is { dimension, operator, values }, and every filter must match. ${QUERY_FILTER_FIELD_DESCRIPTIONS.operator} values is always an array of non-empty strings, even for one value.`,
       operators: QUERY_FILTER_OPERATORS,
       example: { dimension: 'device_type', operator: 'is', values: ['mobile'] },
     },

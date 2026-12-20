@@ -225,6 +225,12 @@ describe('StatsApiQuerySchema', () => {
       ['filters', 0, 'values', 0],
       'A filter value can be at most 500 characters',
     ],
+    [
+      'an empty value, which would drop the filter',
+      [{ dimension: 'country_code', operator: 'is_not', values: ['US', ''] }],
+      ['filters', 0, 'values', 1],
+      'A filter value can\'t be empty. To match rows without a value, use is_not with "*".',
+    ],
   ])('caps filters: rejects %s at its path, as MCP does', (_label, filters, path, message) => {
     expect(issues({ ...QUERY, filters })).toEqual([{ path, message }]);
 

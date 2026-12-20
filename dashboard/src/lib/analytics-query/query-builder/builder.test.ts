@@ -474,15 +474,6 @@ describe('buildAnalyticsQuery', () => {
     expect(result.taggedParams.page_filter_0).toEqual(['/plan\\_pro/100\\%%', '/a\\\\b']);
   });
 
-  it('skips incomplete page filters like the other filters', () => {
-    const result = build({
-      metrics: ['sessions'],
-      filters: [{ dimension: 'entry_page', operator: 'is', values: [''] }],
-    });
-
-    expect(result.taggedSql).not.toContain('entry_page');
-  });
-
   it('bridges event filters on session metrics through analytics.events like the dashboard', () => {
     const result = build({
       metrics: ['bounce_rate'],
