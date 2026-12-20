@@ -72,7 +72,7 @@ type SchemaDescription = {
   granularities: readonly string[];
   granularityRules: string;
   orderBy: { description: string };
-  order: { description: string; validValues: string[]; default: string };
+  order: { description: string; validValues: string[] };
   timezone: { format: string; examples: string[]; unknown: string };
   tools: { name: string; description: string; inputs: ToolInput[] }[];
 };
@@ -179,11 +179,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
     granularities: QUERY_GRANULARITIES,
     granularityRules: `${QUERY_FIELD_DESCRIPTIONS.granularity} A size the range doesn't take returns an error that names the sizes that fit. Pick the coarsest size that answers the question: 1y by day is 365 rows, by week 53.`,
     orderBy: { description: QUERY_FIELD_DESCRIPTIONS.orderBy },
-    order: {
-      description: QUERY_FIELD_DESCRIPTIONS.order,
-      validValues: ['asc', 'desc'],
-      default: 'desc',
-    },
+    order: { description: QUERY_FIELD_DESCRIPTIONS.order, validValues: ['asc', 'desc'] },
     timezone: {
       format: 'IANA time zone identifier',
       examples: ['UTC', 'Europe/Berlin', 'America/New_York', 'Asia/Tokyo'],
@@ -425,7 +421,8 @@ const QUERY_INPUTS: ToolInput[] = [
     name: 'order',
     type: 'string',
     required: false,
-    description: '"asc" or "desc" (see order above). Defaults to "desc". A time series takes only "asc".',
+    description:
+      '"asc" or "desc" (see order above). Defaults to "desc" without a granularity. A time series takes only "asc".',
   },
   {
     name: 'limit',

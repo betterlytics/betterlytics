@@ -107,7 +107,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Extensible enum: more values may be added. What went wrong, as a code that stays the same.",
+                      "description": "Extensible enum: the API can add values. What went wrong, as a code that stays the same.",
                       "examples": [
                         "invalid_json",
                         "invalid_query"
@@ -227,7 +227,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Extensible enum: more values may be added. What went wrong, as a code that stays the same.",
+                      "description": "Extensible enum: the API can add values. What went wrong, as a code that stays the same.",
                       "examples": [
                         "missing_api_key",
                         "invalid_api_key",
@@ -289,7 +289,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Extensible enum: more values may be added. What went wrong, as a code that stays the same.",
+                      "description": "Extensible enum: the API can add values. What went wrong, as a code that stays the same.",
                       "examples": [
                         "method_not_allowed"
                       ]
@@ -336,7 +336,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Extensible enum: more values may be added. What went wrong, as a code that stays the same.",
+                      "description": "Extensible enum: the API can add values. What went wrong, as a code that stays the same.",
                       "examples": [
                         "rate_limited"
                       ]
@@ -373,7 +373,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Extensible enum: more values may be added. What went wrong, as a code that stays the same.",
+                      "description": "Extensible enum: the API can add values. What went wrong, as a code that stays the same.",
                       "examples": [
                         "internal_error"
                       ]
@@ -410,7 +410,7 @@
                     },
                     "code": {
                       "type": "string",
-                      "description": "Extensible enum: more values may be added. What went wrong, as a code that stays the same.",
+                      "description": "Extensible enum: the API can add values. What went wrong, as a code that stays the same.",
                       "examples": [
                         "query_timeout"
                       ]
@@ -843,13 +843,14 @@
                       "week",
                       "month",
                       "year"
-                    ]
+                    ],
+                    "description": "Extensible enum: the API can add values."
                   },
                   {
                     "type": "null"
                   }
                 ],
-                "description": "Extensible enum: more values may be added. The bucket size of the rows, or `null` without a `granularity`."
+                "description": "The bucket size of the rows, or `null` without a `granularity`."
               },
               "limit": {
                 "type": "integer",
@@ -891,7 +892,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "description": "Extensible enum: more values may be added. `unknown_field`: the API takes no field of that name. `invalid_value`: the value is wrong, e.g. its type, its format or an unknown name. `incompatible_fields`: the fields are valid alone but can't be combined in one query.",
+            "description": "Extensible enum: the API can add values. `unknown_field`: the API takes no field of that name. `invalid_value`: the value is wrong, e.g. its type, its format or an unknown name. `incompatible_fields`: the fields are valid alone but can't be combined in one query.",
             "examples": [
               "unknown_field",
               "invalid_value",

@@ -84,11 +84,9 @@ function patternValue(schema: Schema) {
 
 type Value = { value: string; description?: string; group?: string; known?: boolean };
 
-// An extensible enum says so in its description and lists its known values as examples, in its own schema or in
-// a branch of the anyOf that makes it nullable
-function valuesOf(schema: Schema, extensible = !!resolve(schema).description?.startsWith("Extensible enum:")): Value[] | undefined {
+function valuesOf(schema: Schema): Value[] | undefined {
   const resolved = resolve(schema);
-  if (resolved.type === "array" && resolved.items) return valuesOf(resolved.items, extensible);
+  if (resolved.type === "array" && resolved.items) return valuesOf(resolved.items);
   if (resolved.enum) {
     return resolved.enum.map((value) => ({
       value,
@@ -96,11 +94,14 @@ function valuesOf(schema: Schema, extensible = !!resolve(schema).description?.st
       group: resolved["x-enumGroups"]?.[value],
     }));
   }
-  if (extensible && resolved.examples) return resolved.examples.map((value) => ({ value, known: true }));
+  // An extensible enum lists its known values as examples, and its description says so
+  if (resolved.examples && resolved.description?.startsWith("Extensible enum:")) {
+    return resolved.examples.map((value) => ({ value, known: true }));
+  }
   return resolved.anyOf?.flatMap((branch) =>
     branch.pattern
       ? [{ value: patternValue(branch), description: branch.description, group: branch["x-group"] }]
-      : (valuesOf(branch, extensible) ?? []),
+      : (valuesOf(branch) ?? []),
   );
 }
 

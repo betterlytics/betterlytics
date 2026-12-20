@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createDocument } from 'zod-openapi';
+import { createDocument, type ZodOpenApiOverride } from 'zod-openapi';
 import { StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
 import { QueryMetaSchema, QueryResultSchema, queryRangeIssues } from '@/entities/analytics/query.entities';
 import { STATS_API_DOCS_URL } from '@/constants/statsApi';
@@ -143,148 +143,108 @@ function errorResponses() {
   );
 }
 
-type SchemaNode = {
-  $ref?: string;
-  enum?: unknown[];
-  examples?: unknown[];
-  description?: string;
-  additionalProperties?: unknown;
-  anyOf?: SchemaNode[];
-  properties?: Record<string, SchemaNode>;
-  items?: SchemaNode;
-};
-
-type ResponseNode = { content?: Record<string, { schema?: SchemaNode }> };
-
-const EXTENSIBLE_ENUM = 'Extensible enum: more values may be added.';
-
-// Moves a closed enum's values to examples, and says whether it did
-function extendEnum(node: SchemaNode) {
-  if (!node.enum) return false;
-  node.examples = node.enum;
-  delete node.enum;
-  return true;
-}
+// The docs' reference lists an enum's examples as its known values when the description starts "Extensible enum:"
+const EXTENSIBLE_ENUM = 'Extensible enum: the API can add values.';
 
 /**
- * Leaves a response schema open, as the guide's Compatibility section promises: an object may gain fields, and an
- * enum lists its known values as examples (Zalando rule 112). The route sends what it sent before; only the
- * contract clients code against changes. A nullable enum keeps its description on the anyOf around it.
+ * Leaves every response schema open, as the guide's Compatibility section promises: an object takes fields it
+ * doesn't list, and an enum lists its known values as examples (Zalando rule 112). Requests stay strict.
  */
-function openResponseSchema(node: SchemaNode, components: Record<string, SchemaNode>, seen: Set<string>) {
-  if (node.$ref) {
-    const name = node.$ref.split('/').pop()!;
-    if (seen.has(name)) return;
-    seen.add(name);
-    return openResponseSchema(components[name], components, seen);
+const openResponses: ZodOpenApiOverride = ({ jsonSchema, io }) => {
+  if (io !== 'output') return;
+  if (jsonSchema.additionalProperties === false) jsonSchema.additionalProperties = {};
+  if (jsonSchema.enum) {
+    jsonSchema.examples = jsonSchema.enum;
+    delete jsonSchema.enum;
+    jsonSchema.description = [EXTENSIBLE_ENUM, jsonSchema.description].filter(Boolean).join(' ');
   }
-  if (node.additionalProperties === false) node.additionalProperties = {};
-  if ([node, ...(node.anyOf ?? [])].map(extendEnum).some(Boolean)) {
-    node.description = [EXTENSIBLE_ENUM, node.description].filter(Boolean).join(' ');
-  }
-  const children = [
-    ...(node.anyOf ?? []),
-    ...Object.values(node.properties ?? {}),
-    ...(node.items ? [node.items] : []),
-  ];
-  for (const child of children) openResponseSchema(child, components, seen);
-}
+};
 
 export function createStatsApiDocument() {
-  const document = createStatsApiSpec();
-  const components = (document.components?.schemas ?? {}) as Record<string, SchemaNode>;
-  const responses = Object.values(document.paths ?? {}).flatMap((path) =>
-    Object.values(path.post?.responses ?? {}),
-  ) as ResponseNode[];
-  const seen = new Set<string>();
-  for (const media of responses.flatMap((response) => Object.values(response.content ?? {}))) {
-    if (media.schema) openResponseSchema(media.schema, components, seen);
-  }
-  return document;
-}
-
-function createStatsApiSpec() {
-  return createDocument({
-    openapi: '3.1.0',
-    info: {
-      title: 'Betterlytics Stats API',
-      version: '1.0.0',
-      description: `Query a dashboard's analytics over HTTP with a dashboard API key. Guide: ${STATS_API_DOCS_URL}`,
-    },
-    servers: [
-      {
-        url: '{baseUrl}',
-        description: 'Betterlytics Cloud, or the URL of your self-hosted instance',
-        variables: { baseUrl: { default: 'https://betterlytics.io' } },
+  return createDocument(
+    {
+      openapi: '3.1.0',
+      info: {
+        title: 'Betterlytics Stats API',
+        version: '1.0.0',
+        description: `Query a dashboard's analytics over HTTP with a dashboard API key. Guide: ${STATS_API_DOCS_URL}`,
       },
-    ],
-    security: [{ dashboardApiKey: [] }],
-    components: {
-      securitySchemes: {
-        dashboardApiKey: {
-          type: 'http',
-          scheme: 'bearer',
-          description:
-            'A dashboard API key (`bla_...`), created under Dashboard > Settings > API. Personal access tokens and MCP tokens are refused.',
+      servers: [
+        {
+          url: '{baseUrl}',
+          description: 'Betterlytics Cloud, or the URL of your self-hosted instance',
+          variables: { baseUrl: { default: 'https://betterlytics.io' } },
+        },
+      ],
+      security: [{ dashboardApiKey: [] }],
+      components: {
+        securitySchemes: {
+          dashboardApiKey: {
+            type: 'http',
+            scheme: 'bearer',
+            description:
+              'A dashboard API key (`bla_...`), created under Dashboard > Settings > API. Personal access tokens and MCP tokens are refused.',
+          },
         },
       },
-    },
-    paths: {
-      '/api/v1/query': {
-        post: {
-          operationId: 'query',
-          summary: 'Query analytics',
-          description: 'Runs a query on the dashboard of the API key.',
-          requestBody: {
-            required: true,
-            content: {
-              'application/json': {
-                schema: StatsApiQuerySchema,
-                // One request, the one the 200 example answers. The guide holds the other recipes.
-                examples: {
-                  series: {
-                    summary: 'Daily series',
-                    value: {
-                      metrics: ['visitors', 'pageviews'],
-                      granularity: 'day',
-                      timeRange: 'custom',
-                      startDate: '2026-12-11',
-                      endDate: '2026-12-13',
-                      timezone: 'Europe/Berlin',
-                    },
-                  },
-                },
-              },
-            },
-          },
-          responses: {
-            '200': {
-              description: 'The query ran.',
+      paths: {
+        '/api/v1/query': {
+          post: {
+            operationId: 'query',
+            summary: 'Query analytics',
+            description: 'Runs a query on the dashboard of the API key.',
+            requestBody: {
+              required: true,
               content: {
                 'application/json': {
-                  schema: QueryResponseSchema,
-                  example: {
-                    results: [
-                      { date: '2026-12-11', visitors: 39, pageviews: 144 },
-                      { date: '2026-12-12', visitors: 27, pageviews: 120 },
-                      { date: '2026-12-13', visitors: 31, pageviews: 98 },
-                    ],
-                    meta: {
-                      range: { start: '2026-12-11T00:00:00+01:00', end: '2026-12-13T23:59:59+01:00' },
-                      timezone: 'Europe/Berlin',
-                      granularity: 'day',
-                      limit: 1000,
-                      offset: 0,
-                      hasMore: false,
+                  schema: StatsApiQuerySchema,
+                  // One request, the one the 200 example answers. The guide holds the other recipes.
+                  examples: {
+                    series: {
+                      summary: 'Daily series',
+                      value: {
+                        metrics: ['visitors', 'pageviews'],
+                        granularity: 'day',
+                        timeRange: 'custom',
+                        startDate: '2026-12-11',
+                        endDate: '2026-12-13',
+                        timezone: 'Europe/Berlin',
+                      },
                     },
                   },
                 },
               },
             },
-            ...errorResponses(),
+            responses: {
+              '200': {
+                description: 'The query ran.',
+                content: {
+                  'application/json': {
+                    schema: QueryResponseSchema,
+                    example: {
+                      results: [
+                        { date: '2026-12-11', visitors: 39, pageviews: 144 },
+                        { date: '2026-12-12', visitors: 27, pageviews: 120 },
+                        { date: '2026-12-13', visitors: 31, pageviews: 98 },
+                      ],
+                      meta: {
+                        range: { start: '2026-12-11T00:00:00+01:00', end: '2026-12-13T23:59:59+01:00' },
+                        timezone: 'Europe/Berlin',
+                        granularity: 'day',
+                        limit: 1000,
+                        offset: 0,
+                        hasMore: false,
+                      },
+                    },
+                  },
+                },
+              },
+              ...errorResponses(),
+            },
           },
         },
       },
     },
-  });
+    { override: openResponses },
+  );
 }

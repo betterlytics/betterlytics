@@ -33,6 +33,32 @@ describe('stats API OpenAPI document', () => {
     expect(media.examples[code].value).toMatchObject({ code, error: expect.any(String) });
   });
 
+  // The docs' reference lists the examples as known values only after this lead-in
+  it('marks every response enum as extensible, with its known values as examples', () => {
+    const document = JSON.parse(spec);
+    const { responses } = document.paths['/api/v1/query'].post;
+    const { Issue, QueryResponse } = document.components.schemas;
+    // The 200 response is a $ref without properties; each error body has a code
+    const errorCodes = Object.values<{ content: Record<string, { schema: { properties?: { code?: object } } }> }>(
+      responses,
+    )
+      .map(({ content }) => content['application/json'].schema.properties?.code)
+      .filter(Boolean);
+    const enums = [
+      ...errorCodes,
+      Issue.properties.code,
+      QueryResponse.properties.meta.properties.granularity.anyOf[0],
+    ];
+
+    expect(enums).toHaveLength(8);
+    for (const schema of enums) {
+      expect(schema).toMatchObject({
+        description: expect.stringMatching(/^Extensible enum:/),
+        examples: expect.any(Array),
+      });
+    }
+  });
+
   it('leaves every response open to new fields and values, and keeps the request strict', () => {
     const document = JSON.parse(spec);
     const { requestBody, responses } = document.paths['/api/v1/query'].post;
