@@ -29,8 +29,33 @@ describe('stats API OpenAPI document', () => {
     const { responses } = JSON.parse(spec).paths['/api/v1/query'].post;
     const media = responses[String(STATS_API_ERRORS[code].status)].content['application/json'];
 
-    expect(media.schema.properties.code.enum).toContain(code);
+    expect(media.schema.properties.code.examples).toContain(code);
     expect(media.examples[code].value).toMatchObject({ code, error: expect.any(String) });
+  });
+
+  it('leaves every response open to new fields and values, and keeps the request strict', () => {
+    const document = JSON.parse(spec);
+    const { requestBody, responses } = document.paths['/api/v1/query'].post;
+    const resolve = (node: { $ref?: string }) =>
+      node.$ref ? document.components.schemas[node.$ref.split('/').pop()!] : node;
+    const closed: string[] = [];
+    const walk = (node: unknown, path: string, seen: Set<unknown>) => {
+      if (!node || typeof node !== 'object') return;
+      const schema = resolve(node);
+      if (seen.has(schema)) return;
+      seen.add(schema);
+      if (schema.additionalProperties === false) closed.push(`${path}: additionalProperties false`);
+      if (schema.enum) closed.push(`${path}: enum`);
+      for (const [key, child] of Object.entries(schema)) walk(child, `${path}.${key}`, seen);
+    };
+    for (const [status, response] of Object.entries<{ content: Record<string, { schema: unknown }> }>(responses)) {
+      for (const media of Object.values(response.content)) walk(media.schema, status, new Set());
+    }
+
+    expect(closed).toEqual([]);
+    const query = resolve(requestBody.content['application/json'].schema);
+    expect(query.additionalProperties).toBe(false);
+    expect(query.properties.filters.items.additionalProperties).toBe(false);
   });
 
   it("lists every error code in the guide's table, in the reference's words", async () => {

@@ -143,7 +143,67 @@ function errorResponses() {
   );
 }
 
+type SchemaNode = {
+  $ref?: string;
+  enum?: unknown[];
+  examples?: unknown[];
+  description?: string;
+  additionalProperties?: unknown;
+  anyOf?: SchemaNode[];
+  properties?: Record<string, SchemaNode>;
+  items?: SchemaNode;
+};
+
+type ResponseNode = { content?: Record<string, { schema?: SchemaNode }> };
+
+const EXTENSIBLE_ENUM = 'Extensible enum: more values may be added.';
+
+// Moves a closed enum's values to examples, and says whether it did
+function extendEnum(node: SchemaNode) {
+  if (!node.enum) return false;
+  node.examples = node.enum;
+  delete node.enum;
+  return true;
+}
+
+/**
+ * Leaves a response schema open, as the guide's Compatibility section promises: an object may gain fields, and an
+ * enum lists its known values as examples (Zalando rule 112). The route sends what it sent before; only the
+ * contract clients code against changes. A nullable enum keeps its description on the anyOf around it.
+ */
+function openResponseSchema(node: SchemaNode, components: Record<string, SchemaNode>, seen: Set<string>) {
+  if (node.$ref) {
+    const name = node.$ref.split('/').pop()!;
+    if (seen.has(name)) return;
+    seen.add(name);
+    return openResponseSchema(components[name], components, seen);
+  }
+  if (node.additionalProperties === false) node.additionalProperties = {};
+  if ([node, ...(node.anyOf ?? [])].map(extendEnum).some(Boolean)) {
+    node.description = [EXTENSIBLE_ENUM, node.description].filter(Boolean).join(' ');
+  }
+  const children = [
+    ...(node.anyOf ?? []),
+    ...Object.values(node.properties ?? {}),
+    ...(node.items ? [node.items] : []),
+  ];
+  for (const child of children) openResponseSchema(child, components, seen);
+}
+
 export function createStatsApiDocument() {
+  const document = createStatsApiSpec();
+  const components = (document.components?.schemas ?? {}) as Record<string, SchemaNode>;
+  const responses = Object.values(document.paths ?? {}).flatMap((path) =>
+    Object.values(path.post?.responses ?? {}),
+  ) as ResponseNode[];
+  const seen = new Set<string>();
+  for (const media of responses.flatMap((response) => Object.values(response.content ?? {}))) {
+    if (media.schema) openResponseSchema(media.schema, components, seen);
+  }
+  return document;
+}
+
+function createStatsApiSpec() {
   return createDocument({
     openapi: '3.1.0',
     info: {

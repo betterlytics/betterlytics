@@ -205,6 +205,16 @@ Each dashboard can make 60 requests per minute. All keys of a dashboard share th
 
 A query can have at most 10 dimensions and 20 filters, each filter at most 100 values, and each value at most 500 characters; more gets a `400` at the field. A query that runs longer than 10 seconds is stopped and gets `504`.
 
+## Compatibility
+
+The API gains features without a new version, so these changes can come at any time:
+
+- Responses can gain fields.
+- Error codes, issue codes and `meta.granularity` can gain values.
+- New metrics, dimensions and `timeRange` presets can appear.
+
+Ignore fields you don't know, and handle a code you don't know by its HTTP status. Requests stay strict: a field the API doesn't take still gets a `400` with `unknown_field`.
+
 ## Examples
 
 **Overview totals.** Visitors, pageviews, bounce rate and visit duration of the last 28 days:
