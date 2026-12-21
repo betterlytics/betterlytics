@@ -104,8 +104,7 @@ const FilterSchema = z.strictObject({
 
 const FIELD_DESCRIPTIONS = queryFieldDescriptions(STATS_API_FIELD_NAMES);
 
-/** The body of `POST /api/v1/query`: the query MCP query and query_sessions take, in snake_case and current names. */
-export const StatsApiQuerySchema = z
+const StatsApiBodySchema = z
   .strictObject({
     time_range: z.enum(QUERY_TIME_RANGES).meta({
       description: FIELD_DESCRIPTIONS.timeRange,
@@ -137,20 +136,27 @@ export const StatsApiQuerySchema = z
     limit: QueryLimitSchema.meta({ description: FIELD_DESCRIPTIONS.limit }),
     offset: QueryOffsetSchema.meta({ description: FIELD_DESCRIPTIONS.offset }),
   })
-  .meta({ id: 'Query' })
-  .transform(({ time_range, start_date, end_date, order_by, ...fields }, ctx): AnalyticsQueryInput => {
-    const query = {
-      ...fields,
-      timeRange: time_range,
-      startDate: start_date,
-      endDate: end_date,
-      orderBy: order_by,
-    };
-    for (const { code, path, message } of queryIssues(query, STATS_API_FIELD_NAMES)) {
+  .meta({ id: 'Query' });
+
+function toQueryInput({
+  time_range,
+  start_date,
+  end_date,
+  order_by,
+  ...fields
+}: z.output<typeof StatsApiBodySchema>): AnalyticsQueryInput {
+  return { ...fields, timeRange: time_range, startDate: start_date, endDate: end_date, orderBy: order_by };
+}
+
+/** The body of `POST /api/v1/query`: the query MCP query and query_sessions take, in snake_case and current names. */
+export const StatsApiQuerySchema = StatsApiBodySchema
+  // Zod skips a transform when a field has a bad value, and a 400 lists every problem, so the checks run before it
+  .superRefine((body, ctx) => {
+    for (const { code, path, message } of queryIssues(toQueryInput(body), STATS_API_FIELD_NAMES)) {
       ctx.addIssue({ code: 'custom', message, path, params: { issueCode: code } });
     }
-    return query;
-  });
+  })
+  .transform(toQueryInput);
 
 export const StatsApiMetaSchema = QueryMetaSchema.omit({ hasMore: true }).extend({
   has_more: QueryMetaSchema.shape.hasMore,

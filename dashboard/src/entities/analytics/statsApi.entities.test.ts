@@ -241,13 +241,23 @@ describe('StatsApiQuerySchema', () => {
       { time_range: 'custom', start_date: '2026-03-01', end_date: '2026-02-01' },
       'start_date must be before or equal to end_date',
     ],
-    [
-      'a date in another format',
-      { time_range: 'custom', start_date: '01/03/2026', end_date: '2026-03-31' },
-      'start_date must be in YYYY-MM-DD format',
-    ],
   ])('rejects %s at start_date', (_label, range, message) => {
     expect(issues({ ...QUERY, ...range })).toEqual([{ path: ['start_date'], message }]);
+  });
+
+  it('lists every problem at once, also next to a field with a bad value', () => {
+    expect(issues({ ...QUERY, metrics: ['bounce_rate'], dimensions: ['page'], limit: 100_000 })).toEqual([
+      { path: ['limit'], message: expect.stringContaining('10000') },
+      { path: ['metrics', 0], message: expect.stringContaining("bounce_rate can't be broken down by page") },
+    ]);
+    expect(issues({ ...QUERY, start_date: '1/1/2026', order_by: 'pageviews' })).toEqual([
+      { path: ['start_date'], message: 'start_date must be in YYYY-MM-DD format' },
+      { path: ['order_by'], message: 'order_by must be one of the requested metrics or dimensions' },
+      {
+        path: ['start_date'],
+        message: 'start_date only works with time_range "custom". Remove it, or set time_range to "custom".',
+      },
+    ]);
   });
 
   it.each([
@@ -321,14 +331,6 @@ describe('field names in messages, snake_case over REST and camelCase over MCP',
       [{ path: 'start_date', message: 'start_date must be before or equal to end_date' }],
     ],
     [
-      'dates in another format',
-      { ...CUSTOM, start_date: '1/1/2026', end_date: '31/1/2026' },
-      [
-        { path: 'start_date', message: 'start_date must be in YYYY-MM-DD format' },
-        { path: 'end_date', message: 'end_date must be in YYYY-MM-DD format' },
-      ],
-    ],
-    [
       'dates with a preset',
       { ...CUSTOM, time_range: '7d' },
       ['start_date', 'end_date'].map((name) => ({
@@ -366,6 +368,21 @@ describe('field names in messages, snake_case over REST and camelCase over MCP',
     expect(mcpIssues({ ...QUERY, ...fields })).toEqual(
       expected.map(({ path, message }) => ({ path: [inMcpNames(path)], message: inMcpNames(message) })),
     );
+  });
+
+  it('names them for dates in another format', () => {
+    const query = { ...QUERY, ...CUSTOM, start_date: '1/1/2026', end_date: '31/1/2026' };
+
+    expect(issues(query)).toEqual(
+      expect.arrayContaining([
+        { path: ['start_date'], message: 'start_date must be in YYYY-MM-DD format' },
+        { path: ['end_date'], message: 'end_date must be in YYYY-MM-DD format' },
+      ]),
+    );
+    expect(mcpIssues(query)).toEqual([
+      { path: ['startDate'], message: 'startDate must be in YYYY-MM-DD format' },
+      { path: ['endDate'], message: 'endDate must be in YYYY-MM-DD format' },
+    ]);
   });
 });
 
