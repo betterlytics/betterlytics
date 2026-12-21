@@ -13,6 +13,7 @@ import { env, replayStorage, s3Env } from '@/lib/env';
 import { UserException } from '@/lib/exceptions';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { isSignedInPath } from '@/i18n/routing';
+import { pathnameOf } from '@/utils/heatmapPagePath';
 import { getDashboardCapabilities } from '@/lib/billing/capabilityAccess';
 import { heatmapValidator } from '@/lib/billing/validators';
 import {
@@ -33,9 +34,18 @@ function assertMemberContext(ctx: AuthContext): void {
 }
 
 // A snapshot is a copy of a page as an editor saw it, possibly signed in. Public views (the demo for
-// non-members) only get them on Cloud, where the demo is our own site, and never of its signed-in app.
+// non-members) only get heatmaps on Cloud, where the demo is our own site, and never of its signed-in app.
 export function canViewHeatmapCaptures(ctx: AuthContext): boolean {
   return !ctx.isDemo || isFeatureEnabled('isCloud');
+}
+
+export function canViewHeatmapOfPage(ctx: AuthContext, path: string): boolean {
+  return canViewHeatmapCaptures(ctx) && !(ctx.isDemo && isSignedInPath(path));
+}
+
+// The capture panel follows in-app navigation, so a capture can show another page than its own
+function canViewCapture(ctx: AuthContext, capture: Pick<HeatmapCapture, 'path' | 'capturedFromUrl'>): boolean {
+  return canViewHeatmapOfPage(ctx, capture.path) && canViewHeatmapOfPage(ctx, pathnameOf(capture.capturedFromUrl));
 }
 
 function hashCaptureToken(token: string): string {
@@ -84,7 +94,7 @@ export async function listCaptures(ctx: AuthContext, filter: HeatmapCaptureFilte
   );
   if (!ctx.isDemo) return captures;
   return captures
-    .filter((capture) => !isSignedInPath(capture.path))
+    .filter((capture) => canViewCapture(ctx, capture))
     .map((capture) => ({ ...capture, createdById: null }));
 }
 
@@ -97,7 +107,7 @@ export async function openCaptureSnapshot(ctx: AuthContext, captureId: string) {
     captureId,
     heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS),
   );
-  if (!location || (ctx.isDemo && isSignedInPath(location.path))) return null;
+  if (!location || !canViewCapture(ctx, location)) return null;
   return await captureSnapshotStoreFor(location.storage).get(ctx.siteId, location.storageKey);
 }
 

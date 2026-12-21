@@ -37,6 +37,7 @@ import { getPlan } from '@/lib/billing/catalog';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import type { HeatmapCapture } from '@/entities/analytics/heatmapCaptures.entities';
 import {
+  canViewHeatmapOfPage,
   createCaptureLink,
   deleteCapture,
   HeatmapCapturesForbiddenError,
@@ -163,7 +164,12 @@ describe('a public demo view', () => {
 
   it("opens the demo's snapshots on Cloud, within its own site", async () => {
     const get = vi.fn().mockResolvedValue({ body: '[]' });
-    vi.mocked(findHeatmapCaptureLocation).mockResolvedValue({ path: '/', storage: 's3', storageKey });
+    vi.mocked(findHeatmapCaptureLocation).mockResolvedValue({
+      path: '/',
+      capturedFromUrl: 'https://example.com/',
+      storage: 's3',
+      storageKey,
+    });
     vi.mocked(captureSnapshotStoreFor).mockReturnValue({ get });
 
     await expect(openCaptureSnapshot(demoCtx, 'cap-1')).resolves.toEqual({ body: '[]' });
@@ -172,9 +178,14 @@ describe('a public demo view', () => {
   });
 
   it('hides captures of the signed-in app, which show who took them', async () => {
-    const appCapture = { ...capture, id: 'cap-2', path: '/dashboard/*' };
+    const appCapture = {
+      ...capture,
+      id: 'cap-2',
+      path: '/dashboard/*',
+      capturedFromUrl: 'https://example.com/dashboard/a',
+    };
     vi.mocked(findHeatmapCaptures).mockResolvedValue([capture, appCapture]);
-    vi.mocked(findHeatmapCaptureLocation).mockResolvedValue({ path: '/dashboard/*', storage: 's3', storageKey });
+    vi.mocked(findHeatmapCaptureLocation).mockResolvedValue({ ...appCapture, storage: 's3', storageKey });
 
     await expect(listCaptures(demoCtx, {})).resolves.toEqual([{ ...capture, createdById: null }]);
     await expect(listCaptures(ctx, {})).resolves.toEqual([capture, appCapture]);
@@ -182,11 +193,35 @@ describe('a public demo view', () => {
     expect(captureSnapshotStoreFor).not.toHaveBeenCalled();
   });
 
+  it('hides a capture taken on a signed-in page that the editor walked to from its own', async () => {
+    const walkedAway = {
+      ...capture,
+      id: 'cap-3',
+      path: '/share/*',
+      capturedFromUrl: 'https://example.com/dashboards',
+    };
+    vi.mocked(findHeatmapCaptures).mockResolvedValue([walkedAway]);
+    vi.mocked(findHeatmapCaptureLocation).mockResolvedValue({ ...walkedAway, storage: 's3', storageKey });
+
+    await expect(listCaptures(demoCtx, { path: '/share/*' })).resolves.toEqual([]);
+    await expect(openCaptureSnapshot(demoCtx, 'cap-3')).resolves.toBeNull();
+    expect(captureSnapshotStoreFor).not.toHaveBeenCalled();
+  });
+
+  it("gets click heatmaps of the site's pages, never of the signed-in app", () => {
+    expect(canViewHeatmapOfPage(demoCtx, '/')).toBe(true);
+    expect(canViewHeatmapOfPage(demoCtx, '/share/*')).toBe(true);
+    expect(canViewHeatmapOfPage(demoCtx, '/dashboard/*/campaign')).toBe(false);
+    expect(canViewHeatmapOfPage(demoCtx, '/dashboards')).toBe(false);
+    expect(canViewHeatmapOfPage(ctx, '/dashboard/*/campaign')).toBe(true);
+  });
+
   it('sees no captures on a self-hosted instance', async () => {
     featureEnabled.mockReturnValue(false);
 
     await expect(listCaptures(demoCtx, { path: '/' })).resolves.toEqual([]);
     await expect(openCaptureSnapshot(demoCtx, 'cap-1')).rejects.toThrow(HeatmapCapturesForbiddenError);
+    expect(canViewHeatmapOfPage(demoCtx, '/')).toBe(false);
     expect(findHeatmapCaptures).not.toHaveBeenCalled();
     expect(findHeatmapCaptureLocation).not.toHaveBeenCalled();
   });
