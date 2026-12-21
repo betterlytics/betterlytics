@@ -7,6 +7,7 @@ import { FileText } from 'lucide-react';
 import { trpc } from '@/trpc/client';
 import { useBAQueryParams } from '@/trpc/hooks';
 import { useDashboardId } from '@/hooks/use-dashboard-id';
+import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   HEATMAP_PAGE_LIMIT,
@@ -43,6 +44,7 @@ function useHeatmapSelection() {
 export function HeatmapsClient() {
   const t = useTranslations('components.heatmaps');
   const dashboardId = useDashboardId();
+  const { isDemo } = useDashboardAuth();
   const { input, options } = useBAQueryParams();
   const selection = useHeatmapSelection();
 
@@ -52,11 +54,13 @@ export function HeatmapsClient() {
   const pagesQuery = trpc.clickHeatmap.pages.useQuery(input, options);
   const pages = useMemo(() => pagesQuery.data ?? [], [pagesQuery.data]);
   const truncated = pages.length >= HEATMAP_PAGE_LIMIT;
+  // The demo opens on the home page, as /demo/heatmaps does
+  const chosenPath = selection.path ?? (isDemo ? '/' : undefined);
   const {
     path: selectedPath,
     devices: devicesWithData,
     options: pageOptions,
-  } = useMemo(() => selectHeatmapPage(pages, selection.path, truncated), [pages, selection.path, truncated]);
+  } = useMemo(() => selectHeatmapPage(pages, chosenPath, truncated), [pages, chosenPath, truncated]);
   const device = selection.device ?? defaultHeatmapDevice(devicesWithData);
 
   // Defaults go into the address once known, so a new period never moves to another page or device
