@@ -1,7 +1,11 @@
 import { z } from 'zod';
-import { McpDateRangeSchema, McpFiltersSchema } from '@/mcp/entities/mcp.entities';
-import { customDateRangeRefinement, dateOrderRefinement } from '@/entities/analytics/query.entities';
-import { resolveTimeRange } from '@/lib/analytics-query/resolveTimeRange';
+import {
+  McpDateRangeSchema,
+  McpFiltersSchema,
+  customDateRangeRefinement,
+  dateOrderRefinement,
+} from '@/mcp/entities/mcp.entities';
+import { resolveTimeRange } from '@/mcp/utils/resolveTimeRange';
 import { buildSiteQuery } from '@/mcp/utils/buildSiteQuery';
 import {
   getErrorGroupForSite,

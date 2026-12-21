@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { createDocument, type ZodOpenApiOverride } from 'zod-openapi';
-import { StatsApiMetaSchema, StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
-import { QueryResultSchema, STATS_API_FIELD_NAMES, queryRangeIssues } from '@/entities/analytics/query.entities';
+import {
+  STATS_API_FIELD_NAMES,
+  StatsApiMetaSchema,
+  StatsApiQuerySchema,
+} from '@/entities/analytics/statsApi.entities';
+import { QueryResultSchema, queryRangeIssues } from '@/entities/analytics/query.entities';
 import { STATS_API_DOCS_URL } from '@/constants/statsApi';
 import {
   STATS_API_ERROR_CODES,

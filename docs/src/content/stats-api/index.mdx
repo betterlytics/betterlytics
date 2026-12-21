@@ -79,7 +79,7 @@ The endpoint runs the same query as the `query` tool of the [MCP Server](/dashbo
 
 ## Time ranges
 
-`time_range` takes one of these presets: `realtime`, `today`, `yesterday`, `1h`, `24h`, `7d`, `28d`, `90d`, `mtd` (month to date), `last_month`, `ytd` (year to date) and `1y`. `7d`, `28d` and `90d` end at the start of today, so they leave today out. `today`, `mtd`, `ytd` and `1y` include today.
+`time_range` takes one of these presets: `30m`, `1h`, `24h`, `today`, `yesterday`, `7d`, `28d`, `90d`, `365d`, `mtd` (month to date), `last_month` and `ytd` (year to date). `7d`, `28d`, `90d` and `365d` are whole days that end at the start of today, so they leave today out. `30m`, `1h`, `24h`, `today`, `mtd` and `ytd` run up to now. The [reference](/stats-api/reference#time-range) gives the window of each preset.
 
 For any other range, send `"custom"` with `start_date` and `end_date`, both included:
 
@@ -97,14 +97,14 @@ Sessions are picked by when they started: a session that started before the rang
 
 | `granularity` | Time ranges | Example `date` |
 |---|---|---|
-| `minute` | `realtime` and `1h` | `2026-12-19T12:31:00+01:00` |
-| `hour` | `realtime`, `1h`, `24h`, `today`, `yesterday`, `7d`, and custom ranges up to 7 days | `2026-12-19T12:00:00+01:00` |
+| `minute` | `30m` and `1h` | `2026-12-19T12:31:00+01:00` |
+| `hour` | `30m`, `1h`, `24h`, `today`, `yesterday`, `7d`, and custom ranges up to 7 days | `2026-12-19T12:00:00+01:00` |
 | `day` | any | `2026-12-19` |
 | `week` | any | `2026-12-14`, the Monday of the week |
 | `month` | any | `2026-12-01` |
 | `year` | any | `2026-01-01` |
 
-A size the time range doesn't take gets a `400` at `granularity` that names sizes that fit, such as "7d can't be split by minute: minute works with realtime and 1h. Use hour or day."
+A size the time range doesn't take gets a `400` at `granularity` that names sizes that fit, such as "7d can't be split by minute: minute works with 30m and 1h. Use hour or day."
 
 Days, weeks, months and years are local dates in the requested time zone. Hours and minutes are their local start time with the UTC offset, so the hour a DST change repeats comes as two rows with different offsets, and the hour it skips has no row.
 

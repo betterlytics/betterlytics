@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { Validator } from '@seriousme/openapi-schema-validator';
+import { QUERY_PRESET_KEYS } from '@/lib/analytics-query/registry/timeRanges';
 import { createStatsApiDocument } from '@/lib/stats-api/openapi';
 import { STATS_API_ERROR_CODES, STATS_API_ERRORS } from '@/lib/stats-api/errors';
 
@@ -31,6 +32,13 @@ describe('stats API OpenAPI document', () => {
 
     expect(media.schema.properties.code.examples).toContain(code);
     expect(media.examples[code].value).toMatchObject({ code, error: expect.any(String) });
+  });
+
+  it('describes the window of every time range', () => {
+    const { time_range: timeRange } = JSON.parse(spec).components.schemas.Query.properties;
+
+    expect(timeRange.enum).toEqual([...QUERY_PRESET_KEYS, 'custom']);
+    expect(Object.keys(timeRange['x-enumDescriptions'])).toEqual(timeRange.enum);
   });
 
   // The docs' reference lists the examples as known values only after this lead-in

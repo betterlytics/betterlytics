@@ -8,6 +8,7 @@ import {
   isDimensionName,
   type DimensionKey,
 } from '@/lib/analytics-query/registry/dimensions';
+import type { QueryPreset } from '@/lib/analytics-query/registry/timeRanges';
 
 // Names MCP query and query_sessions took before the stats API. MCP still takes them, as the names they map to.
 
@@ -36,6 +37,11 @@ export const DEPRECATED_OPERATORS = { '=': 'is', '!=': 'is_not' } as const satis
   QueryFilterOperator
 >;
 
+export const DEPRECATED_TIME_RANGES = { realtime: '30m', '1y': '365d' } as const satisfies Record<
+  string,
+  QueryPreset
+>;
+
 /** Names that are gone, with what to send instead. */
 export const REMOVED_NAMES: Record<string, string> = {
   event_type:
@@ -51,6 +57,10 @@ function lookup(record: Record<string, string>, name: string): string | undefine
 
 export function currentMetricName(name: string): string {
   return lookup(DEPRECATED_METRICS, name) ?? name;
+}
+
+export function currentTimeRange(name: string): string {
+  return lookup(DEPRECATED_TIME_RANGES, name) ?? name;
 }
 
 export function currentDimensionName(name: string): string {

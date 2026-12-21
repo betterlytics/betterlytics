@@ -5,8 +5,10 @@ import {
   DEPRECATED_METRICS,
   DEPRECATED_OPERATORS,
   DEPRECATED_PROPERTY_PREFIXES,
+  DEPRECATED_TIME_RANGES,
   REMOVED_NAMES,
 } from '@/lib/analytics-query/registry/names';
+import { QUERY_PRESETS } from '@/lib/analytics-query/registry/timeRanges';
 import { FILTER_COLUMNS, FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
 import { getFilterColumnDescription } from '@/lib/analytics-query/registry/filterColumns';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
@@ -67,7 +69,8 @@ type SchemaDescription = {
   };
   globalProperties: { description: string };
   customEventProperties: { description: string };
-  timeRanges: string[];
+  timeRanges: { key: string; description: string }[];
+  dashboardTimeRanges: { description: string; values: string[] };
   customDateRange: { description: string; example: { timeRange: string; startDate: string; endDate: string } };
   granularities: readonly string[];
   granularityRules: string;
@@ -83,6 +86,7 @@ type DeprecatedNamesDescription = {
   dimensions: Record<string, string>;
   propertyPrefixes: Record<string, string>;
   operators: Record<string, string>;
+  timeRanges: Record<string, string>;
   filterFields: Record<string, string>;
   removed: Record<string, string>;
   changedMeaning: Record<string, string>;
@@ -139,7 +143,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
     emptyValues:
       'Breakdowns leave out rows with an empty value for a requested dimension: untagged sessions in a utm_* breakdown, pageviews in an event_name breakdown, an unknown country, and so on. Totals without dimensions still count everything, so a breakdown can add up to less than the total. To limit totals to tagged traffic, filter with { dimension: "utm_source", operator: "is", values: ["*"] }: "*" alone matches any non-empty value, and is_not "*" keeps only rows where the value is empty.',
     timeSeries:
-      'With a granularity, rows are bucketed in the requested timezone, in the size you asked for: event counts by when the event happened, sessions and session metrics by when the session started, and each visitor only in the bucket of their first session, so the buckets add up to the total. Without dimensions, dates without data are filled with zeros; with dimensions, a missing date means zero. Rows stop at the current bucket, so today, mtd, ytd, 1y and custom ranges that end today or later get no rows for time that hasn\'t happened. A day row\'s date is the local date ("2026-12-11"), a week row\'s its Monday ("2026-12-07"), a month row\'s its 1st ("2026-12-01") and a year row\'s Jan 1 ("2026-01-01"); an hour or minute row\'s date is its local start time with the UTC offset ("2026-10-25T02:00:00+01:00"), so the hour a DST change repeats comes as two rows. The first and last week, month or year can be partial: they hold only the days of the range, which meta.range names.',
+      'With a granularity, rows are bucketed in the requested timezone, in the size you asked for: event counts by when the event happened, sessions and session metrics by when the session started, and each visitor only in the bucket of their first session, so the buckets add up to the total. Without dimensions, dates without data are filled with zeros; with dimensions, a missing date means zero. Rows stop at the current bucket, so today, mtd, ytd and custom ranges that end today or later get no rows for time that hasn\'t happened. A day row\'s date is the local date ("2026-12-11"), a week row\'s its Monday ("2026-12-07"), a month row\'s its 1st ("2026-12-01") and a year row\'s Jan 1 ("2026-01-01"); an hour or minute row\'s date is its local start time with the UTC offset ("2026-10-25T02:00:00+01:00"), so the hour a DST change repeats comes as two rows. The first and last week, month or year can be partial: they hold only the days of the range, which meta.range names.',
     deprecatedNames: {
       description:
         'query and query_sessions still take the names they took before, and each result row keeps the name you sent. They are deprecated and will be removed, so use the current names.',
@@ -147,9 +151,11 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
       dimensions: DEPRECATED_DIMENSIONS,
       propertyPrefixes: DEPRECATED_PROPERTY_PREFIXES,
       operators: DEPRECATED_OPERATORS,
+      timeRanges: DEPRECATED_TIME_RANGES,
       filterFields: { column: 'dimension' },
       removed: REMOVED_NAMES,
       changedMeaning: {
+        '1y': '1y ran through today. It now means 365d, which ends at the start of today.',
         pageviews:
           'query_sessions counted every pageview of the sessions, also after the range end. pageviews now counts the pageviews in the range; pages_per_session keeps the per-session count.',
         channel:
@@ -171,13 +177,18 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
       description:
         'Custom event properties are the per-event payload of a specific tracked event. In query, use event_property.<key> as a dimension or a filter, and filter event_name to target one event, e.g. { dimension: "event_name", operator: "is", values: ["purchase"] } plus { dimension: "event_property.currency", operator: "is", values: ["USD"] }. In dashboardFilters the columns are custom_event_name and cep.<key>, and both must match the same event. There is no discovery tool for these keys yet, so use keys known from the site\'s tracking setup.',
     },
-    timeRanges: TIME_RANGE_VALUES.filter((t) => t !== 'custom'),
+    timeRanges: QUERY_PRESETS.map(({ key, description }) => ({ key, description })),
+    dashboardTimeRanges: {
+      description:
+        "The time ranges of every tool besides query and query_sessions, which take the dashboard's own presets: realtime is the last 30 minutes, and 1y the year through today.",
+      values: TIME_RANGE_VALUES.filter((t) => t !== 'custom'),
+    },
     customDateRange: {
       description: `Set timeRange to "custom" and provide startDate and endDate (YYYY-MM-DD, both included) for any other range. In query and query_sessions a custom range can be up to 5 years (${QUERY_MAX_CUSTOM_DAYS.toLocaleString('en-US')} days), and startDate and endDate with any other timeRange are an error. The other tools read at most 366 days of a custom range, and ignore startDate and endDate with any other timeRange.`,
       example: { timeRange: 'custom', startDate: '2026-01-01', endDate: '2026-01-31' },
     },
     granularities: QUERY_GRANULARITIES,
-    granularityRules: `${MCP_QUERY_FIELD_DESCRIPTIONS.granularity} A size the range doesn't take returns an error that names the sizes that fit. Pick the coarsest size that answers the question: 1y by day is 365 rows, by week 53.`,
+    granularityRules: `${MCP_QUERY_FIELD_DESCRIPTIONS.granularity} A size the range doesn't take returns an error that names the sizes that fit. Pick the coarsest size that answers the question: 365d by day is 365 rows, by week 53.`,
     orderBy: { description: MCP_QUERY_FIELD_DESCRIPTIONS.orderBy },
     order: { description: MCP_QUERY_FIELD_DESCRIPTIONS.order, validValues: ['asc', 'desc'] },
     timezone: {
@@ -207,7 +218,8 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
             name: 'timeRange',
             type: 'string',
             required: true,
-            description: 'Time range preset. Valid values are listed in the timeRanges field of this schema.',
+            description:
+              'Time range preset. Valid values are listed in the dashboardTimeRanges field of this schema.',
           },
           TIMEZONE_INPUT,
           {
@@ -239,7 +251,8 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
             name: 'timeRange',
             type: 'string',
             required: true,
-            description: 'Time range preset. Valid values are listed in the timeRanges field of this schema.',
+            description:
+              'Time range preset. Valid values are listed in the dashboardTimeRanges field of this schema.',
           },
           TIMEZONE_INPUT,
           {
@@ -266,7 +279,8 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
             name: 'timeRange',
             type: 'string',
             required: true,
-            description: 'Time range preset. Valid values are listed in the timeRanges field of this schema.',
+            description:
+              'Time range preset. Valid values are listed in the dashboardTimeRanges field of this schema.',
           },
           TIMEZONE_INPUT,
         ],
@@ -280,7 +294,8 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
             name: 'timeRange',
             type: 'string',
             required: true,
-            description: 'Time range preset. Valid values are listed in the timeRanges field of this schema.',
+            description:
+              'Time range preset. Valid values are listed in the dashboardTimeRanges field of this schema.',
           },
           TIMEZONE_INPUT,
           {
@@ -301,7 +316,8 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
             name: 'timeRange',
             type: 'string',
             required: true,
-            description: 'Time range preset. Valid values are listed in the timeRanges field of this schema.',
+            description:
+              'Time range preset. Valid values are listed in the dashboardTimeRanges field of this schema.',
           },
           TIMEZONE_INPUT,
           {
@@ -450,7 +466,7 @@ const MONITORING_TOOLS: ToolDescription[] = [
         type: 'string',
         required: true,
         description:
-          'Time range the uptime and response time summary covers. Valid values are listed in the timeRanges field of this schema. 7d, 28d and 90d cover that many calendar days including today, as on the monitor detail page. Operational state is always current, regardless of this range.',
+          'Time range the uptime and response time summary covers. Valid values are listed in the dashboardTimeRanges field of this schema. 7d, 28d and 90d cover that many calendar days including today, as on the monitor detail page. Operational state is always current, regardless of this range.',
       },
       TIMEZONE_INPUT,
     ],
@@ -465,7 +481,7 @@ const MONITORING_TOOLS: ToolDescription[] = [
         type: 'string',
         required: true,
         description:
-          'Time range to search. Incidents overlapping the range are returned, including ones that started before it. Valid values are listed in the timeRanges field of this schema. 7d, 28d and 90d cover that many calendar days including today, the same window list_monitors uses.',
+          'Time range to search. Incidents overlapping the range are returned, including ones that started before it. Valid values are listed in the dashboardTimeRanges field of this schema. 7d, 28d and 90d cover that many calendar days including today, the same window list_monitors uses.',
       },
       TIMEZONE_INPUT,
       {

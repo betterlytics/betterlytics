@@ -153,12 +153,13 @@ function valuesSentence(values: Value[], lists: ValueList[], idPrefix = "") {
 
 type Row = { value: string; markdown: string; group?: string };
 
-// Lists past `visible` values split into their groups, and the groups past `visible` values wait behind "Show N more"
+// Lists past `visible` values split into their groups, and the groups past `visible` values wait behind "Show N more".
+// A list without groups stays whole.
 function valueListMdx(rows: Row[], visible = 8) {
   const row = ({ value, markdown }: Row) => `<ValueRow value={${JSON.stringify(value)}}>${markdown}</ValueRow>`;
   const list = (items: string[], shown: number, more: number) =>
     `<ValueList visible={${shown}} more={${more}}>\n${items.join("\n")}\n</ValueList>`;
-  if (rows.length <= visible + 2) return list(rows.map(row), rows.length, 0);
+  if (rows.length <= visible + 2 || !rows.some(({ group }) => group)) return list(rows.map(row), rows.length, 0);
 
   const titles = [...new Set(rows.flatMap(({ group }) => (group ? [group] : [])))];
   const groups = [...titles, undefined]

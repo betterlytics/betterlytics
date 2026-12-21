@@ -13,7 +13,7 @@ import { McpQueryInputSchema } from '@/mcp/entities/mcp.entities';
 import { buildAnalyticsQuery } from '@/lib/analytics-query/query-builder/builder';
 import { planQuery } from '@/lib/analytics-query/planner';
 import { QUERY_GRANULARITIES, type QueryGranularity } from '@/entities/analytics/query.entities';
-import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
+import { QUERY_PRESET_KEYS } from '@/lib/analytics-query/registry/timeRanges';
 
 const RANGE = { time_range: '7d', timezone: 'UTC' };
 const QUERY = { ...RANGE, metrics: ['visitors'] };
@@ -371,21 +371,20 @@ describe('field names in messages, snake_case over REST and camelCase over MCP',
 
 describe('granularities and ranges, over REST and MCP', () => {
   const custom = (start_date: string, end_date: string) => ({ time_range: 'custom', start_date, end_date });
-  const PRESETS = TIME_RANGE_VALUES.filter((range) => range !== 'custom');
   const TAKES: Record<QueryGranularity, readonly string[]> = {
-    minute: ['realtime', '1h'],
-    hour: ['realtime', '1h', '24h', 'today', 'yesterday', '7d'],
-    day: PRESETS,
-    week: PRESETS,
-    month: PRESETS,
-    year: PRESETS,
+    minute: ['30m', '1h'],
+    hour: ['30m', '1h', '24h', 'today', 'yesterday', '7d'],
+    day: QUERY_PRESET_KEYS,
+    week: QUERY_PRESET_KEYS,
+    month: QUERY_PRESET_KEYS,
+    year: QUERY_PRESET_KEYS,
   };
 
-  it.each(QUERY_GRANULARITIES.flatMap((granularity) => PRESETS.map((timeRange) => [granularity, timeRange])))(
+  it.each(QUERY_GRANULARITIES.flatMap((granularity) => QUERY_PRESET_KEYS.map((preset) => [granularity, preset])))(
     'takes %s with %s only within its limits',
-    (granularity, timeRange) => {
-      const body = { ...QUERY, time_range: timeRange, granularity };
-      const takes = TAKES[granularity as QueryGranularity].includes(timeRange);
+    (granularity, preset) => {
+      const body = { ...QUERY, time_range: preset, granularity };
+      const takes = TAKES[granularity as QueryGranularity].includes(preset);
 
       expect(StatsApiQuerySchema.safeParse(body).success).toBe(takes);
       expect(McpQueryInputSchema.safeParse(toMcp(body)).success).toBe(takes);
@@ -393,25 +392,35 @@ describe('granularities and ranges, over REST and MCP', () => {
   );
 
   it.each([
+    ['realtime', '30m'],
+    ['1y', '365d'],
+  ])('refuses %s over REST, and reads it as %s over MCP', (old, current) => {
+    const body = { ...QUERY, time_range: old };
+
+    expect(issues(body)).toEqual([{ path: ['time_range'], message: expect.stringContaining(`"${current}"`) }]);
+    expect(McpQueryInputSchema.parse(toMcp(body)).query.timeRange).toBe(current);
+  });
+
+  it.each([
     [
       '7d by the minute',
       { time_range: '7d', granularity: 'minute' },
-      "7d can't be split by minute: minute works with realtime and 1h. Use hour or day.",
+      "7d can't be split by minute: minute works with 30m and 1h. Use hour or day.",
     ],
     [
       'a day by the minute',
       { ...custom('2026-12-01', '2026-12-01'), granularity: 'minute' },
-      "2026-12-01 to 2026-12-01 (1 day) can't be split by minute: minute works with realtime and 1h. Use hour or day.",
+      "2026-12-01 to 2026-12-01 (1 day) can't be split by minute: minute works with 30m and 1h. Use hour or day.",
     ],
     [
       '28d by the hour',
       { time_range: '28d', granularity: 'hour' },
-      "28d can't be split by hour: hour works with realtime, 1h, 24h, today, yesterday, 7d and custom ranges up to 7 days. Use day or week.",
+      "28d can't be split by hour: hour works with 30m, 1h, 24h, today, yesterday, 7d and custom ranges up to 7 days. Use day or week.",
     ],
     [
       '8 days by the hour',
       { ...custom('2026-12-01', '2026-12-08'), granularity: 'hour' },
-      "2026-12-01 to 2026-12-08 (8 days) can't be split by hour: hour works with realtime, 1h, 24h, today, yesterday, 7d and custom ranges up to 7 days. Use day or week.",
+      "2026-12-01 to 2026-12-08 (8 days) can't be split by hour: hour works with 30m, 1h, 24h, today, yesterday, 7d and custom ranges up to 7 days. Use day or week.",
     ],
   ])('refuses %s at granularity, naming the sizes that fit', (_label, fields, message) => {
     const body = { ...QUERY, ...fields };

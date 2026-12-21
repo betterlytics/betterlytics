@@ -163,7 +163,7 @@
                         {
                           "code": "invalid_value",
                           "path": "granularity",
-                          "message": "7d can't be split by minute: minute works with realtime and 1h. Use hour or day."
+                          "message": "7d can't be split by minute: minute works with 30m and 1h. Use hour or day."
                         }
                       ]
                     }
@@ -446,21 +446,36 @@
           "time_range": {
             "type": "string",
             "enum": [
-              "realtime",
-              "today",
-              "yesterday",
+              "30m",
               "1h",
               "24h",
+              "today",
+              "yesterday",
               "7d",
               "28d",
               "90d",
+              "365d",
               "mtd",
               "last_month",
               "ytd",
-              "1y",
               "custom"
             ],
-            "description": "Time range preset. Valid values: `realtime`, `today`, `yesterday`, `1h`, `24h`, `7d`, `28d`, `90d`, `mtd`, `last_month`, `ytd`, `1y`, `custom`. Use `\"custom\"` with `start_date` and `end_date` for any other range of up to 5 years (1,827 days)."
+            "description": "Time range preset in the requested time zone. Use `\"custom\"` with `start_date` and `end_date` for any other range of up to 5 years (1,827 days).",
+            "x-enumDescriptions": {
+              "30m": "The current minute and the 29 before it.",
+              "1h": "The current minute and the 59 before it.",
+              "24h": "The current hour and the 23 before it.",
+              "today": "Today, from midnight.",
+              "yesterday": "The whole day before today.",
+              "7d": "The 7 whole days before today.",
+              "28d": "The 28 whole days before today.",
+              "90d": "The 90 whole days before today.",
+              "365d": "The 365 whole days before today.",
+              "mtd": "Month to date: from the 1st of this month through today.",
+              "last_month": "The whole calendar month before this one.",
+              "ytd": "Year to date: from January 1 through today.",
+              "custom": "From `start_date` through `end_date`, both included."
+            }
           },
           "start_date": {
             "description": "Start date in `YYYY-MM-DD` format. Required when `time_range` is `\"custom\"`, and refused with a preset.",
@@ -741,7 +756,7 @@
             }
           },
           "granularity": {
-            "description": "Bucket size of a time series. `minute` works with `realtime` and `1h`, and `hour` with `realtime`, `1h`, `24h`, `today`, `yesterday`, `7d` and custom ranges up to 7 days. Every other size works with any range. Omit it for totals.",
+            "description": "Bucket size of a time series. `minute` works with `30m` and `1h`, and `hour` with `30m`, `1h`, `24h`, `today`, `yesterday`, `7d` and custom ranges up to 7 days. Every other size works with any range. Omit it for totals.",
             "type": "string",
             "enum": [
               "minute",

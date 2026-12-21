@@ -1,18 +1,17 @@
 import { z } from 'zod';
 import { FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
-import type { TimeRangeValue } from '@/utils/timeRanges';
-import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import { isValidDayKey, normalizeTimezone } from '@/utils/timezone';
 import type { MetricKey } from '@/lib/analytics-query/registry/metrics';
 import type { DimensionName } from '@/lib/analytics-query/registry/dimensions';
+import type { QueryTimeRange } from '@/lib/analytics-query/registry/timeRanges';
 
 /** Bucket sizes of a time series, finest first. */
 export const QUERY_GRANULARITIES = ['minute', 'hour', 'day', 'week', 'month', 'year'] as const;
 export type QueryGranularity = (typeof QUERY_GRANULARITIES)[number];
 
 /** The presets minute and hour work with; hour also takes custom ranges of up to QUERY_HOUR_MAX_CUSTOM_DAYS. */
-const MINUTE_TIME_RANGES: readonly TimeRangeValue[] = ['realtime', '1h'];
-const HOUR_TIME_RANGES: readonly TimeRangeValue[] = ['realtime', '1h', '24h', 'today', 'yesterday', '7d'];
+const MINUTE_TIME_RANGES: readonly QueryTimeRange[] = ['30m', '1h'];
+const HOUR_TIME_RANGES: readonly QueryTimeRange[] = ['30m', '1h', '24h', 'today', 'yesterday', '7d'];
 export const QUERY_HOUR_MAX_CUSTOM_DAYS = 7;
 export const QUERY_MAX_CUSTOM_DAYS = 1_827;
 
@@ -54,22 +53,6 @@ export const TIMEZONE_REQUIRED_MESSAGE =
 /** The fields that REST and MCP name differently. Each surface's messages, issue paths and descriptions use its own. */
 export type QueryFieldNames = Record<'timeRange' | 'startDate' | 'endDate' | 'orderBy' | 'hasMore', string>;
 
-export const STATS_API_FIELD_NAMES = {
-  timeRange: 'time_range',
-  startDate: 'start_date',
-  endDate: 'end_date',
-  orderBy: 'order_by',
-  hasMore: 'has_more',
-} as const satisfies QueryFieldNames;
-
-export const MCP_FIELD_NAMES = {
-  timeRange: 'timeRange',
-  startDate: 'startDate',
-  endDate: 'endDate',
-  orderBy: 'orderBy',
-  hasMore: 'hasMore',
-} as const satisfies QueryFieldNames;
-
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const code = (value: string) => `\`${value}\``;
@@ -80,7 +63,7 @@ const code = (value: string) => `\`${value}\``;
  */
 export function queryFieldDescriptions({ timeRange, startDate, endDate, hasMore }: QueryFieldNames) {
   return {
-    timeRange: `Time range preset. Valid values: ${TIME_RANGE_VALUES.map(code).join(', ')}. Use \`"custom"\` with \`${startDate}\` and \`${endDate}\` for any other range of up to 5 years (${QUERY_MAX_CUSTOM_DAYS.toLocaleString('en-US')} days).`,
+    timeRange: `Time range preset in the requested time zone. Use \`"custom"\` with \`${startDate}\` and \`${endDate}\` for any other range of up to 5 years (${QUERY_MAX_CUSTOM_DAYS.toLocaleString('en-US')} days).`,
     startDate: `Start date in \`YYYY-MM-DD\` format. Required when \`${timeRange}\` is \`"custom"\`, and refused with a preset.`,
     endDate: `End date in \`YYYY-MM-DD\` format (inclusive). Required when \`${timeRange}\` is \`"custom"\`, and refused with a preset.`,
     timezone:
@@ -158,29 +141,34 @@ export function queryFiltersSchema<Filter extends z.ZodType>(filter: Filter) {
   return z.array(filter).max(QUERY_MAX_FILTERS, `A query can have at most ${QUERY_MAX_FILTERS} filters`);
 }
 
-type DateRangeFields = { timeRange: TimeRangeValue; startDate?: string; endDate?: string };
+type DateRangeFields<TimeRange extends string = QueryTimeRange> = {
+  timeRange: TimeRange;
+  startDate?: string;
+  endDate?: string;
+};
 
 export type QueryDateRange = DateRangeFields & { timezone: string };
 
-function dateRangeRules({ timeRange, startDate, endDate }: QueryFieldNames) {
+/** The rules of a custom range, which every MCP tool with a time range checks too. */
+export function dateRangeRules({
+  timeRange,
+  startDate,
+  endDate,
+}: Pick<QueryFieldNames, 'timeRange' | 'startDate' | 'endDate'>) {
   return {
     customDates: {
-      check: (data: DateRangeFields) =>
+      check: (data: DateRangeFields<string>) =>
         data.timeRange !== 'custom' ||
         (!!data.startDate && !!data.endDate && isValidDayKey(data.startDate) && isValidDayKey(data.endDate)),
       error: `${startDate} and ${endDate} are required when ${timeRange} is "custom", and must be real calendar dates`,
     },
     dateOrder: {
-      check: (data: DateRangeFields) => !(data.startDate && data.endDate) || data.startDate <= data.endDate,
+      check: (data: DateRangeFields<string>) =>
+        !(data.startDate && data.endDate) || data.startDate <= data.endDate,
       error: `${startDate} must be before or equal to ${endDate}`,
     },
   };
 }
-
-// The other MCP tools pass these to .refine() as its params. They carry `error` because Zod 4 moves a `message` param
-// into `error` on that object, leaving direct `.message` reads empty.
-export const { customDates: customDateRangeRefinement, dateOrder: dateOrderRefinement } =
-  dateRangeRules(MCP_FIELD_NAMES);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -193,7 +181,7 @@ function customRangeDays({ timeRange, startDate, endDate }: DateRangeFields): nu
   return days > 0 ? days : undefined;
 }
 
-function fitsRange(granularity: QueryGranularity, timeRange: TimeRangeValue, customDays: number | undefined) {
+function fitsRange(granularity: QueryGranularity, timeRange: QueryTimeRange, customDays: number | undefined) {
   if (granularity === 'minute') return MINUTE_TIME_RANGES.includes(timeRange);
   if (granularity === 'hour') {
     return timeRange === 'custom'

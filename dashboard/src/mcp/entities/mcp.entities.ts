@@ -10,16 +10,18 @@ import {
   DEPRECATED_METRICS,
   DEPRECATED_OPERATORS,
   DEPRECATED_PROPERTY_PREFIXES,
+  DEPRECATED_TIME_RANGES,
   currentDimensionName,
   currentMetricName,
+  currentTimeRange,
   unknownDimensionMessage,
   unknownMetricMessage,
 } from '@/lib/analytics-query/registry/names';
+import { QUERY_TIME_RANGES, type QueryTimeRange } from '@/lib/analytics-query/registry/timeRanges';
 import { queryIssues } from '@/lib/analytics-query/planner';
 import { FILTER_OPERATORS, FilterColumnSchema, PROPERTY_KEY_PATTERN } from '@/entities/analytics/filter.entities';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import {
-  MCP_FIELD_NAMES,
   QUERY_FILTER_FIELD_DESCRIPTIONS,
   QUERY_FILTER_OPERATORS,
   QUERY_GRANULARITIES,
@@ -28,6 +30,7 @@ import {
   QueryOffsetSchema,
   QueryOrderSchema,
   TIMEZONE_REQUIRED_MESSAGE,
+  dateRangeRules,
   queryDateSchema,
   queryDimensionsSchema,
   queryFieldDescriptions,
@@ -36,14 +39,28 @@ import {
   queryMetricsSchema,
   timezoneTransform,
   type AnalyticsQueryInput,
+  type QueryFieldNames,
   type QueryFilterOperator,
 } from '@/entities/analytics/query.entities';
 
-/** The field descriptions of query and query_sessions. */
-export const MCP_QUERY_FIELD_DESCRIPTIONS = queryFieldDescriptions(MCP_FIELD_NAMES);
+const FIELD_NAMES = {
+  timeRange: 'timeRange',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  orderBy: 'orderBy',
+  hasMore: 'hasMore',
+} as const satisfies QueryFieldNames;
 
-const StartDateSchema = queryDateSchema(MCP_FIELD_NAMES.startDate);
-const EndDateSchema = queryDateSchema(MCP_FIELD_NAMES.endDate);
+/** The field descriptions of query and query_sessions. */
+export const MCP_QUERY_FIELD_DESCRIPTIONS = queryFieldDescriptions(FIELD_NAMES);
+
+// The tools besides query and query_sessions pass these to .refine() as its params. They carry `error` because Zod 4
+// moves a `message` param into `error` on that object, leaving direct `.message` reads empty.
+export const { customDates: customDateRangeRefinement, dateOrder: dateOrderRefinement } =
+  dateRangeRules(FIELD_NAMES);
+
+const StartDateSchema = queryDateSchema(FIELD_NAMES.startDate);
+const EndDateSchema = queryDateSchema(FIELD_NAMES.endDate);
 
 // The tools besides query and query_sessions read their range with resolveTimeRange, which ignores dates sent with a
 // preset and cuts custom ranges at 366 days, so they don't promise query's range rules
@@ -70,6 +87,7 @@ export const McpFiltersSchema = queryFiltersSchema(queryFilterSchema(FilterColum
 
 const DEPRECATED_METRIC_NAMES = Object.keys(DEPRECATED_METRICS) as (keyof typeof DEPRECATED_METRICS)[];
 const DEPRECATED_DIMENSION_NAMES = Object.keys(DEPRECATED_DIMENSIONS) as (keyof typeof DEPRECATED_DIMENSIONS)[];
+const DEPRECATED_TIME_RANGE_NAMES = Object.keys(DEPRECATED_TIME_RANGES) as (keyof typeof DEPRECATED_TIME_RANGES)[];
 
 const McpMetricSchema = z.enum([...METRIC_KEYS, ...DEPRECATED_METRIC_NAMES], {
   error: ({ input }) => (typeof input === 'string' ? unknownMetricMessage(input) : undefined),
@@ -116,7 +134,9 @@ const McpFilterSchema = z
 
 /** The arguments MCP query and query_sessions register, which the SDK checks before the tool runs. */
 export const McpQueryInputBaseSchema = McpDateRangeSchema.extend({
-  timeRange: z.enum(TIME_RANGE_VALUES).describe(MCP_QUERY_FIELD_DESCRIPTIONS.timeRange),
+  timeRange: z
+    .enum([...QUERY_TIME_RANGES, ...DEPRECATED_TIME_RANGE_NAMES])
+    .describe(`${MCP_QUERY_FIELD_DESCRIPTIONS.timeRange} realtime and 1y are deprecated names of 30m and 365d.`),
   startDate: StartDateSchema.describe(MCP_QUERY_FIELD_DESCRIPTIONS.startDate),
   endDate: EndDateSchema.describe(MCP_QUERY_FIELD_DESCRIPTIONS.endDate),
   metrics: queryMetricsSchema(McpMetricSchema).describe(MCP_QUERY_FIELD_DESCRIPTIONS.metrics),
@@ -153,7 +173,7 @@ function toCurrentNames(input: z.output<typeof McpQueryInputBaseSchema>): McpQue
   };
 
   const query: AnalyticsQueryInput = {
-    timeRange: input.timeRange,
+    timeRange: currentTimeRange(input.timeRange) as QueryTimeRange,
     startDate: input.startDate,
     endDate: input.endDate,
     timezone: input.timezone,
@@ -178,7 +198,7 @@ function toCurrentNames(input: z.output<typeof McpQueryInputBaseSchema>): McpQue
 /** MCP query and query_sessions take the stats API's query, and the names from before it as deprecated aliases. */
 export const McpQueryInputSchema = McpQueryInputBaseSchema.transform((input, ctx): McpQuery => {
   const { query, sentNames } = toCurrentNames(input);
-  for (const { path, message } of queryIssues(query, MCP_FIELD_NAMES)) {
+  for (const { path, message } of queryIssues(query, FIELD_NAMES)) {
     ctx.addIssue({ code: 'custom', message, path });
   }
   return { query, sentNames };

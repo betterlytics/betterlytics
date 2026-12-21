@@ -202,8 +202,8 @@ describe('buildAnalyticsQuery', () => {
       expect(result.taggedParams.fillEnd).toBe('2026-12-19 11:38:20');
     });
 
-    it('stops mtd, ytd and 1y at today, and a custom range that ends later too', () => {
-      for (const timeRange of ['mtd', 'ytd', '1y'] as const) {
+    it('stops mtd and ytd at today, and a custom range that ends later too', () => {
+      for (const timeRange of ['mtd', 'ytd'] as const) {
         expect(build({ ...BERLIN, granularity: 'day', timeRange }).taggedParams.fillEnd).toBe(
           '2026-12-19 11:38:20',
         );
@@ -373,9 +373,9 @@ describe('buildAnalyticsQuery', () => {
 
   it('defaults to 100 rows for an aggregate and 1000 for a time series, below an explicit limit', () => {
     // one row past the limit, which only says that more rows follow
-    expect(build({ timeRange: '1y' }).taggedParams.limit).toBe(101);
-    expect(build({ timeRange: '1y', granularity: 'day' }).taggedParams.limit).toBe(1001);
-    expect(build({ timeRange: '1y', granularity: 'day', limit: 30 }).taggedParams.limit).toBe(31);
+    expect(build({ timeRange: '365d' }).taggedParams.limit).toBe(101);
+    expect(build({ timeRange: '365d', granularity: 'day' }).taggedParams.limit).toBe(1001);
+    expect(build({ timeRange: '365d', granularity: 'day', limit: 30 }).taggedParams.limit).toBe(31);
     expect(build({ limit: 25 }).taggedSql).toContain('LIMIT {limit:UInt32}');
   });
 

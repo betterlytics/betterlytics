@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { getSchemaDescription, type ToolAvailability } from '@/mcp/tools/describe';
 import { METRIC_KEYS } from '@/lib/analytics-query/registry/metrics';
 import { DIMENSION_KEYS } from '@/lib/analytics-query/registry/dimensions';
+import { QUERY_PRESET_KEYS } from '@/lib/analytics-query/registry/timeRanges';
 import { FILTER_COLUMNS } from '@/entities/analytics/filter.entities';
+import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 
 const ALL_ENABLED: ToolAvailability = { uptimeMonitoring: true, publicStatusPages: true };
 
@@ -87,9 +89,18 @@ describe('getSchemaDescription', () => {
     expect(tools).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'list_global_properties' })]));
   });
 
-  it('does not include custom in the timeRanges list', () => {
-    const { timeRanges } = getSchemaDescription(ALL_ENABLED);
-    expect(timeRanges).not.toContain('custom');
+  it("lists query's presets with their windows, and the dashboard's for the other tools", () => {
+    const { timeRanges, dashboardTimeRanges, tools } = getSchemaDescription(ALL_ENABLED);
+
+    expect(timeRanges.map(({ key }) => key)).toEqual(QUERY_PRESET_KEYS);
+    expect(timeRanges.find(({ key }) => key === '365d')?.description).toBe('The 365 whole days before today.');
+    expect(dashboardTimeRanges.values).toEqual(TIME_RANGE_VALUES.filter((value) => value !== 'custom'));
+    for (const { name, inputs } of tools) {
+      const input = inputs.find((i) => i.name === 'timeRange');
+      if (!input) continue;
+      const field = name === 'query' || name === 'query_sessions' ? 'timeRanges' : 'dashboardTimeRanges';
+      expect(input.description, name).toContain(` ${field} field`);
+    }
   });
 
   it('documents custom date range with example', () => {
@@ -193,7 +204,7 @@ describe('getSchemaDescription', () => {
     const { granularities, granularityRules, timeSeries, customDateRange } = getSchemaDescription(ALL_ENABLED);
 
     expect(granularities).toEqual(['minute', 'hour', 'day', 'week', 'month', 'year']);
-    expect(granularityRules).toContain('`minute` works with `realtime` and `1h`');
+    expect(granularityRules).toContain('`minute` works with `30m` and `1h`');
     expect(granularityRules).toContain('custom ranges up to 7 days');
     expect(timeSeries).toContain('Rows stop at the current bucket');
     expect(timeSeries).toContain('can be partial');
@@ -217,6 +228,7 @@ describe('getSchemaDescription', () => {
     expect(deprecatedNames.dimensions).toMatchObject({ url: 'page', referrer_source: 'channel' });
     expect(deprecatedNames.propertyPrefixes).toEqual({ 'cep.': 'event_property.', 'gp.': 'global_property.' });
     expect(deprecatedNames.operators).toEqual({ '=': 'is', '!=': 'is_not' });
+    expect(deprecatedNames.timeRanges).toEqual({ realtime: '30m', '1y': '365d' });
     expect(Object.keys(deprecatedNames.removed)).toEqual(['event_type', 'referrer_search_term']);
   });
 

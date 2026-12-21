@@ -200,12 +200,20 @@ describe('McpQueryInputSchema', () => {
       );
     });
 
+    it('names the current preset in a message about a deprecated one', () => {
+      expect(messages({ timeRange: '1y', granularity: 'hour' })).toEqual([
+        expect.stringMatching(/^365d can't be split by hour/),
+      ]);
+      expect(messages({ timeRange: 'realtime', granularity: 'minute' })).toEqual([]);
+    });
+
     it('registers the deprecated names with the MCP SDK, which checks the arguments first', () => {
       const result = McpQueryInputBaseSchema.safeParse({
         metrics: ['avg_visit_duration'],
         dimensions: ['url', 'cep.plan'],
         filters: [{ column: 'referrer_source', operator: '!=', values: ['direct'] }],
-        ...RANGE,
+        timeRange: 'realtime',
+        timezone: 'UTC',
       });
 
       expect(result.success).toBe(true);

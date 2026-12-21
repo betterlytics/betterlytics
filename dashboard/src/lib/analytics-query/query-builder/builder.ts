@@ -1,5 +1,5 @@
 import { safeSql, SQL, type SQLTaggedExpression } from '@/lib/safe-sql';
-import { resolveQueryRange, type QueryRange } from '@/lib/analytics-query/resolveTimeRange';
+import { resolveQueryRange, type QueryRange } from '@/lib/analytics-query/queryRange';
 import type { QueryPlan } from '@/lib/analytics-query/planner';
 import { buildEventPart } from '@/lib/analytics-query/query-builder/eventPart';
 import { buildSessionPart } from '@/lib/analytics-query/query-builder/sessionPart';

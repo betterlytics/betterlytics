@@ -1,6 +1,5 @@
-import { McpDateRangeSchema } from '@/mcp/entities/mcp.entities';
-import { customDateRangeRefinement, dateOrderRefinement } from '@/entities/analytics/query.entities';
-import { resolveTimeRange } from '@/lib/analytics-query/resolveTimeRange';
+import { McpDateRangeSchema, customDateRangeRefinement, dateOrderRefinement } from '@/mcp/entities/mcp.entities';
+import { resolveTimeRange } from '@/mcp/utils/resolveTimeRange';
 import { getFunnelsByDashboardId } from '@/services/analytics/funnels.service';
 
 const McpListFunnelsInputBaseSchema = McpDateRangeSchema;

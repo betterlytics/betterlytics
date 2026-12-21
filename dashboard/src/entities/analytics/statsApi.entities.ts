@@ -8,9 +8,9 @@ import {
   type DimensionName,
 } from '@/lib/analytics-query/registry/dimensions';
 import { unknownDimensionMessage, unknownMetricMessage } from '@/lib/analytics-query/registry/names';
+import { QUERY_PRESETS, QUERY_TIME_RANGES } from '@/lib/analytics-query/registry/timeRanges';
 import { queryIssues } from '@/lib/analytics-query/planner';
 import { PROPERTY_KEY_PATTERN } from '@/entities/analytics/filter.entities';
-import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import {
   QUERY_FILTER_FIELD_DESCRIPTIONS,
   QUERY_FILTER_OPERATOR_DESCRIPTIONS,
@@ -21,7 +21,6 @@ import {
   QueryMetaSchema,
   QueryOffsetSchema,
   QueryOrderSchema,
-  STATS_API_FIELD_NAMES,
   TIMEZONE_REQUIRED_MESSAGE,
   queryDateSchema,
   queryDimensionsSchema,
@@ -30,8 +29,17 @@ import {
   queryMetricsSchema,
   timezoneTransform,
   type AnalyticsQueryInput,
+  type QueryFieldNames,
   type QueryResponse,
 } from '@/entities/analytics/query.entities';
+
+export const STATS_API_FIELD_NAMES = {
+  timeRange: 'time_range',
+  startDate: 'start_date',
+  endDate: 'end_date',
+  orderBy: 'order_by',
+  hasMore: 'has_more',
+} as const satisfies QueryFieldNames;
 
 // The metadata below only feeds the OpenAPI reference (lib/stats-api/openapi.ts).
 
@@ -99,7 +107,13 @@ const FIELD_DESCRIPTIONS = queryFieldDescriptions(STATS_API_FIELD_NAMES);
 /** The body of `POST /api/v1/query`: the query MCP query and query_sessions take, in snake_case and current names. */
 export const StatsApiQuerySchema = z
   .strictObject({
-    time_range: z.enum(TIME_RANGE_VALUES).meta({ description: FIELD_DESCRIPTIONS.timeRange }),
+    time_range: z.enum(QUERY_TIME_RANGES).meta({
+      description: FIELD_DESCRIPTIONS.timeRange,
+      ...enumMeta([
+        ...QUERY_PRESETS,
+        { key: 'custom', description: 'From `start_date` through `end_date`, both included.' },
+      ]),
+    }),
     start_date: queryDateSchema(STATS_API_FIELD_NAMES.startDate).meta({
       description: FIELD_DESCRIPTIONS.startDate,
       example: '2026-01-01',
