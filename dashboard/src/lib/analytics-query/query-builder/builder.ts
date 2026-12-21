@@ -35,7 +35,9 @@ export function buildAnalyticsQuery(plan: QueryPlan, siteId: string): BuiltQuery
   const parts = plan.parts.map((part) =>
     part.table === 'events' ? buildEventPart(part, plan, ctx) : buildSessionPart(part, plan, ctx),
   );
-  const keys = [...(ctx.granularity ? [safeSql`date`] : []), ...dimensionAliases(plan)];
+  const date = ctx.granularity ? [safeSql`date`] : [];
+  const dimensions = dimensionAliases(plan);
+  const keys = [...date, ...dimensions];
   const source = parts
     .map((part, index) => safeSql`(${part}) AS ${SQL.Unsafe(`part_${index}`)}`)
     .reduce((joined, part) =>
@@ -44,7 +46,9 @@ export function buildAnalyticsQuery(plan: QueryPlan, siteId: string): BuiltQuery
         : safeSql`${joined} CROSS JOIN ${part}`,
     );
 
-  const columns = [...keys, ...plan.metrics.map(aliasSql)];
+  // Both tables store an unset value as '', which the parts are joined on. NULL sorts last in either direction.
+  const dimensionColumns = dimensions.map((alias) => safeSql`nullIf(${alias}, '') AS ${alias}`);
+  const columns = [...date, ...dimensionColumns, ...plan.metrics.map(aliasSql)];
   // The row past the limit only tells the repository that more rows follow
   const page = safeSql`LIMIT ${SQL.UInt32({ limit: plan.limit + 1 })} OFFSET ${SQL.UInt64({ offset: plan.offset })}`;
   // The dimensions break ties in the sort, so consecutive pages neither repeat nor skip a row
@@ -64,7 +68,7 @@ export function buildAnalyticsQuery(plan: QueryPlan, siteId: string): BuiltQuery
   }
 
   // The fill stops with the bucket of now, so time that hasn't happened gets no rows. A range that starts after now
-  // has nothing to fill, and zero-filled rows would carry an empty dimension value, so only plain series are filled.
+  // has nothing to fill, and filled rows would pass for a breakdown's null row, so only plain series are filled.
   const until = Math.min(range.end.getTime(), Date.now());
   const dateOrder: SQLTaggedExpression =
     plan.dimensions.length === 0 && until >= range.start.getTime()

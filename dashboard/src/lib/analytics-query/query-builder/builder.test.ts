@@ -19,6 +19,7 @@ vi.mock('@/observability/clickhouse-concurrency', () => ({
 import { buildAnalyticsQuery } from '@/lib/analytics-query/query-builder/builder';
 import { aliasSql } from '@/lib/analytics-query/query-builder/sql';
 import { planQuery } from '@/lib/analytics-query/planner';
+import { DIMENSION_KEYS } from '@/lib/analytics-query/registry/dimensions';
 import type { AnalyticsQueryInput } from '@/entities/analytics/query.entities';
 
 const siteId = 'test-site-id';
@@ -64,8 +65,52 @@ describe('buildAnalyticsQuery', () => {
       'uniqIf(visitor_id, session_created_at BETWEEN {start_date:DateTime} AND {end_date:DateTime}) AS visitors',
     );
     expect(result.taggedSql).toContain('url AS dim_0');
-    expect(result.taggedSql).toContain("url != ''");
     expect(result.taggedSql).not.toContain('analytics.sessions');
+  });
+
+  describe('the null row of a breakdown', () => {
+    const LEFT_OUT = ['event_name', 'outbound_link'];
+
+    it.each([...DIMENSION_KEYS.filter((key) => !LEFT_OUT.includes(key)), 'global_property.plan'] as const)(
+      'keeps what has no %s, and returns it as null',
+      (dimension) => {
+        const result = build({ metrics: ['visitors'], dimensions: [dimension] });
+
+        expect(result.taggedSql).toContain("SELECT nullIf(dim_0, '') AS dim_0, visitors");
+        expect(result.taggedSql).not.toContain("!= ''");
+      },
+    );
+
+    it.each([
+      ['event_name', "custom_event_name != ''"],
+      ['outbound_link', "outbound_link_url != ''"],
+      ['event_property.plan', "JSONExtractString(custom_event_json, {dimension_key_0:String}) != ''"],
+    ] as const)('leaves out the events without %s, which are of another kind', (dimension, predicate) => {
+      const result = build({ metrics: ['visitors'], dimensions: [dimension, 'global_property.plan'] });
+
+      expect(result.taggedSql).toContain(predicate);
+      expect(count(result.taggedSql, "!= ''")).toBe(1);
+    });
+
+    it('keeps it in a series, in the bucket of each date', () => {
+      const result = build({ metrics: ['sessions'], dimensions: ['utm_source'], granularity: 'day' });
+
+      expect(result.taggedSql).toContain("SELECT date, nullIf(dim_0, '') AS dim_0, sessions");
+      expect(result.taggedSql).not.toContain("!= ''");
+    });
+
+    it.each([
+      ['is', "country_code != ''"],
+      ['is_not', "country_code = ''"],
+    ] as const)('is left out or picked alone by %s with "*", in every part', (operator, predicate) => {
+      const result = build({
+        metrics: ['pageviews', 'sessions'],
+        dimensions: ['country_code'],
+        filters: [{ dimension: 'country_code', operator, values: ['*'] }],
+      });
+
+      expect(count(result.taggedSql, predicate)).toBe(2);
+    });
   });
 
   it('uses the Overview session metric formulas, but unrounded and NULL without sessions', () => {
@@ -115,7 +160,7 @@ describe('buildAnalyticsQuery', () => {
       granularity: 'day',
     });
 
-    expect(result.taggedSql).toContain('SELECT date, dim_0, pageviews, bounce_rate');
+    expect(result.taggedSql).toContain("SELECT date, nullIf(dim_0, '') AS dim_0, pageviews, bounce_rate");
     expect(result.taggedSql).toContain('FULL OUTER JOIN');
     expect(result.taggedSql).toContain('USING (date, dim_0)');
   });

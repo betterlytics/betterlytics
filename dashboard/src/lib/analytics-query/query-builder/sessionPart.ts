@@ -103,11 +103,7 @@ export function buildSessionPart(part: SessionsPart, plan: QueryPlan, ctx: PartC
 
   const dimensionColumns = dimensions.map((d) => d.columnSql);
 
-  // Breakdowns leave out sessions without a value for any requested dimension.
-  const sessionWhere = andAll([
-    ...pageFilterSql(plan.filters, 'page_filter'),
-    ...dimensionColumns.map((column) => safeSql`${column} != ''`),
-  ]);
+  const sessionWhere = andAll(pageFilterSql(plan.filters, 'page_filter'));
 
   // A visitor counts once, in the bucket of their first selected session (per group).
   const firstSessionWindow = countsFirstSessions

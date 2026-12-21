@@ -58,7 +58,7 @@ type SchemaDescription = {
     operators: readonly string[];
     example: { dimension: string; operator: string; values: string[] };
   };
-  emptyValues: string;
+  nullValues: string;
   timeSeries: string;
   deprecatedNames: DeprecatedNamesDescription;
   dashboardFilters: {
@@ -140,8 +140,8 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
       operators: QUERY_FILTER_OPERATORS,
       example: { dimension: 'device_type', operator: 'is', values: ['mobile'] },
     },
-    emptyValues:
-      'Breakdowns leave out rows with an empty value for a requested dimension: untagged sessions in a utm_* breakdown, pageviews in an event_name breakdown, an unknown country, and so on. Totals without dimensions still count everything, so a breakdown can add up to less than the total. To limit totals to tagged traffic, filter with { dimension: "utm_source", operator: "is", values: ["*"] }: "*" alone matches any non-empty value, and is_not "*" keeps only rows where the value is empty.',
+    nullValues:
+      'A dimension is null where it isn\'t set: untagged sessions in a utm_* breakdown, an unknown country, sessions without a pageview by entry_page, and so on. A breakdown has a row for it, so the rows cover everything in the totals. To leave that row out, or to limit totals to tagged traffic, filter with { dimension: "utm_source", operator: "is", values: ["*"] }: "*" alone matches any value that is set, and is_not "*" keeps only that row. event_name, outbound_link and event_property.<key> have no null row, because it would hold every other event, so breakdowns by them can add up to less than the totals. A rate or an average is null when there was nothing to measure; counts are 0. null sorts last, with asc and with desc.',
     timeSeries:
       'With a granularity, rows are bucketed in the requested timezone, in the size you asked for: event counts by when the event happened, sessions and session metrics by when the session started, and each visitor only in the bucket of their first session, so the buckets add up to the total. Without dimensions, dates without data are filled: counts read 0, and rates and averages null. With dimensions, a missing date means nothing happened. Rows stop at the current bucket, so today, mtd, ytd and custom ranges that end today or later get no rows for time that hasn\'t happened. A day row\'s date is the local date ("2026-12-11"), a week row\'s its Monday ("2026-12-07"), a month row\'s its 1st ("2026-12-01") and a year row\'s Jan 1 ("2026-01-01"); an hour or minute row\'s date is its local start time with the UTC offset ("2026-10-25T02:00:00+01:00"), so the hour a DST change repeats comes as two rows. The first and last week, month or year can be partial: they hold only the days of the range, which meta.range names.',
     deprecatedNames: {

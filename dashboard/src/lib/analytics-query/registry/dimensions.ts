@@ -61,6 +61,8 @@ type DimensionDefinition = {
   sessionColumn?: SessionsTableSelectableColumn;
   /** The dashboard filter column a filter on it becomes. */
   filterColumn: TableFilterColumn | SessionPageColumn;
+  /** Only one kind of event has it, so a breakdown leaves out the events without it instead of reading them as null. */
+  oneKindOfEvent?: boolean;
 };
 
 const SESSION_UTM = (part: string) => `UTM ${part} of the session's first event.`;
@@ -87,7 +89,7 @@ export const DIMENSIONS = [
     key: 'entry_page',
     scope: 'session',
     group: 'Page',
-    description: "Path of the session's first pageview, e.g. `/pricing`.",
+    description: "Path of the session's first pageview, e.g. `/pricing`, or `null` without one.",
     sessionColumn: 'entry_page',
     filterColumn: 'entry_page',
   },
@@ -95,7 +97,7 @@ export const DIMENSIONS = [
     key: 'exit_page',
     scope: 'session',
     group: 'Page',
-    description: "Path of the session's last pageview.",
+    description: "Path of the session's last pageview, or `null` without one.",
     sessionColumn: 'exit_page',
     filterColumn: 'exit_page',
   },
@@ -241,18 +243,20 @@ export const DIMENSIONS = [
     key: 'event_name',
     scope: 'event',
     group: 'Event',
-    description: 'Name of a custom event, e.g. `signup`. Pageviews have none.',
+    description: 'Name of a custom event, e.g. `signup`. A breakdown leaves out every other event.',
     eventColumn: 'custom_event_name',
     filterColumn: 'custom_event_name',
+    oneKindOfEvent: true,
   },
   {
     key: 'outbound_link',
     scope: 'event',
     group: 'Event',
     description:
-      'Destination of an outbound click, as host and path without protocol, e.g. `checkout.stripe.com/pay`.',
+      'Destination of an outbound click, as host and path without protocol, e.g. `checkout.stripe.com/pay`. A breakdown leaves out every other event.',
     eventColumn: 'outbound_link_url',
     filterColumn: 'outbound_link_url',
+    oneKindOfEvent: true,
   },
 ] satisfies DimensionDefinition[];
 
@@ -262,22 +266,29 @@ export const PROPERTY_DIMENSIONS = [
     prefix: 'event_property.',
     source: 'cep',
     description:
-      'A property sent with a custom event, e.g. `event_property.currency`. Pair it with an `event_name` filter.',
+      'A property sent with a custom event, e.g. `event_property.currency`. Pair it with an `event_name` filter. A breakdown leaves out the events without it.',
+    oneKindOfEvent: true,
   },
   {
     prefix: 'global_property.',
     source: 'gp',
     description:
       'A global property the event carried, e.g. `global_property.plan`. As a filter on session metrics: sessions where any event carried it.',
+    oneKindOfEvent: false,
   },
-] as const satisfies readonly { prefix: string; source: PropertySourceKind; description: string }[];
+] as const satisfies readonly {
+  prefix: string;
+  source: PropertySourceKind;
+  description: string;
+  oneKindOfEvent: boolean;
+}[];
 
 export type PropertyDimensionName = `${(typeof PROPERTY_DIMENSIONS)[number]['prefix']}${string}`;
 export type DimensionName = DimensionKey | PropertyDimensionName;
 
 export type ParsedDimension =
   | { kind: 'fixed'; definition: DimensionDefinition }
-  | { kind: 'property'; source: PropertySourceKind; key: string; scope: 'event' };
+  | { kind: 'property'; source: PropertySourceKind; key: string; scope: 'event'; oneKindOfEvent: boolean };
 
 /** A dimension name as a fixed dimension or a property, or undefined when it is neither. */
 export function parseDimension(name: string): ParsedDimension | undefined {
@@ -285,9 +296,10 @@ export function parseDimension(name: string): ParsedDimension | undefined {
   if (definition) return { kind: 'fixed', definition };
   const property = PROPERTY_DIMENSIONS.find(({ prefix }) => name.startsWith(prefix));
   if (!property) return undefined;
+  const { source, oneKindOfEvent } = property;
   const key = name.slice(property.prefix.length);
   return PROPERTY_KEY_PATTERN.test(key)
-    ? { kind: 'property', source: property.source, key, scope: 'event' }
+    ? { kind: 'property', source, key, scope: 'event', oneKindOfEvent }
     : undefined;
 }
 
@@ -297,4 +309,10 @@ export function isDimensionName(name: string): name is DimensionName {
 
 export function dimensionScope(parsed: ParsedDimension): FieldScope {
   return parsed.kind === 'fixed' ? parsed.definition.scope : parsed.scope;
+}
+
+/** Whether a breakdown leaves out the events without a value; every other dimension reads null for them. */
+export function leavesOutUnset(parsed: ParsedDimension): boolean {
+  const { oneKindOfEvent = false } = parsed.kind === 'fixed' ? parsed.definition : parsed;
+  return oneKindOfEvent;
 }

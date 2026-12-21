@@ -213,12 +213,20 @@ describe('getSchemaDescription', () => {
   });
 
   it('documents how event and session fields combine', () => {
-    const { combining, emptyValues, timeSeries } = getSchemaDescription(ALL_ENABLED);
+    const { combining, timeSeries } = getSchemaDescription(ALL_ENABLED);
 
     expect(combining.join(' ')).toContain('use entry_page');
     expect(combining.join(' ')).toContain('is_not drops the whole session');
-    expect(emptyValues).toContain('"*"');
     expect(timeSeries).toContain('first session');
+  });
+
+  it('documents what null means, how to leave its row out, and which breakdowns have none', () => {
+    const { nullValues, timeSeries } = getSchemaDescription(ALL_ENABLED);
+
+    expect(nullValues).toContain('"*" alone matches any value that is set, and is_not "*" keeps only that row');
+    expect(nullValues).toContain('event_name, outbound_link and event_property.<key> have no null row');
+    expect(nullValues).toContain('counts are 0');
+    expect(timeSeries).toContain('counts read 0, and rates and averages null');
   });
 
   it('lists the deprecated names query still takes, and what replaced the removed ones', () => {

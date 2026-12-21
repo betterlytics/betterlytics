@@ -562,8 +562,8 @@
                   "x-enumDescriptions": {
                     "page": "Path of the page, without host or query, e.g. `/blog/post`. Custom events and outbound clicks carry the page they happened on.",
                     "hostname": "Host of the page, e.g. `www.example.com`.",
-                    "entry_page": "Path of the session's first pageview, e.g. `/pricing`.",
-                    "exit_page": "Path of the session's last pageview.",
+                    "entry_page": "Path of the session's first pageview, e.g. `/pricing`, or `null` without one.",
+                    "exit_page": "Path of the session's last pageview, or `null` without one.",
                     "device_type": "`mobile`, `tablet`, `laptop` or `desktop`, from the screen width; `unknown` without one.",
                     "browser": "Browser name, e.g. `Chrome` or `Safari`.",
                     "browser_version": "Browser major version, e.g. `120`.",
@@ -580,8 +580,8 @@
                     "utm_campaign": "UTM campaign of the session's first event.",
                     "utm_term": "UTM term of the session's first event.",
                     "utm_content": "UTM content of the session's first event.",
-                    "event_name": "Name of a custom event, e.g. `signup`. Pageviews have none.",
-                    "outbound_link": "Destination of an outbound click, as host and path without protocol, e.g. `checkout.stripe.com/pay`."
+                    "event_name": "Name of a custom event, e.g. `signup`. A breakdown leaves out every other event.",
+                    "outbound_link": "Destination of an outbound click, as host and path without protocol, e.g. `checkout.stripe.com/pay`. A breakdown leaves out every other event."
                   },
                   "x-enumGroups": {
                     "page": "Page",
@@ -611,7 +611,7 @@
                 {
                   "type": "string",
                   "pattern": "^event_property\\.[^\\p{C}]{1,64}$",
-                  "description": "`<key>` is the property key. A property sent with a custom event, e.g. `event_property.currency`. Pair it with an `event_name` filter.",
+                  "description": "`<key>` is the property key. A property sent with a custom event, e.g. `event_property.currency`. Pair it with an `event_name` filter. A breakdown leaves out the events without it.",
                   "x-group": "Properties"
                 },
                 {
@@ -663,8 +663,8 @@
                       "x-enumDescriptions": {
                         "page": "Path of the page, without host or query, e.g. `/blog/post`. Custom events and outbound clicks carry the page they happened on.",
                         "hostname": "Host of the page, e.g. `www.example.com`.",
-                        "entry_page": "Path of the session's first pageview, e.g. `/pricing`.",
-                        "exit_page": "Path of the session's last pageview.",
+                        "entry_page": "Path of the session's first pageview, e.g. `/pricing`, or `null` without one.",
+                        "exit_page": "Path of the session's last pageview, or `null` without one.",
                         "device_type": "`mobile`, `tablet`, `laptop` or `desktop`, from the screen width; `unknown` without one.",
                         "browser": "Browser name, e.g. `Chrome` or `Safari`.",
                         "browser_version": "Browser major version, e.g. `120`.",
@@ -681,8 +681,8 @@
                         "utm_campaign": "UTM campaign of the session's first event.",
                         "utm_term": "UTM term of the session's first event.",
                         "utm_content": "UTM content of the session's first event.",
-                        "event_name": "Name of a custom event, e.g. `signup`. Pageviews have none.",
-                        "outbound_link": "Destination of an outbound click, as host and path without protocol, e.g. `checkout.stripe.com/pay`."
+                        "event_name": "Name of a custom event, e.g. `signup`. A breakdown leaves out every other event.",
+                        "outbound_link": "Destination of an outbound click, as host and path without protocol, e.g. `checkout.stripe.com/pay`. A breakdown leaves out every other event."
                       },
                       "x-enumGroups": {
                         "page": "Page",
@@ -712,7 +712,7 @@
                     {
                       "type": "string",
                       "pattern": "^event_property\\.[^\\p{C}]{1,64}$",
-                      "description": "`<key>` is the property key. A property sent with a custom event, e.g. `event_property.currency`. Pair it with an `event_name` filter.",
+                      "description": "`<key>` is the property key. A property sent with a custom event, e.g. `event_property.currency`. Pair it with an `event_name` filter. A breakdown leaves out the events without it.",
                       "x-group": "Properties"
                     },
                     {
@@ -817,7 +817,7 @@
                 ]
               }
             },
-            "description": "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus `date` in a time series. Values are numbers or strings, or `null` for a rate or an average with nothing to measure; counts read `0`. A day row's `date` is the local date in the `timezone`, e.g. `2026-12-11`, a week row's its Monday, a month row's its 1st and a year row's Jan 1; an hour or minute row's `date` is its local start time with the UTC offset, e.g. `2026-10-25T02:00:00+01:00`. The first and last week, month or year can be partial, and a series stops at the current bucket."
+            "description": "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus `date` in a time series. Values are numbers or strings. A dimension is `null` where it isn't set, and a rate or an average when there was nothing to measure; counts are `0`. A day row's `date` is the local date in the `timezone`, e.g. `2026-12-11`, a week row's its Monday, a month row's its 1st and a year row's Jan 1; an hour or minute row's `date` is its local start time with the UTC offset, e.g. `2026-10-25T02:00:00+01:00`. The first and last week, month or year can be partial, and a series stops at the current bucket."
           },
           "meta": {
             "type": "object",

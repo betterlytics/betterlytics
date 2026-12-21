@@ -3,7 +3,7 @@ import { safeSql, SQL, type SQLTaggedExpression } from '@/lib/safe-sql';
 import { BAQuery } from '@/lib/ba-query';
 import { BASessionQuery, type SessionsTableSelectableColumn } from '@/lib/ba-session-query';
 import { PROPERTY_SQL } from '@/lib/property-source-sql';
-import { EVENT_DIMENSION_COLUMNS } from '@/lib/analytics-query/registry/dimensions';
+import { EVENT_DIMENSION_COLUMNS, leavesOutUnset } from '@/lib/analytics-query/registry/dimensions';
 import type { MetricKey } from '@/lib/analytics-query/registry/metrics';
 import type { PlannedDimension, QueryPart, QueryPlan } from '@/lib/analytics-query/planner';
 import {
@@ -88,6 +88,7 @@ export function buildEventPart(part: EventsPart, plan: QueryPlan, ctx: PartConte
   const dimensions = plan.dimensions.map((dimension, index) => ({
     expression: dimensionSql(dimension, index),
     alias: aliasSql(dimension.alias),
+    parsed: dimension.parsed,
   }));
   const eventFilters = plan.filters.filter((filter) => filter.scope !== 'session');
   const matchingSessions = matchingSessionsSql(plan, ctx);
@@ -97,8 +98,9 @@ export function buildEventPart(part: EventsPart, plan: QueryPlan, ctx: PartConte
     safeSql`timestamp BETWEEN ${start} AND ${end}`,
     ...BAQuery.getFilterQuery(toQueryFilters(eventFilters, 'event_filter')),
     ...(matchingSessions ? [matchingSessions] : []),
-    // Breakdowns leave out rows without a value, as the sessions table does
-    ...dimensions.map(({ expression }) => safeSql`${expression} != ''`),
+    ...dimensions
+      .filter(({ parsed }) => leavesOutUnset(parsed))
+      .map(({ expression }) => safeSql`${expression} != ''`),
     ...(part.bucket === 'event_time' ? [] : [sessionStarted]),
   ]);
   const dimensionSelects = dimensions.map(({ expression, alias }) => safeSql`${expression} AS ${alias}`);

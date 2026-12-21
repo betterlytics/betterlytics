@@ -156,11 +156,29 @@ Any filter works with any metric. A session filter on event metrics keeps the ev
 
 ## Sorting and paging
 
-Without a granularity, rows are sorted by `order_by` (the first metric by default) in `order` (`desc` by default), and at most `limit` rows are returned, 100 by default. `order_by` must be one of the requested metrics or dimensions; anything else gets a `400`. Breakdowns leave out rows with an empty value for a requested dimension, so they can add up to less than the totals.
+Without a granularity, rows are sorted by `order_by` (the first metric by default) in `order` (`desc` by default), and at most `limit` rows are returned, 100 by default. `order_by` must be one of the requested metrics or dimensions; anything else gets a `400`.
 
 A time series is always sorted by date, oldest first. Leave out `order_by` and `order`, or send `"date"` and `"asc"`: any other sort gets a `400`. In a time series `limit` counts rows: every date is a row, or every date and value with dimensions. It defaults to 1000, which holds every minute or hour series without dimensions, and every day of up to 1,000 days. A series that reaches the limit keeps its earliest rows, and `meta.has_more` says that more follow: ask for the next page with `offset`, or use a larger `granularity`.
 
-Rows with the same `order_by` value are sorted by the dimensions, A to Z, and a time series by date and then by the dimensions, so every request returns the rows in the same order. To read past `limit`, send `offset`, the number of rows to skip: `"limit": 100, "offset": 100` returns rows 101 to 200. `meta.has_more` in the response says whether more rows follow.
+Rows with the same `order_by` value are sorted by the dimensions, A to Z, and a time series by date and then by the dimensions, so every request returns the rows in the same order. [`null`](#null-values) sorts last, with `asc` and with `desc`. To read past `limit`, send `offset`, the number of rows to skip: `"limit": 100, "offset": 100` returns rows 101 to 200. `meta.has_more` in the response says whether more rows follow.
+
+## Null values
+
+A dimension is `null` where it isn't set, such as `utm_source` for a session without one, `country_code` for an unknown country or `entry_page` for a session without a pageview. A breakdown has a row for it, so the rows cover everything in the totals:
+
+```json
+"results": [
+  { "utm_source": null, "sessions": 884 },
+  { "utm_source": "google", "sessions": 120 },
+  { "utm_source": "newsletter", "sessions": 36 }
+]
+```
+
+To leave the `null` row out, filter the dimension with `is` and `["*"]`. To get only that row, use `is_not` and `["*"]`.
+
+`event_name`, `outbound_link` and `event_property.<key>` have no `null` row, because it would hold every other event. Breakdowns by them can add up to less than the totals.
+
+A rate or an average is `null` when there was nothing to measure, such as `bounce_rate` without sessions. Counts are `0` instead.
 
 ## Errors
 
