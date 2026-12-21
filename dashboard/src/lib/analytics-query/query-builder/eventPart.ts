@@ -41,10 +41,11 @@ function metricSql(metric: MetricKey, sessionStarted: SQLTaggedExpression): SQLT
       return safeSql`countIf(event_type = 'custom') AS custom_events`;
     case 'outbound_clicks':
       return safeSql`countIf(event_type = 'outbound_link') AS outbound_clicks`;
+    // One value per session, averaged; avgOrNull reads NULL when no session has one
     case 'avg_scroll_depth':
-      return safeSql`arrayAvg(maxMapIf([session_id], [toFloat64(scroll_depth_percentage)], event_type = 'engagement' AND scroll_depth_percentage IS NOT NULL).2) AS avg_scroll_depth`;
+      return safeSql`arrayReduce('avgOrNull', maxMapIf([session_id], [toFloat64(scroll_depth_percentage)], event_type = 'engagement' AND scroll_depth_percentage IS NOT NULL).2) AS avg_scroll_depth`;
     case 'avg_time_on_page':
-      return safeSql`arrayAvg(arrayFilter(x -> x > 0, sumMapIf([session_id], [toFloat64(page_duration_seconds)], event_type = 'engagement' AND page_duration_seconds > 0).2)) AS avg_time_on_page`;
+      return safeSql`arrayReduce('avgOrNull', arrayFilter(x -> x > 0, sumMapIf([session_id], [toFloat64(page_duration_seconds)], event_type = 'engagement' AND page_duration_seconds > 0).2)) AS avg_time_on_page`;
     default:
       throw new Error(`${metric} is not an events metric`);
   }

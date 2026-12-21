@@ -110,8 +110,8 @@ Days, weeks, months and years are local dates in the requested time zone. Hours 
 
 Event counts fall in the bucket of when they happened, sessions and session metrics in the bucket where the session started, and each visitor only in the bucket of their first session, so the buckets add up to the total. Which dates come back depends on the query:
 
-- Without dimensions, every bucket of the range up to the current one has a row, with zeros where nothing happened.
-- With dimensions, a series has rows only for the dates and values with data, so a missing row means zero.
+- Without dimensions, every bucket of the range up to the current one has a row. Where nothing happened, counts are `0` and rates and averages are `null`.
+- With dimensions, a series has rows only for the dates and values with data, so a missing row means nothing happened.
 
 The first and last week, month or year of a range can be partial. `28d` by week starts with the week of its first day, labelled by that week's Monday, which can come before `meta.range.start`. A partial row holds only the days of the range, so the rows add up to the total. `ytd` starts on January 1.
 

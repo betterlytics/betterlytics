@@ -517,11 +517,11 @@
                 "pageviews": "Pageviews in the range. Unit: count.",
                 "custom_events": "Custom events in the range. Unit: count.",
                 "outbound_clicks": "Clicks on links to other sites. Unit: count.",
-                "avg_scroll_depth": "Average of each session's deepest scroll on the page. Needs `page` as a dimension or a filter. Unit: percent (0 to 100).",
-                "avg_time_on_page": "Average active seconds on the page per session, while the tab has focus. Needs `page` as a dimension or a filter. Unit: seconds.",
-                "bounce_rate": "Share of sessions with at most one pageview. Unit: percent (0 to 100).",
-                "avg_session_duration": "Average session length, first to last event: the total time of the sessions divided by the sessions with more than one pageview. `0` when every session bounced. Unit: seconds.",
-                "pages_per_session": "Pageviews per session, counting every pageview of the session. Unit: pageviews per session."
+                "avg_scroll_depth": "Average of each session's deepest scroll on the page, or `null` when no scroll was measured. Needs `page` as a dimension or a filter. Unit: percent (0 to 100).",
+                "avg_time_on_page": "Average active seconds on the page per session, while the tab has focus, or `null` when no time was measured. Needs `page` as a dimension or a filter. Unit: seconds.",
+                "bounce_rate": "Share of sessions with at most one pageview, or `null` without sessions. Unit: percent (0 to 100).",
+                "avg_session_duration": "Average session length, first to last event: the total time of the sessions divided by the sessions with more than one pageview. `0` when every session bounced, and `null` without sessions. Unit: seconds.",
+                "pages_per_session": "Pageviews per session, counting every pageview of the session, or `null` without sessions. Unit: pageviews per session."
               }
             },
             "description": "Metrics to query, e.g. `[\"visitors\", \"pageviews\"]`."
@@ -817,7 +817,7 @@
                 ]
               }
             },
-            "description": "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus `date` in a time series. Values are numbers or strings, or `null` when there is no value. A day row's `date` is the local date in the `timezone`, e.g. `2026-12-11`, a week row's its Monday, a month row's its 1st and a year row's Jan 1; an hour or minute row's `date` is its local start time with the UTC offset, e.g. `2026-10-25T02:00:00+01:00`. The first and last week, month or year can be partial, and a series stops at the current bucket."
+            "description": "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus `date` in a time series. Values are numbers or strings, or `null` for a rate or an average with nothing to measure; counts read `0`. A day row's `date` is the local date in the `timezone`, e.g. `2026-12-11`, a week row's its Monday, a month row's its 1st and a year row's Jan 1; an hour or minute row's `date` is its local start time with the UTC offset, e.g. `2026-10-25T02:00:00+01:00`. The first and last week, month or year can be partial, and a series stops at the current bucket."
           },
           "meta": {
             "type": "object",

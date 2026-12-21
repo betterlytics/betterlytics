@@ -20,7 +20,7 @@ const QueryResponseSchema = z
   .object({
     results: QueryResultSchema.meta({
       description:
-        "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus `date` in a time series. Values are numbers or strings, or `null` when there is no value. A day row's `date` is the local date in the `timezone`, e.g. `2026-12-11`, a week row's its Monday, a month row's its 1st and a year row's Jan 1; an hour or minute row's `date` is its local start time with the UTC offset, e.g. `2026-10-25T02:00:00+01:00`. The first and last week, month or year can be partial, and a series stops at the current bucket.",
+        "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus `date` in a time series. Values are numbers or strings, or `null` for a rate or an average with nothing to measure; counts read `0`. A day row's `date` is the local date in the `timezone`, e.g. `2026-12-11`, a week row's its Monday, a month row's its 1st and a year row's Jan 1; an hour or minute row's `date` is its local start time with the UTC offset, e.g. `2026-10-25T02:00:00+01:00`. The first and last week, month or year can be partial, and a series stops at the current bucket.",
     }),
     meta: StatsApiMetaSchema.meta({
       description: 'What ran: the range, time zone and bucket size, and the page.',

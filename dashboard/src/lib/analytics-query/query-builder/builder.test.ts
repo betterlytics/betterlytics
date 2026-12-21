@@ -68,17 +68,28 @@ describe('buildAnalyticsQuery', () => {
     expect(result.taggedSql).not.toContain('analytics.sessions');
   });
 
-  it('uses the Overview session metric formulas, unrounded', () => {
+  it('uses the Overview session metric formulas, but unrounded and NULL without sessions', () => {
     const result = build({ metrics: ['bounce_rate', 'avg_session_duration', 'pages_per_session'] });
 
     expect(result.taggedSql).toContain(
-      'if(count() > 0, 100 * (count() - countIf(pageview_count > 1)) / count(), 0) AS bounce_rate',
+      'if(count() > 0, 100 * (count() - countIf(pageview_count > 1)) / count(), NULL) AS bounce_rate',
     );
     expect(result.taggedSql).toContain(
-      "if(countIf(pageview_count > 1) > 0, sum(dateDiff('second', session_start, session_end)) / countIf(pageview_count > 1), 0) AS avg_session_duration",
+      "if(count() > 0, if(countIf(pageview_count > 1) > 0, sum(dateDiff('second', session_start, session_end)) / countIf(pageview_count > 1), 0), NULL) AS avg_session_duration",
     );
-    expect(result.taggedSql).toContain('if(count() > 0, sum(pageview_count) / count(), 0) AS pages_per_session');
+    expect(result.taggedSql).toContain(
+      'if(count() > 0, sum(pageview_count) / count(), NULL) AS pages_per_session',
+    );
     expect(result.taggedSql).not.toContain('round(');
+  });
+
+  it('averages scroll depth and time on page over the sessions that measured one, NULL without any', () => {
+    const result = build({ metrics: ['avg_scroll_depth', 'avg_time_on_page'], dimensions: ['page'] });
+
+    expect(result.taggedSql).toMatch(/arrayReduce\('avgOrNull', maxMapIf\(.+\)\.2\) AS avg_scroll_depth/);
+    expect(result.taggedSql).toMatch(
+      /arrayReduce\('avgOrNull', arrayFilter\(x -> x > 0, sumMapIf\(.+\)\.2\)\) AS avg_time_on_page/,
+    );
   });
 
   it('reads only the session columns the metrics need', () => {

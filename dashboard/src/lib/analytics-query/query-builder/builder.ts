@@ -18,8 +18,9 @@ export type BuiltQuery = {
 };
 
 /**
- * One query for the whole plan. Each part answers its own metrics; the parts are joined on the date and the
- * dimensions, so a row missing from one part reads 0 for that part's metrics.
+ * One query for the whole plan. Each part answers its own metrics, and the parts are joined on the date and the
+ * dimensions. A row missing from one part, and a filled bucket, read 0 for a count and NULL for a rate or an average:
+ * ClickHouse adds a column's default, and only the rates and averages are Nullable.
  */
 export function buildAnalyticsQuery(plan: QueryPlan, siteId: string): BuiltQuery {
   const range = resolveQueryRange(plan);

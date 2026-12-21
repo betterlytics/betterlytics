@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { safeSql, SQL, type SQLTaggedExpression } from '@/lib/safe-sql';
 import { BASessionQuery, type SessionsTableSelectableColumn } from '@/lib/ba-session-query';
-import { SessionMetricSql } from '@/lib/session-metrics-sql';
+import { NullableSessionMetricSql, SessionMetricSql } from '@/lib/session-metrics-sql';
 import { DIMENSIONS } from '@/lib/analytics-query/registry/dimensions';
 import type { MetricKey } from '@/lib/analytics-query/registry/metrics';
 import type { QueryPart, QueryPlan } from '@/lib/analytics-query/planner';
@@ -46,15 +46,15 @@ const SESSION_METRIC_SQL: Partial<Record<MetricKey, SessionMetricSqlDefinition>>
   },
   bounce_rate: {
     columns: ['pageview_count'],
-    expression: safeSql`${SessionMetricSql.bounceRate} AS bounce_rate`,
+    expression: safeSql`${NullableSessionMetricSql.bounceRate} AS bounce_rate`,
   },
   avg_session_duration: {
     columns: ['session_start', 'session_end', 'pageview_count'],
-    expression: safeSql`${SessionMetricSql.avgVisitDuration} AS avg_session_duration`,
+    expression: safeSql`${NullableSessionMetricSql.avgVisitDuration} AS avg_session_duration`,
   },
   pages_per_session: {
     columns: ['pageview_count'],
-    expression: safeSql`${SessionMetricSql.pagesPerSession} AS pages_per_session`,
+    expression: safeSql`${NullableSessionMetricSql.pagesPerSession} AS pages_per_session`,
   },
 };
 
