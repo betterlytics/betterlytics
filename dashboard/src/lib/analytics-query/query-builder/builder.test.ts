@@ -99,6 +99,16 @@ describe('buildAnalyticsQuery', () => {
       expect(result.taggedSql).not.toContain("!= ''");
     });
 
+    it.each(['asc', 'desc'] as const)('sorts last with %s, by a dimension and by a metric', (order) => {
+      const byDimension = build({ dimensions: ['city'], orderBy: 'city', order });
+      const byMetric = build({ metrics: ['bounce_rate'], dimensions: ['city'], order });
+
+      expect(byDimension.taggedSql).toContain(`ORDER BY dim_0 ${order.toUpperCase()} NULLS LAST`);
+      expect(byMetric.taggedSql).toContain(
+        `ORDER BY bounce_rate ${order.toUpperCase()} NULLS LAST, dim_0 ASC NULLS LAST`,
+      );
+    });
+
     it.each([
       ['is', "country_code != ''"],
       ['is_not', "country_code = ''"],
@@ -395,7 +405,9 @@ describe('buildAnalyticsQuery', () => {
   it('breaks sort ties by the dimensions, so pages of tied rows neither overlap nor skip a row', () => {
     const result = build({ metrics: ['visitors'], dimensions: ['page', 'browser'], limit: 10, offset: 10 });
 
-    expect(result.taggedSql).toContain('ORDER BY visitors DESC, dim_0 ASC, dim_1 ASC');
+    expect(result.taggedSql).toContain(
+      'ORDER BY visitors DESC NULLS LAST, dim_0 ASC NULLS LAST, dim_1 ASC NULLS LAST',
+    );
     expect(result.taggedSql).toContain('LIMIT {limit:UInt32} OFFSET {offset:UInt64}');
     expect(result.taggedParams).toMatchObject({ limit: 11, offset: 10 });
   });
@@ -408,13 +420,13 @@ describe('buildAnalyticsQuery', () => {
       order: 'asc',
     });
 
-    expect(result.taggedSql).toContain('ORDER BY dim_1 ASC, dim_0 ASC');
+    expect(result.taggedSql).toContain('ORDER BY dim_1 ASC NULLS LAST, dim_0 ASC NULLS LAST');
   });
 
   it('sorts a series with dimensions by date, then by the dimensions', () => {
     const result = build({ metrics: ['pageviews'], dimensions: ['browser'], granularity: 'day', offset: 5 });
 
-    expect(result.taggedSql).toContain('ORDER BY date ASC, dim_0 ASC');
+    expect(result.taggedSql).toContain('ORDER BY date ASC, dim_0 ASC NULLS LAST');
     expect(result.taggedParams).toMatchObject({ limit: 1001, offset: 5 });
   });
 

@@ -46,7 +46,7 @@ export function buildAnalyticsQuery(plan: QueryPlan, siteId: string): BuiltQuery
         : safeSql`${joined} CROSS JOIN ${part}`,
     );
 
-  // Both tables store an unset value as '', which the parts are joined on. NULL sorts last in either direction.
+  // Both tables store an unset value as '', which the parts are joined on
   const dimensionColumns = dimensions.map((alias) => safeSql`nullIf(${alias}, '') AS ${alias}`);
   const columns = [...date, ...dimensionColumns, ...plan.metrics.map(aliasSql)];
   // The row past the limit only tells the repository that more rows follow
@@ -54,14 +54,14 @@ export function buildAnalyticsQuery(plan: QueryPlan, siteId: string): BuiltQuery
   // The dimensions break ties in the sort, so consecutive pages neither repeat nor skip a row
   const tieBreakers = plan.dimensions
     .filter((dimension) => dimension.alias !== plan.orderBy)
-    .map((dimension) => safeSql`${aliasSql(dimension.alias)} ASC`);
+    .map((dimension) => safeSql`${aliasSql(dimension.alias)} ASC NULLS LAST`);
 
   if (!ctx.granularity) {
     const direction = plan.order === 'asc' ? safeSql`ASC` : safeSql`DESC`;
     const query = safeSql`
       SELECT ${SQL.SEPARATOR(columns)}
       FROM ${source}
-      ORDER BY ${SQL.SEPARATOR([safeSql`${aliasSql(plan.orderBy)} ${direction}`, ...tieBreakers])}
+      ORDER BY ${SQL.SEPARATOR([safeSql`${aliasSql(plan.orderBy)} ${direction} NULLS LAST`, ...tieBreakers])}
       ${page}
     `;
     return { taggedSql: query.taggedSql, taggedParams: query.taggedParams, range };
