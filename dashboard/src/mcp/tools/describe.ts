@@ -180,7 +180,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
     timeRanges: QUERY_PRESETS.map(({ key, description }) => ({ key, description })),
     dashboardTimeRanges: {
       description:
-        "The time ranges of every tool besides query and query_sessions, which take the dashboard's own presets: realtime is the last 30 minutes, and 1y the year through today.",
+        "Every tool besides query and query_sessions takes the dashboard's own presets: realtime is the last 30 minutes, and 1y the year through today.",
       values: TIME_RANGE_VALUES.filter((t) => t !== 'custom'),
     },
     customDateRange: {
