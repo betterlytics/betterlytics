@@ -398,7 +398,7 @@
             }
           },
           "504": {
-            "description": "The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters.",
+            "description": "The query took longer than 10 seconds and was stopped. Don't retry it automatically. Shorten the range or use fewer filters first.",
             "content": {
               "application/json": {
                 "schema": {
@@ -426,7 +426,7 @@
                   "query_timeout": {
                     "summary": "query_timeout",
                     "value": {
-                      "error": "The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters.",
+                      "error": "The query took longer than 10 seconds and was stopped. Don't retry it automatically. Shorten the range or use fewer filters first.",
                       "code": "query_timeout"
                     }
                   }

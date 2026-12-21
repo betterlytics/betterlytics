@@ -432,7 +432,8 @@ describe('POST /api/v1/query failures', () => {
 
     expect(response.status).toBe(504);
     expect(await response.json()).toEqual({
-      error: 'The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters.',
+      error:
+        "The query took longer than 10 seconds and was stopped. Don't retry it automatically. Shorten the range or use fewer filters first.",
       code: 'query_timeout',
     });
   });

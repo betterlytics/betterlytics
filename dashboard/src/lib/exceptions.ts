@@ -27,7 +27,7 @@ export class NonRetryableWebhookError extends Error {
 export class QueryTimeoutError extends Error {
   constructor(seconds: number) {
     super(
-      `The query took longer than ${seconds} seconds and was stopped. Try a shorter time range or fewer filters.`,
+      `The query took longer than ${seconds} seconds and was stopped. Don't retry it automatically. Shorten the range or use fewer filters first.`,
     );
     this.name = 'QueryTimeoutError';
     if (Error.captureStackTrace) {

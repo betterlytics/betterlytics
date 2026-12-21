@@ -331,7 +331,7 @@ describe('createMcpServer', () => {
     const result = await client.callTool({ name: 'query', arguments: { ...RANGE, metrics: ['visitors'] } });
     expect(result.isError).toBe(true);
     expect(text(result)).toBe(
-      'Error: The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters.',
+      "Error: The query took longer than 10 seconds and was stopped. Don't retry it automatically. Shorten the range or use fewer filters first.",
     );
   });
 

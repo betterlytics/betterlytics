@@ -194,7 +194,7 @@ Errors are JSON with an `error` message for people and a `code` for programs. Ch
 | `405` | `method_not_allowed` | The request isn't a `POST`. |
 | `429` | `rate_limited` | The dashboard is over its [rate limit](#limits) of 60 requests per minute. Wait the number of seconds in the `Retry-After` header. |
 | `500` | `internal_error` | The request failed on our side. Try again later. |
-| `504` | `query_timeout` | The query took longer than 10 seconds and was stopped. Try a shorter time range or fewer filters. |
+| `504` | `query_timeout` | The query took longer than 10 seconds and was stopped. Don't retry it automatically. Shorten the range or use fewer filters first. |
 
 Each problem in `issues` has a code too: `unknown_field` for a field the API doesn't take, `incompatible_fields` for fields that are valid alone but can't be combined in one query, such as a session metric by `page`, and `invalid_value` for anything else.
 
