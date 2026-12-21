@@ -59,7 +59,6 @@ export const HeatmapCaptureAddressSourceSchema = HeatmapCaptureSchema.pick({
 export type HeatmapCaptureAddressSource = z.infer<typeof HeatmapCaptureAddressSourceSchema>;
 
 export const HeatmapCaptureLocationSchema = z.object({
-  path: z.string(),
   capturedFromUrl: z.string(),
   storage: HeatmapCaptureStorageSchema,
   storageKey: z.string(),

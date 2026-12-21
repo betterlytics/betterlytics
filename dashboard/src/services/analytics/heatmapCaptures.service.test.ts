@@ -165,7 +165,6 @@ describe('a public demo view', () => {
   it("opens the demo's snapshots on Cloud, within its own site", async () => {
     const get = vi.fn().mockResolvedValue({ body: '[]' });
     vi.mocked(findHeatmapCaptureLocation).mockResolvedValue({
-      path: '/',
       capturedFromUrl: 'https://example.com/',
       storage: 's3',
       storageKey,
@@ -218,12 +217,13 @@ describe('a public demo view', () => {
 
   it('sees no captures on a self-hosted instance', async () => {
     featureEnabled.mockReturnValue(false);
+    vi.mocked(findHeatmapCaptures).mockResolvedValue([capture]);
+    vi.mocked(findHeatmapCaptureLocation).mockResolvedValue({ ...capture, storage: 's3', storageKey });
 
     await expect(listCaptures(demoCtx, { path: '/' })).resolves.toEqual([]);
-    await expect(openCaptureSnapshot(demoCtx, 'cap-1')).rejects.toThrow(HeatmapCapturesForbiddenError);
+    await expect(openCaptureSnapshot(demoCtx, 'cap-1')).resolves.toBeNull();
     expect(canViewHeatmapOfPage(demoCtx, '/')).toBe(false);
-    expect(findHeatmapCaptures).not.toHaveBeenCalled();
-    expect(findHeatmapCaptureLocation).not.toHaveBeenCalled();
+    expect(captureSnapshotStoreFor).not.toHaveBeenCalled();
   });
 });
 

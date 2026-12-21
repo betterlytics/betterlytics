@@ -33,19 +33,10 @@ function assertMemberContext(ctx: AuthContext): void {
   }
 }
 
-// A snapshot is a copy of a page as an editor saw it, possibly signed in. Public views (the demo for
+// A capture is a copy of a page as an editor saw it, possibly signed in. Public views (the demo for
 // non-members) only get heatmaps on Cloud, where the demo is our own site, and never of its signed-in app.
-export function canViewHeatmapCaptures(ctx: AuthContext): boolean {
-  return !ctx.isDemo || isFeatureEnabled('isCloud');
-}
-
 export function canViewHeatmapOfPage(ctx: AuthContext, path: string): boolean {
-  return canViewHeatmapCaptures(ctx) && !(ctx.isDemo && isSignedInPath(path));
-}
-
-// The capture panel follows in-app navigation, so a capture can show another page than its own
-function canViewCapture(ctx: AuthContext, capture: Pick<HeatmapCapture, 'path' | 'capturedFromUrl'>): boolean {
-  return canViewHeatmapOfPage(ctx, capture.path) && canViewHeatmapOfPage(ctx, pathnameOf(capture.capturedFromUrl));
+  return !ctx.isDemo || (isFeatureEnabled('isCloud') && !isSignedInPath(path));
 }
 
 function hashCaptureToken(token: string): string {
@@ -86,28 +77,25 @@ export async function listCapturedPages(ctx: AuthContext): Promise<string[]> {
 }
 
 export async function listCaptures(ctx: AuthContext, filter: HeatmapCaptureFilter): Promise<HeatmapCapture[]> {
-  if (!canViewHeatmapCaptures(ctx)) return [];
   const captures = await findHeatmapCaptures(
     ctx.dashboardId,
     filter,
     heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS),
   );
   if (!ctx.isDemo) return captures;
+  // Judged by where each was taken: the capture panel follows in-app navigation
   return captures
-    .filter((capture) => canViewCapture(ctx, capture))
+    .filter((capture) => canViewHeatmapOfPage(ctx, pathnameOf(capture.capturedFromUrl)))
     .map((capture) => ({ ...capture, createdById: null }));
 }
 
 export async function openCaptureSnapshot(ctx: AuthContext, captureId: string) {
-  if (!canViewHeatmapCaptures(ctx)) {
-    throw new HeatmapCapturesForbiddenError('Heatmap captures are only available to dashboard members');
-  }
   const location = await findHeatmapCaptureLocation(
     ctx.dashboardId,
     captureId,
     heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS),
   );
-  if (!location || !canViewCapture(ctx, location)) return null;
+  if (!location || !canViewHeatmapOfPage(ctx, pathnameOf(location.capturedFromUrl))) return null;
   return await captureSnapshotStoreFor(location.storage).get(ctx.siteId, location.storageKey);
 }
 

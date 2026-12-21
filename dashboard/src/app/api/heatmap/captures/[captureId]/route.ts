@@ -3,7 +3,7 @@ import { gzip } from 'node:zlib';
 import { type NextRequest, NextResponse } from 'next/server';
 import { resolveDashboardAuthResult } from '@/auth/api-auth';
 import { createConcurrencyCap } from '@/lib/concurrency-cap';
-import { HeatmapCapturesForbiddenError, openCaptureSnapshot } from '@/services/analytics/heatmapCaptures.service';
+import { openCaptureSnapshot } from '@/services/analytics/heatmapCaptures.service';
 
 const gzipAsync = promisify(gzip);
 
@@ -32,13 +32,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return new NextResponse(null, { status: 429, headers: { 'Retry-After': '1' } });
   }
   try {
-    let snapshot;
-    try {
-      snapshot = await openCaptureSnapshot(context, captureId);
-    } catch (error) {
-      if (error instanceof HeatmapCapturesForbiddenError) return new NextResponse(null, { status: 403 });
-      throw error;
-    }
+    const snapshot = await openCaptureSnapshot(context, captureId);
     if (!snapshot) {
       return new NextResponse(null, { status: 404 });
     }
