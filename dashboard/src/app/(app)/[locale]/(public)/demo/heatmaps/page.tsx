@@ -13,6 +13,5 @@ export default async function DemoHeatmapsPage({ params }: Props) {
   if (!env.IS_CLOUD || !demoId) {
     redirect(getPathname({ href: '/', locale }));
   }
-  const query = new URLSearchParams({ interval: '7d', path: '/', device: 'desktop' });
-  redirect(`${getPathname({ href: `/share/${demoId}/heatmaps`, locale })}?${query}`);
+  redirect(`${getPathname({ href: `/share/${demoId}/heatmaps`, locale })}?interval=7d`);
 }
