@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createDocument, type ZodOpenApiOverride } from 'zod-openapi';
-import { StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
-import { QueryMetaSchema, QueryResultSchema, queryRangeIssues } from '@/entities/analytics/query.entities';
+import { StatsApiMetaSchema, StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
+import { QueryResultSchema, STATS_API_FIELD_NAMES, queryRangeIssues } from '@/entities/analytics/query.entities';
 import { STATS_API_DOCS_URL } from '@/constants/statsApi';
 import {
   STATS_API_ERROR_CODES,
@@ -18,7 +18,9 @@ const QueryResponseSchema = z
       description:
         "One row per group, or per date in a time series. Each row has a key for every requested dimension and metric, plus `date` in a time series. Values are numbers or strings, or `null` when there is no value. A day row's `date` is the local date in the `timezone`, e.g. `2026-12-11`, a week row's its Monday, a month row's its 1st and a year row's Jan 1; an hour or minute row's `date` is its local start time with the UTC offset, e.g. `2026-10-25T02:00:00+01:00`. The first and last week, month or year can be partial, and a series stops at the current bucket.",
     }),
-    meta: QueryMetaSchema.meta({ description: 'What ran: the range, time zone and bucket size, and the page.' }),
+    meta: StatsApiMetaSchema.meta({
+      description: 'What ran: the range, time zone and bucket size, and the page.',
+    }),
   })
   .meta({ id: 'QueryResponse' });
 
@@ -84,7 +86,7 @@ const STATUS_HEADERS: Partial<Record<StatsApiErrorStatus, Record<string, object>
 // Codes whose example needs more than the code's message. The guide shows the same invalid_query body.
 const EXAMPLES: Partial<Record<StatsApiErrorCode, StatsApiErrorBody>> = {
   invalid_query: errorBody('invalid_query', undefined, [
-    { code: 'unknown_field', path: 'dashboardId', message: 'Unknown field "dashboardId"' },
+    { code: 'unknown_field', path: 'dashboard_id', message: 'Unknown field "dashboard_id"' },
     {
       code: 'incompatible_fields',
       path: 'metrics.0',
@@ -98,7 +100,7 @@ type RangeExampleQuery = Parameters<typeof queryRangeIssues>[0];
 
 // The range rules' own messages, so an example can't drift from what the API sends
 function rangeExample(summary: string, query: RangeExampleQuery) {
-  const issues = queryRangeIssues(query).map(({ path, message }) => ({
+  const issues = queryRangeIssues(query, STATS_API_FIELD_NAMES).map(({ path, message }) => ({
     code: 'invalid_value' as const,
     path,
     message,
@@ -205,9 +207,9 @@ export function createStatsApiDocument() {
                       value: {
                         metrics: ['visitors', 'pageviews'],
                         granularity: 'day',
-                        timeRange: 'custom',
-                        startDate: '2026-12-11',
-                        endDate: '2026-12-13',
+                        time_range: 'custom',
+                        start_date: '2026-12-11',
+                        end_date: '2026-12-13',
                         timezone: 'Europe/Berlin',
                       },
                     },
@@ -233,7 +235,7 @@ export function createStatsApiDocument() {
                         granularity: 'day',
                         limit: 1000,
                         offset: 0,
-                        hasMore: false,
+                        has_more: false,
                       },
                     },
                   },

@@ -1,8 +1,10 @@
 import type { FilterColumn, FilterOperator } from '@/entities/analytics/filter.entities';
 import { PROPERTY_SOURCES } from '@/entities/analytics/propertySources';
 import {
+  queryFieldIssues,
   resolveQueryLimit,
   type AnalyticsQueryInput,
+  type QueryFieldNames,
   type QueryFilterOperator,
   type QueryGranularity,
 } from '@/entities/analytics/query.entities';
@@ -49,8 +51,12 @@ export type QueryPlan = Pick<AnalyticsQueryInput, 'timeRange' | 'startDate' | 'e
   offset: number;
 };
 
-/** Fields that are valid alone but can't be combined in one query. */
-export type PlanIssue = { code: 'incompatible_fields'; path: (string | number)[]; message: string };
+/** Why a query can't run. `incompatible_fields` are valid alone but can't be combined in one query. */
+type QueryIssue = {
+  code: 'invalid_value' | 'incompatible_fields';
+  path: (string | number)[];
+  message: string;
+};
 
 const OPERATORS: Record<QueryFilterOperator, FilterOperator> = { is: '=', is_not: '!=' };
 
@@ -83,8 +89,8 @@ function hasPage(query: Pick<AnalyticsQueryInput, 'dimensions' | 'filters'>) {
 }
 
 /** Why the query can't run, at the field each problem is about. Empty when the plan below can be built. */
-export function planIssues(query: Pick<AnalyticsQueryInput, 'metrics' | 'dimensions' | 'filters'>): PlanIssue[] {
-  const issues: PlanIssue[] = [];
+export function planIssues(query: Pick<AnalyticsQueryInput, 'metrics' | 'dimensions' | 'filters'>): QueryIssue[] {
+  const issues: QueryIssue[] = [];
   const dimensions = scopedDimensions(query.dimensions);
   const eventDimension = dimensions.find((d) => d.scope === 'event');
   const sessionDimension = dimensions.find((d) => d.scope === 'session');
@@ -121,6 +127,16 @@ export function planIssues(query: Pick<AnalyticsQueryInput, 'metrics' | 'dimensi
   });
 
   return issues;
+}
+
+/** Every reason a query of valid fields can't run, in the field names of the surface that took it. */
+export function queryIssues(query: AnalyticsQueryInput, names: QueryFieldNames): QueryIssue[] {
+  const fieldIssues = queryFieldIssues(query, names).map(({ path, message }): QueryIssue => ({
+    code: 'invalid_value',
+    path: [path],
+    message,
+  }));
+  return [...fieldIssues, ...planIssues(query)];
 }
 
 function tableOf(metric: MetricKey, dimensionScopes: FieldScope[]): QueryTable {

@@ -8,33 +8,29 @@ import {
   type DimensionName,
 } from '@/lib/analytics-query/registry/dimensions';
 import { unknownDimensionMessage, unknownMetricMessage } from '@/lib/analytics-query/registry/names';
-import { planIssues } from '@/lib/analytics-query/planner';
+import { queryIssues } from '@/lib/analytics-query/planner';
 import { PROPERTY_KEY_PATTERN } from '@/entities/analytics/filter.entities';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import {
-  QUERY_FIELD_DESCRIPTIONS,
   QUERY_FILTER_FIELD_DESCRIPTIONS,
   QUERY_FILTER_OPERATOR_DESCRIPTIONS,
   QUERY_FILTER_OPERATORS,
   QUERY_GRANULARITIES,
-  QueryEndDateSchema,
   QueryFilterValuesSchema,
   QueryLimitSchema,
+  QueryMetaSchema,
   QueryOffsetSchema,
   QueryOrderSchema,
-  QueryStartDateSchema,
+  STATS_API_FIELD_NAMES,
   TIMEZONE_REQUIRED_MESSAGE,
-  customDateRangeRefinement,
-  dateOrderRefinement,
-  orderByDateRefinement,
+  queryDateSchema,
   queryDimensionsSchema,
+  queryFieldDescriptions,
   queryFiltersSchema,
   queryMetricsSchema,
-  queryRangeIssues,
-  requestedOrderByRefinement,
-  seriesOrderByRefinement,
-  seriesOrderRefinement,
   timezoneTransform,
+  type AnalyticsQueryInput,
+  type QueryResponse,
 } from '@/entities/analytics/query.entities';
 
 // The metadata below only feeds the OpenAPI reference (lib/stats-api/openapi.ts).
@@ -98,52 +94,55 @@ const FilterSchema = z.strictObject({
   values: QueryFilterValuesSchema.meta({ description: QUERY_FILTER_FIELD_DESCRIPTIONS.values }),
 });
 
-/** The body of `POST /api/v1/query`, the query MCP query and query_sessions take, in its current names only. */
+const FIELD_DESCRIPTIONS = queryFieldDescriptions(STATS_API_FIELD_NAMES);
+
+/** The body of `POST /api/v1/query`: the query MCP query and query_sessions take, in snake_case and current names. */
 export const StatsApiQuerySchema = z
   .strictObject({
-    timeRange: z.enum(TIME_RANGE_VALUES).meta({ description: QUERY_FIELD_DESCRIPTIONS.timeRange }),
-    startDate: QueryStartDateSchema.meta({
-      description: QUERY_FIELD_DESCRIPTIONS.startDate,
+    time_range: z.enum(TIME_RANGE_VALUES).meta({ description: FIELD_DESCRIPTIONS.timeRange }),
+    start_date: queryDateSchema(STATS_API_FIELD_NAMES.startDate).meta({
+      description: FIELD_DESCRIPTIONS.startDate,
       example: '2026-01-01',
     }),
-    endDate: QueryEndDateSchema.meta({ description: QUERY_FIELD_DESCRIPTIONS.endDate, example: '2026-01-31' }),
+    end_date: queryDateSchema(STATS_API_FIELD_NAMES.endDate).meta({
+      description: FIELD_DESCRIPTIONS.endDate,
+      example: '2026-01-31',
+    }),
     timezone: z
       .string({ error: (issue) => (issue.input === undefined ? TIMEZONE_REQUIRED_MESSAGE : undefined) })
-      .meta({ description: QUERY_FIELD_DESCRIPTIONS.timezone, example: 'Europe/Berlin' })
+      .meta({ description: FIELD_DESCRIPTIONS.timezone, example: 'Europe/Berlin' })
       .transform(timezoneTransform),
-    metrics: queryMetricsSchema(MetricSchema).meta({ description: QUERY_FIELD_DESCRIPTIONS.metrics }),
+    metrics: queryMetricsSchema(MetricSchema).meta({ description: FIELD_DESCRIPTIONS.metrics }),
     dimensions: queryDimensionsSchema(DimensionNameSchema)
       .optional()
-      .meta({ description: QUERY_FIELD_DESCRIPTIONS.dimensions }),
-    filters: queryFiltersSchema(FilterSchema).optional().meta({ description: QUERY_FIELD_DESCRIPTIONS.filters }),
-    granularity: z
-      .enum(QUERY_GRANULARITIES)
-      .optional()
-      .meta({ description: QUERY_FIELD_DESCRIPTIONS.granularity }),
-    orderBy: z.string().optional().meta({ description: QUERY_FIELD_DESCRIPTIONS.orderBy }),
-    order: QueryOrderSchema.meta({ description: QUERY_FIELD_DESCRIPTIONS.order }),
-    limit: QueryLimitSchema.meta({ description: QUERY_FIELD_DESCRIPTIONS.limit }),
-    offset: QueryOffsetSchema.meta({ description: QUERY_FIELD_DESCRIPTIONS.offset }),
+      .meta({ description: FIELD_DESCRIPTIONS.dimensions }),
+    filters: queryFiltersSchema(FilterSchema).optional().meta({ description: FIELD_DESCRIPTIONS.filters }),
+    granularity: z.enum(QUERY_GRANULARITIES).optional().meta({ description: FIELD_DESCRIPTIONS.granularity }),
+    order_by: z.string().optional().meta({ description: FIELD_DESCRIPTIONS.orderBy }),
+    order: QueryOrderSchema.meta({ description: FIELD_DESCRIPTIONS.order }),
+    limit: QueryLimitSchema.meta({ description: FIELD_DESCRIPTIONS.limit }),
+    offset: QueryOffsetSchema.meta({ description: FIELD_DESCRIPTIONS.offset }),
   })
   .meta({ id: 'Query' })
-  // Each rule points at the field it is about
-  .superRefine((query, ctx) => {
-    const rules = [
-      { rule: customDateRangeRefinement, path: 'startDate' },
-      { rule: dateOrderRefinement, path: 'startDate' },
-      { rule: requestedOrderByRefinement, path: 'orderBy' },
-      { rule: orderByDateRefinement, path: 'orderBy' },
-      { rule: seriesOrderByRefinement, path: 'orderBy' },
-      { rule: seriesOrderRefinement, path: 'order' },
-    ];
-    for (const { rule, path } of rules) {
-      if (!rule.check(query)) ctx.addIssue({ code: 'custom', message: rule.error, path: [path] });
-    }
-    for (const { path, message } of queryRangeIssues(query))
-      ctx.addIssue({ code: 'custom', message, path: [path] });
-    for (const { code, path, message } of planIssues(query)) {
+  .transform(({ time_range, start_date, end_date, order_by, ...fields }, ctx): AnalyticsQueryInput => {
+    const query = {
+      ...fields,
+      timeRange: time_range,
+      startDate: start_date,
+      endDate: end_date,
+      orderBy: order_by,
+    };
+    for (const { code, path, message } of queryIssues(query, STATS_API_FIELD_NAMES)) {
       ctx.addIssue({ code: 'custom', message, path, params: { issueCode: code } });
     }
+    return query;
   });
 
-export type StatsApiQuery = z.infer<typeof StatsApiQuerySchema>;
+export const StatsApiMetaSchema = QueryMetaSchema.omit({ hasMore: true }).extend({
+  has_more: QueryMetaSchema.shape.hasMore,
+});
+
+/** The response body, with the meta in snake_case as the request is. */
+export function toStatsApiResponse({ results, meta: { hasMore, ...meta } }: QueryResponse) {
+  return { results, meta: { ...meta, has_more: hasMore } satisfies z.infer<typeof StatsApiMetaSchema> };
+}

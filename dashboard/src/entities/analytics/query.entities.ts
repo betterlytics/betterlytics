@@ -51,33 +51,53 @@ export type QueryFilterOperator = (typeof QUERY_FILTER_OPERATORS)[number];
 export const TIMEZONE_REQUIRED_MESSAGE =
   'timezone is required. Use an IANA time zone identifier such as "Europe/Berlin" or "UTC".';
 
+/** The fields that REST and MCP name differently. Each surface's messages, issue paths and descriptions use its own. */
+export type QueryFieldNames = Record<'timeRange' | 'startDate' | 'endDate' | 'orderBy' | 'hasMore', string>;
+
+export const STATS_API_FIELD_NAMES = {
+  timeRange: 'time_range',
+  startDate: 'start_date',
+  endDate: 'end_date',
+  orderBy: 'order_by',
+  hasMore: 'has_more',
+} as const satisfies QueryFieldNames;
+
+export const MCP_FIELD_NAMES = {
+  timeRange: 'timeRange',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  orderBy: 'orderBy',
+  hasMore: 'hasMore',
+} as const satisfies QueryFieldNames;
+
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const code = (value: string) => `\`${value}\``;
 
-// Field descriptions of MCP query and query_sessions, which the stats API reference reuses word for word. Code
-// spans keep the reference from curling the quotes and linking the hosts.
-export const QUERY_FIELD_DESCRIPTIONS = {
-  timeRange: `Time range preset. Valid values: ${TIME_RANGE_VALUES.map(code).join(', ')}. Use \`"custom"\` with \`startDate\` and \`endDate\` for any other range of up to 5 years (${QUERY_MAX_CUSTOM_DAYS.toLocaleString('en-US')} days).`,
-  startDate:
-    'Start date in `YYYY-MM-DD` format. Required when `timeRange` is `"custom"`, and refused with a preset.',
-  endDate:
-    'End date in `YYYY-MM-DD` format (inclusive). Required when `timeRange` is `"custom"`, and refused with a preset.',
-  timezone:
-    'IANA time zone identifier, e.g. `"Europe/Berlin"`, `"America/New_York"` or `"UTC"`. Unknown time zones are rejected.',
-  metrics: 'Metrics to query, e.g. `["visitors", "pageviews"]`.',
-  dimensions: `Dimensions to group by, e.g. \`["device_type"]\`. At most ${QUERY_MAX_DIMENSIONS}.`,
-  filters: `Filters to apply. Every filter must match. At most ${QUERY_MAX_FILTERS}.`,
-  // The sentence on limits names only minute and hour: the reference drops a sentence that lists every allowed value
-  granularity: `Bucket size of a time series. \`minute\` works with ${granularityRanges('minute', code)}, and \`hour\` with ${granularityRanges('hour', code)}. Every other size works with any range. Omit it for totals.`,
-  orderBy:
-    'Requested metric or dimension to sort by. Defaults to the first metric. A time series is sorted by date, so it takes only `"date"`.',
-  order:
-    'Sort direction. Defaults to `desc` without a `granularity`. A time series is sorted oldest first, so it takes only `asc`.',
-  limit: 'Max rows to return. Defaults to `100`, or `1000` with a `granularity`.',
-  offset:
-    'Rows to skip before the first row returned, to page through results with `limit`. Defaults to `0`. `meta.hasMore` in the response says whether more rows follow.',
-} as const;
+/**
+ * Field descriptions of MCP query and query_sessions, which the stats API reference reuses word for word, in either
+ * surface's names. Code spans keep the reference from curling the quotes and linking the hosts.
+ */
+export function queryFieldDescriptions({ timeRange, startDate, endDate, hasMore }: QueryFieldNames) {
+  return {
+    timeRange: `Time range preset. Valid values: ${TIME_RANGE_VALUES.map(code).join(', ')}. Use \`"custom"\` with \`${startDate}\` and \`${endDate}\` for any other range of up to 5 years (${QUERY_MAX_CUSTOM_DAYS.toLocaleString('en-US')} days).`,
+    startDate: `Start date in \`YYYY-MM-DD\` format. Required when \`${timeRange}\` is \`"custom"\`, and refused with a preset.`,
+    endDate: `End date in \`YYYY-MM-DD\` format (inclusive). Required when \`${timeRange}\` is \`"custom"\`, and refused with a preset.`,
+    timezone:
+      'IANA time zone identifier, e.g. `"Europe/Berlin"`, `"America/New_York"` or `"UTC"`. Unknown time zones are rejected.',
+    metrics: 'Metrics to query, e.g. `["visitors", "pageviews"]`.',
+    dimensions: `Dimensions to group by, e.g. \`["device_type"]\`. At most ${QUERY_MAX_DIMENSIONS}.`,
+    filters: `Filters to apply. Every filter must match. At most ${QUERY_MAX_FILTERS}.`,
+    // The sentence on limits names only minute and hour: the reference drops a sentence that lists every allowed value
+    granularity: `Bucket size of a time series. \`minute\` works with ${granularityRanges('minute', code)}, and \`hour\` with ${granularityRanges('hour', code)}. Every other size works with any range. Omit it for totals.`,
+    orderBy:
+      'Requested metric or dimension to sort by. Defaults to the first metric. A time series is sorted by date, so it takes only `"date"`.',
+    order:
+      'Sort direction. Defaults to `desc` without a `granularity`. A time series is sorted oldest first, so it takes only `asc`.',
+    limit: 'Max rows to return. Defaults to `100`, or `1000` with a `granularity`.',
+    offset: `Rows to skip before the first row returned, to page through results with \`limit\`. Defaults to \`0\`. \`meta.${hasMore}\` in the response says whether more rows follow.`,
+  };
+}
 
 const FILTER_MATCHING = 'Matching ignores case, and `*` matches any run of characters.';
 
@@ -94,14 +114,11 @@ export const QUERY_FILTER_FIELD_DESCRIPTIONS = {
 } as const;
 
 // Fields of MCP query and query_sessions that the stats API takes too. MCP adds its descriptions.
-export const QueryStartDateSchema = z
-  .string()
-  .regex(DAY_KEY_PATTERN, 'startDate must be in YYYY-MM-DD format')
-  .optional();
-export const QueryEndDateSchema = z
-  .string()
-  .regex(DAY_KEY_PATTERN, 'endDate must be in YYYY-MM-DD format')
-  .optional();
+
+/** A start or end date, under the name the surface gives it. */
+export function queryDateSchema(name: string) {
+  return z.string().regex(DAY_KEY_PATTERN, `${name} must be in YYYY-MM-DD format`).optional();
+}
 export const QueryOrderSchema = z.enum(['asc', 'desc']).optional();
 export const QueryLimitSchema = z.number().int().min(1).max(QUERY_MAX_LIMIT).optional();
 export const QueryOffsetSchema = z.number().int().min(0).optional();
@@ -145,19 +162,25 @@ type DateRangeFields = { timeRange: TimeRangeValue; startDate?: string; endDate?
 
 export type QueryDateRange = DateRangeFields & { timezone: string };
 
-// These rules are passed to .refine() as its params, and other code reads their text directly. They carry
-// `error` because Zod 4 moves a `message` param into `error` on that object, leaving direct `.message` reads empty.
-export const customDateRangeRefinement = {
-  check: (data: DateRangeFields) =>
-    data.timeRange !== 'custom' ||
-    (!!data.startDate && !!data.endDate && isValidDayKey(data.startDate) && isValidDayKey(data.endDate)),
-  error: 'startDate and endDate are required when timeRange is "custom", and must be real calendar dates',
-};
+function dateRangeRules({ timeRange, startDate, endDate }: QueryFieldNames) {
+  return {
+    customDates: {
+      check: (data: DateRangeFields) =>
+        data.timeRange !== 'custom' ||
+        (!!data.startDate && !!data.endDate && isValidDayKey(data.startDate) && isValidDayKey(data.endDate)),
+      error: `${startDate} and ${endDate} are required when ${timeRange} is "custom", and must be real calendar dates`,
+    },
+    dateOrder: {
+      check: (data: DateRangeFields) => !(data.startDate && data.endDate) || data.startDate <= data.endDate,
+      error: `${startDate} must be before or equal to ${endDate}`,
+    },
+  };
+}
 
-export const dateOrderRefinement = {
-  check: (data: DateRangeFields) => !(data.startDate && data.endDate) || data.startDate <= data.endDate,
-  error: 'startDate must be before or equal to endDate',
-};
+// The other MCP tools pass these to .refine() as its params. They carry `error` because Zod 4 moves a `message` param
+// into `error` on that object, leaving direct `.message` reads empty.
+export const { customDates: customDateRangeRefinement, dateOrder: dateOrderRefinement } =
+  dateRangeRules(MCP_FIELD_NAMES);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -182,21 +205,25 @@ function fitsRange(granularity: QueryGranularity, timeRange: TimeRangeValue, cus
 
 const formatDays = (days: number) => `${days.toLocaleString('en-US')} ${days === 1 ? 'day' : 'days'}`;
 
-export type QueryRangeIssue = { path: 'startDate' | 'endDate' | 'granularity'; message: string };
+/** A problem with one field, named as the surface names it. */
+export type QueryFieldIssue = { path: string; message: string };
 
 /**
  * Why the range or the granularity can't run: dates sent with a preset, a custom range over 5 years, and a
  * granularity finer than the range takes. Each message names what to send instead.
  */
-export function queryRangeIssues(query: DateRangeFields & { granularity?: QueryGranularity }): QueryRangeIssue[] {
+export function queryRangeIssues(
+  query: DateRangeFields & { granularity?: QueryGranularity },
+  names: QueryFieldNames,
+): QueryFieldIssue[] {
   const { timeRange, startDate, endDate, granularity } = query;
-  const issues: QueryRangeIssue[] = [];
+  const issues: QueryFieldIssue[] = [];
   if (timeRange !== 'custom') {
     for (const field of ['startDate', 'endDate'] as const) {
       if (query[field] === undefined) continue;
       issues.push({
-        path: field,
-        message: `${field} only works with timeRange "custom". Remove it, or set timeRange to "custom".`,
+        path: names[field],
+        message: `${names[field]} only works with ${names.timeRange} "custom". Remove it, or set ${names.timeRange} to "custom".`,
       });
     }
   }
@@ -204,7 +231,7 @@ export function queryRangeIssues(query: DateRangeFields & { granularity?: QueryG
   const days = customRangeDays(query);
   if (days !== undefined && days > QUERY_MAX_CUSTOM_DAYS) {
     issues.push({
-      path: 'endDate',
+      path: names.endDate,
       message: `A custom range can be at most ${formatDays(QUERY_MAX_CUSTOM_DAYS)} (5 years), and ${startDate} to ${endDate} is ${formatDays(days)}. Shorten it, or split it into ranges of up to 5 years.`,
     });
   }
@@ -221,44 +248,44 @@ export function queryRangeIssues(query: DateRangeFields & { granularity?: QueryG
   return issues;
 }
 
-type OrderFields = {
-  metrics: readonly string[];
-  dimensions?: readonly string[];
-  granularity?: string;
-  orderBy?: string;
-  order?: string;
-};
-
-// The builder throws on an aggregate sorted by anything else, so these keep a bad sort key a validation error.
-// "date" passes here so that orderByDateRefinement says why an aggregate can't take it.
-export const requestedOrderByRefinement = {
-  check: (data: OrderFields) =>
-    data.granularity !== undefined ||
-    data.orderBy === undefined ||
-    data.orderBy === 'date' ||
-    data.metrics.includes(data.orderBy) ||
-    (data.dimensions ?? []).includes(data.orderBy),
-  error: 'orderBy must be one of the requested metrics or dimensions',
-};
-
-export const orderByDateRefinement = {
-  check: (data: OrderFields) => data.orderBy !== 'date' || data.granularity !== undefined,
-  error: 'orderBy "date" needs a granularity; aggregate results have no date',
-};
-
-// A time series always comes oldest first, so any other sort is refused rather than ignored
 const SERIES_ORDER = 'A time series is sorted by date, oldest first.';
 
-export const seriesOrderByRefinement = {
-  check: (data: OrderFields) =>
-    data.granularity === undefined || data.orderBy === undefined || data.orderBy === 'date',
-  error: `${SERIES_ORDER} Leave out orderBy, or send "date".`,
-};
+/** Why the sort can't run: an aggregate by anything it wasn't asked for, or a time series other than oldest first. */
+function queryOrderIssues(
+  { metrics, dimensions = [], granularity, orderBy, order }: AnalyticsQueryInput,
+  names: QueryFieldNames,
+): QueryFieldIssue[] {
+  const issues: QueryFieldIssue[] = [];
+  if (granularity) {
+    if (orderBy !== undefined && orderBy !== 'date') {
+      issues.push({ path: names.orderBy, message: `${SERIES_ORDER} Leave out ${names.orderBy}, or send "date".` });
+    }
+    if (order === 'desc') {
+      issues.push({ path: 'order', message: `${SERIES_ORDER} Leave out order, or send "asc".` });
+    }
+    return issues;
+  }
+  if (orderBy === 'date') {
+    issues.push({
+      path: names.orderBy,
+      message: `${names.orderBy} "date" needs a granularity; aggregate results have no date`,
+    });
+  } else if (orderBy !== undefined && !([...metrics, ...dimensions] as string[]).includes(orderBy)) {
+    issues.push({
+      path: names.orderBy,
+      message: `${names.orderBy} must be one of the requested metrics or dimensions`,
+    });
+  }
+  return issues;
+}
 
-export const seriesOrderRefinement = {
-  check: (data: OrderFields) => data.granularity === undefined || data.order === undefined || data.order === 'asc',
-  error: `${SERIES_ORDER} Leave out order, or send "asc".`,
-};
+/** Why the range, the granularity and the sort can't run together, at the field each problem is about. */
+export function queryFieldIssues(query: AnalyticsQueryInput, names: QueryFieldNames): QueryFieldIssue[] {
+  const dateIssues = Object.values(dateRangeRules(names))
+    .filter(({ check }) => !check(query))
+    .map(({ error }) => ({ path: names.startDate, message: error }));
+  return [...dateIssues, ...queryOrderIssues(query, names), ...queryRangeIssues(query, names)];
+}
 
 export function timezoneTransform(tz: string, ctx: z.RefinementCtx) {
   const zone = normalizeTimezone(tz);

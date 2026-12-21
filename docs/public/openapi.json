@@ -43,9 +43,9 @@
                       "pageviews"
                     ],
                     "granularity": "day",
-                    "timeRange": "custom",
-                    "startDate": "2026-12-11",
-                    "endDate": "2026-12-13",
+                    "time_range": "custom",
+                    "start_date": "2026-12-11",
+                    "end_date": "2026-12-13",
                     "timezone": "Europe/Berlin"
                   }
                 }
@@ -85,7 +85,7 @@
                     "granularity": "day",
                     "limit": 1000,
                     "offset": 0,
-                    "hasMore": false
+                    "has_more": false
                   }
                 },
                 "schema": {
@@ -143,8 +143,8 @@
                       "issues": [
                         {
                           "code": "unknown_field",
-                          "path": "dashboardId",
-                          "message": "Unknown field \"dashboardId\""
+                          "path": "dashboard_id",
+                          "message": "Unknown field \"dashboard_id\""
                         },
                         {
                           "code": "incompatible_fields",
@@ -176,7 +176,7 @@
                       "issues": [
                         {
                           "code": "invalid_value",
-                          "path": "endDate",
+                          "path": "end_date",
                           "message": "A custom range can be at most 1,827 days (5 years), and 2019-01-01 to 2026-12-19 is 2,910 days. Shorten it, or split it into ranges of up to 5 years."
                         }
                       ]
@@ -190,13 +190,13 @@
                       "issues": [
                         {
                           "code": "invalid_value",
-                          "path": "startDate",
-                          "message": "startDate only works with timeRange \"custom\". Remove it, or set timeRange to \"custom\"."
+                          "path": "start_date",
+                          "message": "start_date only works with time_range \"custom\". Remove it, or set time_range to \"custom\"."
                         },
                         {
                           "code": "invalid_value",
-                          "path": "endDate",
-                          "message": "endDate only works with timeRange \"custom\". Remove it, or set timeRange to \"custom\"."
+                          "path": "end_date",
+                          "message": "end_date only works with time_range \"custom\". Remove it, or set time_range to \"custom\"."
                         }
                       ]
                     }
@@ -443,7 +443,7 @@
       "Query": {
         "type": "object",
         "properties": {
-          "timeRange": {
+          "time_range": {
             "type": "string",
             "enum": [
               "realtime",
@@ -460,16 +460,16 @@
               "1y",
               "custom"
             ],
-            "description": "Time range preset. Valid values: `realtime`, `today`, `yesterday`, `1h`, `24h`, `7d`, `28d`, `90d`, `mtd`, `last_month`, `ytd`, `1y`, `custom`. Use `\"custom\"` with `startDate` and `endDate` for any other range of up to 5 years (1,827 days)."
+            "description": "Time range preset. Valid values: `realtime`, `today`, `yesterday`, `1h`, `24h`, `7d`, `28d`, `90d`, `mtd`, `last_month`, `ytd`, `1y`, `custom`. Use `\"custom\"` with `start_date` and `end_date` for any other range of up to 5 years (1,827 days)."
           },
-          "startDate": {
-            "description": "Start date in `YYYY-MM-DD` format. Required when `timeRange` is `\"custom\"`, and refused with a preset.",
+          "start_date": {
+            "description": "Start date in `YYYY-MM-DD` format. Required when `time_range` is `\"custom\"`, and refused with a preset.",
             "example": "2026-01-01",
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
-          "endDate": {
-            "description": "End date in `YYYY-MM-DD` format (inclusive). Required when `timeRange` is `\"custom\"`, and refused with a preset.",
+          "end_date": {
+            "description": "End date in `YYYY-MM-DD` format (inclusive). Required when `time_range` is `\"custom\"`, and refused with a preset.",
             "example": "2026-01-31",
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
@@ -752,7 +752,7 @@
               "year"
             ]
           },
-          "orderBy": {
+          "order_by": {
             "description": "Requested metric or dimension to sort by. Defaults to the first metric. A time series is sorted by date, so it takes only `\"date\"`.",
             "type": "string"
           },
@@ -771,14 +771,14 @@
             "maximum": 10000
           },
           "offset": {
-            "description": "Rows to skip before the first row returned, to page through results with `limit`. Defaults to `0`. `meta.hasMore` in the response says whether more rows follow.",
+            "description": "Rows to skip before the first row returned, to page through results with `limit`. Defaults to `0`. `meta.has_more` in the response says whether more rows follow.",
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
           }
         },
         "required": [
-          "timeRange",
+          "time_range",
           "timezone",
           "metrics"
         ],
@@ -864,7 +864,7 @@
                 "maximum": 9007199254740991,
                 "description": "The rows skipped before the first row."
               },
-              "hasMore": {
+              "has_more": {
                 "type": "boolean",
                 "description": "Whether more rows follow. Ask for the next page with `offset` increased by `limit`."
               }
@@ -875,7 +875,7 @@
               "granularity",
               "limit",
               "offset",
-              "hasMore"
+              "has_more"
             ],
             "additionalProperties": {},
             "description": "What ran: the range, time zone and bucket size, and the page."

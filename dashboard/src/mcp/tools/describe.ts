@@ -11,7 +11,6 @@ import { FILTER_COLUMNS, FILTER_OPERATORS } from '@/entities/analytics/filter.en
 import { getFilterColumnDescription } from '@/lib/analytics-query/registry/filterColumns';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import {
-  QUERY_FIELD_DESCRIPTIONS,
   QUERY_FILTER_FIELD_DESCRIPTIONS,
   QUERY_FILTER_OPERATORS,
   QUERY_GRANULARITIES,
@@ -19,6 +18,7 @@ import {
   QUERY_MAX_DIMENSIONS,
 } from '@/entities/analytics/query.entities';
 import { DASHBOARD_ID_DESCRIPTION } from '@/mcp/context';
+import { MCP_QUERY_FIELD_DESCRIPTIONS } from '@/mcp/entities/mcp.entities';
 
 type ToolInput = { name: string; type: string; required: boolean; description: string };
 type ToolDescription = { name: string; description: string; inputs: ToolInput[] };
@@ -177,9 +177,9 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
       example: { timeRange: 'custom', startDate: '2026-01-01', endDate: '2026-01-31' },
     },
     granularities: QUERY_GRANULARITIES,
-    granularityRules: `${QUERY_FIELD_DESCRIPTIONS.granularity} A size the range doesn't take returns an error that names the sizes that fit. Pick the coarsest size that answers the question: 1y by day is 365 rows, by week 53.`,
-    orderBy: { description: QUERY_FIELD_DESCRIPTIONS.orderBy },
-    order: { description: QUERY_FIELD_DESCRIPTIONS.order, validValues: ['asc', 'desc'] },
+    granularityRules: `${MCP_QUERY_FIELD_DESCRIPTIONS.granularity} A size the range doesn't take returns an error that names the sizes that fit. Pick the coarsest size that answers the question: 1y by day is 365 rows, by week 53.`,
+    orderBy: { description: MCP_QUERY_FIELD_DESCRIPTIONS.orderBy },
+    order: { description: MCP_QUERY_FIELD_DESCRIPTIONS.order, validValues: ['asc', 'desc'] },
     timezone: {
       format: 'IANA time zone identifier',
       examples: ['UTC', 'Europe/Berlin', 'America/New_York', 'Asia/Tokyo'],

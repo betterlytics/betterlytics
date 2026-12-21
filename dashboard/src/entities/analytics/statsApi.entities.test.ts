@@ -15,32 +15,67 @@ import { planQuery } from '@/lib/analytics-query/planner';
 import { QUERY_GRANULARITIES, type QueryGranularity } from '@/entities/analytics/query.entities';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 
-const RANGE = { timeRange: '7d', timezone: 'UTC' };
+const RANGE = { time_range: '7d', timezone: 'UTC' };
 const QUERY = { ...RANGE, metrics: ['visitors'] };
 
-function issues(body: unknown) {
-  const result = StatsApiQuerySchema.safeParse(body);
+const MCP_NAMES: Record<string, string> = {
+  time_range: 'timeRange',
+  start_date: 'startDate',
+  end_date: 'endDate',
+  order_by: 'orderBy',
+};
+/** A REST body as the arguments of MCP query. */
+const toMcp = (body: object) =>
+  Object.fromEntries(Object.entries(body).map(([name, value]) => [MCP_NAMES[name] ?? name, value]));
+
+function issuesOf(schema: typeof StatsApiQuerySchema | typeof McpQueryInputSchema, input: unknown) {
+  const result = schema.safeParse(input);
   expect(result.success).toBe(false);
   return result.success ? [] : result.error.issues.map((issue) => ({ path: issue.path, message: issue.message }));
 }
+const issues = (body: unknown) => issuesOf(StatsApiQuerySchema, body);
+const mcpIssues = (body: object) => issuesOf(McpQueryInputSchema, toMcp(body));
 
 describe('StatsApiQuerySchema', () => {
-  it('accepts a query with every field, and leaves the defaults to the planner', () => {
-    const result = StatsApiQuerySchema.parse({
-      ...QUERY,
+  it('reads a query with every field, and leaves the defaults to the planner', () => {
+    const fields = {
+      timezone: 'UTC',
       metrics: ['visitors', 'pageviews', 'bounce_rate'],
       dimensions: ['device_type'],
       filters: [
         { dimension: 'global_property.plan', operator: 'is', values: ['pro'] },
         { dimension: 'exit_page', operator: 'is_not', values: ['/checkout'] },
       ],
-      orderBy: 'pageviews',
       limit: 10_000,
       offset: 20_000,
-    });
+    };
 
-    expect(result).toMatchObject({ orderBy: 'pageviews', dimensions: ['device_type'], offset: 20_000 });
-    expect(result.order).toBeUndefined();
+    expect(
+      StatsApiQuerySchema.parse({
+        ...fields,
+        time_range: 'custom',
+        start_date: '2026-01-01',
+        end_date: '2026-01-31',
+        order_by: 'pageviews',
+      }),
+    ).toEqual({
+      ...fields,
+      timeRange: 'custom',
+      startDate: '2026-01-01',
+      endDate: '2026-01-31',
+      orderBy: 'pageviews',
+    });
+  });
+
+  it("refuses MCP's camelCase names", () => {
+    const result = StatsApiQuerySchema.safeParse({ ...toMcp({ ...QUERY, order_by: 'visitors' }) });
+
+    expect(result.error?.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'unrecognized_keys', keys: ['timeRange', 'orderBy'] }),
+        expect.objectContaining({ path: ['time_range'] }),
+      ]),
+    );
   });
 
   it('accepts property dimensions', () => {
@@ -151,21 +186,21 @@ describe('StatsApiQuerySchema', () => {
   });
 
   it.each([
-    ['an unknown sort key', { orderBy: 'nope' }],
-    ['an unrequested sort key', { orderBy: 'pageviews' }],
-    ['an unrequested sort key in a time series', { granularity: 'day', orderBy: 'pageviews' }],
-    ['a requested sort key in a time series', { granularity: 'day', orderBy: 'visitors' }],
-    ['date on an aggregate', { orderBy: 'date' }],
-  ])('rejects %s on orderBy', (_label, extra) => {
-    expect(issues({ ...QUERY, ...extra })).toEqual([expect.objectContaining({ path: ['orderBy'] })]);
+    ['an unknown sort key', { order_by: 'nope' }],
+    ['an unrequested sort key', { order_by: 'pageviews' }],
+    ['an unrequested sort key in a time series', { granularity: 'day', order_by: 'pageviews' }],
+    ['a requested sort key in a time series', { granularity: 'day', order_by: 'visitors' }],
+    ['date on an aggregate', { order_by: 'date' }],
+  ])('rejects %s on order_by', (_label, extra) => {
+    expect(issues({ ...QUERY, ...extra })).toEqual([expect.objectContaining({ path: ['order_by'] })]);
   });
 
   it('sorts an aggregate by a requested field either way, and a time series only by date, oldest first', () => {
     expect(
-      StatsApiQuerySchema.safeParse({ ...QUERY, dimensions: ['os'], orderBy: 'os', order: 'asc' }).success,
+      StatsApiQuerySchema.safeParse({ ...QUERY, dimensions: ['os'], order_by: 'os', order: 'asc' }).success,
     ).toBe(true);
     expect(
-      StatsApiQuerySchema.safeParse({ ...QUERY, granularity: 'day', orderBy: 'date', order: 'asc' }).success,
+      StatsApiQuerySchema.safeParse({ ...QUERY, granularity: 'day', order_by: 'date', order: 'asc' }).success,
     ).toBe(true);
     expect(issues({ ...QUERY, granularity: 'day', order: 'desc' })).toEqual([
       {
@@ -176,7 +211,7 @@ describe('StatsApiQuerySchema', () => {
   });
 
   it('requires a known timezone', () => {
-    expect(issues({ timeRange: '7d', metrics: ['visitors'] })).toEqual([
+    expect(issues({ time_range: '7d', metrics: ['visitors'] })).toEqual([
       {
         path: ['timezone'],
         message: 'timezone is required. Use an IANA time zone identifier such as "Europe/Berlin" or "UTC".',
@@ -193,21 +228,26 @@ describe('StatsApiQuerySchema', () => {
   it.each([
     [
       'a custom range without dates',
-      { timeRange: 'custom' },
-      'startDate and endDate are required when timeRange is "custom", and must be real calendar dates',
+      { time_range: 'custom' },
+      'start_date and end_date are required when time_range is "custom", and must be real calendar dates',
     ],
     [
       'an impossible date',
-      { timeRange: 'custom', startDate: '2026-02-31', endDate: '2026-03-01' },
-      'startDate and endDate are required when timeRange is "custom", and must be real calendar dates',
+      { time_range: 'custom', start_date: '2026-02-31', end_date: '2026-03-01' },
+      'start_date and end_date are required when time_range is "custom", and must be real calendar dates',
     ],
     [
       'reversed dates',
-      { timeRange: 'custom', startDate: '2026-03-01', endDate: '2026-02-01' },
-      'startDate must be before or equal to endDate',
+      { time_range: 'custom', start_date: '2026-03-01', end_date: '2026-02-01' },
+      'start_date must be before or equal to end_date',
     ],
-  ])('rejects %s at startDate', (_label, range, message) => {
-    expect(issues({ ...QUERY, ...range })).toEqual([{ path: ['startDate'], message }]);
+    [
+      'a date in another format',
+      { time_range: 'custom', start_date: '01/03/2026', end_date: '2026-03-31' },
+      'start_date must be in YYYY-MM-DD format',
+    ],
+  ])('rejects %s at start_date', (_label, range, message) => {
+    expect(issues({ ...QUERY, ...range })).toEqual([{ path: ['start_date'], message }]);
   });
 
   it.each([
@@ -237,9 +277,7 @@ describe('StatsApiQuerySchema', () => {
     ],
   ])('caps filters: rejects %s at its path, as MCP does', (_label, filters, path, message) => {
     expect(issues({ ...QUERY, filters })).toEqual([{ path, message }]);
-
-    const mcp = McpQueryInputSchema.safeParse({ ...QUERY, filters });
-    expect(mcp.error?.issues).toEqual([expect.objectContaining({ path, message })]);
+    expect(mcpIssues({ ...QUERY, filters })).toEqual([{ path, message }]);
   });
 
   it('caps dimensions at 10', () => {
@@ -262,16 +300,77 @@ describe('StatsApiQuerySchema', () => {
   });
 });
 
-describe('granularities and ranges, over REST and MCP', () => {
-  function mcpIssues(body: unknown) {
-    const result = McpQueryInputSchema.safeParse(body);
-    expect(result.success).toBe(false);
-    return result.success
-      ? []
-      : result.error.issues.map((issue) => ({ path: issue.path, message: issue.message }));
-  }
+describe('field names in messages, snake_case over REST and camelCase over MCP', () => {
+  const CUSTOM = { time_range: 'custom', start_date: '2026-01-01', end_date: '2026-01-31' };
 
-  const custom = (startDate: string, endDate: string) => ({ timeRange: 'custom', startDate, endDate });
+  it.each<[string, object, { path: string; message: string }[]]>([
+    [
+      'a custom range without dates',
+      { time_range: 'custom' },
+      [
+        {
+          path: 'start_date',
+          message:
+            'start_date and end_date are required when time_range is "custom", and must be real calendar dates',
+        },
+      ],
+    ],
+    [
+      'reversed dates',
+      { ...CUSTOM, end_date: '2025-01-01' },
+      [{ path: 'start_date', message: 'start_date must be before or equal to end_date' }],
+    ],
+    [
+      'dates in another format',
+      { ...CUSTOM, start_date: '1/1/2026', end_date: '31/1/2026' },
+      [
+        { path: 'start_date', message: 'start_date must be in YYYY-MM-DD format' },
+        { path: 'end_date', message: 'end_date must be in YYYY-MM-DD format' },
+      ],
+    ],
+    [
+      'dates with a preset',
+      { ...CUSTOM, time_range: '7d' },
+      ['start_date', 'end_date'].map((name) => ({
+        path: name,
+        message: `${name} only works with time_range "custom". Remove it, or set time_range to "custom".`,
+      })),
+    ],
+    [
+      'an unrequested sort',
+      { order_by: 'pageviews' },
+      [{ path: 'order_by', message: 'order_by must be one of the requested metrics or dimensions' }],
+    ],
+    [
+      'an aggregate by date',
+      { order_by: 'date' },
+      [{ path: 'order_by', message: 'order_by "date" needs a granularity; aggregate results have no date' }],
+    ],
+    [
+      'a series by a metric',
+      { granularity: 'day', order_by: 'visitors' },
+      [
+        {
+          path: 'order_by',
+          message: 'A time series is sorted by date, oldest first. Leave out order_by, or send "date".',
+        },
+      ],
+    ],
+  ])('names them for %s', (_label, fields, expected) => {
+    const inMcpNames = (text: string) =>
+      Object.entries(MCP_NAMES).reduce((result, [name, mcpName]) => result.replaceAll(name, mcpName), text);
+
+    expect(issues({ ...QUERY, ...fields })).toEqual(
+      expected.map(({ path, message }) => ({ path: [path], message })),
+    );
+    expect(mcpIssues({ ...QUERY, ...fields })).toEqual(
+      expected.map(({ path, message }) => ({ path: [inMcpNames(path)], message: inMcpNames(message) })),
+    );
+  });
+});
+
+describe('granularities and ranges, over REST and MCP', () => {
+  const custom = (start_date: string, end_date: string) => ({ time_range: 'custom', start_date, end_date });
   const PRESETS = TIME_RANGE_VALUES.filter((range) => range !== 'custom');
   const TAKES: Record<QueryGranularity, readonly string[]> = {
     minute: ['realtime', '1h'],
@@ -285,18 +384,18 @@ describe('granularities and ranges, over REST and MCP', () => {
   it.each(QUERY_GRANULARITIES.flatMap((granularity) => PRESETS.map((timeRange) => [granularity, timeRange])))(
     'takes %s with %s only within its limits',
     (granularity, timeRange) => {
-      const body = { ...QUERY, timeRange, granularity };
+      const body = { ...QUERY, time_range: timeRange, granularity };
       const takes = TAKES[granularity as QueryGranularity].includes(timeRange);
 
       expect(StatsApiQuerySchema.safeParse(body).success).toBe(takes);
-      expect(McpQueryInputSchema.safeParse(body).success).toBe(takes);
+      expect(McpQueryInputSchema.safeParse(toMcp(body)).success).toBe(takes);
     },
   );
 
   it.each([
     [
       '7d by the minute',
-      { timeRange: '7d', granularity: 'minute' },
+      { time_range: '7d', granularity: 'minute' },
       "7d can't be split by minute: minute works with realtime and 1h. Use hour or day.",
     ],
     [
@@ -306,7 +405,7 @@ describe('granularities and ranges, over REST and MCP', () => {
     ],
     [
       '28d by the hour',
-      { timeRange: '28d', granularity: 'hour' },
+      { time_range: '28d', granularity: 'hour' },
       "28d can't be split by hour: hour works with realtime, 1h, 24h, today, yesterday, 7d and custom ranges up to 7 days. Use day or week.",
     ],
     [
@@ -326,48 +425,36 @@ describe('granularities and ranges, over REST and MCP', () => {
     const body = { ...QUERY, ...custom('2026-12-01', '2026-12-07'), granularity: 'hour' };
 
     expect(StatsApiQuerySchema.safeParse(body).success).toBe(true);
-    expect(McpQueryInputSchema.safeParse(body).success).toBe(true);
+    expect(McpQueryInputSchema.safeParse(toMcp(body)).success).toBe(true);
   });
 
-  it('takes a custom range of 1,827 days, and refuses one of 1,828 at endDate', () => {
+  it('takes a custom range of 1,827 days, and refuses one of 1,828 at its end', () => {
     const fiveYears = { ...QUERY, ...custom('2021-12-20', '2026-12-20'), granularity: 'year' };
     const longer = { ...QUERY, ...custom('2021-12-19', '2026-12-20') };
-    const expected = [
-      {
-        path: ['endDate'],
-        message:
-          'A custom range can be at most 1,827 days (5 years), and 2021-12-19 to 2026-12-20 is 1,828 days. Shorten it, or split it into ranges of up to 5 years.',
-      },
-    ];
+    const message =
+      'A custom range can be at most 1,827 days (5 years), and 2021-12-19 to 2026-12-20 is 1,828 days. Shorten it, or split it into ranges of up to 5 years.';
 
     expect(StatsApiQuerySchema.safeParse(fiveYears).success).toBe(true);
-    expect(McpQueryInputSchema.safeParse(fiveYears).success).toBe(true);
-    expect(issues(longer)).toEqual(expected);
-    expect(mcpIssues(longer)).toEqual(expected);
+    expect(McpQueryInputSchema.safeParse(toMcp(fiveYears)).success).toBe(true);
+    expect(issues(longer)).toEqual([{ path: ['end_date'], message }]);
+    expect(mcpIssues(longer)).toEqual([{ path: ['endDate'], message }]);
   });
 
-  it('refuses each date sent with a preset', () => {
-    const message = (field: string) =>
-      `${field} only works with timeRange "custom". Remove it, or set timeRange to "custom".`;
-    const both = { ...QUERY, timeRange: '7d', startDate: '2026-01-01', endDate: '2026-01-31' };
-    const expected = [
-      { path: ['startDate'], message: message('startDate') },
-      { path: ['endDate'], message: message('endDate') },
-    ];
-
-    expect(issues(both)).toEqual(expected);
-    expect(mcpIssues(both)).toEqual(expected);
-    expect(issues({ ...QUERY, timeRange: 'ytd', endDate: '2026-01-31' })).toEqual([
-      { path: ['endDate'], message: message('endDate') },
+  it('refuses one date sent with a preset, at that date', () => {
+    expect(issues({ ...QUERY, time_range: 'ytd', end_date: '2026-01-31' })).toEqual([
+      {
+        path: ['end_date'],
+        message: 'end_date only works with time_range "custom". Remove it, or set time_range to "custom".',
+      },
     ]);
   });
 });
 
 describe('the same query over REST and MCP', () => {
   const CUSTOM = {
-    timeRange: 'custom',
-    startDate: '2026-11-01',
-    endDate: '2026-11-07',
+    time_range: 'custom',
+    start_date: '2026-11-01',
+    end_date: '2026-11-07',
     timezone: 'Europe/Berlin',
   };
 
@@ -380,7 +467,7 @@ describe('the same query over REST and MCP', () => {
         metrics: ['visitors', 'pageviews', 'bounce_rate'],
         dimensions: ['device_type'],
         filters: [{ dimension: 'country_code', operator: 'is', values: ['DK'] }],
-        orderBy: 'visitors',
+        order_by: 'visitors',
         order: 'asc',
         limit: 5,
       },
@@ -395,9 +482,9 @@ describe('the same query over REST and MCP', () => {
       },
     ],
   ])('builds the same SQL and params for %s', (_label, fields) => {
-    const args = { ...CUSTOM, ...fields };
+    const body = { ...CUSTOM, ...fields };
 
-    expect(sqlOf(StatsApiQuerySchema.parse(args))).toEqual(sqlOf(McpQueryInputSchema.parse(args).query));
+    expect(sqlOf(StatsApiQuerySchema.parse(body))).toEqual(sqlOf(McpQueryInputSchema.parse(toMcp(body)).query));
   });
 
   it('builds the same SQL for the names MCP took before', () => {
@@ -408,7 +495,7 @@ describe('the same query over REST and MCP', () => {
       filters: [{ dimension: 'event_property.plan', operator: 'is_not', values: ['free'] }],
     };
     const deprecated = {
-      ...CUSTOM,
+      ...toMcp(CUSTOM),
       metrics: ['avg_visit_duration'],
       dimensions: ['referrer_source'],
       filters: [{ column: 'cep.plan', operator: '!=', values: ['free'] }],

@@ -32,7 +32,7 @@ import { QueryTimeoutError } from '@/lib/exceptions';
 import { checkMcpRateLimit } from '@/mcp/rate-limit';
 
 const LIMIT = 60;
-const QUERY = { timeRange: '7d', timezone: 'UTC', metrics: ['visitors'] };
+const QUERY = { time_range: '7d', timezone: 'UTC', metrics: ['visitors'] };
 
 // The limiter is per process, so each test gets its own dashboard.
 let dashboardCount = 0;
@@ -64,15 +64,30 @@ beforeEach(() => {
 });
 
 describe('POST /api/v1/query', () => {
-  it('answers a query with its rows and meta, for the key dashboard site', async () => {
+  it('answers a query with its rows and meta in snake_case, for the key dashboard site', async () => {
     const key = keyFor();
 
-    const response = await post({ ...QUERY, dimensions: ['device_type'] });
+    const response = await post({ ...QUERY, dimensions: ['device_type'], order_by: 'device_type' });
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual(RESPONSE);
+    expect(await response.json()).toEqual({
+      results: [{ visitors: 42 }],
+      meta: {
+        range: { start: '2026-12-11T00:00:00+00:00', end: '2026-12-17T23:59:59+00:00' },
+        timezone: 'UTC',
+        granularity: null,
+        limit: 100,
+        offset: 0,
+        has_more: false,
+      },
+    });
     expect(mocks.queryAnalytics).toHaveBeenCalledWith(
-      expect.objectContaining({ metrics: ['visitors'], dimensions: ['device_type'] }),
+      expect.objectContaining({
+        timeRange: '7d',
+        metrics: ['visitors'],
+        dimensions: ['device_type'],
+        orderBy: 'device_type',
+      }),
       key.siteId,
     );
   });
@@ -313,23 +328,23 @@ describe('POST /api/v1/query validation', () => {
   });
 
   it.each([
-    ['an unknown sort key', { ...QUERY, orderBy: 'nope' }],
-    ['an unrequested sort key', { ...QUERY, orderBy: 'pageviews' }],
-    ['an unrequested sort key in a time series', { ...QUERY, granularity: 'day', orderBy: 'pageviews' }],
-    ['date on an aggregate', { ...QUERY, orderBy: 'date' }],
+    ['an unknown sort key', { ...QUERY, order_by: 'nope' }],
+    ['an unrequested sort key', { ...QUERY, order_by: 'pageviews' }],
+    ['an unrequested sort key in a time series', { ...QUERY, granularity: 'day', order_by: 'pageviews' }],
+    ['date on an aggregate', { ...QUERY, order_by: 'date' }],
   ])('answers %s with 400, not a builder error', async (_label, query) => {
     const body = await rejected(query);
-    expect(body.issues).toEqual([expect.objectContaining({ path: 'orderBy' })]);
+    expect(body.issues).toEqual([expect.objectContaining({ path: 'order_by' })]);
   });
 
   it('refuses a time series sorted other than by date, oldest first, instead of ignoring the sort', async () => {
-    const body = await rejected({ ...QUERY, granularity: 'day', orderBy: 'visitors', order: 'desc' });
+    const body = await rejected({ ...QUERY, granularity: 'day', order_by: 'visitors', order: 'desc' });
 
     expect(body.issues).toEqual([
       {
         code: 'invalid_value',
-        path: 'orderBy',
-        message: 'A time series is sorted by date, oldest first. Leave out orderBy, or send "date".',
+        path: 'order_by',
+        message: 'A time series is sorted by date, oldest first. Leave out order_by, or send "date".',
       },
       {
         code: 'invalid_value',
@@ -345,20 +360,20 @@ describe('POST /api/v1/query validation', () => {
         ({ code, path }) => ({ code, path }),
       );
 
-    expect(await issues({ timeRange: '7d', startDate: '2026-01-01', endDate: '2026-01-31' })).toEqual([
-      { code: 'invalid_value', path: 'startDate' },
-      { code: 'invalid_value', path: 'endDate' },
+    expect(await issues({ time_range: '7d', start_date: '2026-01-01', end_date: '2026-01-31' })).toEqual([
+      { code: 'invalid_value', path: 'start_date' },
+      { code: 'invalid_value', path: 'end_date' },
     ]);
-    expect(await issues({ timeRange: 'custom', startDate: '2019-01-01', endDate: '2026-12-19' })).toEqual([
-      { code: 'invalid_value', path: 'endDate' },
+    expect(await issues({ time_range: 'custom', start_date: '2019-01-01', end_date: '2026-12-19' })).toEqual([
+      { code: 'invalid_value', path: 'end_date' },
     ]);
-    expect(await issues({ timeRange: '7d', granularity: 'minute' })).toEqual([
+    expect(await issues({ time_range: '7d', granularity: 'minute' })).toEqual([
       { code: 'invalid_value', path: 'granularity' },
     ]);
   });
 
   it('requires a timezone', async () => {
-    expect((await rejected({ timeRange: '7d', metrics: ['visitors'] })).issues).toEqual([
+    expect((await rejected({ time_range: '7d', metrics: ['visitors'] })).issues).toEqual([
       {
         code: 'invalid_value',
         path: 'timezone',

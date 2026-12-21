@@ -15,36 +15,35 @@ import {
   unknownDimensionMessage,
   unknownMetricMessage,
 } from '@/lib/analytics-query/registry/names';
-import { planIssues } from '@/lib/analytics-query/planner';
+import { queryIssues } from '@/lib/analytics-query/planner';
 import { FILTER_OPERATORS, FilterColumnSchema, PROPERTY_KEY_PATTERN } from '@/entities/analytics/filter.entities';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import {
-  QUERY_FIELD_DESCRIPTIONS,
+  MCP_FIELD_NAMES,
   QUERY_FILTER_FIELD_DESCRIPTIONS,
   QUERY_FILTER_OPERATORS,
   QUERY_GRANULARITIES,
-  QueryEndDateSchema,
   QueryFilterValuesSchema,
   QueryLimitSchema,
   QueryOffsetSchema,
   QueryOrderSchema,
-  QueryStartDateSchema,
   TIMEZONE_REQUIRED_MESSAGE,
-  customDateRangeRefinement,
-  dateOrderRefinement,
-  orderByDateRefinement,
+  queryDateSchema,
   queryDimensionsSchema,
+  queryFieldDescriptions,
   queryFilterSchema,
   queryFiltersSchema,
   queryMetricsSchema,
-  queryRangeIssues,
-  requestedOrderByRefinement,
-  seriesOrderByRefinement,
-  seriesOrderRefinement,
   timezoneTransform,
   type AnalyticsQueryInput,
   type QueryFilterOperator,
 } from '@/entities/analytics/query.entities';
+
+/** The field descriptions of query and query_sessions. */
+export const MCP_QUERY_FIELD_DESCRIPTIONS = queryFieldDescriptions(MCP_FIELD_NAMES);
+
+const StartDateSchema = queryDateSchema(MCP_FIELD_NAMES.startDate);
+const EndDateSchema = queryDateSchema(MCP_FIELD_NAMES.endDate);
 
 // The tools besides query and query_sessions read their range with resolveTimeRange, which ignores dates sent with a
 // preset and cuts custom ranges at 366 days, so they don't promise query's range rules
@@ -56,11 +55,11 @@ const DATE_RANGE_DESCRIPTIONS = {
 
 export const McpDateRangeSchema = z.object({
   timeRange: z.enum(TIME_RANGE_VALUES).describe(DATE_RANGE_DESCRIPTIONS.timeRange),
-  startDate: QueryStartDateSchema.describe(DATE_RANGE_DESCRIPTIONS.startDate),
-  endDate: QueryEndDateSchema.describe(DATE_RANGE_DESCRIPTIONS.endDate),
+  startDate: StartDateSchema.describe(DATE_RANGE_DESCRIPTIONS.startDate),
+  endDate: EndDateSchema.describe(DATE_RANGE_DESCRIPTIONS.endDate),
   timezone: z
     .string({ error: (issue) => (issue.input === undefined ? TIMEZONE_REQUIRED_MESSAGE : undefined) })
-    .describe(QUERY_FIELD_DESCRIPTIONS.timezone)
+    .describe(MCP_QUERY_FIELD_DESCRIPTIONS.timezone)
     .transform(timezoneTransform),
 });
 
@@ -117,23 +116,23 @@ const McpFilterSchema = z
 
 /** The arguments MCP query and query_sessions register, which the SDK checks before the tool runs. */
 export const McpQueryInputBaseSchema = McpDateRangeSchema.extend({
-  timeRange: z.enum(TIME_RANGE_VALUES).describe(QUERY_FIELD_DESCRIPTIONS.timeRange),
-  startDate: QueryStartDateSchema.describe(QUERY_FIELD_DESCRIPTIONS.startDate),
-  endDate: QueryEndDateSchema.describe(QUERY_FIELD_DESCRIPTIONS.endDate),
-  metrics: queryMetricsSchema(McpMetricSchema).describe(QUERY_FIELD_DESCRIPTIONS.metrics),
+  timeRange: z.enum(TIME_RANGE_VALUES).describe(MCP_QUERY_FIELD_DESCRIPTIONS.timeRange),
+  startDate: StartDateSchema.describe(MCP_QUERY_FIELD_DESCRIPTIONS.startDate),
+  endDate: EndDateSchema.describe(MCP_QUERY_FIELD_DESCRIPTIONS.endDate),
+  metrics: queryMetricsSchema(McpMetricSchema).describe(MCP_QUERY_FIELD_DESCRIPTIONS.metrics),
   dimensions: queryDimensionsSchema(McpDimensionSchema)
     .optional()
     .describe(
-      `${QUERY_FIELD_DESCRIPTIONS.dimensions} Properties take the form event_property.<key> or global_property.<key>.`,
+      `${MCP_QUERY_FIELD_DESCRIPTIONS.dimensions} Properties take the form event_property.<key> or global_property.<key>.`,
     ),
   filters: queryFiltersSchema(McpFilterSchema)
     .optional()
-    .describe(`${QUERY_FIELD_DESCRIPTIONS.filters} Each is { dimension, operator, values }.`),
-  granularity: z.enum(QUERY_GRANULARITIES).optional().describe(QUERY_FIELD_DESCRIPTIONS.granularity),
-  orderBy: z.string().optional().describe(QUERY_FIELD_DESCRIPTIONS.orderBy),
-  order: QueryOrderSchema.describe(QUERY_FIELD_DESCRIPTIONS.order),
-  limit: QueryLimitSchema.describe(QUERY_FIELD_DESCRIPTIONS.limit),
-  offset: QueryOffsetSchema.describe(QUERY_FIELD_DESCRIPTIONS.offset),
+    .describe(`${MCP_QUERY_FIELD_DESCRIPTIONS.filters} Each is { dimension, operator, values }.`),
+  granularity: z.enum(QUERY_GRANULARITIES).optional().describe(MCP_QUERY_FIELD_DESCRIPTIONS.granularity),
+  orderBy: z.string().optional().describe(MCP_QUERY_FIELD_DESCRIPTIONS.orderBy),
+  order: QueryOrderSchema.describe(MCP_QUERY_FIELD_DESCRIPTIONS.order),
+  limit: QueryLimitSchema.describe(MCP_QUERY_FIELD_DESCRIPTIONS.limit),
+  offset: QueryOffsetSchema.describe(MCP_QUERY_FIELD_DESCRIPTIONS.offset),
 });
 
 /** The query in current names, and for each result key the caller named differently, the name they sent. */
@@ -179,18 +178,8 @@ function toCurrentNames(input: z.output<typeof McpQueryInputBaseSchema>): McpQue
 /** MCP query and query_sessions take the stats API's query, and the names from before it as deprecated aliases. */
 export const McpQueryInputSchema = McpQueryInputBaseSchema.transform((input, ctx): McpQuery => {
   const { query, sentNames } = toCurrentNames(input);
-  const rules = [
-    { rule: customDateRangeRefinement, path: 'startDate' },
-    { rule: dateOrderRefinement, path: 'startDate' },
-    { rule: requestedOrderByRefinement, path: 'orderBy' },
-    { rule: orderByDateRefinement, path: 'orderBy' },
-    { rule: seriesOrderByRefinement, path: 'orderBy' },
-    { rule: seriesOrderRefinement, path: 'order' },
-  ];
-  for (const { rule, path } of rules) {
-    if (!rule.check(query)) ctx.addIssue({ code: 'custom', message: rule.error, path: [path] });
+  for (const { path, message } of queryIssues(query, MCP_FIELD_NAMES)) {
+    ctx.addIssue({ code: 'custom', message, path });
   }
-  for (const { path, message } of queryRangeIssues(query)) ctx.addIssue({ code: 'custom', message, path: [path] });
-  for (const { path, message } of planIssues(query)) ctx.addIssue({ code: 'custom', message, path });
   return { query, sentNames };
 });

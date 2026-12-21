@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { StatsApiQuerySchema } from '@/entities/analytics/statsApi.entities';
+import { StatsApiQuerySchema, toStatsApiResponse } from '@/entities/analytics/statsApi.entities';
 import { DASHBOARD_API_KEY_PREFIX } from '@/entities/dashboard/dashboardApiKey.entities';
 import { validateDashboardApiKey } from '@/services/dashboard/dashboardApiKey.service';
 import { queryAnalytics } from '@/services/analytics/query.service';
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return StatsApiError.invalidQuery(parsed.error);
 
   try {
-    return Response.json(await queryAnalytics(parsed.data, siteId));
+    return Response.json(toStatsApiResponse(await queryAnalytics(parsed.data, siteId)));
   } catch (error) {
     if (error instanceof QueryTimeoutError) {
       console.warn('Stats API query timed out:', { dashboardId });
