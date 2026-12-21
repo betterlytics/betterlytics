@@ -62,20 +62,20 @@ export const METRICS = [
   {
     key: 'bounce_rate',
     scope: 'session',
-    unit: 'percent (0 to 100, one decimal)',
+    unit: 'percent (0 to 100)',
     description: 'Share of sessions with at most one pageview.',
   },
   {
     key: 'avg_session_duration',
     scope: 'session',
-    unit: 'seconds (whole)',
+    unit: 'seconds',
     description:
       'Average session length, first to last event: the total time of the sessions divided by the sessions with more than one pageview. `0` when every session bounced.',
   },
   {
     key: 'pages_per_session',
     scope: 'session',
-    unit: 'pageviews per session (one decimal)',
+    unit: 'pageviews per session',
     description: 'Pageviews per session, counting every pageview of the session.',
   },
 ] satisfies MetricDefinition[];

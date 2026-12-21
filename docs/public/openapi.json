@@ -519,9 +519,9 @@
                 "outbound_clicks": "Clicks on links to other sites. Unit: count.",
                 "avg_scroll_depth": "Average of each session's deepest scroll on the page. Needs `page` as a dimension or a filter. Unit: percent (0 to 100).",
                 "avg_time_on_page": "Average active seconds on the page per session, while the tab has focus. Needs `page` as a dimension or a filter. Unit: seconds.",
-                "bounce_rate": "Share of sessions with at most one pageview. Unit: percent (0 to 100, one decimal).",
-                "avg_session_duration": "Average session length, first to last event: the total time of the sessions divided by the sessions with more than one pageview. `0` when every session bounced. Unit: seconds (whole).",
-                "pages_per_session": "Pageviews per session, counting every pageview of the session. Unit: pageviews per session (one decimal)."
+                "bounce_rate": "Share of sessions with at most one pageview. Unit: percent (0 to 100).",
+                "avg_session_duration": "Average session length, first to last event: the total time of the sessions divided by the sessions with more than one pageview. `0` when every session bounced. Unit: seconds.",
+                "pages_per_session": "Pageviews per session, counting every pageview of the session. Unit: pageviews per session."
               }
             },
             "description": "Metrics to query, e.g. `[\"visitors\", \"pageviews\"]`."

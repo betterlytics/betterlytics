@@ -68,18 +68,17 @@ describe('buildAnalyticsQuery', () => {
     expect(result.taggedSql).not.toContain('analytics.sessions');
   });
 
-  it('uses the Overview session metric formulas', () => {
+  it('uses the Overview session metric formulas, unrounded', () => {
     const result = build({ metrics: ['bounce_rate', 'avg_session_duration', 'pages_per_session'] });
 
     expect(result.taggedSql).toContain(
-      'round(if(count() > 0, 100 * (count() - countIf(pageview_count > 1)) / count(), 0), 1) AS bounce_rate',
+      'if(count() > 0, 100 * (count() - countIf(pageview_count > 1)) / count(), 0) AS bounce_rate',
     );
     expect(result.taggedSql).toContain(
-      "round(if(countIf(pageview_count > 1) > 0, sum(dateDiff('second', session_start, session_end)) / countIf(pageview_count > 1), 0)) AS avg_session_duration",
+      "if(countIf(pageview_count > 1) > 0, sum(dateDiff('second', session_start, session_end)) / countIf(pageview_count > 1), 0) AS avg_session_duration",
     );
-    expect(result.taggedSql).toContain(
-      'round(if(count() > 0, sum(pageview_count) / count(), 0), 1) AS pages_per_session',
-    );
+    expect(result.taggedSql).toContain('if(count() > 0, sum(pageview_count) / count(), 0) AS pages_per_session');
+    expect(result.taggedSql).not.toContain('round(');
   });
 
   it('reads only the session columns the metrics need', () => {
