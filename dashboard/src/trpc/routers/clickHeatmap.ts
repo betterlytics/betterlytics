@@ -6,7 +6,7 @@ import {
   getHeatmapClickAnchorsForPage,
   getHeatmapPagesForSite,
 } from '@/services/analytics/clickHeatmap.service';
-import { canViewHeatmapOfPage } from '@/services/analytics/heatmapCaptures.service';
+import { canViewHeatmapOfPage, listViewableHeatmapPages } from '@/services/analytics/heatmapCaptures.service';
 import { HeatmapDeviceSchema } from '@/entities/analytics/clickHeatmap.entities';
 
 export const clickHeatmapRouter = createRouter({
@@ -16,7 +16,7 @@ export const clickHeatmapRouter = createRouter({
 
   pages: analyticsProcedure.query(async ({ ctx }) => {
     const pages = await getHeatmapPagesForSite(ctx.main);
-    return pages.filter((page) => canViewHeatmapOfPage(ctx.authContext, page.url));
+    return await listViewableHeatmapPages(ctx.authContext, pages);
   }),
 
   captureOrigin: analyticsProcedure.input(z.object({ url: z.string() })).query(async ({ ctx, input }) => {

@@ -54,8 +54,8 @@ export function HeatmapsClient() {
   const pagesQuery = trpc.clickHeatmap.pages.useQuery(input, options);
   const pages = useMemo(() => pagesQuery.data ?? [], [pagesQuery.data]);
   const truncated = pages.length >= HEATMAP_PAGE_LIMIT;
-  // The demo opens on the home page, as /demo/heatmaps does
-  const chosenPath = selection.path ?? (isDemo ? '/' : undefined);
+  // The demo opens on the home page while it has a capture of it
+  const chosenPath = selection.path ?? (isDemo && pages.some((page) => page.url === '/') ? '/' : undefined);
   const {
     path: selectedPath,
     devices: devicesWithData,

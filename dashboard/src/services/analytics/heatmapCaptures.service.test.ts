@@ -36,6 +36,7 @@ import { getDashboardCapabilities } from '@/lib/billing/capabilityAccess';
 import { getPlan } from '@/lib/billing/catalog';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import type { HeatmapCapture } from '@/entities/analytics/heatmapCaptures.entities';
+import type { HeatmapPageRow } from '@/entities/analytics/clickHeatmap.entities';
 import {
   canViewHeatmapOfPage,
   createCaptureLink,
@@ -43,6 +44,7 @@ import {
   HeatmapCapturesForbiddenError,
   listCapturedPages,
   listCaptures,
+  listViewableHeatmapPages,
   openCaptureSnapshot,
 } from '@/services/analytics/heatmapCaptures.service';
 
@@ -207,6 +209,23 @@ describe('a public demo view', () => {
     expect(captureSnapshotStoreFor).not.toHaveBeenCalled();
   });
 
+  it('offers only the pages it can show a capture of', async () => {
+    const pages: HeatmapPageRow[] = ['/', '/pricing', '/dashboard/*', '/features'].map((url) => ({
+      url,
+      devices: ['desktop'],
+    }));
+    vi.mocked(findHeatmapCaptures).mockResolvedValue([
+      capture,
+      { ...capture, id: 'cap-2', path: '/pricing', capturedFromUrl: 'https://example.com/dashboard/a' },
+      { ...capture, id: 'cap-3', path: '/dashboard/*' },
+    ]);
+
+    await expect(listViewableHeatmapPages(demoCtx, pages)).resolves.toEqual([pages[0]]);
+    expect(findHeatmapCaptures).toHaveBeenCalledWith('dash-1', {}, expect.any(Date));
+    await expect(listViewableHeatmapPages(ctx, pages)).resolves.toEqual(pages);
+    expect(findHeatmapCaptures).toHaveBeenCalledTimes(1);
+  });
+
   it("gets click heatmaps of the site's pages, never of the signed-in app", () => {
     expect(canViewHeatmapOfPage(demoCtx, '/')).toBe(true);
     expect(canViewHeatmapOfPage(demoCtx, '/share/*')).toBe(true);
@@ -221,6 +240,7 @@ describe('a public demo view', () => {
     vi.mocked(findHeatmapCaptureLocation).mockResolvedValue({ ...capture, storage: 's3', storageKey });
 
     await expect(listCaptures(demoCtx, { path: '/' })).resolves.toEqual([]);
+    await expect(listViewableHeatmapPages(demoCtx, [{ url: '/', devices: ['desktop'] }])).resolves.toEqual([]);
     await expect(openCaptureSnapshot(demoCtx, 'cap-1')).resolves.toBeNull();
     expect(canViewHeatmapOfPage(demoCtx, '/')).toBe(false);
     expect(captureSnapshotStoreFor).not.toHaveBeenCalled();

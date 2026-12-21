@@ -3,6 +3,7 @@ import 'server-only';
 import { createHash, randomBytes } from 'crypto';
 import { getTranslations } from 'next-intl/server';
 import type { AuthContext } from '@/entities/auth/authContext.entities';
+import type { HeatmapPageRow } from '@/entities/analytics/clickHeatmap.entities';
 import {
   heatmapCaptureCutoff,
   type CreateHeatmapCaptureLinkInput,
@@ -87,6 +88,16 @@ export async function listCaptures(ctx: AuthContext, filter: HeatmapCaptureFilte
   return captures
     .filter((capture) => canViewHeatmapOfPage(ctx, pathnameOf(capture.capturedFromUrl)))
     .map((capture) => ({ ...capture, createdById: null }));
+}
+
+// Public views can't capture a page, so they only get the pages they can show a capture of
+export async function listViewableHeatmapPages(
+  ctx: AuthContext,
+  pages: HeatmapPageRow[],
+): Promise<HeatmapPageRow[]> {
+  if (!ctx.isDemo) return pages;
+  const captured = new Set((await listCaptures(ctx, {})).map((capture) => capture.path));
+  return pages.filter((page) => captured.has(page.url) && canViewHeatmapOfPage(ctx, page.url));
 }
 
 export async function openCaptureSnapshot(ctx: AuthContext, captureId: string) {
