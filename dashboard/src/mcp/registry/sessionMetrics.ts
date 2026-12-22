@@ -6,6 +6,7 @@ export const SESSION_METRIC_KEYS = [
   'sessions',
   'visitors',
   'pageviews',
+  'engagement_rate',
   'bounce_rate',
   'avg_visit_duration',
   'pages_per_session',
@@ -48,6 +49,13 @@ export const SESSION_METRICS = [
       'Every pageview of the selected sessions, including pageviews after the range end.',
     columns: ['pageview_count'],
     expression: safeSql`${SessionMetricSql.pageviews} AS pageviews`,
+  },
+  {
+    key: 'engagement_rate',
+    unit: 'percent (0 to 100, one decimal)',
+    description: 'Share of sessions with more than one pageview.',
+    columns: ['pageview_count'],
+    expression: safeSql`round(${SessionMetricSql.engagementRate}, 1) AS engagement_rate`,
   },
   {
     key: 'bounce_rate',

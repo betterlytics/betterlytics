@@ -129,7 +129,7 @@ const McpQuerySessionsInputBaseSchema = McpDateRangeSchema.extend({
   metrics: z
     .array(z.enum(SESSION_METRIC_KEYS))
     .min(1)
-    .describe('Session metrics to query, e.g. ["sessions", "bounce_rate"]'),
+    .describe('Session metrics to query, e.g. ["sessions", "engagement_rate"]'),
   dimensions: z
     .array(z.enum(SESSION_DIMENSION_KEYS))
     .optional()
