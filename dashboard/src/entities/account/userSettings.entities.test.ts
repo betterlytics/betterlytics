@@ -15,6 +15,7 @@ const storedRow = {
   language: 'en',
   timezone: 'Europe/Berlin',
   avatar: AvatarMode.default,
+  defaultDateRange: null,
   emailNotifications: true,
   marketingEmails: false,
   createdAt: new Date(),
@@ -47,5 +48,22 @@ describe('UserSettingsUpdateSchema timezone', () => {
 
   it('saves a zone with its correct letter case', () => {
     expect(UserSettingsUpdateSchema.parse({ timezone: 'asia/tokyo' }).timezone).toBe('Asia/Tokyo');
+  });
+});
+
+describe('UserSettings defaultDateRange', () => {
+  it('keeps a stored preset', () => {
+    expect(UserSettingsSchema.parse({ ...storedRow, defaultDateRange: '7d' }).defaultDateRange).toBe('7d');
+  });
+
+  it('reads a stored value that is no longer a preset as the global default', () => {
+    expect(UserSettingsSchema.parse({ ...storedRow, defaultDateRange: '30d' }).defaultDateRange).toBeNull();
+    expect(UserSettingsSchema.parse({ ...storedRow, defaultDateRange: 'custom' }).defaultDateRange).toBeNull();
+  });
+
+  it('accepts a preset and the global default on update, and rejects a custom range', () => {
+    expect(UserSettingsUpdateSchema.parse({ defaultDateRange: 'today' }).defaultDateRange).toBe('today');
+    expect(UserSettingsUpdateSchema.parse({ defaultDateRange: null }).defaultDateRange).toBeNull();
+    expect(UserSettingsUpdateSchema.safeParse({ defaultDateRange: 'custom' }).success).toBe(false);
   });
 });
