@@ -154,6 +154,16 @@
       top: calc(100% + 20px);
     }
   }
+  .bloom.notFound {
+    top: calc(100% + 18px);
+    width: 164%;
+    height: 87%;
+    --glow-core: 0.4;
+    --glow-light: var(--glow-light-below);
+    @variant max-sm {
+      width: 248%;
+    }
+  }
 }
 
 @keyframes wave {

@@ -6,7 +6,7 @@ import { Heading, Lede } from '@/landing/components/ui/text';
 import { cn } from '@/landing/lib/cn';
 import { BLOG_GUTTER, BLOG_LOCALE, blogPath } from './_lib/blog';
 
-/** The blog sits outside [locale], so the app's catch-all 404 never reaches it. */
+/** Keep missing posts on the English blog, with a way back to its index. */
 export default function BlogNotFound() {
   setRequestLocale(BLOG_LOCALE);
   return (
