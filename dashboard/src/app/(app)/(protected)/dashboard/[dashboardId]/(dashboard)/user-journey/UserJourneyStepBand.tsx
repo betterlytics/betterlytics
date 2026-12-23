@@ -42,11 +42,19 @@ export function UserJourneyStepBand({ numberOfSteps }: { numberOfSteps: number }
                   variant='ghost'
                   size='sm'
                   className={cn(
-                    'group h-auto w-full cursor-pointer justify-between gap-1.5 rounded-none px-2 py-1.5 text-xs',
+                    'group relative h-auto w-full cursor-pointer justify-between gap-1.5 rounded-none px-2 py-1.5 text-xs',
                     slot === 0 && 'rounded-l-[calc(var(--radius-md)-1px)]',
                     slot === numberOfSteps - 1 && 'rounded-r-[calc(var(--radius-md)-1px)]',
                   )}
                 >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'border-primary/40 pointer-events-none absolute -inset-px border opacity-0 transition-opacity group-data-[state=open]:opacity-100',
+                      slot === 0 && 'rounded-l-md',
+                      slot === numberOfSteps - 1 && 'rounded-r-md',
+                    )}
+                  />
                   <span className='flex min-w-0 items-center gap-1.5'>
                     <Badge variant='outline' className='rounded-sm px-1.5 text-[11px] font-medium text-current'>
                       {t('stepLabel', { number: slot + 1 })}
