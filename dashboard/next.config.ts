@@ -5,6 +5,7 @@ import * as path from 'path';
 import dotenv from 'dotenv';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { SUPPORTED_LANGUAGES } from './src/constants/i18n';
+import { listPrecompressedDataFiles, precompressedHeaders, precompressedRewrites } from './src/lib/precompression';
 
 // Load environment variables from the root directory
 const rootDir = path.resolve(process.cwd(), '..');
@@ -19,6 +20,12 @@ const BLOG_POST_SLUGS = fs
   .readdirSync(path.join(process.cwd(), 'src/content/blog/posts'))
   .filter((file) => file.endsWith('.mdx'))
   .map((file) => file.slice(0, -'.mdx'.length));
+
+// Only `pnpm build` writes the .br copies, so next dev and a bare next build keep serving the plain files
+const PRECOMPRESSED_DATA_FILES =
+  process.env.npm_lifecycle_event === 'build'
+    ? listPrecompressedDataFiles(path.join(process.cwd(), 'public'))
+    : null;
 
 const nextConfig: NextConfig = {
   output: 'standalone',
@@ -52,7 +59,7 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return {
-      beforeFiles: [],
+      beforeFiles: PRECOMPRESSED_DATA_FILES ? precompressedRewrites(PRECOMPRESSED_DATA_FILES) : [],
       // Dotted segments the middleware skips (/wp-login.php) would each cache a 404 as a landing locale
       afterFiles: [
         {
@@ -70,6 +77,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      ...(PRECOMPRESSED_DATA_FILES ? precompressedHeaders(PRECOMPRESSED_DATA_FILES) : []),
       {
         source: '/dashboard/:path*',
         headers: [{ key: 'X-Accel-Buffering', value: 'no' }],
