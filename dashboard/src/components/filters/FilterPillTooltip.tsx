@@ -52,8 +52,8 @@ export function FilterPillTooltip({ filter, disabled, children }: FilterPillTool
   };
 
   const handlePointerMove = (e: PointerEvent<HTMLElement>) => {
-    // The remove button's portaled tooltip bubbles here through React without being inside the pill
-    if (!e.currentTarget.contains(e.target as Node)) return;
+    // The remove button's portaled tooltip bubbles here through React; preventDefault keeps Radix from reopening on it
+    if (!e.currentTarget.contains(e.target as Node)) return e.preventDefault();
     arrive(e);
     if (overRemoveRef.current) {
       e.preventDefault();

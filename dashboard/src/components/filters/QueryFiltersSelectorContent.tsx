@@ -85,8 +85,8 @@ export function QueryFiltersSelectorContent({
     if (!focusTarget) return;
     const frame = requestAnimationFrame(() => {
       if ('newFilter' in focusTarget) {
-        // An empty row left over from an earlier open is reused
-        if (queryFilters.at(-1)?.values.length === 0) focusLastRow();
+        // A full draft, or an empty row left over from an earlier open, takes focus instead of a new row
+        if (queryFilters.length >= MAX_FILTER_ROWS || queryFilters.at(-1)?.values.length === 0) focusLastRow();
         else handleAddFilter();
         return;
       }

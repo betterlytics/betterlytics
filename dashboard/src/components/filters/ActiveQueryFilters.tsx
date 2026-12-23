@@ -21,7 +21,7 @@ export function ActiveQueryFilters({ variant = 'row' }: ActiveQueryFiltersProps)
   const { queryFilters, removeQueryFilter, setQueryFilters } = useQueryFiltersContext();
   const t = useTranslations('components.filters');
   const notifyFiltersUpdated = useNotifyFiltersUpdated();
-  const { openEditor, isOpen: editorOpen, setIsOpen: setEditorOpen, draftFull } = useQueryFiltersEditor();
+  const { openEditor, isOpen: editorOpen, setIsOpen: setEditorOpen } = useQueryFiltersEditor();
   const { isDemo } = useDashboardAuth();
   const band = variant === 'band';
   const nonEmptyFilters = useMemo(() => filterEmptyQueryFilters(queryFilters), [queryFilters]);
@@ -65,6 +65,8 @@ export function ActiveQueryFilters({ variant = 'row' }: ActiveQueryFiltersProps)
     return <div className='flex flex-wrap gap-1 sm:justify-end'>{pills}</div>;
   }
 
+  const atLimit = queryFilters.length >= MAX_FILTER_ROWS;
+
   return (
     <FilterBand
       pills={pills}
@@ -80,10 +82,8 @@ export function ActiveQueryFilters({ variant = 'row' }: ActiveQueryFiltersProps)
             data-band-editor=''
             icon={<PlusIcon />}
             aria-label={t('selector.addFilter')}
-            disabled={draftFull}
-            tooltip={
-              draftFull ? t('selector.maxFiltersReached', { max: MAX_FILTER_ROWS }) : t('selector.addFilter')
-            }
+            disabled={atLimit}
+            tooltip={atLimit ? t('selector.maxFiltersReached', { max: MAX_FILTER_ROWS }) : t('selector.addFilter')}
             onClick={() => openEditor({ newFilter: true })}
           />
         )

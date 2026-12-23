@@ -212,18 +212,20 @@ function BandEditorButton({ count, open, onToggle }: BandEditorButtonProps) {
       icon={
         <>
           <FilterIcon />
-          <span
-            ref={badgeRef}
-            aria-hidden
-            className='bg-primary-foreground text-primary absolute right-1 bottom-1 grid h-3 min-w-3 place-items-center rounded-full px-0.5 text-[10px] leading-none font-semibold tabular-nums select-none'
-          >
-            <NumberFlow
-              value={count}
-              locales={locale}
-              willChange
-              className='-my-(--number-flow-mask-height) [--number-flow-mask-height:0.25em]'
-            />
-          </span>
+          {count > 0 && (
+            <span
+              ref={badgeRef}
+              aria-hidden
+              className='bg-primary-foreground text-primary absolute right-1 bottom-1 grid h-3 min-w-3 place-items-center rounded-full px-0.5 text-[10px] leading-none font-semibold tabular-nums select-none'
+            >
+              <NumberFlow
+                value={count}
+                locales={locale}
+                willChange
+                className='-my-(--number-flow-mask-height) [--number-flow-mask-height:0.25em]'
+              />
+            </span>
+          )}
         </>
       }
     />
