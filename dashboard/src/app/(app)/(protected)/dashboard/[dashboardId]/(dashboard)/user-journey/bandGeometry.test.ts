@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getStepBandGeometry } from './bandGeometry';
+import { getStepBandGeometry } from '@/app/(app)/(protected)/dashboard/[dashboardId]/(dashboard)/user-journey/bandGeometry';
 
 describe('getStepBandGeometry', () => {
   it('spans from the first column to the container right edge', () => {

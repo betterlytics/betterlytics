@@ -15,7 +15,7 @@ vi.mock('@/observability/clickhouse-concurrency', () => ({
 }));
 vi.mock('@/lib/clickhouse', () => ({ clickhouse: {} }));
 
-import { buildJourneyPropertyKeysQuery, buildJourneyQuery, buildJourneySuggestionQuery } from './userJourney.repository';
+import { buildJourneyPropertyKeysQuery, buildJourneyQuery, buildJourneySuggestionQuery } from '@/repositories/clickhouse/userJourney.repository';
 import { safeSql } from '@/lib/safe-sql';
 import type { QueryFilter } from '@/entities/analytics/filter.entities';
 
@@ -193,6 +193,51 @@ describe('exit step filters', () => {
     expect(exitCte).not.toContain('query_filter_0');
   });
 
+  it('reads != as no matching click after the last page, the complement of =', () => {
+    const query = build({ '2': [filter('outbound_link_url', ['https://stripe.com/*'], '!=')] });
+    const exitCte = query.taggedSql.slice(
+      query.taggedSql.indexOf('exit_clicks AS ('),
+      query.taggedSql.indexOf('session_paths'),
+    );
+    expect(exitCte).toContain('AS last_excluded_click_0');
+    expect(exitCte).toContain('ILIKE pattern');
+    expect(exitCte).not.toContain('NOT ILIKE');
+    expect(exitCte).not.toContain('last_matching_click');
+    expect(query.taggedSql).toContain(
+      'WHERE length(path) > 1 AND (length(path) >= 3 AND (full_path_length = {max_length:UInt8} AND NOT (last_excluded_click_0 > last_pageview_ts)))',
+    );
+    expect(query.taggedParams).toHaveProperty('exit_filter_0', ['https://stripe.com/%']);
+  });
+
+  it('keeps journeys that never clicked a link under !=, since the exit CTE only left-joins', () => {
+    const query = build({ '2': [filter('outbound_link_url', ['*'], '!=')] });
+    expect(query.taggedSql).toContain('FROM ordered_events ANY LEFT JOIN exit_clicks USING (session_id)');
+    expect(query.taggedSql).toContain('NOT (last_excluded_click_0 > last_pageview_ts)');
+  });
+
+  it('gates = and != exit filters separately so one journey cannot satisfy both for the same link', () => {
+    const query = build({
+      '2': [
+        filter('outbound_link_url', ['https://github.com/*']),
+        filter('outbound_link_url', ['*issues*'], '!='),
+      ],
+    });
+    expect(query.taggedSql).toContain('AS last_matching_click');
+    expect(query.taggedSql).toContain('AS last_excluded_click_0');
+    expect(query.taggedSql).toContain(
+      '(full_path_length = {max_length:UInt8} AND last_matching_click > last_pageview_ts AND full_path_length = {max_length:UInt8} AND NOT (last_excluded_click_0 > last_pageview_ts))',
+    );
+    expect(query.taggedParams).toMatchObject({
+      exit_filter_0: ['https://github.com/%'],
+      exit_filter_1: ['%issues%'],
+    });
+    const sessionPaths = query.taggedSql.slice(
+      query.taggedSql.indexOf('session_paths'),
+      query.taggedSql.indexOf('filtered_paths'),
+    );
+    expect(sessionPaths).toContain('last_matching_click, last_excluded_click_0, last_pageview_ts');
+  });
+
   it('drops outbound filters at non-last slots as infeasible', () => {
     const query = build({ '1': [filter('outbound_link_url', ['https://x.com'])] });
     expect(query.taggedSql).not.toContain('exit_clicks');
@@ -295,9 +340,9 @@ describe('journey suggestion queries', () => {
     expect(query.taggedSql).not.toContain('device_type');
   });
 
-  it('selects distinct positional urls with reach at the suggested column', () => {
+  it('selects positional urls with reach at the suggested column', () => {
     const query = suggest('url', 2);
-    expect(query.taggedSql).toContain('SELECT DISTINCT path[3] AS value');
+    expect(query.taggedSql).toContain('SELECT path[3] AS value');
     expect(query.taggedSql).toContain('length(path) >= 3');
     expect(query.taggedSql).toContain('LIMIT {limit:UInt32}');
     expect(query.taggedSql.match(/session_id,/g)).toHaveLength(1);
@@ -308,7 +353,7 @@ describe('journey suggestion queries', () => {
       '0': [filter('url', ['/home'])],
       '2': [filter('url', ['/pricing'])],
     });
-    expect(query.taggedSql).toContain('SELECT DISTINCT path[2] AS value');
+    expect(query.taggedSql).toContain('SELECT path[2] AS value');
     expect(query.taggedSql).not.toContain('path[3]');
     expect(Object.keys(query.taggedParams).filter((key) => key.startsWith('pos_filter_'))).toHaveLength(1);
   });
@@ -321,7 +366,7 @@ describe('journey suggestion queries', () => {
   it('carries the entry value through session_paths for entry suggestions', () => {
     const query = suggest('referrer_source', 0);
     expect(query.taggedSql).toContain('argMin(referrer_source_effective, timestamp) AS entry_value');
-    expect(query.taggedSql).toContain('SELECT DISTINCT entry_value AS value');
+    expect(query.taggedSql).toContain('SELECT entry_value AS value');
     expect(query.taggedSql.match(/session_id,/g)).toHaveLength(1);
   });
 
@@ -352,7 +397,7 @@ describe('journey suggestion queries', () => {
     const query = suggest('custom_event_name', 1);
     expect(query.taggedSql).toContain('event_candidates');
     expect(query.taggedSql).toContain('evt_ts >= full_ts[2] AND (2 = length(full_ts) OR evt_ts < full_ts[3])');
-    expect(query.taggedSql).toContain('SELECT DISTINCT evt_value AS value');
+    expect(query.taggedSql).toContain('SELECT evt_value AS value');
     expect(query.taggedSql.match(/session_id,/g)).toHaveLength(3);
   });
 
@@ -383,10 +428,29 @@ describe('journey suggestion queries', () => {
     expect(() => suggest('url', 5)).toThrow(/Invalid suggestion slot/);
   });
 
+  it.each([
+    ['url', 1],
+    ['referrer_source', 0],
+    ['outbound_link_url', 2],
+    ['custom_event_name', 1],
+    ['cep.plan', 1],
+  ] as const)('ranks %s suggestions most common first, like the main filter', (column, slot) => {
+    const query = suggest(column, slot);
+    expect(query.taggedSql).not.toContain('DISTINCT');
+    expect(query.taggedSql).toMatch(
+      /GROUP BY value\s+ORDER BY count\(\) DESC, value ASC\s+LIMIT \{limit:UInt32\}\s*$/,
+    );
+  });
+
   it('applies the search term to the value expression', () => {
     const query = suggest('url', 1, {}, { search: 'doc' });
     expect(query.taggedSql).toContain('value ILIKE {suggest_search:String}');
     expect(query.taggedParams).toHaveProperty('suggest_search', '%doc%');
+  });
+
+  it('matches backslash, percent and underscore literally in the value search', () => {
+    const query = suggest('url', 1, {}, { search: 'plan_50%\\x' });
+    expect(query.taggedParams).toHaveProperty('suggest_search', '%plan\\_50\\%\\\\x%');
   });
 
   const suggestKeys = (slot: number, stepFilters: Record<string, QueryFilter[]> = {}, search?: string) =>
@@ -423,6 +487,11 @@ describe('journey suggestion queries', () => {
       const query = suggestKeys(1, {}, 'pla');
       expect(query.taggedSql).toContain('HAVING key ILIKE {suggest_search:String}');
       expect(query.taggedParams).toHaveProperty('suggest_search', '%pla%');
+    });
+
+    it('matches backslash, percent and underscore literally in the key search', () => {
+      const query = suggestKeys(1, {}, 'plan_50%\\x');
+      expect(query.taggedParams).toHaveProperty('suggest_search', '%plan\\_50\\%\\\\x%');
     });
 
     it('rejects out-of-bounds slots for key suggestions', () => {

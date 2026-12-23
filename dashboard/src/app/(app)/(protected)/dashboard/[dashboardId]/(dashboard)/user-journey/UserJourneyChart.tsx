@@ -6,7 +6,7 @@ import { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { SankeyData } from '@/entities/analytics/userJourney.entities';
 import { HighlightState, TooltipState } from './types';
 import { createSankeyGraph, remapHighlightState } from './SankeyGraph';
-import { CHART_VIEWBOX_WIDTH } from './constants';
+import { CHART_VIEWBOX_WIDTH } from '@/app/(app)/(protected)/dashboard/[dashboardId]/(dashboard)/user-journey/constants';
 import { calculateLayout } from './layoutCalculation';
 import { SankeyNode, SankeyLink } from './components';
 import { TooltipComponent } from './components/SankeyTooltip';

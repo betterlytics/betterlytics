@@ -5,7 +5,7 @@ import type { BAAnalyticsQuery } from '@/entities/analytics/analyticsQuery.entit
 import { useTimeRangeContext } from '@/contexts/TimeRangeContextProvider';
 import { useQueryFiltersContext } from '@/contexts/QueryFiltersContextProvider';
 import { useUserJourneyFilter } from '@/contexts/UserJourneyFilterContextProvider';
-import { useAllowedQueryFilters, useAllowedStepFilters } from '@/hooks/use-is-filter-column-allowed';
+import { useAllowedQueryFilters } from '@/hooks/use-is-filter-column-allowed';
 
 export function useAnalyticsQuery(): BAAnalyticsQuery {
   const {
@@ -19,9 +19,8 @@ export function useAnalyticsQuery(): BAAnalyticsQuery {
     timeZone,
   } = useTimeRangeContext();
   const { queryFilters } = useQueryFiltersContext();
-  const { numberOfSteps, numberOfJourneys, stepFilters } = useUserJourneyFilter();
+  const { numberOfSteps, numberOfJourneys } = useUserJourneyFilter();
   const allowedQueryFilters = useAllowedQueryFilters(queryFilters);
-  const allowedStepFilters = useAllowedStepFilters(stepFilters, numberOfSteps);
 
   return useMemo(
     () => ({
@@ -36,7 +35,8 @@ export function useAnalyticsQuery(): BAAnalyticsQuery {
       compareAlignWeekdays,
       timezone: timeZone,
       queryFilters: allowedQueryFilters,
-      userJourney: { numberOfSteps, numberOfJourneys, stepFilters: allowedStepFilters },
+      // Step filters join only the journey chart's own input, so they stay out of every other query key
+      userJourney: { numberOfSteps, numberOfJourneys, stepFilters: {} },
     }),
     [
       resolvedMainRange,
@@ -50,7 +50,6 @@ export function useAnalyticsQuery(): BAAnalyticsQuery {
       allowedQueryFilters,
       numberOfSteps,
       numberOfJourneys,
-      allowedStepFilters,
     ],
   );
 }

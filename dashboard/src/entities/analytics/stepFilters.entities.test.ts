@@ -4,9 +4,9 @@ import {
   getStepExcludedColumns,
   stripInfeasibleStepFilters,
   pruneStepFilters,
-} from './stepFilters.entities';
-import type { QueryFilter } from './filter.entities';
-import { BAAnalyticsQuerySchema } from './analyticsQuery.entities';
+} from '@/entities/analytics/stepFilters.entities';
+import type { QueryFilter } from '@/entities/analytics/filter.entities';
+import { BAAnalyticsQuerySchema } from '@/entities/analytics/analyticsQuery.entities';
 
 const filter = (column: QueryFilter['column'], values: string[] = ['/x']): QueryFilter => ({
   id: 'f1',

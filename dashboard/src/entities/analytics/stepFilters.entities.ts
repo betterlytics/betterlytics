@@ -4,8 +4,8 @@ import {
   type FilterColumn,
   type QueryFilter,
   type TableFilterColumn,
-} from './filter.entities';
-import { PROPERTY_SOURCE_KINDS, type PropertySourceKind } from './propertySources';
+} from '@/entities/analytics/filter.entities';
+import { PROPERTY_SOURCE_KINDS, type PropertySourceKind } from '@/entities/analytics/propertySources';
 
 export type StepFilterKind = 'positional' | 'entry' | 'exit' | 'stepEvent' | 'infeasible';
 

@@ -82,6 +82,10 @@ describe('sanitizeStepFilters', () => {
     expect(sanitizeStepFilters({ '4': [valid], 'x': [valid], '-1': [valid] }, 3)).toEqual({});
   });
 
+  it('drops slot keys that are not the plain index the step band reads', () => {
+    expect(sanitizeStepFilters({ '00': [valid], '1.0': [valid], ' 2': [valid], '': [valid] }, 3)).toEqual({});
+  });
+
   it('drops slots whose filters all fail validation', () => {
     expect(sanitizeStepFilters({ '0': [{ column: 'url' }] }, 3)).toEqual({});
   });

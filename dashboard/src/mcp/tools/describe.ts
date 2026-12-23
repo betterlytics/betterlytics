@@ -212,7 +212,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
             name: 'maxSteps',
             type: 'number',
             required: false,
-            description: 'Pages in the journey window (2-10). Defaults to 3.',
+            description: 'Maximum journey depth (2-10). Defaults to 3.',
           },
           {
             name: 'limit',

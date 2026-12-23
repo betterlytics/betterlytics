@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { SankeyData } from '@/entities/analytics/userJourney.entities';
-import { createSankeyGraph, remapHighlightState } from './SankeyGraph';
+import {
+  createSankeyGraph,
+  remapHighlightState,
+} from '@/app/(app)/(protected)/dashboard/[dashboardId]/(dashboard)/user-journey/SankeyGraph';
 
 const node = (id: string, depth: number) => ({ id, name: `/${id}`, depth, totalTraffic: 10 });
 

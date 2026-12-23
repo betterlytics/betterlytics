@@ -13,7 +13,7 @@ const McpUserJourneysInputBaseSchema = McpDateRangeSchema.extend({
     .max(10)
     .optional()
     .default(3)
-    .describe('Maximum journey depth (number of pages in the journey window). Defaults to 3.'),
+    .describe('Maximum journey depth (number of page transitions). Defaults to 3.'),
   limit: z
     .number()
     .int()
@@ -39,7 +39,8 @@ export async function executeUserJourneys(rawInput: unknown, siteId: string) {
     timeRange,
     timezone: input.timezone,
     queryFilters: filters,
-    userJourney: { numberOfSteps: input.maxSteps, numberOfJourneys: input.limit, stepFilters: {} },
+    // The dashboard counts pages, this tool counts the transitions between them
+    userJourney: { numberOfSteps: input.maxSteps + 1, numberOfJourneys: input.limit, stepFilters: {} },
   });
 
   return getUserJourneyForSankeyDiagram(siteQuery, input.limit);

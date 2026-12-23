@@ -20,7 +20,7 @@ type QueryFiltersOverlayProps = {
   committedFilters: QueryFilter[];
   onApply: (filters: QueryFilter[]) => void;
   trigger: ReactNode;
-  title: ReactNode;
+  title: string;
   align?: ComponentProps<typeof PopoverContent>['align'];
   onLoadSavedFilter?: (filters: QueryFilter[]) => void;
   showSavedFilters?: boolean;
@@ -116,6 +116,7 @@ export function QueryFiltersOverlay({
     <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent
+        aria-label={title}
         className='w-[620px] max-w-[calc(100svw-48px)] border p-2 shadow-2xl'
         align={align}
         onAnimationEnd={handleContentAnimationEnd}

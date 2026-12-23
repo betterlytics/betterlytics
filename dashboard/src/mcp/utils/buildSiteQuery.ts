@@ -37,6 +37,6 @@ export function buildSiteQuery({
     granularity: granularity ?? DEFAULT_GRANULARITY,
     queryFilters: queryFilters ?? [],
     timezone,
-    userJourney: userJourney ?? { ...DEFAULT_USER_JOURNEY },
+    userJourney: userJourney ?? { ...DEFAULT_USER_JOURNEY, stepFilters: {} },
   };
 }

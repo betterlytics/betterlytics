@@ -1,5 +1,5 @@
-import { CHART_VIEWBOX_WIDTH } from './constants';
-import { getDepthGrid } from './layoutCalculation';
+import { CHART_VIEWBOX_WIDTH } from '@/app/(app)/(protected)/dashboard/[dashboardId]/(dashboard)/user-journey/constants';
+import { getDepthGrid } from '@/app/(app)/(protected)/dashboard/[dashboardId]/(dashboard)/user-journey/layoutCalculation';
 
 export type StepBandCell = { left: number; width: number };
 export type StepBandGeometry = { left: number; width: number; cells: StepBandCell[] };

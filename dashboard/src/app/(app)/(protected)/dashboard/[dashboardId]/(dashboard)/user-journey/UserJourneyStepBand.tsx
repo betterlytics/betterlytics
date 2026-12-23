@@ -10,13 +10,14 @@ import { useAllowedStepFilters } from '@/hooks/use-is-filter-column-allowed';
 import { filterEmptyQueryFilters } from '@/utils/queryFilters';
 import { cn } from '@/lib/utils';
 import { FilterCountBadge } from '@/components/filters/FilterCountBadge';
-import { getStepBandGeometry } from './bandGeometry';
-import { UserJourneyStepFilterPopover } from './UserJourneyStepFilterPopover';
+import { getStepBandGeometry } from '@/app/(app)/(protected)/dashboard/[dashboardId]/(dashboard)/user-journey/bandGeometry';
+import { UserJourneyStepFilterPopover } from '@/app/(app)/(protected)/dashboard/[dashboardId]/(dashboard)/user-journey/UserJourneyStepFilterPopover';
 
-export function UserJourneyStepBand() {
+/* One filter trigger per rendered column; `numberOfSteps` is the column count of the chart on screen. */
+export function UserJourneyStepBand({ numberOfSteps }: { numberOfSteps: number }) {
   const t = useTranslations('components.userJourney');
-  const { numberOfSteps, stepFilters } = useUserJourneyFilter();
-  const allowedStepFilters = useAllowedStepFilters(stepFilters, numberOfSteps);
+  const { numberOfSteps: selectedSteps, stepFilters } = useUserJourneyFilter();
+  const allowedStepFilters = useAllowedStepFilters(stepFilters, selectedSteps);
   const { left, width, cells } = useMemo(() => getStepBandGeometry(numberOfSteps), [numberOfSteps]);
 
   return (

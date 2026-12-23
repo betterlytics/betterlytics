@@ -14,17 +14,26 @@ import { useBAQueryParams } from '@/trpc/hooks';
 import { useQueryState } from '@/hooks/use-query-state';
 import { isUsableFilter, toScopeFilter, type QueryFilter, type ScopeFilter } from '@/entities/analytics/filter.entities';
 import { classifyStepFilter } from '@/entities/analytics/stepFilters.entities';
+import { type BAAnalyticsQuery } from '@/entities/analytics/analyticsQuery.entities';
 
 const EMPTY_OPTIONS: string[] = [];
 
-const StepScopeContext = createContext<number | undefined>(undefined);
+type StepScope = { slot: number; queryFilters: QueryFilter[] };
 
-const useStepScope = (): number => {
-  const slot = useContext(StepScopeContext);
-  if (slot === undefined) {
+const StepScopeContext = createContext<StepScope | undefined>(undefined);
+
+const useStepScope = (): StepScope => {
+  const scope = useContext(StepScopeContext);
+  if (scope === undefined) {
     throw new Error('useStepScope must be used within UserJourneyStepFilterOptionsProvider');
   }
-  return slot;
+  return scope;
+};
+
+// A query built inside the step's column provider carries the wrong main filters, so the page's replace them
+const usePageScopedQuery = (query: BAAnalyticsQuery): BAAnalyticsQuery => {
+  const { queryFilters } = useStepScope();
+  return useMemo(() => ({ ...query, queryFilters }), [query, queryFilters]);
 };
 
 const scopes = (filter: QueryFilter, slot: number, lastSlot: number): boolean =>
@@ -56,15 +65,16 @@ const useJourneyFilterOptionsQuery: FilterOptionsSource['useFilterOptionsQuery']
   limit,
   enabled,
 }) => {
-  const slot = useStepScope();
+  const { slot } = useStepScope();
   const dashboardId = useDashboardId();
   const t = useTranslations('components.userJourney');
   const wireStepFilters = useWireStepFilters(slot);
+  const pageScopedQuery = usePageScopedQuery(query);
 
   const hasScopingFilters = Object.keys(wireStepFilters).length > 0;
 
   const { data = EMPTY_OPTIONS, isLoading } = trpc.userJourney.stepFilterOptions.useQuery(
-    { dashboardId, query, column, search, limit, slot, stepFilters: wireStepFilters },
+    { dashboardId, query: pageScopedQuery, column, search, limit, slot, stepFilters: wireStepFilters },
     { staleTime: 5 * 60 * 1000, gcTime: 5 * 60 * 1000, enabled },
   );
 
@@ -80,14 +90,15 @@ const useJourneyFilterOptionsQuery: FilterOptionsSource['useFilterOptionsQuery']
 };
 
 const useJourneyPropertyKeysQuery: FilterOptionsSource['usePropertyKeysQuery'] = ({ enabled }) => {
-  const slot = useStepScope();
+  const { slot } = useStepScope();
   const { input, options } = useBAQueryParams();
   const getSourceStatus = usePropertySourceStatus();
   const cepEnabled = !getSourceStatus('cep').disabled;
   const wireStepFilters = useWireStepFilters(slot);
+  const pageScopedQuery = usePageScopedQuery(input.query);
 
   const cepQuery = trpc.userJourney.stepPropertyKeys.useQuery(
-    { ...input, slot, stepFilters: wireStepFilters },
+    { dashboardId: input.dashboardId, query: pageScopedQuery, slot, stepFilters: wireStepFilters },
     { ...options, enabled: cepEnabled && enabled },
   );
   const cep = useQueryState(cepQuery, cepEnabled && enabled);
@@ -106,9 +117,21 @@ const JOURNEY_FILTER_OPTIONS_SOURCE: FilterOptionsSource = {
   usePropertyKeysQuery: useJourneyPropertyKeysQuery,
 };
 
-export function UserJourneyStepFilterOptionsProvider({ slot, children }: { slot: number; children: ReactNode }) {
+type UserJourneyStepFilterOptionsProviderProps = {
+  slot: number;
+  queryFilters: QueryFilter[];
+  children: ReactNode;
+};
+
+/* Serves step suggestions from the journey endpoints; `queryFilters` are the main filters the page allows. */
+export function UserJourneyStepFilterOptionsProvider({
+  slot,
+  queryFilters,
+  children,
+}: UserJourneyStepFilterOptionsProviderProps) {
+  const scope = useMemo(() => ({ slot, queryFilters }), [slot, queryFilters]);
   return (
-    <StepScopeContext.Provider value={slot}>
+    <StepScopeContext.Provider value={scope}>
       <FilterOptionsSourceProvider source={JOURNEY_FILTER_OPTIONS_SOURCE}>{children}</FilterOptionsSourceProvider>
     </StepScopeContext.Provider>
   );

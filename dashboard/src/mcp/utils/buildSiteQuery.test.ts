@@ -57,5 +57,6 @@ describe('buildSiteQuery', () => {
     const second = buildSiteQuery({ siteId: 'site-2', timeRange, timezone: 'UTC' });
 
     expect(first.userJourney).not.toBe(second.userJourney);
+    expect(first.userJourney.stepFilters).not.toBe(second.userJourney.stepFilters);
   });
 });

@@ -16,7 +16,7 @@ import {
   pruneStepFilters,
   stripInfeasibleStepFilters,
 } from '@/entities/analytics/stepFilters.entities';
-import { filterColumnSql } from '@/lib/filter-sql';
+import { escapeLikePattern, filterColumnSql } from '@/lib/filter-sql';
 import { PROPERTY_SQL } from '@/lib/property-source-sql';
 
 type JourneyCarry = {
@@ -68,28 +68,52 @@ function buildJourneyPipeline({ queryFilters, stepFilters, numberOfSteps, sample
   const hasEntry = entryPredicates.length > 0;
   const entryHaving = hasEntry ? safeSql` HAVING ${SQL.AND(entryPredicates)}` : safeSql``;
 
-  const hasExit = exitFilters.length > 0;
+  const exitPositives = exitFilters.filter((filter) => filter.operator !== '!=');
+  const exitNegatives = exitFilters.filter((filter) => filter.operator === '!=');
+  /* A != filter is gated on the absence of its positive form, so = and != split the journeys that end here. */
+  const exitGroups: Array<{ alias: string; negate: boolean; predicate: SQLTaggedExpression }> = [
+    ...(exitPositives.length > 0
+      ? [
+          {
+            alias: 'last_matching_click',
+            negate: false,
+            predicate: SQL.AND(exitPositives.map((filter, index) => BAQuery.buildExitPredicate(filter, index))),
+          },
+        ]
+      : []),
+    ...exitNegatives.map((filter, index) => ({
+      alias: `last_excluded_click_${index}`,
+      negate: true,
+      predicate: BAQuery.buildExitPredicate({ ...filter, operator: '=' }, exitPositives.length + index),
+    })),
+  ];
+  const hasExit = exitGroups.length > 0;
   const wantExitColumns = hasExit || carry.exit === true;
   const exitOrderedColumns = wantExitColumns ? safeSql`, max(timestamp) AS last_pageview_ts` : safeSql``;
   const exitSessionColumns = wantExitColumns
     ? safeSql`, length(arrayFilter((x, idx) -> idx = 1 OR x.2 != sorted_tuples[idx - 1].2, sorted_tuples, arrayEnumerate(sorted_tuples))) AS full_path_length`
     : safeSql``;
+  const exitClickColumns = exitGroups.reduce(
+    (acc, group) => safeSql`${acc}, maxIf(timestamp, ${group.predicate}) AS ${SQL.Unsafe(group.alias)}`,
+    safeSql``,
+  );
   const exitCte = hasExit
     ? safeSql`,
     exit_clicks AS (
-      SELECT session_id, max(timestamp) AS last_matching_click
+      SELECT session_id${exitClickColumns}
       FROM analytics.events ${sample}
       WHERE
         site_id = {site_id:String}
         AND timestamp BETWEEN {start:DateTime} AND {end:DateTime}
         AND event_type = 'outbound_link'
-        AND ${SQL.AND(exitFilters.map((filter, index) => BAQuery.buildExitPredicate(filter, index)))}
+        AND (${SQL.OR(exitGroups.map((group) => group.predicate))})
       GROUP BY session_id
     )`
     : safeSql``;
   const exitJoin = hasExit ? safeSql` ANY LEFT JOIN exit_clicks USING (session_id)` : safeSql``;
 
-  const exitCarry = safeSql`${hasExit ? safeSql`, last_matching_click` : safeSql``}${wantExitColumns ? safeSql`, last_pageview_ts` : safeSql``}`;
+  const exitClickCarry = exitGroups.reduce((acc, group) => safeSql`${acc}, ${SQL.Unsafe(group.alias)}`, safeSql``);
+  const exitCarry = safeSql`${exitClickCarry}${wantExitColumns ? safeSql`, last_pageview_ts` : safeSql``}`;
 
   const entrySuggestColumn = carry.entryColumn
     ? safeSql`, argMin(${filterColumnSql(carry.entryColumn)}, timestamp) AS entry_value`
@@ -168,8 +192,10 @@ function buildJourneyPipeline({ queryFilters, stepFilters, numberOfSteps, sample
   positionalFilters.forEach(({ slot, filter }, index) =>
     addGate(slot + 1, BAQuery.buildPositionalUrlPredicate(filter, slot, index)),
   );
-  if (hasExit) {
-    addGate(numberOfSteps, safeSql`full_path_length = {max_length:UInt8} AND last_matching_click > last_pageview_ts`);
+  for (const group of exitGroups) {
+    const clicked = safeSql`${SQL.Unsafe(group.alias)} > last_pageview_ts`;
+    const gate = group.negate ? safeSql`NOT (${clicked})` : clicked;
+    addGate(numberOfSteps, safeSql`full_path_length = {max_length:UInt8} AND ${gate}`);
   }
   for (const group of stepEventGroups) {
     const c = SQL.Unsafe(String(group.column));
@@ -308,25 +334,28 @@ export function buildJourneySuggestionQuery(args: JourneySuggestionArgs) {
   });
   const gateWhere = gateExprs.reduce((acc, gate) => safeSql`${acc} AND ${gate}`, safeSql``);
   const searchClause = search?.trim()
-    ? safeSql` AND value ILIKE ${SQL.String({ suggest_search: `%${search.trim()}%` })}`
+    ? safeSql` AND value ILIKE ${SQL.String({ suggest_search: `%${escapeLikePattern(search.trim())}%` })}`
     : safeSql``;
   const c = SQL.Unsafe(String(slot + 1));
+  const ranked = safeSql`GROUP BY value
+    ORDER BY count() DESC, value ASC
+    LIMIT {limit:UInt32}`;
 
   if (kind === 'positional') {
     return safeSql`${prefix}
-    SELECT DISTINCT path[${c}] AS value
+    SELECT path[${c}] AS value
     FROM session_paths
     WHERE length(path) > 1 AND length(path) >= ${c}${gateWhere} AND value != ''${searchClause}
-    LIMIT {limit:UInt32}
+    ${ranked}
   `;
   }
 
   if (kind === 'entry') {
     return safeSql`${prefix}
-    SELECT DISTINCT entry_value AS value
+    SELECT entry_value AS value
     FROM session_paths
     WHERE length(path) > 1${gateWhere} AND value != ''${searchClause}
-    LIMIT {limit:UInt32}
+    ${ranked}
   `;
   }
 
@@ -340,10 +369,10 @@ export function buildJourneySuggestionQuery(args: JourneySuggestionArgs) {
         AND timestamp BETWEEN {start:DateTime} AND {end:DateTime}
         AND event_type = 'outbound_link'
     )
-    SELECT DISTINCT exit_value AS value
+    SELECT exit_value AS value
     FROM session_paths INNER JOIN exit_candidates USING (session_id)
     WHERE length(path) > 1 AND full_path_length = {max_length:UInt8} AND click_ts > last_pageview_ts${gateWhere} AND value != ''${searchClause}
-    LIMIT {limit:UInt32}
+    ${ranked}
   `;
   }
 
@@ -362,10 +391,10 @@ export function buildJourneySuggestionQuery(args: JourneySuggestionArgs) {
         AND timestamp BETWEEN {start:DateTime} AND {end:DateTime}
         AND event_type = 'custom'
     )
-    SELECT DISTINCT evt_value AS value
+    SELECT evt_value AS value
     FROM session_paths INNER JOIN event_candidates USING (session_id)
     WHERE length(path) > 1 AND length(path) >= ${c} AND ${lower}(${c} = length(full_ts) OR evt_ts < full_ts[${next}])${gateWhere} AND value != ''${searchClause}
-    LIMIT {limit:UInt32}
+    ${ranked}
   `;
 }
 
@@ -427,7 +456,7 @@ export function buildJourneyPropertyKeysQuery(args: JourneyPropertyKeysArgs) {
   });
   const gateWhere = gateExprs.reduce((acc, gate) => safeSql`${acc} AND ${gate}`, safeSql``);
   const searchClause = search?.trim()
-    ? safeSql`HAVING key ILIKE ${SQL.String({ suggest_search: `%${search.trim()}%` })}`
+    ? safeSql`HAVING key ILIKE ${SQL.String({ suggest_search: `%${escapeLikePattern(search.trim())}%` })}`
     : safeSql``;
   const c = SQL.Unsafe(String(slot + 1));
   const next = SQL.Unsafe(String(slot + 2));
