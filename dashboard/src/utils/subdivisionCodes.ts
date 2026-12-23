@@ -1,4 +1,5 @@
 import { SupportedLanguages } from '@/constants/i18n';
+import { REGION_NAME_OVERRIDES, resolvePlaceName } from '@/utils/placeNameOverrides';
 import en from 'cldr-subdivisions-full/subdivisions/en/en.json';
 import da from 'cldr-subdivisions-full/subdivisions/da/da.json';
 import it from 'cldr-subdivisions-full/subdivisions/it/it.json';
@@ -30,6 +31,9 @@ function toCldrKey(isoCode: string): string {
  */
 export function getSubdivisionName(isoCode: string, locale: SupportedLanguages): string {
   const key = toCldrKey(isoCode);
-  const name = subdivisionsByLocale[locale]?.[key] ?? subdivisionsByLocale['en']?.[key];
+  const name = resolvePlaceName(REGION_NAME_OVERRIDES, isoCode.toUpperCase(), locale, (lookupLocale) => {
+    const names = subdivisionsByLocale[lookupLocale];
+    return Object.hasOwn(names, key) ? names[key] : undefined;
+  });
   return name || isoCode;
 }
