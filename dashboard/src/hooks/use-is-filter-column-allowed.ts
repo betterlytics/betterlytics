@@ -4,6 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
 import { useQueryFilterColumnsVisibility } from '@/contexts/QueryFilterColumnsVisibilityProvider';
+import { FILTER_COLUMN_SELECT_OPTIONS } from '@/components/filters/filterColumnOptions';
 import {
   parseFilterColumn,
   type FilterColumn,
@@ -11,6 +12,7 @@ import {
   type TableFilterColumn,
 } from '@/entities/analytics/filter.entities';
 import { type PropertySourceKind } from '@/entities/analytics/propertySources';
+import { stripInfeasibleStepFilters, type StepFiltersBySlot } from '@/entities/analytics/stepFilters.entities';
 
 const DEMO_ALLOWED_COLUMNS = new Set<TableFilterColumn>(['url', 'device_type']);
 
@@ -91,6 +93,15 @@ export function useIsFilterColumnAllowed() {
   return useCallback((column: FilterColumn): boolean => !getStatus(column).disabled, [getStatus]);
 }
 
+/** The default column for a new primary-filter row: the first the current page allows, or 'url'. */
+export function useDefaultFilterColumn(): TableFilterColumn {
+  const getStatus = useFilterColumnStatus();
+  return useMemo(() => {
+    const firstAllowed = FILTER_COLUMN_SELECT_OPTIONS.find((option) => !getStatus(option.value).disabled);
+    return firstAllowed?.value ?? 'url';
+  }, [getStatus]);
+}
+
 /** Filters a list of query filters down to those allowed on the current page. */
 export function useAllowedQueryFilters(filters: QueryFilter[]): QueryFilter[] {
   const isFilterColumnAllowed = useIsFilterColumnAllowed();
@@ -98,4 +109,30 @@ export function useAllowedQueryFilters(filters: QueryFilter[]): QueryFilter[] {
     () => filters.filter((filter) => isFilterColumnAllowed(filter.column)),
     [filters, isFilterColumnAllowed],
   );
+}
+
+/**
+ * Journey step filters bypass the page-level visibility provider - their
+ * feasibility is slot-scoped (classifyStepFilter), not page-scoped. Only the
+ * demo-mode restriction applies on top.
+ */
+export function useAllowedStepFilters(stepFilters: StepFiltersBySlot, numberOfSteps: number): StepFiltersBySlot {
+  const { isDemo } = useDashboardAuth();
+  return useMemo(() => {
+    const feasible = stripInfeasibleStepFilters(stepFilters, numberOfSteps - 1);
+    if (!isDemo) return feasible;
+    const entries = Object.entries(feasible)
+      .map(
+        ([slot, filters]) =>
+          [
+            slot,
+            filters.filter((filter) => {
+              const parsed = parseFilterColumn(filter.column);
+              return parsed.kind === 'standard' && DEMO_ALLOWED_COLUMNS.has(parsed.col);
+            }),
+          ] as const,
+      )
+      .filter(([, filters]) => filters.length > 0);
+    return Object.fromEntries(entries);
+  }, [stepFilters, numberOfSteps, isDemo]);
 }

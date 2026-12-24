@@ -4015,7 +4015,13 @@
     "userJourney": {
       "steps": "Trin",
       "topJourneys": "Top {journeys} rejser",
-      "sessions": "Sessioner"
+      "sessions": "Sessioner",
+      "stepLabel": "Trin {number}",
+      "filterTrigger": "Filtre",
+      "stepFilterDialogTitle": "Filtre for trin {number}",
+      "stepFilterBandLabel": "Filtre pr. trin",
+      "stepFilterNoMatchingJourneys": "Ingen rejser matcher filtrene på tidligere trin",
+      "stepFilterNoJourneysReach": "Ingen rejser når dette trin i denne periode"
     },
     "outboundLinks": {
       "table": {

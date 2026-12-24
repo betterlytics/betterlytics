@@ -35,7 +35,8 @@ export function useAnalyticsQuery(): BAAnalyticsQuery {
       compareAlignWeekdays,
       timezone: timeZone,
       queryFilters: allowedQueryFilters,
-      userJourney: { numberOfSteps, numberOfJourneys },
+      // Step filters join only the journey chart's own input, so they stay out of every other query key
+      userJourney: { numberOfSteps, numberOfJourneys, stepFilters: {} },
     }),
     [
       resolvedMainRange,

@@ -30,7 +30,7 @@ describe('buildSiteQuery', () => {
 
     expect(query.granularity).toBe('day');
     expect(query.queryFilters).toEqual([]);
-    expect(query.userJourney).toEqual({ numberOfSteps: 3, numberOfJourneys: 50 });
+    expect(query.userJourney).toEqual({ numberOfSteps: 3, numberOfJourneys: 50, stepFilters: {} });
   });
 
   it('applies overrides for fields the caller genuinely uses', () => {
@@ -44,12 +44,12 @@ describe('buildSiteQuery', () => {
       timezone: 'UTC',
       granularity: 'hour',
       queryFilters,
-      userJourney: { numberOfSteps: 5, numberOfJourneys: 100 },
+      userJourney: { numberOfSteps: 5, numberOfJourneys: 100, stepFilters: {} },
     });
 
     expect(query.granularity).toBe('hour');
     expect(query.queryFilters).toEqual(queryFilters);
-    expect(query.userJourney).toEqual({ numberOfSteps: 5, numberOfJourneys: 100 });
+    expect(query.userJourney).toEqual({ numberOfSteps: 5, numberOfJourneys: 100, stepFilters: {} });
   });
 
   it('does not share the default user journey object between queries', () => {
@@ -57,5 +57,6 @@ describe('buildSiteQuery', () => {
     const second = buildSiteQuery({ siteId: 'site-2', timeRange, timezone: 'UTC' });
 
     expect(first.userJourney).not.toBe(second.userJourney);
+    expect(first.userJourney.stepFilters).not.toBe(second.userJourney.stepFilters);
   });
 });

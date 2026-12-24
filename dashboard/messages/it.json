@@ -4015,7 +4015,13 @@
     "userJourney": {
       "steps": "Passaggi",
       "topJourneys": "Principali {journeys} percorsi",
-      "sessions": "Sessioni"
+      "sessions": "Sessioni",
+      "stepLabel": "Passaggio {number}",
+      "filterTrigger": "Filtri",
+      "stepFilterDialogTitle": "Filtri del passaggio {number}",
+      "stepFilterBandLabel": "Filtri per passaggio",
+      "stepFilterNoMatchingJourneys": "Nessun percorso corrisponde ai filtri dei passaggi precedenti",
+      "stepFilterNoJourneysReach": "Nessun percorso raggiunge questo passaggio in questo periodo"
     },
     "outboundLinks": {
       "table": {

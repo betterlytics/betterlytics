@@ -5,7 +5,11 @@ import { SaveIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { QueryFilterInputRow } from '@/components/filters/QueryFilterInputRow';
 import { useQueryFilters } from '@/hooks/use-query-filters';
-import { useFilterColumnStatus, useFilterColumnDisabledMessage } from '@/hooks/use-is-filter-column-allowed';
+import {
+  useFilterColumnStatus,
+  useFilterColumnDisabledMessage,
+  useDefaultFilterColumn,
+} from '@/hooks/use-is-filter-column-allowed';
 import { Separator } from '@/components/ui/separator';
 import { filterEmptyQueryFilters, isQueryFiltersEqual } from '@/utils/queryFilters';
 import { useTranslations } from 'next-intl';
@@ -28,6 +32,7 @@ type QueryFiltersSelectorContentProps = {
   onCancel: () => void;
   onLoadSavedFilter?: (filters: QueryFilter[]) => void;
   propertyKeys?: PropertyKeysBySource;
+  showSavedFilters?: boolean;
 };
 
 export function QueryFiltersSelectorContent({
@@ -39,25 +44,27 @@ export function QueryFiltersSelectorContent({
   onCancel,
   onLoadSavedFilter,
   propertyKeys,
+  showSavedFilters = true,
 }: QueryFiltersSelectorContentProps) {
   const t = useTranslations('components.filters');
   const getColumnStatus = useFilterColumnStatus();
   const getDisabledMessage = useFilterColumnDisabledMessage();
+  const defaultColumn = useDefaultFilterColumn();
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
 
-  const { queryFilters, addEmptyQueryFilter, removeQueryFilter, updateQueryFilter } = filters;
+  const { queryFilters, addQueryFilter, removeQueryFilter, updateQueryFilter } = filters;
 
   const filtersListRef = useRef<HTMLDivElement>(null);
 
   const handleAddFilter = useCallback(() => {
-    addEmptyQueryFilter();
+    addQueryFilter({ column: defaultColumn, operator: '=', values: [] });
     requestAnimationFrame(() => {
       const rows = filtersListRef.current?.children;
       const newRow = rows?.[rows.length - 1];
       const trigger = newRow?.querySelector<HTMLButtonElement>('[data-slot="dropdown-menu-trigger"]');
       trigger?.focus({ focusVisible: true } as FocusOptions);
     });
-  }, [addEmptyQueryFilter]);
+  }, [addQueryFilter, defaultColumn]);
 
   const applyFilters = useCallback(() => {
     onApply(filterEmptyQueryFilters(queryFilters));
@@ -73,12 +80,12 @@ export function QueryFiltersSelectorContent({
   const requestFilterRemoval = useCallback(
     (id: QueryFilter['id']) => {
       if (queryFilters.length <= 1) {
-        updateQueryFilter({ id, column: 'url', operator: '=', values: [] });
+        updateQueryFilter({ id, column: defaultColumn, operator: '=', values: [] });
       } else {
         removeQueryFilter(id);
       }
     },
-    [queryFilters.length, updateQueryFilter, removeQueryFilter],
+    [queryFilters.length, updateQueryFilter, removeQueryFilter, defaultColumn],
   );
 
   const isFiltersModified = useMemo(() => {
@@ -122,25 +129,27 @@ export function QueryFiltersSelectorContent({
         )}
       </DisabledTooltip>
       <div className='flex w-full justify-between gap-2 md:w-auto md:justify-end md:gap-2'>
-        <PermissionGate>
-          {(disabled) => (
-            <DisabledTooltip
-              disabled={Boolean(!disabled && isSavedFiltersLimitReached)}
-              message={t('selector.savedFiltersLimitReached')}
-            >
-              {(isLimitDisabled) => (
-                <Button
-                  className='h-8 cursor-pointer'
-                  variant='ghost'
-                  onClick={() => setIsSaveDialogOpen(true)}
-                  disabled={disabled || !hasValidFilters || isLimitDisabled}
-                >
-                  <SaveIcon className='h-4 w-4' />
-                </Button>
-              )}
-            </DisabledTooltip>
-          )}
-        </PermissionGate>
+        {showSavedFilters && (
+          <PermissionGate>
+            {(disabled) => (
+              <DisabledTooltip
+                disabled={Boolean(!disabled && isSavedFiltersLimitReached)}
+                message={t('selector.savedFiltersLimitReached')}
+              >
+                {(isLimitDisabled) => (
+                  <Button
+                    className='h-8 cursor-pointer'
+                    variant='ghost'
+                    onClick={() => setIsSaveDialogOpen(true)}
+                    disabled={disabled || !hasValidFilters || isLimitDisabled}
+                  >
+                    <SaveIcon className='h-4 w-4' />
+                  </Button>
+                )}
+              </DisabledTooltip>
+            )}
+          </PermissionGate>
+        )}
         <Button
           className='h-8 w-[48%] max-w-[110px] cursor-pointer md:w-auto'
           disabled={!canApply}
@@ -196,14 +205,18 @@ export function QueryFiltersSelectorContent({
         </ScrollArea>
         <Separator />
         {ActionsRow}
-        <SavedFiltersSection
-          onLoadFilter={handleLoadSavedFilter}
-          isOpen={isSavedFiltersOpen}
-          onOpenChange={setIsSavedFiltersOpen}
-        />
+        {showSavedFilters && (
+          <SavedFiltersSection
+            onLoadFilter={handleLoadSavedFilter}
+            isOpen={isSavedFiltersOpen}
+            onOpenChange={setIsSavedFiltersOpen}
+          />
+        )}
       </div>
 
-      <SaveQueryFilterDialog open={isSaveDialogOpen} onOpenChange={setIsSaveDialogOpen} filters={queryFilters} />
+      {showSavedFilters && (
+        <SaveQueryFilterDialog open={isSaveDialogOpen} onOpenChange={setIsSaveDialogOpen} filters={queryFilters} />
+      )}
     </>
   );
 }

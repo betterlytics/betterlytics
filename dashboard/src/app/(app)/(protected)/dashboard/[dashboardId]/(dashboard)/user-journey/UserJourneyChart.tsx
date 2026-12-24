@@ -5,34 +5,44 @@ import { Lock } from 'lucide-react';
 import { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { SankeyData } from '@/entities/analytics/userJourney.entities';
 import { HighlightState, TooltipState } from './types';
-import { createSankeyGraph } from './SankeyGraph';
+import { createSankeyGraph, remapHighlightState } from './SankeyGraph';
+import { CHART_VIEWBOX_WIDTH } from '@/app/(app)/(protected)/dashboard/[dashboardId]/(dashboard)/user-journey/constants';
 import { calculateLayout } from './layoutCalculation';
 import { SankeyNode, SankeyLink } from './components';
 import { TooltipComponent } from './components/SankeyTooltip';
 
 interface UserJourneyChartProps {
   data: SankeyData;
+  numberOfSteps: number;
 }
 
-export default function UserJourneyChart({ data }: UserJourneyChartProps) {
+export default function UserJourneyChart({ data, numberOfSteps }: UserJourneyChartProps) {
   const graph = useMemo(() => createSankeyGraph(data), [data]);
 
   // Calculate SVG dimensions based on graph structure
   const { width, height } = useMemo(() => {
     return {
-      width: 900,
+      width: CHART_VIEWBOX_WIDTH,
       height: graph.maxColumnCount * 100,
     };
   }, [graph]);
 
   // Calculate visual layout positions
   const { nodePositions, linkPositions } = useMemo(
-    () => calculateLayout(graph, width, height),
-    [graph, width, height],
+    () => calculateLayout(graph, width, height, numberOfSteps),
+    [graph, width, height, numberOfSteps],
   );
 
   const [lockedState, setLockedState] = useState<HighlightState | null>(null);
   const [hoverState, setHoverState] = useState<HighlightState | null>(null);
+
+  const [lockedStateGraph, setLockedStateGraph] = useState(graph);
+  if (lockedStateGraph !== graph) {
+    setLockedStateGraph(graph);
+    if (lockedState) {
+      setLockedState(remapHighlightState(lockedState, lockedStateGraph, graph));
+    }
+  }
 
   const [tooltip, setTooltip] = useState<TooltipState>({
     visible: false,
@@ -155,10 +165,10 @@ export default function UserJourneyChart({ data }: UserJourneyChartProps) {
   const isHighlighting = isLocked || isHovering;
 
   return (
-    <div className='relative z-10'>
+    <div className='relative'>
       <svg
         ref={containerRef}
-        className='relative z-10'
+        className='relative'
         viewBox={`0 0 ${width} ${1.25 * height}`}
         onMouseLeave={handleMouseLeave}
         onMouseMove={handleMouseMove}

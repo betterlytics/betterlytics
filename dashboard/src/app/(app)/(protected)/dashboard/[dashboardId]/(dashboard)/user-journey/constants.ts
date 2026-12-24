@@ -41,4 +41,7 @@ export const LAYOUT = {
   minNodeHeight: 6,
   compressionThreshold: 60,
   maxNodeHeight: 100,
+  labelMargin: 110,
 };
+
+export const CHART_VIEWBOX_WIDTH = 900;

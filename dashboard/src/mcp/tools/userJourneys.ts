@@ -39,8 +39,9 @@ export async function executeUserJourneys(rawInput: unknown, siteId: string) {
     timeRange,
     timezone: input.timezone,
     queryFilters: filters,
-    userJourney: { numberOfSteps: input.maxSteps, numberOfJourneys: input.limit },
+    // The dashboard counts pages, this tool counts the transitions between them
+    userJourney: { numberOfSteps: input.maxSteps + 1, numberOfJourneys: input.limit, stepFilters: {} },
   });
 
-  return getUserJourneyForSankeyDiagram(siteQuery, input.maxSteps, input.limit);
+  return getUserJourneyForSankeyDiagram(siteQuery, input.limit);
 }

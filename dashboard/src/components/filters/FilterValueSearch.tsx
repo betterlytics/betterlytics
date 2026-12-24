@@ -57,7 +57,7 @@ export function FilterValueSearch<TEntity>({
   const formatValue = useFilterValueFormatter();
   const locale = useLocale();
 
-  const { search, setSearch, options, isTruncated, isLoading } = useQueryFilterSearch(filter, {
+  const { search, setSearch, options, isTruncated, isLoading, emptyIndicator } = useQueryFilterSearch(filter, {
     useExtendedRange,
     disabled,
   });
@@ -138,9 +138,11 @@ export function FilterValueSearch<TEntity>({
       badgeClassName='bg-popover'
       hideClearAllButton={hideClearAllButton}
       emptyIndicator={
-        <div className='text-muted-foreground flex items-center gap-2 p-2 text-sm'>
-          <span>{t('noValuesForCurrentPeriod')}</span>
-        </div>
+        emptyIndicator ?? (
+          <div className='text-muted-foreground flex items-center gap-2 p-2 text-sm'>
+            <span>{t('noValuesForCurrentPeriod')}</span>
+          </div>
+        )
       }
       loading={isLoading}
       loadingIndicator={

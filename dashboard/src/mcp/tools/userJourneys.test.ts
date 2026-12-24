@@ -4,7 +4,8 @@ vi.mock('@/services/analytics/userJourney.service', () => ({
   getUserJourneyForSankeyDiagram: vi.fn(),
 }));
 
-import { McpUserJourneysInputSchema } from '@/mcp/tools/userJourneys';
+import { executeUserJourneys, McpUserJourneysInputSchema } from '@/mcp/tools/userJourneys';
+import { getUserJourneyForSankeyDiagram } from '@/services/analytics/userJourney.service';
 
 describe('McpUserJourneysInputSchema', () => {
   it('accepts valid input with required fields only', () => {
@@ -38,5 +39,14 @@ describe('McpUserJourneysInputSchema', () => {
   it('rejects maxSteps less than 2', () => {
     const result = McpUserJourneysInputSchema.safeParse({ timeRange: '7d', timezone: 'UTC', maxSteps: 1 });
     expect(result.success).toBe(false);
+  });
+});
+
+describe('executeUserJourneys', () => {
+  it('reads maxSteps as page transitions, so the journey window holds one more page', async () => {
+    await executeUserJourneys({ timeRange: '7d', timezone: 'UTC', maxSteps: 3 }, 'site-1');
+
+    const [siteQuery] = vi.mocked(getUserJourneyForSankeyDiagram).mock.calls.at(-1)!;
+    expect(siteQuery.userJourney.numberOfSteps).toBe(4);
   });
 });

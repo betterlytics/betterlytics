@@ -3,8 +3,8 @@ import 'server-only';
 import {
   isUsableFilter,
   parseFilterColumn,
-  QueryFilter,
-  QueryFilterSchema,
+  ScopeFilter,
+  ScopeFilterSchema,
 } from '@/entities/analytics/filter.entities';
 import { GranularityRangeValues } from '@/utils/granularityRanges';
 import { z } from 'zod';
@@ -28,7 +28,7 @@ const INTERNAL_FILTER_OPERATORS = {
   },
 } as const;
 
-const TransformQueryFilterSchema = QueryFilterSchema.transform((filter) => ({
+const TransformQueryFilterSchema = ScopeFilterSchema.transform((filter) => ({
   ...filter,
   rawOperator: filter.operator,
   operator: INTERNAL_FILTER_OPERATORS[filter.operator],
@@ -38,7 +38,7 @@ const TransformQueryFilterSchema = QueryFilterSchema.transform((filter) => ({
 /**
  * Build query filters using `safeSql`
  */
-function getFilterQuery(queryFilters: QueryFilter[]) {
+function getFilterQuery(queryFilters: ScopeFilter[]) {
   const nonEmptyFilters = queryFilters.filter(isUsableFilter);
 
   const filters = TransformQueryFilterSchema.array().parse(nonEmptyFilters);
@@ -73,6 +73,74 @@ function buildFilterQuery(filter: z.infer<typeof TransformQueryFilterSchema>, fi
       );
     }
   }
+}
+
+function buildPositionalUrlPredicate(filter: ScopeFilter, slot: number, index: number) {
+  if (!Number.isInteger(slot) || slot < 0 || slot > 32) {
+    throw new Error(`Invalid journey slot: ${slot}`);
+  }
+  const parsed = TransformQueryFilterSchema.parse(filter);
+  const column = safeSql`path[${SQL.Unsafe(String(slot + 1))}]`;
+  const values = SQL.StringArray({ [`pos_filter_${index}`]: parsed.values });
+  return (
+    matchAnyValueFilterSql(parsed.values, parsed.rawOperator, column) ??
+    safeSql`${parsed.operator.quantifier}(pattern -> ${column} ${parsed.operator.operater} pattern, ${values})`
+  );
+}
+
+function buildEntryPredicate(filter: ScopeFilter, index: number) {
+  const parsed = TransformQueryFilterSchema.parse(filter);
+  const parsedColumn = parseFilterColumn(parsed.column);
+  if (parsedColumn.kind !== 'standard') {
+    throw new Error(`Entry predicate requires a standard column: ${parsed.column}`);
+  }
+  const column = safeSql`argMin(${filterColumnSql(parsedColumn.col)}, timestamp)`;
+  const values = SQL.StringArray({ [`entry_filter_${index}`]: parsed.values });
+  return (
+    matchAnyValueFilterSql(parsed.values, parsed.rawOperator, column, parsedColumn.col) ??
+    safeSql`${parsed.operator.quantifier}(pattern -> ${column} ${parsed.operator.operater} pattern, ${values})`
+  );
+}
+
+function buildExitPredicate(filter: ScopeFilter, index: number) {
+  const parsed = TransformQueryFilterSchema.parse(filter);
+  const parsedColumn = parseFilterColumn(parsed.column);
+  if (parsedColumn.kind !== 'standard') {
+    throw new Error(`Exit predicate requires a standard column: ${parsed.column}`);
+  }
+  const column = filterColumnSql(parsedColumn.col);
+  const values = SQL.StringArray({ [`exit_filter_${index}`]: parsed.values });
+  return (
+    matchAnyValueFilterSql(parsed.values, parsed.rawOperator, column, parsedColumn.col) ??
+    safeSql`${parsed.operator.quantifier}(pattern -> ${column} ${parsed.operator.operater} pattern, ${values})`
+  );
+}
+
+function buildStepEventRowPredicate(filter: ScopeFilter, index: number) {
+  const positive = TransformQueryFilterSchema.parse({ ...filter, operator: '=' });
+  const parsedColumn = parseFilterColumn(positive.column);
+  const values = SQL.StringArray({ [`stepevt_filter_${index}`]: positive.values });
+  if (parsedColumn.kind === 'property') {
+    if (parsedColumn.source !== 'cep') {
+      throw new Error(`Step event predicate requires custom_event_name or cep: ${positive.column}`);
+    }
+    const keySql = SQL.String({ [`stepevt_cep_key_${index}`]: parsedColumn.key });
+    return buildPropertyFilterSql(parsedColumn.source, {
+      keySql,
+      valuesSql: values,
+      values: positive.values,
+      operator: positive.operator,
+      rawOperator: positive.rawOperator,
+    });
+  }
+  if (parsedColumn.col !== 'custom_event_name') {
+    throw new Error(`Step event predicate requires custom_event_name or cep: ${positive.column}`);
+  }
+  const column = filterColumnSql(parsedColumn.col);
+  return (
+    matchAnyValueFilterSql(positive.values, positive.rawOperator, column, parsedColumn.col) ??
+    safeSql`${positive.operator.quantifier}(pattern -> ${column} ${positive.operator.operater} pattern, ${values})`
+  );
 }
 
 // Utility for granularity
@@ -176,4 +244,8 @@ export const BAQuery = {
   getFilterQuery,
   getTimestampRange,
   getSampling,
+  buildPositionalUrlPredicate,
+  buildEntryPredicate,
+  buildExitPredicate,
+  buildStepEventRowPredicate,
 };

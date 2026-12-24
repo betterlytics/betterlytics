@@ -2,9 +2,14 @@ import {
   type FilterQueryParams,
   FilterQueryParamsSchema,
   sanitizeQueryFilters,
+  sanitizeStepFilters,
   type FilterQuerySearchParams,
 } from '@/entities/analytics/filterQueryParams.entities';
-import type { BAAnalyticsQuery } from '@/entities/analytics/analyticsQuery.entities';
+import {
+  type BAAnalyticsQuery,
+  USER_JOURNEY_MIN_STEPS,
+  USER_JOURNEY_MAX_STEPS,
+} from '@/entities/analytics/analyticsQuery.entities';
 import { getResolvedRanges } from '@/lib/ba-timerange';
 import { stableStringify } from '@/utils/stableStringify';
 import { formatDayKey, parseDayKey } from '@/utils/timezone';
@@ -48,8 +53,9 @@ function getDefaultFilters(): FilterQueryParams {
     compare: 'previous',
     compareAlignWeekdays: false,
     userJourney: {
-      numberOfSteps: 3,
+      numberOfSteps: 4,
       numberOfJourneys: 5,
+      stepFilters: {},
     },
     compareStartDate: range.compare?.start,
     compareEndDate: range.compare?.end,
@@ -221,6 +227,18 @@ function decode(params: FilterQuerySearchParams, timezone: string): BAAnalyticsQ
     ...decoded,
   };
   filters.queryFilters = sanitizeQueryFilters(filters.queryFilters);
+  const clampedSteps = Math.min(
+    USER_JOURNEY_MAX_STEPS,
+    Math.max(
+      USER_JOURNEY_MIN_STEPS,
+      Math.round(filters.userJourney?.numberOfSteps ?? defaultFilters.userJourney.numberOfSteps),
+    ),
+  );
+  filters.userJourney = {
+    ...filters.userJourney,
+    numberOfSteps: clampedSteps,
+    stepFilters: sanitizeStepFilters(filters.userJourney?.stepFilters, clampedSteps),
+  };
 
   const enforced = enforceGranularityAndDuration(timezone, {
     interval: filters.interval,

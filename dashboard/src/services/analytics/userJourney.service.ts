@@ -1,19 +1,32 @@
 'server-only';
 
-import { getUserJourneyTransitions } from '@/repositories/clickhouse/userJourney.repository';
+import {
+  getJourneyStepFilterValues,
+  getJourneyStepPropertyKeys,
+  getUserJourneyTransitions,
+} from '@/repositories/clickhouse/userJourney.repository';
+import { type FilterColumn, type ScopeFilter, PROPERTY_KEY_PATTERN } from '@/entities/analytics/filter.entities';
 import { SankeyData, SankeyNode, SankeyLink, JourneyTransition } from '@/entities/analytics/userJourney.entities';
 import { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
 
-export async function getUserJourneyForSankeyDiagram(
-  siteQuery: BASiteQuery,
-  maxSteps: number = 3,
-  limit: number = 50,
-): Promise<SankeyData> {
-  const maxPathLength = Math.max(2, maxSteps + 1);
-
-  const transitions = await getUserJourneyTransitions(siteQuery, maxPathLength, limit);
-
+export async function getUserJourneyForSankeyDiagram(siteQuery: BASiteQuery, limit: number = 50): Promise<SankeyData> {
+  const transitions = await getUserJourneyTransitions(siteQuery, limit);
   return buildSankeyFromTransitions(transitions);
+}
+
+export async function getJourneyStepFilterOptions(
+  siteQuery: BASiteQuery,
+  input: { column: FilterColumn; slot: number; stepFilters: Record<string, ScopeFilter[]>; search?: string; limit: number },
+): Promise<string[]> {
+  return getJourneyStepFilterValues(siteQuery, { ...input, search: input.search?.trim() });
+}
+
+export async function getAvailableJourneyStepPropertyKeys(
+  siteQuery: BASiteQuery,
+  input: { slot: number; stepFilters: Record<string, ScopeFilter[]>; search?: string; limit: number },
+): Promise<string[]> {
+  const keys = await getJourneyStepPropertyKeys(siteQuery, { ...input, search: input.search?.trim() });
+  return keys.filter((key) => PROPERTY_KEY_PATTERN.test(key));
 }
 
 function buildSankeyFromTransitions(transitions: JourneyTransition[]): SankeyData {

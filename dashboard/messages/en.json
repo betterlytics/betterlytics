@@ -4015,7 +4015,13 @@
     "userJourney": {
       "steps": "Steps",
       "topJourneys": "Top {journeys} Journeys",
-      "sessions": "Sessions"
+      "sessions": "Sessions",
+      "stepLabel": "Step {number}",
+      "filterTrigger": "Filters",
+      "stepFilterDialogTitle": "Step {number} filters",
+      "stepFilterBandLabel": "Per-step filters",
+      "stepFilterNoMatchingJourneys": "No journeys match the earlier step filters",
+      "stepFilterNoJourneysReach": "No journeys reach this step in this period"
     },
     "outboundLinks": {
       "table": {

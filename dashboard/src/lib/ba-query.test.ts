@@ -179,3 +179,107 @@ describe('getTimestampRange timeWrapper', () => {
     expect(Object.values(taggedParams)).toContain('Asia/Tokyo');
   });
 });
+
+describe('buildPositionalUrlPredicate', () => {
+  it('targets path at the 1-indexed slot with arrayExists ILIKE for =', () => {
+    const sql = BAQuery.buildPositionalUrlPredicate(makeFilter('url', '=', ['/signup']), 2, 0);
+    expect(sql.taggedSql).toContain('path[3]');
+    expect(sql.taggedSql).toContain('arrayExists');
+    expect(sql.taggedSql).toContain('ILIKE');
+  });
+
+  it('uses arrayAll NOT ILIKE for !=', () => {
+    const sql = BAQuery.buildPositionalUrlPredicate(makeFilter('url', '!=', ['/login']), 0, 0);
+    expect(sql.taggedSql).toContain('path[1]');
+    expect(sql.taggedSql).toContain('arrayAll');
+    expect(sql.taggedSql).toContain('NOT ILIKE');
+  });
+
+  it('rewrites * wildcards to % in the values param', () => {
+    const sql = BAQuery.buildPositionalUrlPredicate(makeFilter('url', '=', ['/dashboard/*']), 1, 4);
+    expect(sql.taggedParams).toEqual({ pos_filter_4: ['/dashboard/%'] });
+  });
+
+  it('compiles a bare wildcard to a presence check on the slot', () => {
+    const sql = BAQuery.buildPositionalUrlPredicate(makeFilter('url', '=', ['*']), 2, 0);
+    expect(sql.taggedSql).toBe(`path[3] != ''`);
+  });
+
+  it('throws on a non-integer or out-of-range slot', () => {
+    expect(() => BAQuery.buildPositionalUrlPredicate(makeFilter('url', '=', ['/x']), 1.5, 0)).toThrow();
+    expect(() => BAQuery.buildPositionalUrlPredicate(makeFilter('url', '=', ['/x']), -1, 0)).toThrow();
+    expect(() => BAQuery.buildPositionalUrlPredicate(makeFilter('url', '=', ['/x']), 33, 0)).toThrow();
+  });
+});
+
+describe('buildEntryPredicate', () => {
+  it('wraps the column in argMin over timestamp', () => {
+    const sql = BAQuery.buildEntryPredicate(makeFilter('utm_source', '=', ['newsletter']), 0);
+    expect(sql.taggedSql).toContain('argMin(utm_source, timestamp)');
+    expect(sql.taggedSql).toContain('arrayExists');
+    expect(sql.taggedParams).toEqual({ entry_filter_0: ['newsletter'] });
+  });
+
+  it('resolves referrer_source through its SQL override', () => {
+    const sql = BAQuery.buildEntryPredicate(makeFilter('referrer_source', '=', ['google']), 1);
+    expect(sql.taggedSql).toContain('argMin(referrer_source_effective, timestamp)');
+  });
+
+  it('compiles a bare wildcard to a presence check on the entry value', () => {
+    const sql = BAQuery.buildEntryPredicate(makeFilter('utm_source', '!=', ['*']), 0);
+    expect(sql.taggedSql).toBe(`argMin(utm_source, timestamp) = ''`);
+  });
+
+  it('rejects property columns', () => {
+    expect(() => BAQuery.buildEntryPredicate(makeFilter('gp.tenant', '=', ['x']), 0)).toThrow();
+  });
+});
+
+describe('buildExitPredicate', () => {
+  it('targets the outbound link url with namespaced params', () => {
+    const sql = BAQuery.buildExitPredicate(makeFilter('outbound_link_url', '=', ['https://github.com/*']), 0);
+    expect(sql.taggedSql).toContain('outbound_link_url');
+    expect(sql.taggedSql).toContain('ILIKE');
+    expect(sql.taggedParams).toEqual({ exit_filter_0: ['https://github.com/%'] });
+  });
+
+  it('rejects property columns', () => {
+    expect(() => BAQuery.buildExitPredicate(makeFilter('gp.tenant', '=', ['x']), 0)).toThrow();
+  });
+});
+
+describe('buildStepEventRowPredicate', () => {
+  it('compiles an event name match with namespaced params', () => {
+    const sql = BAQuery.buildStepEventRowPredicate(makeFilter('custom_event_name', '=', ['signup']), 0);
+    expect(sql.taggedSql).toContain('custom_event_name');
+    expect(sql.taggedSql).toContain('ILIKE');
+    expect(sql.taggedParams).toEqual({ stepevt_filter_0: ['signup'] });
+  });
+
+  it('compiles the positive form even for != filters', () => {
+    const sql = BAQuery.buildStepEventRowPredicate(makeFilter('custom_event_name', '!=', ['signup']), 1);
+    expect(sql.taggedSql).not.toContain('NOT ILIKE');
+    expect(sql.taggedParams).toEqual({ stepevt_filter_1: ['signup'] });
+  });
+
+  it('compiles cep filters against the json blob with a namespaced key', () => {
+    const sql = BAQuery.buildStepEventRowPredicate(makeFilter('cep.plan', '=', ['pro']), 2);
+    expect(sql.taggedSql).toContain('JSONExtractString');
+    expect(Object.keys(sql.taggedParams)).toContain('stepevt_filter_2');
+    expect(Object.keys(sql.taggedParams)).toContain('stepevt_cep_key_2');
+  });
+
+  it('compiles a bare wildcard name to a presence check', () => {
+    const sql = BAQuery.buildStepEventRowPredicate(makeFilter('custom_event_name', '=', ['*']), 0);
+    expect(sql.taggedSql).toBe(`custom_event_name != ''`);
+  });
+
+  it('rejects non-cep property columns', () => {
+    expect(() => BAQuery.buildStepEventRowPredicate(makeFilter('gp.tenant', '=', ['x']), 0)).toThrow();
+  });
+
+  it('rejects non-custom_event_name standard columns', () => {
+    expect(() => BAQuery.buildStepEventRowPredicate(makeFilter('url', '=', ['/x']), 0)).toThrow();
+  });
+});
+
