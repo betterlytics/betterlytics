@@ -212,6 +212,16 @@ export async function bulkUpsertErrorGroupForSite(
   return bulkUpsertErrorGroup(dashboardId, fingerprints, status);
 }
 
+export async function getErrorGroupStatusesForSite(
+  dashboardId: string,
+  fingerprints: string[],
+): Promise<Record<string, ErrorGroupStatusValue>> {
+  const tracked = await getTrackedErrorGroups(dashboardId, fingerprints);
+  return Object.fromEntries(
+    fingerprints.map((fingerprint) => [fingerprint, tracked[fingerprint] ?? 'unresolved']),
+  );
+}
+
 export async function getErrorGroupTimestampsForSite(
   ctx: ErrorsContext,
   fingerprints: string[],

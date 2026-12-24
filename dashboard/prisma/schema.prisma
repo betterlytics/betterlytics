@@ -68,6 +68,35 @@ enum AdminAuditStatus {
   failed
 }
 
+enum McpCredentialKind {
+  oauth
+  token
+}
+
+enum McpClientTrust {
+  verified
+  identified
+  selfRegistered @map("self_registered")
+}
+
+enum McpToolAccess {
+  read
+  write
+  // a call to a tool the server doesn't have
+  unknown
+}
+
+enum McpToolOutcome {
+  success
+  error
+  refused
+}
+
+enum McpRefusalReason {
+  missing_scope
+  role
+}
+
 enum GithubStarPromptState {
   pending
   dismissed
@@ -163,6 +192,7 @@ model User {
   oauthConsents OauthConsent[]
   heatmapCaptureLinks HeatmapCaptureLink[]
   heatmapCaptures HeatmapCapture[]
+  mcpAuditLogs McpAuditLog[]
 
   lastActiveAt DateTime?
   disabledAt   DateTime?
@@ -734,6 +764,8 @@ model McpToken {
   lastUsedAt DateTime?
   expiresAt  DateTime?
   deletedAt  DateTime?
+  // write scopes only; empty means read-only
+  scopes     String[]            @default([])
   dashboards McpTokenDashboard[]
 
   @@index([tokenHash])
@@ -790,6 +822,42 @@ model AdminAuditLog {
 
   @@index([actorUserId])
   @@index([createdAt])
+}
+
+model McpAuditLog {
+  id             String            @id @default(cuid())
+  userId         String
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialKind McpCredentialKind
+  credentialId   String
+  // as it was named when the call was made
+  credentialName String?
+  // a connection's client as settings marked it then; a revoke deletes the consent that names the client
+  clientTrust    McpClientTrust?
+  // no relation, so the row keeps the domain after the dashboard is deleted
+  dashboardId    String?
+  domain         String?
+  tool           String
+  access         McpToolAccess
+  outcome        McpToolOutcome
+  refusalReason  McpRefusalReason?
+  error          String?
+  // the agent got a generic message instead of the error
+  internalError  Boolean           @default(false)
+  // none when the request was refused before the tool ran
+  durationMs     Int?
+  args           Json              @default("{}")
+  // what a write created or changed; reads keep none
+  result         Json?
+  userAgent      String?
+  // when monitoring is on
+  traceId        String?
+  createdAt      DateTime          @default(now())
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([access, createdAt])
+  @@index([outcome, createdAt])
 }
 
 model TelemetryInstance {
@@ -981,6 +1049,9 @@ model McpGrant {
   consentId          String                      @unique
   consent            OauthConsent                @relation(fields: [consentId], references: [id], onDelete: Cascade)
   allDashboards      Boolean
+  // The write scopes the user ticked on our consent page. better-auth puts any scope a request carries on the
+  // consent, so a write scope works only when it is here too.
+  writeScopes        String[]                    @default([])
   lastUsedAt         DateTime?
   createdAt          DateTime                    @default(now())
   updatedAt          DateTime                    @updatedAt

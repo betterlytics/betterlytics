@@ -4,6 +4,7 @@ import { usageThresholdScanJob } from '@/worker/jobs/billing/usage-threshold-sca
 import { subscriptionEndingScanJob } from '@/worker/jobs/billing/subscription-ending-scan.job';
 import { onboardingEmailsJob } from '@/worker/jobs/onboarding/onboarding-emails.job';
 import { retentionPurgeJob } from './data-retention/retention-purge.job';
+import { mcpAuditLogPruneJob } from '@/worker/jobs/data-retention/mcp-audit-log-prune.job';
 import { telemetryPingJob } from '@/worker/jobs/system/telemetry-ping.job';
 
 export const JOB_REGISTRY = [
@@ -12,6 +13,7 @@ export const JOB_REGISTRY = [
   usageThresholdScanJob,
   subscriptionEndingScanJob,
   retentionPurgeJob,
+  mcpAuditLogPruneJob,
   onboardingEmailsJob,
   telemetryPingJob,
 ];

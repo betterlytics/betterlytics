@@ -4,14 +4,8 @@ import type { DashboardRole } from '@prisma/client';
 import { getTranslations } from 'next-intl/server';
 import type { McpGrantSelection } from '@/entities/dashboard/mcpOAuth.entities';
 import { UserException } from '@/lib/exceptions';
-import {
-  type ClientTrust,
-  clientDisplayName,
-  clientIdentityHost,
-  clientTrust,
-  urlHost,
-} from '@/mcp/auth/client-identity';
-import { MCP_READ_SCOPE } from '@/mcp/auth/oauth';
+import { type ClientTrust, clientName, clientTrust } from '@/mcp/auth/client-identity';
+import { MCP_READ_SCOPE, type McpScope } from '@/mcp/auth/scopes';
 import { findUserMemberships } from '@/repositories/postgres/dashboard.repository';
 import {
   deleteAllMcpConnections,
@@ -27,12 +21,9 @@ import {
   grantableDashboards,
   grantCovers,
   grantedDashboards,
+  grantedWriteScopes,
   selectionKeepingExclusions,
 } from '@/services/auth/mcpAccess.service';
-
-// Each scope gets its own label, so a later write scope doesn't read as "Read analytics"
-const SCOPE_LABELS = { [MCP_READ_SCOPE]: 'readAnalytics' } as const;
-export type McpScopeLabel = (typeof SCOPE_LABELS)[keyof typeof SCOPE_LABELS];
 
 export type McpConnection = {
   clientId: string;
@@ -40,7 +31,8 @@ export type McpConnection = {
   // the client_id host for a CIMD client, which vouches for it; the first redirect host for a DCR client
   host: string | null;
   trust: ClientTrust;
-  scopes: McpScopeLabel[];
+  // what it can use, as its calls are checked: offline_access and unknown scopes left out
+  scopes: McpScope[];
   allDashboards: boolean;
   // the granted dashboards the user is still a member of, including ones with AI access off
   dashboards: { id: string; domain: string; aiAccessEnabled: boolean }[];
@@ -72,36 +64,19 @@ async function connectionNotFound(): Promise<UserException> {
   return new UserException(t('notFound'));
 }
 
-function hasScopeLabel(scope: string): scope is keyof typeof SCOPE_LABELS {
-  return Object.hasOwn(SCOPE_LABELS, scope);
-}
-
-function clientName(client: {
-  clientId: string;
-  name: string | null;
-  redirectUris: string[];
-  discovered: boolean;
-}) {
-  const identityHost = clientIdentityHost(client);
-  const redirectHost = client.redirectUris.length > 0 ? urlHost(client.redirectUris[0]!) : null;
-  return {
-    host: identityHost ?? redirectHost,
-    name: clientDisplayName(client.name, identityHost, redirectHost) ?? client.clientId,
-  };
-}
-
 export async function listMcpConnections(userId: string): Promise<McpConnectionsOverview> {
   const [records, memberships] = await Promise.all([findMcpConnections(userId), findUserMemberships(userId)]);
 
   const connections = records.map((record): McpConnection => {
     const { name, host } = clientName(record.client);
+    const read: McpScope[] = record.scopes.includes(MCP_READ_SCOPE) ? [MCP_READ_SCOPE] : [];
 
     return {
       clientId: record.client.clientId,
       name,
       host,
       trust: clientTrust(record.client),
-      scopes: [...new Set(record.scopes.filter(hasScopeLabel).map((scope) => SCOPE_LABELS[scope]))],
+      scopes: [...read, ...grantedWriteScopes(record)],
       allDashboards: record.grant?.allDashboards ?? false,
       dashboards: grantedDashboards(record.grant, memberships)
         .map(({ dashboardId, domain, aiAccessEnabled }) => ({ id: dashboardId, domain, aiAccessEnabled }))

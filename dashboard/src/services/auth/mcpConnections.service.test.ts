@@ -12,7 +12,6 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn(async () => (key: string) => key) }));
-vi.mock('@/mcp/auth/oauth', () => ({ MCP_READ_SCOPE: 'dashboards:read' }));
 vi.mock('@/repositories/postgres/mcpGrant.repository', () => ({
   findMcpConnections: mocks.findMcpConnections,
   findMcpConsentGrant: mocks.findMcpConsentGrant,
@@ -69,7 +68,7 @@ function record(overrides: Record<string, unknown> = {}) {
     scopes: ['openid', 'dashboards:read'],
     connectedAt: CONNECTED,
     lastUsedAt: USED,
-    grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: [] },
+    grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: [], writeScopes: [] },
     ...overrides,
   };
 }
@@ -80,7 +79,7 @@ beforeEach(() => {
 });
 
 describe('listMcpConnections', () => {
-  it('names a CIMD client by its client_id host, verified for a known host, with a label per known scope', async () => {
+  it('names a CIMD client by its client_id host, verified for a known host, with its known scopes', async () => {
     mocks.findMcpConnections.mockResolvedValue([record()]);
 
     const { connections } = await listMcpConnections('user-1');
@@ -91,7 +90,7 @@ describe('listMcpConnections', () => {
         name: 'Claude',
         host: 'claude.ai',
         trust: 'verified',
-        scopes: ['readAnalytics'],
+        scopes: ['dashboards:read'],
         allDashboards: true,
         dashboards: [
           { id: 'dash-a', domain: 'a.example.com', aiAccessEnabled: true },
@@ -103,6 +102,41 @@ describe('listMcpConnections', () => {
       },
     ]);
     expect(mocks.findMcpConnections).toHaveBeenCalledWith('user-1');
+  });
+
+  it('lists the write permissions it can use after reading, in registry order', async () => {
+    mocks.findMcpConnections.mockResolvedValue([
+      record({
+        scopes: ['offline_access', 'errors:write', 'dashboards:read', 'funnels:write', 'unknown:write'],
+        grant: {
+          allDashboards: true,
+          dashboardIds: [],
+          excludedDashboardIds: [],
+          writeScopes: ['errors:write', 'funnels:write', 'unknown:write'],
+        },
+      }),
+    ]);
+
+    const [connection] = (await listMcpConnections('user-1')).connections;
+
+    expect(connection!.scopes).toEqual(['dashboards:read', 'funnels:write', 'errors:write']);
+  });
+
+  it("leaves out a write permission the consent holds but the grant lacks, which the connection can't use", async () => {
+    mocks.findMcpConnections.mockResolvedValue([
+      record({
+        scopes: ['dashboards:read', 'funnels:write', 'annotations:write'],
+        grant: { allDashboards: true, dashboardIds: [], excludedDashboardIds: [], writeScopes: ['funnels:write'] },
+      }),
+      record({ scopes: ['dashboards:read', 'funnels:write'], grant: null }),
+    ]);
+
+    const { connections } = await listMcpConnections('user-1');
+
+    expect(connections.map((connection) => connection.scopes)).toEqual([
+      ['dashboards:read', 'funnels:write'],
+      ['dashboards:read'],
+    ]);
   });
 
   it('shows a DCR client self-registered, under its first redirect host, and named by it when it gave no name', async () => {

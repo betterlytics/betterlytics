@@ -6,13 +6,16 @@ import { FILTER_COLUMNS, FILTER_OPERATORS } from '@/entities/analytics/filter.en
 import { getFilterColumnDescription } from '@/mcp/registry/filterColumns';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
 import { MCP_GRANULARITIES } from '@/mcp/entities/mcp.entities';
-import { DASHBOARD_ID_DESCRIPTION } from '@/mcp/context';
+import { DASHBOARD_ID_DESCRIPTION, WRITE_DASHBOARD_ID_DESCRIPTION } from '@/mcp/context';
+import type { McpWriteScope } from '@/mcp/auth/scopes';
+import type { WriteTool } from '@/mcp/tools/write/types';
 
-type ToolInput = { name: string; type: string; required: boolean; description: string };
-type ToolDescription = { name: string; description: string; inputs: ToolInput[] };
+export type ToolInput = { name: string; type: string; required: boolean; description: string };
+// scope: the permission a write tool needs on top of reading
+export type ToolDescription = { name: string; description: string; scope?: McpWriteScope; inputs: ToolInput[] };
 export type ToolAvailability = { uptimeMonitoring: boolean; publicStatusPages: boolean };
 
-const TIMEZONE_INPUT: ToolInput = {
+export const TIMEZONE_INPUT: ToolInput = {
   name: 'timezone',
   type: 'string',
   required: true,
@@ -26,10 +29,12 @@ const DASHBOARD_ID_INPUT: ToolInput = {
   description: DASHBOARD_ID_DESCRIPTION,
 };
 
+const WRITE_DASHBOARD_ID_INPUT: ToolInput = { ...DASHBOARD_ID_INPUT, description: WRITE_DASHBOARD_ID_DESCRIPTION };
+
 const LIST_DASHBOARDS_TOOL: ToolDescription = {
   name: 'list_dashboards',
   description:
-    "List the dashboards this connection can read, newest membership first, with each dashboard's id, domain and your role on it. Pass an id as dashboardId to the other tools.",
+    "List the dashboards this connection can use, newest membership first, with each dashboard's id, domain and your role on it. Pass an id as dashboardId to the other tools.",
   inputs: [],
 };
 
@@ -49,7 +54,7 @@ type SchemaDescription = {
   order: { validValues: string[]; default: string };
   timezone: { format: string; examples: string[]; unknown: string };
   querySessions: QuerySessionsDescription;
-  tools: { name: string; description: string; inputs: ToolInput[] }[];
+  tools: ToolDescription[];
 };
 
 type QuerySessionsDescription = {
@@ -63,17 +68,26 @@ type QuerySessionsDescription = {
   timeSeries: string;
 };
 
-export function getSchemaDescription(available: ToolAvailability): SchemaDescription {
+export function getSchemaDescription(
+  available: ToolAvailability,
+  writeTools: readonly Pick<WriteTool, 'name' | 'scope' | 'describe'>[] = [],
+): SchemaDescription {
   const schema = describeDashboardSchema(available);
   return {
     dashboards: {
       description:
-        'Every tool except describe and list_dashboards reads one dashboard. Call list_dashboards to see the dashboards this connection can read, then pass the id of the one to read as dashboardId. dashboardId may be left out when the connection can read only one dashboard.',
+        'Every tool except describe and list_dashboards reads or changes one dashboard. Call list_dashboards to see the dashboards this connection can use, then pass the id of the one to use as dashboardId. dashboardId may be left out when the connection can use only one dashboard.',
     },
     ...schema,
     tools: [
       LIST_DASHBOARDS_TOOL,
       ...schema.tools.map((tool) => ({ ...tool, inputs: [...tool.inputs, DASHBOARD_ID_INPUT] })),
+      ...writeTools.map((tool) => ({
+        name: tool.name,
+        description: tool.describe.description,
+        scope: tool.scope,
+        inputs: [...tool.describe.inputs, WRITE_DASHBOARD_ID_INPUT],
+      })),
     ],
   };
 }
@@ -225,7 +239,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
       {
         name: 'funnel_preview',
         description:
-          'Run ad-hoc funnel analysis. Define ordered steps (filter conditions) to see visitor dropoff.',
+          'Run ad-hoc funnel analysis. Define ordered steps, each with filter conditions, to see visitor dropoff. create_funnel saves a funnel with the same steps.',
         inputs: [
           {
             name: 'timeRange',
@@ -233,13 +247,25 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
             required: true,
             description: 'Time range preset. Valid values are listed in the timeRanges field of this schema.',
           },
+          {
+            name: 'startDate',
+            type: 'string',
+            required: false,
+            description: 'YYYY-MM-DD. Required when timeRange is "custom".',
+          },
+          {
+            name: 'endDate',
+            type: 'string',
+            required: false,
+            description: 'YYYY-MM-DD. Required when timeRange is "custom".',
+          },
           TIMEZONE_INPUT,
           {
             name: 'steps',
             type: 'array',
             required: true,
             description:
-              'Ordered funnel steps (min 2). Each: { name, column, operator, values } using filterColumns and filterOperators above.',
+              'Ordered funnel steps (min 2). Each: { name, filters: [{ column, operator, values }] } using filterColumns and filterOperators above. A step matches when all its filters match. Values cannot be empty.',
           },
           {
             name: 'isStrict',
