@@ -23,6 +23,19 @@ export class NonRetryableWebhookError extends Error {
   }
 }
 
+/** ClickHouse stopped a query at its time limit. The message is safe to show to API and MCP callers. */
+export class QueryTimeoutError extends Error {
+  constructor(seconds: number) {
+    super(
+      `The query took longer than ${seconds} seconds and was stopped. Try a shorter time range or fewer filters.`,
+    );
+    this.name = 'QueryTimeoutError';
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, QueryTimeoutError);
+    }
+  }
+}
+
 /**
  * UserException is a special exception type that indicates an error message
  * that is safe to show to the end user. All other exceptions should be

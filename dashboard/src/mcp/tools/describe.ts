@@ -1,11 +1,23 @@
-import { METRICS, METRIC_KEYS } from '@/mcp/registry/metrics';
-import { DIMENSIONS, DIMENSION_KEYS } from '@/mcp/registry/dimensions';
-import { SESSION_METRICS } from '@/mcp/registry/sessionMetrics';
-import { SESSION_DIMENSIONS } from '@/mcp/registry/sessionDimensions';
+import { METRICS, type FieldScope } from '@/lib/analytics-query/registry/metrics';
+import { DIMENSIONS, PROPERTY_DIMENSIONS } from '@/lib/analytics-query/registry/dimensions';
+import {
+  DEPRECATED_DIMENSIONS,
+  DEPRECATED_METRICS,
+  DEPRECATED_OPERATORS,
+  DEPRECATED_PROPERTY_PREFIXES,
+  REMOVED_NAMES,
+} from '@/lib/analytics-query/registry/names';
 import { FILTER_COLUMNS, FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
-import { getFilterColumnDescription } from '@/mcp/registry/filterColumns';
+import { getFilterColumnDescription } from '@/lib/analytics-query/registry/filterColumns';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
-import { MCP_GRANULARITIES } from '@/mcp/entities/mcp.entities';
+import {
+  QUERY_FIELD_DESCRIPTIONS,
+  QUERY_FILTER_FIELD_DESCRIPTIONS,
+  QUERY_FILTER_OPERATORS,
+  QUERY_GRANULARITIES,
+  QUERY_MAX_CUSTOM_DAYS,
+  QUERY_MAX_DIMENSIONS,
+} from '@/entities/analytics/query.entities';
 import { DASHBOARD_ID_DESCRIPTION } from '@/mcp/context';
 
 type ToolInput = { name: string; type: string; required: boolean; description: string };
@@ -35,32 +47,45 @@ const LIST_DASHBOARDS_TOOL: ToolDescription = {
 
 type SchemaDescription = {
   dashboards: { description: string };
-  metrics: { key: string; description: string }[];
-  dimensions: { key: string; description: string }[];
-  filterColumns: { key: string; description: string; note?: string }[];
+  metrics: { key: string; scope: FieldScope; unit: string; description: string }[];
+  dimensions: { key: string; scope: FieldScope; description: string }[];
+  scopes: Record<FieldScope, string> & { description: string };
+  combining: string[];
+  filters: {
+    description: string;
+    operators: readonly string[];
+    example: { dimension: string; operator: string; values: string[] };
+  };
+  emptyValues: string;
+  timeSeries: string;
+  deprecatedNames: DeprecatedNamesDescription;
+  dashboardFilters: {
+    description: string;
+    columns: { key: string; description: string }[];
+    operators: readonly string[];
+    example: { column: string; operator: string; values: string[] };
+  };
   globalProperties: { description: string };
   customEventProperties: { description: string };
-  filterOperators: readonly string[];
-  filterFormat: { description: string; example: { column: string; operator: string; values: string[] } };
   timeRanges: string[];
   customDateRange: { description: string; example: { timeRange: string; startDate: string; endDate: string } };
   granularities: readonly string[];
-  orderBy: { validValues: string[]; description: string };
-  order: { validValues: string[]; default: string };
+  granularityRules: string;
+  orderBy: { description: string };
+  order: { description: string; validValues: string[] };
   timezone: { format: string; examples: string[]; unknown: string };
-  querySessions: QuerySessionsDescription;
   tools: { name: string; description: string; inputs: ToolInput[] }[];
 };
 
-type QuerySessionsDescription = {
+type DeprecatedNamesDescription = {
   description: string;
-  metrics: { key: string; unit: string; description: string }[];
-  dimensions: { key: string; description: string }[];
-  filterColumns: { description: string; extraColumns: { key: string; description: string }[] };
-  sessionDates: string;
-  filterSemantics: { sessionColumns: string; eventColumns: string; globalProperties: string };
-  emptyValues: string;
-  timeSeries: string;
+  metrics: Record<string, string>;
+  dimensions: Record<string, string>;
+  propertyPrefixes: Record<string, string>;
+  operators: Record<string, string>;
+  filterFields: Record<string, string>;
+  removed: Record<string, string>;
+  changedMeaning: Record<string, string>;
 };
 
 export function getSchemaDescription(available: ToolAvailability): SchemaDescription {
@@ -80,116 +105,99 @@ export function getSchemaDescription(available: ToolAvailability): SchemaDescrip
 
 function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescription, 'dashboards'> {
   return {
-    metrics: METRICS.map((m) => ({ key: m.key, description: m.description })),
-    dimensions: DIMENSIONS.map((d) => ({ key: d.key, description: d.description })),
-    filterColumns: FILTER_COLUMNS.map((col) => {
-      const isDimension = (DIMENSION_KEYS as readonly string[]).includes(col);
-      return {
-        key: col,
-        description: getFilterColumnDescription(col),
-        ...(isDimension ? {} : { note: 'filter only, not available as a dimension' }),
-      };
-    }),
+    metrics: METRICS.map(({ key, scope, unit, description }) => ({ key, scope, unit, description })),
+    dimensions: [
+      ...DIMENSIONS.map(({ key, scope, description }) => ({ key, scope, description })),
+      ...PROPERTY_DIMENSIONS.map(({ prefix, description }) => ({
+        key: `${prefix}<key>`,
+        scope: 'event' as const,
+        description,
+      })),
+    ],
+    scopes: {
+      description:
+        'Each metric and dimension belongs to each event, to the whole session, or reads the same on both. query answers each metric from the table that holds it and merges the rows on the date and the dimensions.',
+      event:
+        'A value of each event: the event counts, page, hostname, event_name, outbound_link and the properties.',
+      session:
+        'One value per session: bounce_rate, avg_session_duration and pages_per_session, entry_page and exit_page, and what brought the session: channel, the referrer and the utm_* fields.',
+      either: 'The same on both: visitors, sessions, and the device and geography dimensions.',
+    },
+    combining: [
+      'Event and session metrics can be asked for together, also in a time series or a breakdown.',
+      'A breakdown needs every metric to hold its dimensions: pageviews by entry_page, custom_events by utm_source and bounce_rate by page are refused with an error that names both fields. To break sessions down by the page they started on, use entry_page.',
+      `An event dimension and a session dimension can't be combined in one breakdown. A query takes at most ${QUERY_MAX_DIMENSIONS} dimensions.`,
+      'Any filter works with any metric. A session filter (channel, referrer, utm_*, entry_page, exit_page) on event metrics keeps the events of the matching sessions. An event filter (page, hostname, event_name, outbound_link, event_property.<key>) on session metrics keeps a session when any of its events in the range matches, and is_not drops the whole session. global_property.<key> keeps a session when any of its events carried the property.',
+      'avg_scroll_depth and avg_time_on_page are measured per page: add page to dimensions or filters.',
+      'visitors and sessions count the sessions that started in the range, and session metrics cover the whole session, also after the range end.',
+    ],
+    filters: {
+      description: `Each filter is { dimension, operator, values }, and every filter must match. ${QUERY_FILTER_FIELD_DESCRIPTIONS.operator} values is always an array of non-empty strings, even for one value.`,
+      operators: QUERY_FILTER_OPERATORS,
+      example: { dimension: 'device_type', operator: 'is', values: ['mobile'] },
+    },
+    emptyValues:
+      'Breakdowns leave out rows with an empty value for a requested dimension: untagged sessions in a utm_* breakdown, pageviews in an event_name breakdown, an unknown country, and so on. Totals without dimensions still count everything, so a breakdown can add up to less than the total. To limit totals to tagged traffic, filter with { dimension: "utm_source", operator: "is", values: ["*"] }: "*" alone matches any non-empty value, and is_not "*" keeps only rows where the value is empty.',
+    timeSeries:
+      'With a granularity, rows are bucketed in the requested timezone, in the size you asked for: event counts by when the event happened, sessions and session metrics by when the session started, and each visitor only in the bucket of their first session, so the buckets add up to the total. Without dimensions, dates without data are filled with zeros; with dimensions, a missing date means zero. Rows stop at the current bucket, so today, mtd, ytd, 1y and custom ranges that end today or later get no rows for time that hasn\'t happened. A day row\'s date is the local date ("2026-12-11"), a week row\'s its Monday ("2026-12-07"), a month row\'s its 1st ("2026-12-01") and a year row\'s Jan 1 ("2026-01-01"); an hour or minute row\'s date is its local start time with the UTC offset ("2026-10-25T02:00:00+01:00"), so the hour a DST change repeats comes as two rows. The first and last week, month or year can be partial: they hold only the days of the range, which meta.range names.',
+    deprecatedNames: {
+      description:
+        'query and query_sessions still take the names they took before, and each result row keeps the name you sent. They are deprecated and will be removed, so use the current names.',
+      metrics: DEPRECATED_METRICS,
+      dimensions: DEPRECATED_DIMENSIONS,
+      propertyPrefixes: DEPRECATED_PROPERTY_PREFIXES,
+      operators: DEPRECATED_OPERATORS,
+      filterFields: { column: 'dimension' },
+      removed: REMOVED_NAMES,
+      changedMeaning: {
+        pageviews:
+          'query_sessions counted every pageview of the sessions, also after the range end. pageviews now counts the pageviews in the range; pages_per_session keeps the per-session count.',
+        channel:
+          'query broke pageviews and other event counts down by the referrer of each event. channel, referrer_domain and the utm_* fields now always describe what brought the session, so they are session dimensions.',
+      },
+    },
+    dashboardFilters: {
+      description:
+        'user_journeys, funnel_preview steps and list_errors take filters in the dashboard form { column, operator, values }, with these columns and operators.',
+      columns: FILTER_COLUMNS.map((key) => ({ key, description: getFilterColumnDescription(key) })),
+      operators: FILTER_OPERATORS,
+      example: { column: 'device_type', operator: '=', values: ['mobile'] },
+    },
     globalProperties: {
       description:
-        'Global properties are key-value metadata attached to every analytics event sent from a page. Filter them with the gp.<key> form, e.g. { column: "gp.plan", operator: "=", values: ["pro"] }. These are filter-only (not metrics or dimensions). Call the list_global_properties tool to list the available keys, then call it again with a "key" argument to see example values for a specific property.',
+        'Global properties are key-value metadata attached to every analytics event sent from a page. In query, use global_property.<key> as a dimension or a filter, e.g. { dimension: "global_property.plan", operator: "is", values: ["pro"] }; in dashboardFilters the column is gp.<key>. Call the list_global_properties tool to list the available keys, then call it again with a "key" argument to see example values for a specific property.',
     },
     customEventProperties: {
       description:
-        'Custom event properties are the per-event payload of a specific tracked event. Filter them with the cep.<key> form, combined with a custom_event_name filter to target one event type - both must match the same event, e.g. { column: "custom_event_name", operator: "=", values: ["purchase"] } plus { column: "cep.currency", operator: "=", values: ["USD"] }. These are filter-only. There is no discovery tool for these keys yet, so use keys known from the site\'s tracking setup.',
-    },
-    filterOperators: FILTER_OPERATORS,
-    filterFormat: {
-      description:
-        'Each filter is an object with column, operator, and values (always an array of strings, even for a single value).',
-      example: { column: 'device_type', operator: '=', values: ['mobile'] },
+        'Custom event properties are the per-event payload of a specific tracked event. In query, use event_property.<key> as a dimension or a filter, and filter event_name to target one event, e.g. { dimension: "event_name", operator: "is", values: ["purchase"] } plus { dimension: "event_property.currency", operator: "is", values: ["USD"] }. In dashboardFilters the columns are custom_event_name and cep.<key>, and both must match the same event. There is no discovery tool for these keys yet, so use keys known from the site\'s tracking setup.',
     },
     timeRanges: TIME_RANGE_VALUES.filter((t) => t !== 'custom'),
     customDateRange: {
-      description:
-        'Set timeRange to "custom" and provide startDate and endDate (YYYY-MM-DD) for arbitrary date ranges.',
+      description: `Set timeRange to "custom" and provide startDate and endDate (YYYY-MM-DD, both included) for any other range. In query and query_sessions a custom range can be up to 5 years (${QUERY_MAX_CUSTOM_DAYS.toLocaleString('en-US')} days), and startDate and endDate with any other timeRange are an error. The other tools read at most 366 days of a custom range, and ignore startDate and endDate with any other timeRange.`,
       example: { timeRange: 'custom', startDate: '2026-01-01', endDate: '2026-01-31' },
     },
-    granularities: MCP_GRANULARITIES,
-    orderBy: {
-      validValues: ['date', ...METRIC_KEYS, ...DIMENSION_KEYS],
-      description:
-        'Sort results by this field. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.',
-    },
-    order: {
-      validValues: ['asc', 'desc'],
-      default: 'desc',
-    },
+    granularities: QUERY_GRANULARITIES,
+    granularityRules: `${QUERY_FIELD_DESCRIPTIONS.granularity} A size the range doesn't take returns an error that names the sizes that fit. Pick the coarsest size that answers the question: 1y by day is 365 rows, by week 53.`,
+    orderBy: { description: QUERY_FIELD_DESCRIPTIONS.orderBy },
+    order: { description: QUERY_FIELD_DESCRIPTIONS.order, validValues: ['asc', 'desc'] },
     timezone: {
       format: 'IANA time zone identifier',
       examples: ['UTC', 'Europe/Berlin', 'America/New_York', 'Asia/Tokyo'],
       unknown: 'An unknown time zone is rejected with an input validation error and returns no data.',
     },
-    querySessions: QUERY_SESSIONS_DESCRIPTION,
     tools: [
       {
         name: 'query',
-        description: 'Query analytics data with flexible metrics and dimensions.',
-        inputs: [
-          {
-            name: 'metrics',
-            type: 'string[]',
-            required: true,
-            description: 'Metrics to query (see metrics above). At least one required.',
-          },
-          {
-            name: 'dimensions',
-            type: 'string[]',
-            required: false,
-            description: 'Dimensions to group by (see dimensions above).',
-          },
-          {
-            name: 'timeRange',
-            type: 'string',
-            required: true,
-            description: 'Time range preset. Valid values are listed in the timeRanges field of this schema.',
-          },
-          {
-            name: 'startDate',
-            type: 'string',
-            required: false,
-            description: 'YYYY-MM-DD. Required when timeRange is "custom".',
-          },
-          {
-            name: 'endDate',
-            type: 'string',
-            required: false,
-            description: 'YYYY-MM-DD. Required when timeRange is "custom".',
-          },
-          TIMEZONE_INPUT,
-          {
-            name: 'filters',
-            type: 'array',
-            required: false,
-            description: 'Filters to apply (see filterFormat above).',
-          },
-          {
-            name: 'granularity',
-            type: 'string',
-            required: false,
-            description: 'Time-series granularity: "hour" or "day". Omit for aggregate totals.',
-          },
-          {
-            name: 'orderBy',
-            type: 'string',
-            required: false,
-            description: 'Field to sort by (see orderBy above). Defaults to first metric.',
-          },
-          { name: 'order', type: 'string', required: false, description: '"asc" or "desc". Defaults to "desc".' },
-          {
-            name: 'limit',
-            type: 'number',
-            required: false,
-            description: 'Max rows to return (1-10000). Defaults to 100.',
-          },
-        ],
+        description:
+          'Query analytics with any of the metrics and dimensions above. See scopes and combining for which fields combine.',
+        inputs: QUERY_INPUTS,
       },
-      QUERY_SESSIONS_TOOL,
+      {
+        name: 'query_sessions',
+        description:
+          'The same tool as query, with the same inputs and results, kept for clients that call it by this name.',
+        inputs: QUERY_INPUTS,
+      },
       {
         name: 'user_journeys',
         description:
@@ -206,7 +214,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
             name: 'filters',
             type: 'array',
             required: false,
-            description: 'Filters to apply (see filterColumns and filterOperators above).',
+            description: 'Filters to apply (see dashboardFilters above).',
           },
           {
             name: 'maxSteps',
@@ -239,7 +247,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
             type: 'array',
             required: true,
             description:
-              'Ordered funnel steps (min 2). Each: { name, column, operator, values } using filterColumns and filterOperators above.',
+              'Ordered funnel steps (min 2). Each: { name, column, operator, values } using the columns and operators of dashboardFilters above.',
           },
           {
             name: 'isStrict',
@@ -314,7 +322,8 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
             name: 'filters',
             type: 'array',
             required: false,
-            description: 'Filters to narrow results. Same format as the query tool: { column, operator, values }.',
+            description:
+              'Filters to narrow results, as { column, operator, values } (see dashboardFilters above).',
           },
           {
             name: 'limit',
@@ -357,98 +366,78 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
   };
 }
 
-const QUERY_SESSIONS_DESCRIPTION: QuerySessionsDescription = {
-  description:
-    'The query_sessions tool aggregates sessions instead of events. The top-level metrics, dimensions and orderBy fields belong to query; query_sessions uses the metrics and dimensions below. timeRanges, customDateRange, granularities, order, timezone, filterOperators and filterFormat work the same for both tools.',
-  metrics: SESSION_METRICS.map((m) => ({ key: m.key, unit: m.unit, description: m.description })),
-  dimensions: SESSION_DIMENSIONS.map((d) => ({ key: d.key, description: d.description })),
-  filterColumns: {
+const QUERY_INPUTS: ToolInput[] = [
+  {
+    name: 'metrics',
+    type: 'string[]',
+    required: true,
+    description: 'Metrics to query (see metrics above). At least one required.',
+  },
+  {
+    name: 'dimensions',
+    type: 'string[]',
+    required: false,
+    description: 'Dimensions to group by (see dimensions above).',
+  },
+  {
+    name: 'timeRange',
+    type: 'string',
+    required: true,
+    description: 'Time range preset. Valid values are listed in the timeRanges field of this schema.',
+  },
+  {
+    name: 'startDate',
+    type: 'string',
+    required: false,
+    description: 'YYYY-MM-DD. Required when timeRange is "custom", and an error with any other timeRange.',
+  },
+  {
+    name: 'endDate',
+    type: 'string',
+    required: false,
     description:
-      'Every column in the top-level filterColumns list works, including gp.<key> and cep.<key>, plus these two columns that only query_sessions accepts.',
-    extraColumns: [
-      { key: 'entry_page', description: "Landing page: URL path of the session's first pageview" },
-      { key: 'exit_page', description: "URL path of the session's last pageview" },
-    ],
+      'YYYY-MM-DD, included. Required when timeRange is "custom", and an error with any other timeRange. A custom range can be at most 5 years (1,827 days).',
   },
-  sessionDates:
-    'Sessions are picked by when they started: a session belongs to the range, and to a time-series bucket, by the time of its first event. A session that started before the range is left out even if it continues into it, and a session that started inside the range counts in full, including events after the range end.',
-  filterSemantics: {
-    sessionColumns:
-      "Filters on device, browser, os, geography, referrer, utm_*, entry_page and exit_page match the session's own value. Referrer and UTM values come from the session's first event.",
-    eventColumns:
-      'Filters on url, event_type, custom_event_name, outbound_link_url and cep.<key> match the events of the session within the range: = keeps a session when any of its events matches, and != drops the whole session when any of its events matches. Metrics still cover the whole session, not only the matching events. A url filter keeps sessions that viewed the page at any point; to filter by where sessions started or ended, use entry_page or exit_page.',
-    globalProperties: 'gp.<key> keeps a session when any of its events carried a matching global property.',
+  TIMEZONE_INPUT,
+  {
+    name: 'filters',
+    type: 'array',
+    required: false,
+    description: 'Filters to apply as { dimension, operator, values } (see filters above).',
   },
-  emptyValues:
-    'Breakdowns leave out sessions with an empty value for a requested dimension: sessions without a landing page, untagged sessions in a utm_* breakdown, an unknown country, and so on. Totals without dimensions still count every session, so a breakdown can add up to less than the total. To limit totals to tagged traffic, filter with { column: "utm_source", operator: "=", values: ["*"] }: "*" alone matches any non-empty value, and != "*" keeps only sessions where the value is empty.',
-  timeSeries:
-    'With a granularity, rows are bucketed by session start in the requested timezone. Without dimensions, dates without sessions are filled with zeros; with dimensions, only dates where a value had sessions are returned, so a missing date means zero. visitors counts each visitor only in the bucket of their first session, so the buckets add up to the total visitors.',
-};
-
-const QUERY_SESSIONS_TOOL: ToolDescription = {
-  name: 'query_sessions',
-  description:
-    'Query aggregate session analytics (bounce rate, visit duration, pages per session, landing and exit pages). See the querySessions field of this schema for metrics, dimensions and semantics.',
-  inputs: [
-    {
-      name: 'metrics',
-      type: 'string[]',
-      required: true,
-      description: 'Metrics to query (see querySessions.metrics). At least one required.',
-    },
-    {
-      name: 'dimensions',
-      type: 'string[]',
-      required: false,
-      description: 'Dimensions to group by (see querySessions.dimensions).',
-    },
-    {
-      name: 'timeRange',
-      type: 'string',
-      required: true,
-      description: 'Time range preset. Valid values are listed in the timeRanges field of this schema.',
-    },
-    {
-      name: 'startDate',
-      type: 'string',
-      required: false,
-      description: 'YYYY-MM-DD. Required when timeRange is "custom".',
-    },
-    {
-      name: 'endDate',
-      type: 'string',
-      required: false,
-      description: 'YYYY-MM-DD. Required when timeRange is "custom".',
-    },
-    TIMEZONE_INPUT,
-    {
-      name: 'filters',
-      type: 'array',
-      required: false,
-      description: 'Filters to apply (see filterFormat and querySessions.filterColumns).',
-    },
-    {
-      name: 'granularity',
-      type: 'string',
-      required: false,
-      description: 'Time-series granularity: "hour" or "day". Omit for aggregate totals.',
-    },
-    {
-      name: 'orderBy',
-      type: 'string',
-      required: false,
-      description:
-        'A requested metric or dimension to sort by. Defaults to first metric. Time-series queries are always sorted by date.',
-    },
-    { name: 'order', type: 'string', required: false, description: '"asc" or "desc". Defaults to "desc".' },
-    {
-      name: 'limit',
-      type: 'number',
-      required: false,
-      description: 'Max rows to return (1-10000). Defaults to 100.',
-    },
-  ],
-};
+  {
+    name: 'granularity',
+    type: 'string',
+    required: false,
+    description: `Bucket size of a time series: ${QUERY_GRANULARITIES.map((size) => `"${size}"`).join(', ')} (see granularityRules above). Omit for aggregate totals.`,
+  },
+  {
+    name: 'orderBy',
+    type: 'string',
+    required: false,
+    description: 'Field to sort by (see orderBy above). Defaults to the first metric.',
+  },
+  {
+    name: 'order',
+    type: 'string',
+    required: false,
+    description:
+      '"asc" or "desc" (see order above). Defaults to "desc" without a granularity. A time series takes only "asc".',
+  },
+  {
+    name: 'limit',
+    type: 'number',
+    required: false,
+    description: 'Max rows to return (1-10000). Defaults to 100, or 1000 with a granularity.',
+  },
+  {
+    name: 'offset',
+    type: 'number',
+    required: false,
+    description:
+      'Rows to skip, for the next page. Defaults to 0. The result has two text blocks: the rows, then {"meta": {...}} with the range, timezone, granularity, limit, offset and hasMore. When hasMore is true, ask again with offset increased by limit.',
+  },
+];
 
 const MONITORING_TOOLS: ToolDescription[] = [
   {

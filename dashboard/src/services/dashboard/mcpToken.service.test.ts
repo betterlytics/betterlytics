@@ -28,12 +28,12 @@ vi.mock('@/repositories/postgres/user.repository', () => ({}));
 
 import {
   createPersonalMcpToken,
-  hashToken,
   listPersonalMcpTokens,
   removeDashboardFromToken,
   revokePersonalMcpToken,
   updatePersonalMcpTokenDashboards,
 } from '@/services/dashboard/mcpToken.service';
+import { hashToken } from '@/lib/access-tokens';
 
 const MEMBERSHIPS = [
   {

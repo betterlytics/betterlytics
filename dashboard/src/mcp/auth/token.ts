@@ -1,5 +1,5 @@
 import { findMcpTokenByHash } from '@/repositories/postgres/mcpToken.repository';
-import { hashToken as hashMcpToken } from '@/services/dashboard/mcpToken.service';
+import { hashToken as hashMcpToken } from '@/lib/access-tokens';
 import { resolveTokenMcpContext } from '@/services/auth/mcpAccess.service';
 import type { McpContext } from '@/mcp/context';
 

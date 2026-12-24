@@ -6,13 +6,13 @@ import { isMcpOAuthEnabled, MCP_RESOURCE_METADATA_URL } from '@/mcp/auth/oauth';
 import { createMcpServer, dashboardToolNames } from '@/mcp/server';
 import { checkMcpRateLimit, rateLimitKeys } from '@/mcp/rate-limit';
 import { mcpRateLimitHitsTotal } from '@/mcp/metrics';
+import { DASHBOARD_API_KEY_PREFIX } from '@/entities/dashboard/dashboardApiKey.entities';
+import { BEARER_CREDENTIALS } from '@/lib/access-tokens';
 
 export const runtime = 'nodejs';
 
 const MCP_REALM = 'betterlytics-mcp';
 const PERSONAL_TOKEN_PREFIX = 'btl_';
-
-const BEARER_CREDENTIALS = /^bearer\s+(\S+)\s*$/i;
 
 /**
  * The `Bearer` scheme in any case, as HTTP and the MCP SDKs allow. A personal token may also come bare, since some
@@ -48,6 +48,11 @@ export async function POST(req: NextRequest) {
         ? 'Authorization header must use the Bearer scheme'
         : 'Missing Authorization header',
     );
+  }
+
+  if (token.startsWith(DASHBOARD_API_KEY_PREFIX)) {
+    const reason = 'Dashboard API keys work with the stats API at /api/v1/query, not MCP';
+    return unauthorized(reason, reason);
   }
 
   const result =
