@@ -15,7 +15,7 @@ const OWN_HOSTS = ownHostsFrom(
   sharedEmailEnv.isCloud,
 );
 
-/** Rejects our own hosts so they can never be claimed as a custom domain; same policy the middleware routes by. */
+/** Rejects our own hosts so they can never be claimed as a custom domain; same policy the proxy routes by. */
 export function isOwnNamespace(domain: string): boolean {
   return isOwnHost(domain, OWN_HOSTS);
 }

@@ -30,7 +30,6 @@ const nextConfig: NextConfig = {
   experimental: {
     // app and landing have separate root layouts, so unmatched URLs need a global 404
     globalNotFound: true,
-    webpackMemoryOptimizations: true,
     serverSourceMaps: true,
   },
   // the daily re-render reads posts from disk, which the standalone trace can't follow on its own
@@ -53,7 +52,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [],
-      // Dotted segments the middleware skips (/wp-login.php) would each cache a 404 as a landing locale
+      // Dotted segments the proxy skips (/wp-login.php) would each cache a 404 as a landing locale
       afterFiles: [
         {
           source: `/:segment((?!(?:${SUPPORTED_LANGUAGES.join('|')})$)[^/]+)`,

@@ -33,7 +33,7 @@ https:// {
 	}
 
 	# Dashboard only: no /event, /replay/segment, /heatmap/* or script paths on customer hostnames.
-	# The app middleware rewrites / to the status page and 404s everything else.
+	# The dashboard's proxy.ts rewrites / to the status page and 404s everything else.
 	handle {
 		import app_proxy 127.0.0.1:3000 1MiB
 	}

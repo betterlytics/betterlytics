@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
-import { middleware } from '@/middleware';
+import { proxy } from '@/proxy';
 import { SIGNIN_RETURN_TO_HEADER } from '@/lib/auth/signin-redirect';
 
 const intlMiddleware = vi.hoisted(() => vi.fn());
@@ -23,14 +23,14 @@ beforeEach(() => {
   intlMiddleware.mockReset().mockImplementation(() => NextResponse.next());
 });
 
-describe('middleware sign-in return address', () => {
+describe('proxy sign-in return address', () => {
   it('passes a page load of the signed-in app on to the page', async () => {
-    const res = await middleware(request('/dashboard/abc/pages?filters=x&range=7d', PAGE_LOAD));
+    const res = await proxy(request('/dashboard/abc/pages?filters=x&range=7d', PAGE_LOAD));
     expect(res.headers.get(FORWARDED_RETURN_TO)).toBe('/dashboard/abc/pages?filters=x&range=7d');
   });
 
   it('drops a client-sent return address on a client navigation', async () => {
-    const res = await middleware(
+    const res = await proxy(
       request('/billing', { 'sec-fetch-dest': 'empty', [SIGNIN_RETURN_TO_HEADER]: '/admin' }),
     );
     expect(res.headers.get(OVERRIDDEN)?.split(',')).not.toContain(SIGNIN_RETURN_TO_HEADER);
@@ -38,13 +38,13 @@ describe('middleware sign-in return address', () => {
   });
 
   it('records nothing for a page load of the API', async () => {
-    const res = await middleware(request('/api/auth/session', PAGE_LOAD));
+    const res = await proxy(request('/api/auth/session', PAGE_LOAD));
     expect(res.headers.get(FORWARDED_RETURN_TO)).toBeNull();
     expect(intlMiddleware).not.toHaveBeenCalled();
   });
 
   it.each(['/signin', '/da/dashboard', '/dashboardsx'])('leaves a page load of %s to next-intl', async (path) => {
-    const res = await middleware(request(path, PAGE_LOAD));
+    const res = await proxy(request(path, PAGE_LOAD));
     expect(res.headers.get(FORWARDED_RETURN_TO)).toBeNull();
     expect(intlMiddleware).toHaveBeenCalledOnce();
   });
