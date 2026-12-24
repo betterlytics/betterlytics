@@ -41,12 +41,12 @@ export function HeatmapPanel({
 }: HeatmapPanelProps) {
   const t = useTranslations('components.heatmaps');
   const dashboardId = useDashboardId();
-  const { isDemo, hasPermission } = useDashboardAuth();
+  const { hasPermission } = useDashboardAuth();
   const originQuery = useCaptureOrigin(url, hasPermission('canCaptureHeatmaps'));
   const capturesQuery = trpc.heatmapCaptures.list.useQuery(
     { dashboardId, path: url },
     // A capture finished in its own window shows up once the editor is back here
-    { enabled: !isDemo, refetchOnWindowFocus: 'always' },
+    { refetchOnWindowFocus: 'always' },
   );
   // Only ever grows, so a capture that failed is never loaded again and the prompt takes its place
   const [unusable, setUnusable] = useState<ReadonlySet<string>>(new Set());
@@ -57,8 +57,6 @@ export function HeatmapPanel({
   const pageCaptures = capturesQuery.data ?? [];
   const captures = pageCaptures.filter((item) => item.device === device);
   const capture = captures.find((item) => item.id === selectedCaptureId) ?? captures[0];
-  // Public views have no captures (the query stays disabled)
-  const capturesLoading = capturesQuery.isPending && !isDemo;
   const useCapture = capture !== undefined && !unusable.has(capture.id);
 
   const pageLimit = useHeatmapPageLimit(url);
@@ -82,7 +80,7 @@ export function HeatmapPanel({
 
   let view: ReactNode;
   let viewKey: string;
-  if (capturesLoading) {
+  if (capturesQuery.isPending) {
     viewKey = 'loading';
     view = (
       <FrameContent actions={captureButton}>

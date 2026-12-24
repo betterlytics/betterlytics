@@ -115,7 +115,7 @@ export default async function BASidebar({ dashboardId, isDemo }: BASidebarProps)
       key: 'heatmaps',
       href: '/heatmaps',
       icon: <MousePointerClick size={ICON_SIZE} />,
-      hidden: isDemo,
+      hidden: isDemo && !isFeatureEnabled('isCloud'),
     },
   ];
 

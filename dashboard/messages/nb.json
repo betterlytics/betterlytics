@@ -4052,7 +4052,8 @@
         "widenRange": "Prøv en lengre periode.",
         "noCaptureEditor": "Ta opp siden for å se varmekartet",
         "noCaptureEditorMobile": "Ta opp siden på en datamaskin for å se varmekartet",
-        "noCaptureViewer": "En redaktør kan ta opp siden for å vise varmekartet"
+        "noCaptureViewer": "En redaktør kan ta opp siden for å vise varmekartet",
+        "noCaptureDemo": "Velg en annen side eller enhet for å se et varmekart"
       },
       "loadError": {
         "title": "Kunne ikke laste inn varmekartet",

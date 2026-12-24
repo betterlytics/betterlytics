@@ -3,7 +3,7 @@ import { gzip } from 'node:zlib';
 import { type NextRequest, NextResponse } from 'next/server';
 import { resolveDashboardAuthResult } from '@/auth/api-auth';
 import { createConcurrencyCap } from '@/lib/concurrency-cap';
-import { HeatmapCapturesForbiddenError, openCaptureSnapshot } from '@/services/analytics/heatmapCaptures.service';
+import { openCaptureSnapshot } from '@/services/analytics/heatmapCaptures.service';
 
 const gzipAsync = promisify(gzip);
 
@@ -13,7 +13,7 @@ const MAX_LOADS_PER_USER = 3;
 const MAX_LOADS_PER_PROCESS = 12;
 const acquireLoadSlot = createConcurrencyCap(MAX_LOADS_PER_USER, MAX_LOADS_PER_PROCESS);
 
-// Loads one capture's rrweb events (JSON array) for any member of the dashboard
+// Loads one capture's rrweb events (JSON array) for the dashboard's members and, on Cloud, the demo's visitors
 export async function GET(request: NextRequest, { params }: { params: Promise<{ captureId: string }> }) {
   const { captureId } = await params;
   const dashboardId = request.nextUrl.searchParams.get('dashboardId');
@@ -32,13 +32,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return new NextResponse(null, { status: 429, headers: { 'Retry-After': '1' } });
   }
   try {
-    let snapshot;
-    try {
-      snapshot = await openCaptureSnapshot(context, captureId);
-    } catch (error) {
-      if (error instanceof HeatmapCapturesForbiddenError) return new NextResponse(null, { status: 403 });
-      throw error;
-    }
+    const snapshot = await openCaptureSnapshot(context, captureId);
     if (!snapshot) {
       return new NextResponse(null, { status: 404 });
     }

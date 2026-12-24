@@ -1,10 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('@/auth/api-auth', () => ({ resolveDashboardAuthResult: vi.fn() }));
-vi.mock('@/services/analytics/heatmapCaptures.service', () => ({
-  HeatmapCapturesForbiddenError: class extends Error {},
-  openCaptureSnapshot: vi.fn(),
-}));
+vi.mock('@/services/analytics/heatmapCaptures.service', () => ({ openCaptureSnapshot: vi.fn() }));
 
 import { gzipSync } from 'node:zlib';
 import { NextRequest } from 'next/server';

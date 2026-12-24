@@ -4052,7 +4052,8 @@
         "widenRange": "Prøv en længere periode.",
         "noCaptureEditor": "Optag siden for at se dens heatmap",
         "noCaptureEditorMobile": "Optag siden på en computer for at se dens heatmap",
-        "noCaptureViewer": "En redaktør kan optage siden for at vise dens heatmap"
+        "noCaptureViewer": "En redaktør kan optage siden for at vise dens heatmap",
+        "noCaptureDemo": "Vælg en anden side eller enhed for at se et heatmap"
       },
       "loadError": {
         "title": "Heatmappet kunne ikke indlæses",

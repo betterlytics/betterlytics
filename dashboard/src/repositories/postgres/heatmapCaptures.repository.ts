@@ -153,7 +153,7 @@ export async function findHeatmapCaptureLocation(
 ): Promise<HeatmapCaptureLocation | null> {
   const row = await prisma.heatmapCapture.findFirst({
     where: { id: captureId, dashboardId, createdAt: createdAfter && { gt: createdAfter } },
-    select: { storage: true, storageKey: true },
+    select: { capturedFromUrl: true, storage: true, storageKey: true },
   });
 
   return row ? HeatmapCaptureLocationSchema.parse(row) : null;
