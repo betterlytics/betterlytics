@@ -1,7 +1,7 @@
 import { featurePage } from '@/landing/components/feature/featurePage';
 import { VitalsPage } from './vitalsPage';
 
-const page = featurePage('vitals', '/features/core-web-vitals', VitalsPage);
+const page = featurePage('vitals', VitalsPage);
 
 export const revalidate = 86400;
 export const generateMetadata = page.generateMetadata;

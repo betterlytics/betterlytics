@@ -8,28 +8,27 @@ import type { SupportedLanguages } from '@/constants/i18n';
 import { getPathname } from '@/i18n/navigation';
 import { isClientFeatureEnabled } from '@/lib/client-feature-flags';
 import { env } from '@/lib/env';
-import { generateSEO } from '@/lib/seo';
+import { PUBLIC_PAGES } from '@/lib/public-pages';
+import { buildSEOConfig, generateSEO } from '@/lib/seo';
 import { landingClientMessages } from '@/landing/lib/clientMessages';
 
 type Props = { params: Promise<{ locale: SupportedLanguages }> };
 
 export function featurePage(
   feature: 'uptime' | 'replay' | 'errors' | 'vitals' | 'mcpServer',
-  path: string,
   Content: ComponentType,
 ) {
+  const { path } = PUBLIC_PAGES[feature];
+
   async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
     setRequestLocale(locale);
-    const t = await getTranslations(`landing.${feature}`);
+    const t = await getTranslations(`landing.${feature}.hero`);
     return generateSEO(
       {
-        title: t('seo.title'),
-        description: t('seo.description'),
-        path,
-        socialTitle: t('hero.title'),
-        socialDescription: t('hero.lede'),
-        structuredDataType: 'webpage',
+        ...(await buildSEOConfig(PUBLIC_PAGES[feature])),
+        socialTitle: t('title'),
+        socialDescription: t('lede'),
       },
       { locale },
     );

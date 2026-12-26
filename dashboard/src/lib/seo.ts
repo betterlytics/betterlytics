@@ -4,6 +4,7 @@ import { routing } from '@/i18n/routing';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { SupportedLanguages } from '@/constants/i18n';
 import { LANGUAGE_METADATA } from '@/constants/i18n';
+import { PUBLIC_PAGES } from '@/lib/public-pages';
 import { env } from './env';
 
 export interface SEOConfig {
@@ -257,31 +258,7 @@ export async function generateStructuredData(config: SEOConfig) {
 }
 
 export const SEO_CONFIGS = {
-  about: {
-    namespace: 'public.about.seo',
-    path: '/about',
-    structuredDataType: 'webpage',
-  },
-  privacy: {
-    namespace: 'public.privacy.seo',
-    path: '/privacy',
-    structuredDataType: 'webpage',
-  },
-  terms: {
-    namespace: 'public.terms.seo',
-    path: '/terms',
-    structuredDataType: 'webpage',
-  },
-  dpa: {
-    namespace: 'public.dpa.seo',
-    path: '/dpa',
-    structuredDataType: 'webpage',
-  },
-  contact: {
-    namespace: 'public.contact.seo',
-    path: '/contact',
-    structuredDataType: 'contact',
-  },
+  ...PUBLIC_PAGES,
   signin: {
     namespace: 'public.auth.signin.seo',
     path: '/signin',
@@ -322,11 +299,6 @@ export const SEO_CONFIGS = {
     path: '/onboarding',
     structuredDataType: 'webpage',
   },
-  changelog: {
-    namespace: 'public.changelog.seo',
-    path: '/changelog',
-    structuredDataType: 'webpage',
-  },
   resetPassword: {
     namespace: 'public.auth.resetPassword.seo',
     path: '/reset-password',
@@ -336,26 +308,6 @@ export const SEO_CONFIGS = {
     namespace: 'public.auth.forgotPassword.seo',
     path: '/forgot-password',
     structuredDataType: 'webpage',
-  },
-  pricing: {
-    namespace: 'public.pricing.seo',
-    path: '/pricing',
-    structuredDataType: 'webpage',
-  },
-  features: {
-    namespace: 'public.features.seo',
-    path: '/features',
-    structuredDataType: 'webpage',
-  },
-  subprocessors: {
-    namespace: 'public.subprocessors.seo',
-    path: '/subprocessors',
-    structuredDataType: 'webpage',
-  },
-  root: {
-    namespace: 'public.root.seo',
-    path: '/',
-    structuredDataType: 'website',
   },
   organization: {
     namespace: 'public.root.seo',

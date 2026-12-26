@@ -1,28 +1,35 @@
+import { getTranslations } from 'next-intl/server';
 import { getCompetitorData, getCompetitorSlugs } from '@/app/(app)/[locale]/(public)/vs/[competitor]/config';
 import { EVENT_STEPS, freePlan, listedPlans, offerFor } from '@/lib/billing/catalog';
 import { isClientFeatureEnabled } from '@/lib/client-feature-flags';
 import { env } from '@/lib/env';
+import { PUBLIC_PAGES, type LlmsSection, type PublicPage } from '@/lib/public-pages';
 
 export const dynamic = 'force-static';
 
-/** One plain line per comparison page: the pages' own descriptions are for search results and have prices typed in. */
-const COMPARISON_NOTES: Record<string, string> = {
-  'google-analytics': 'Consent, script size, data ownership, ease of use and cost.',
-  matomo: 'Setup, privacy configuration, plugins and cost.',
-  umami: 'Session replay, uptime monitoring, hosting options, and where Umami is stronger.',
-  posthog: 'Scope, script size, cookies, pricing, and where PostHog does more.',
-  plausible: 'Shared privacy approach, session replay, monitoring, pricing, and when Plausible fits better.',
-  'fathom-analytics': 'Shared privacy approach, session replay, funnels, pricing, and where Fathom does more.',
-};
+const link = (title: string, path: string, description?: string) =>
+  `- [${title}](${env.PUBLIC_BASE_URL}${path})${description ? `: ${description}` : ''}`;
 
-function comparisonLinks() {
-  return getCompetitorSlugs()
+async function pageLinks(section: LlmsSection) {
+  const links = await Promise.all(
+    Object.values(PUBLIC_PAGES).map(async ({ path, namespace, llms }) => {
+      const entry: PublicPage['llms'] = llms;
+      if (!entry || entry.section !== section) return [];
+      const t = await getTranslations({ locale: 'en', namespace });
+      // Page titles can end in the brand name, as in "Subprocessors | Betterlytics"
+      return [link(entry.title ?? t('title').split(' | ')[0], path, entry.description ?? t('description'))];
+    }),
+  );
+  return links.flat().join('\n');
+}
+
+const comparisonLinks = () =>
+  getCompetitorSlugs()
     .map((slug) => {
-      const link = `- [Betterlytics vs ${getCompetitorData(slug)?.name}](${env.PUBLIC_BASE_URL}/vs/${slug})`;
-      return COMPARISON_NOTES[slug] ? `${link}: ${COMPARISON_NOTES[slug]}` : link;
+      const competitor = getCompetitorData(slug);
+      return link(`Betterlytics vs ${competitor?.name}`, `/vs/${slug}`, competitor?.seo?.description);
     })
     .join('\n');
-}
 
 function lowestPaidPrice() {
   const cents = listedPlans().flatMap((plan) => {
@@ -32,7 +39,7 @@ function lowestPaidPrice() {
   return `$${Math.min(...cents) / 100}`;
 }
 
-function llmsTxt() {
+async function llmsTxt() {
   const url = env.PUBLIC_BASE_URL;
   const freeEvents = freePlan().bands[0].events.toLocaleString('en-US');
 
@@ -48,9 +55,7 @@ function llmsTxt() {
 
 ## Product
 
-- [Features](${url}/features): Full feature list, grouped by area.
-- [Pricing](${url}/pricing): Plans, limits and billing questions.
-- [MCP server](${url}/features/mcp): Ask Claude, Cursor and other AI tools about your own data.
+${await pageLinks('Product')}
 
 ## Comparisons
 
@@ -68,16 +73,15 @@ ${comparisonLinks()}
 ## Trust and source code
 
 - [How visitors are counted without cookies](${url}/blog/how-we-count-visitors-without-cookies): What is stored, for how long, and the known limits.
-- [Privacy policy](${url}/privacy): How the hosted service handles data.
-- [Subprocessors](${url}/subprocessors): Every provider, its purpose and where it keeps data.
+${await pageLinks('Trust and source code')}
 - [Source code](https://github.com/betterlytics/betterlytics): Main repository.
 `;
 }
 
-export function GET() {
+export async function GET() {
   if (!isClientFeatureEnabled('isCloud')) {
     // Next can't cache an empty body, so self-host would log a cache error on every request
     return new Response('Not Found', { status: 404 });
   }
-  return new Response(llmsTxt(), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  return new Response(await llmsTxt(), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }
