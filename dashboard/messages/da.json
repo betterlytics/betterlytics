@@ -110,7 +110,7 @@
           },
           "gdpr": {
             "question": "Er Betterlytics virkelig GDPR-kompatibel?",
-            "answer": "Ja, helt sikkert! Vi bruger ikke cookies, indsamler ikke persondata, og al databehandling sker i overensstemmelse med GDPR, CCPA og andre persondatabestemmelser."
+            "answer": "Ja, helt sikkert! Vi bruger ikke cookies, indsamler som standard ikke persondata, og al databehandling sker i overensstemmelse med GDPR, CCPA og andre persondatabestemmelser."
           },
           "migrate": {
             "question": "Kan jeg migrere fra Google Analytics?",
@@ -182,7 +182,7 @@
       "lastUpdated": "Sidst opdateret:",
       "tldr": {
         "title": "TL;DR",
-        "body": "For besøgende på websites bruger vi ikke cookies og indsamler ikke nogen personoplysninger. Hvis du vælger at oprette en konto, beder vi om det absolut nødvendige og deler det kun med tjenester, der er strengt nødvendige for, at appen kan fungere."
+        "body": "For besøgende på websites bruger vi ikke cookies, og som standard indsamler vi ikke nogen personoplysninger. Hvis du vælger at oprette en konto, beder vi om det absolut nødvendige og deler det kun med tjenester, der er strengt nødvendige for, at appen kan fungere."
       },
       "scope": {
         "title": "Anvendelsesområde for denne politik",
@@ -210,7 +210,7 @@
         "li4": "Ingen oplysninger deles med reklamevirksomheder.",
         "li5": "Ingen oplysninger udvindes eller høstes for personlige eller adfærdsmæssige tendenser.",
         "li6": "Ingen oplysninger monetariseres.",
-        "finalRemarks1": "Alle analysedata er aggregerede og anonymiserede for at forhindre identifikation af individuelle besøgende. Visse valgfrie funktioner (såsom session replay, heatmaps, brugerdefinerede identifikatorer eller brugerhændelsessporing) kan give website-ejere mulighed for at indsamle yderligere data, som kan omfatte personlige eller pseudo-anonyme oplysninger afhængigt af konfigurationen. I sådanne tilfælde er website-ejeren — ikke Betterlytics — dataansvarlig og ansvarlig for at indhente samtykke og sikre overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA).",
+        "finalRemarks1": "Alle analysedata er aggregerede og anonymiserede for at forhindre identifikation af individuelle besøgende. Visse valgfrie funktioner (såsom session replay, heatmaps, omsætning fra en forbundet betalingsudbyder, brugerdefinerede identifikatorer eller brugerhændelsessporing) kan give website-ejere mulighed for at indsamle yderligere data, som kan omfatte personlige eller pseudo-anonyme oplysninger afhængigt af konfigurationen. I sådanne tilfælde er website-ejeren — ikke Betterlytics — dataansvarlig og ansvarlig for at indhente samtykke og sikre overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA).",
         "finalRemarks2": "Selvom Betterlytics er designet til kun at indsamle anonymiserede data som standard, er det muligt, at personoplysninger utilsigtet kan blive transmitteret af website-ejere — f.eks. via URL-stier, forespørgselsparametre eller brugerdefinerede hændelsesdata. I sådanne tilfælde fungerer Betterlytics som databehandler af de modtagne data og behandler dem udelukkende i henhold til vores standardprocedurer. Website-ejere forbliver dataansvarlige og er ansvarlige for at maskere eller fjerne personoplysninger og sikre overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA). Vi opfordrer website-ejere til at følge best practice for at forhindre, at personoplysninger sendes utilsigtet. For mere information om ansvar i forbindelse med brugen af Betterlytics og valgfrie funktioner henviser vi til vores Servicevilkår.",
         "finalRemarks3": "Når vi behandler data om website-besøgende, der omfatter personlige eller pseudo-anonyme oplysninger på vegne af vores kunder, handler Betterlytics som databehandler under GDPR, og website-ejeren handler som dataansvarlig med ansvar for at fastlægge det lovlige behandlingsgrundlag og sikre overholdelse."
       },
@@ -243,7 +243,7 @@
         "li1": "EU-baseret hosting: Alle data behandles og lagres på servere placeret inden for Den Europæiske Union, hvilket sikrer GDPR-overholdelse.",
         "li2": "Øjeblikkelig anonymisering: IP-adresser anonymiseres straks ved modtagelse, før nogen behandling eller lagring finder sted.",
         "li3": "Ingen sporing på tværs af sites: Hvert websites data er isoleret og spores separat med unikke site-identifikatorer.",
-        "li4": "Aggregeret rapportering: Alle analyserapporter viser kun aggregerede data uden mulighed for at identificere enkelte besøgende.",
+        "li4": "Aggregeret rapportering: Som standard viser analyserapporter kun aggregerede data uden mulighed for at identificere enkelte besøgende.",
         "li5": "Daglig fingeraftryksrotation: Besøgsfingeraftryk ændres dagligt, hvilket forhindrer langsigtet sporing af individer."
       },
       "customer": {
@@ -345,7 +345,7 @@
         "title": "Acceptabel brug",
         "intro": "Betterlytics er designet til legitim websiteanalyse og er bygget som et open source-projekt for gennemsigtighed. Du accepterer ikke at bruge vores tjeneste til at:",
         "li1": "Sporing af besøgende uden deres viden eller i strid med privatlivslovgivning",
-        "li2": "Indsamle eller behandle personhenførbare oplysninger (PII), medmindre du har et lovligt grundlag for det i henhold til gældende privatlivslovgivning (såsom gyldigt bruger-samtykke). Som standard er Betterlytics designet til at undgå indsamling af PII. Visse valgfrie funktioner — såsom session replay, heatmaps, brugerdefinerede identifikatorer eller sporning af brugerhændelser — eller utilsigtet inkludering af persondata i URL'er, forespørgselsparametre eller hændelses-payloads, kan medføre indsamling af personlige eller pseudo-anonyme oplysninger. I sådanne tilfælde er website-ejeren — ikke Betterlytics — dataansvarlig og ansvarlig for maskering, indhentning af samtykke og overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA).",
+        "li2": "Indsamle eller behandle personhenførbare oplysninger (PII), medmindre du har et lovligt grundlag for det i henhold til gældende privatlivslovgivning (såsom gyldigt bruger-samtykke). Som standard er Betterlytics designet til at undgå indsamling af PII. Visse valgfrie funktioner — såsom session replay, heatmaps, omsætning fra en forbundet betalingsudbyder, brugerdefinerede identifikatorer eller sporning af brugerhændelser — eller utilsigtet inkludering af persondata i URL'er, forespørgselsparametre eller hændelses-payloads, kan medføre indsamling af personlige eller pseudo-anonyme oplysninger. I sådanne tilfælde er website-ejeren — ikke Betterlytics — dataansvarlig og ansvarlig for maskering, indhentning af samtykke og overholdelse af gældende privatlivslovgivning (såsom GDPR eller CCPA).",
         "li3": "Generere kunstig eller bot-trafik for at oppuste statistikker eller misbruge vores infrastruktur",
         "li4": "Sporing af websites, du ikke ejer, uden udtrykkelig tilladelse",
         "li5": "Misbruge vores tjenestes infrastruktur, omgå ratelimits eller sende fejlformede data, der kan skade vores systemer",
@@ -394,7 +394,7 @@
         "yourRightsTitle": "Dine datarettigheder",
         "yourRightsBody": "Du ejer 100% af dine analyzedata. Vi gør ikke krav på intellektuelle ejendomsrettigheder over dine websitedata og vil aldrig sælge eller dele dem med tredjeparter.",
         "anonymousDataTitle": "Anonyme analyser",
-        "anonymousDataBody": "Som standard er analyzedata indsamlet via Betterlytics anonymiseret og designet til at forhindre identifikation af individuelle besøgende. Personhenførbare oplysninger indsamles eller lagres ikke, medmindre kunder aktiverer specifikke funktioner (f.eks. session replays, heatmaps, brugerdefinerede identifikatorer), der kan involvere pseudo-anonyme eller personlige data. Vi agerer som databehandler, når vi håndterer personlige eller pseudo-anonyme data, du leverer (f.eks. i funktioner som session replays eller heatmaps). Du er dataansvarlig og skal sikre overholdelse af GDPR, CCPA eller andre gældende datalove (f.eks. indhentning af samtykke, oplysning i din privatlivspolitik).",
+        "anonymousDataBody": "Som standard er analyzedata indsamlet via Betterlytics anonymiseret og designet til at forhindre identifikation af individuelle besøgende. Personhenførbare oplysninger indsamles eller lagres ikke, medmindre kunder aktiverer specifikke funktioner (f.eks. session replays, heatmaps, omsætning fra en forbundet betalingsudbyder, brugerdefinerede identifikatorer), der kan involvere pseudo-anonyme eller personlige data. Vi agerer som databehandler, når vi håndterer personlige eller pseudo-anonyme data, du leverer (f.eks. i funktioner som session replays, heatmaps eller omsætning). Du er dataansvarlig og skal sikre overholdelse af GDPR, CCPA eller andre gældende datalove (f.eks. indhentning af samtykke, oplysning i din privatlivspolitik).",
         "dpaTitle": "Databehandleraftale (DPA)",
         "dpaBodyPrefix": "For enterprise-kunder og GDPR-overholdelse er vores omfattende Databehandleraftale (DPA) tilgængelig på",
         "dpaBodySuffix": ". DPA'en er en del af disse Servicevilkår og regulerer, hvordan vi behandler data på dine vegne.",
@@ -473,15 +473,15 @@
       "scope": {
         "title": "Anvendelsesområde for denne DPA",
         "body": "Denne Databehandleraftale (\"DPA\") er en del af Betterlytics' Servicevilkår og regulerer databehandlingen, når du bruger Betterlytics' hostede cloudtjeneste tilgængelig på betterlytics.io og vores officielle domæner. Denne DPA gælder ikke for selv-hostede installationer af vores open source-software; hvis du selv-hoster Betterlytics, er du ansvarlig for dine egne databehandleraftaler og overholdelse af gældende love.",
-        "appliesTo": "Denne DPA gælder for behandlingen af website-besøgsdata indsamlet via Betterlytics' analysscripts, inklusive både:",
+        "appliesTo": "Denne DPA gælder for behandlingen af website-besøgsdata indsamlet via Betterlytics' analysescripts og af betalingsdata importeret fra en betalingsudbyder, du forbinder, inklusive både:",
         "li1": "Anonyme data (standard, anonymiserede analyser), og",
-        "li2": "Personlige eller pseudo-anonyme data (valgfri funktioner, eller enhver utilsigtet inklusion af personlige eller pseudo-anonyme data i URL'er, forespørgselsparametre eller hændelses-payloads), f.eks. session replays, heatmaps, brugerdefinerede identifikatorer eller brugerdefinerede hændelser."
+        "li2": "Personlige eller pseudo-anonyme data (valgfri funktioner, eller enhver utilsigtet inklusion af personlige eller pseudo-anonyme data i URL'er, forespørgselsparametre eller hændelses-payloads), f.eks. session replays, heatmaps, omsætning fra en forbundet betalingsudbyder, brugerdefinerede identifikatorer eller brugerdefinerede hændelser."
       },
       "definitions": {
         "title": "Definitioner",
-        "controller": "\"Dataansvarlig\": Dig (kunden), som fastlægger formål og midler til behandling af data fra dine website-besøgende.",
+        "controller": "\"Dataansvarlig\": Dig (kunden), som fastlægger formål og midler til behandling af data fra dine website-besøgende og, hvis du forbinder en betalingsudbyder, dine kunder.",
         "processor": "\"Databehandler\": Betterlytics, som behandler data på dine vegne i henhold til dine instruktioner og denne DPA.",
-        "processing": "\"Behandling\": Indsamling, lagring, analyse og rapportering af data fra website-besøgende.",
+        "processing": "\"Behandling\": Indsamling, lagring, analyse og rapportering af data fra website-besøgende og af betalingsdata fra en betalingsudbyder, du forbinder.",
         "personalData": "\"Personoplysninger\": Enhver oplysning vedrørende en identificeret eller identificerbar fysisk person. I Betterlytics omfatter dette alle data indsamlet via valgfrie funktioner eller utilsigtet inkluderet i standardsporing (URL'er, forespørgselsparametre eller hændelses-payloads).",
         "subprocessor": "\"Underdatabehandler\": Enhver tredjepartstjeneste engageret af Betterlytics til at bistå med databehandling."
       },
@@ -491,6 +491,7 @@
         "npLi1": "At levere analyser af webtrafik og besøgsadfærd.",
         "npLi2": "At generere aggregerede rapporter om webtrafik og brugsmønstre",
         "npLi3": "At detektere og filtrere bottrafik for nøjagtige statistikker",
+        "npPayments": "At importere betalinger fra en betalingsudbyder, du forbinder, og tilskrive dem de besøg, de kom fra",
         "categoriesTitle": "Kategorier af data",
         "categoriesIntro": "Anonyme data (standard):",
         "catLi1": "Anonymiserede IP-adresser (sidste oktet fjernes straks)",
@@ -500,7 +501,7 @@
         "catLi5": "Side-URL'er og referrer-information",
         "catLi6": "Dagligt roterende besøgsfingeraftryk (anonym identifikation)",
         "subjectsTitle": "Registrerede personer",
-        "sLi1": "Website-besøgende, hvis data indsamles af Betterlytics-scripts.",
+        "sLi1": "Website-besøgende, hvis data indsamles af Betterlytics-scripts, og kunder, hvis betalinger importeres fra en betalingsudbyder, du forbinder.",
         "sLi2": "Når der kun indsamles anonyme data, kan registrerede personer ikke identificeres.",
         "sLi3": "For valgfrie funktioner eller utilsigtet inklusion af personlige/pseudo-anonyme data kan registrerede personer være identificerbare. Den Dataansvarlige er ansvarlig for lovlig behandling.",
         "locationTitle": "Behandlingssted",
@@ -510,6 +511,7 @@
         "pdLi2": "Brugerdefinerede hændelsesdata, der indeholder brugeridentifikatorer eller PII",
         "pdLi3": "Besøgsidentifikatorer eller brugerdefinerede identifikatorer",
         "pdHeatmapClicks": "Heatmap-klikdata (placering på siden, elementselektor og enhed), der ikke er knyttet til en besøgende eller session",
+        "pdPayments": "Betalingsdata fra en betalingsudbyder, du forbinder (beløb, valuta, tidspunkt, produkter og udbyderens ID'er for betaling, kunde og abonnement), knyttet til det besøg, som betalingen tilskrives. Navne, e-mailadresser og kortoplysninger gemmes ikke",
         "pdLi4": "Potentielle personlige/pseudo-anonyme data (via valgfrie funktioner eller utilsigtet inkluderet i standardsporing)"
       },
       "dataController": {
@@ -545,7 +547,7 @@
       "rights": {
         "title": "Rettigheder for registrerede",
         "li1": "For anonyme data: Rettigheder for registrerede gælder ikke, da personer ikke kan identificeres.",
-        "li2": "Når personlige eller pseudo-anonyme data indsamles — enten gennem valgfrie funktioner (f.eks. session replays, heatmaps, brugerdefinerede identifikatorer, brugerdefinerede hændelser) eller utilsigtet inkluderet i standardsporing (URL'er, forespørgselsparametre eller hændelses-payloads) — vil Betterlytics bistå den Dataansvarlige med at opfylde registreredes rettigheder i henhold til GDPR. Dette inkluderer anmodninger om indsigt, berigtigelse, sletning, begrænsning af behandling eller indsigelse, alt efter hvad der er relevant."
+        "li2": "Når personlige eller pseudo-anonyme data indsamles — enten gennem valgfrie funktioner (f.eks. session replays, heatmaps, omsætning fra en forbundet betalingsudbyder, brugerdefinerede identifikatorer, brugerdefinerede hændelser) eller utilsigtet inkluderet i standardsporing (URL'er, forespørgselsparametre eller hændelses-payloads) — vil Betterlytics bistå den Dataansvarlige med at opfylde registreredes rettigheder i henhold til GDPR. Dette inkluderer anmodninger om indsigt, berigtigelse, sletning, begrænsning af behandling eller indsigelse, alt efter hvad der er relevant."
       },
       "breach": {
         "title": "Underretning om brud på persondatasikkerheden",
@@ -4683,7 +4685,7 @@
         },
         "retentionConfirm": {
           "title": "Ændre opbevaringsperiode?",
-          "description": "Hvis du ændrer opbevaringen til {period}, kan hændelser ældre end {period} blive slettet permanent ved næste planlagte oprydning."
+          "description": "Hvis du ændrer opbevaringen til {period}, kan data ældre end {period} blive slettet permanent ved næste planlagte oprydning."
         },
         "siteRules": {
           "title": "Webstedsregler",
