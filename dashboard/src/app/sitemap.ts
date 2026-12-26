@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next';
 import { getBlogPosts } from '@/content/blog';
 import { env } from '@/lib/env';
 import { isClientFeatureEnabled } from '@/lib/client-feature-flags';
+import { PUBLIC_PAGES } from '@/lib/public-pages';
 import { SUPPORTED_LANGUAGES, type SupportedLanguages } from '@/constants/i18n';
 import { getCompetitorSlugs } from './(app)/[locale]/(public)/vs/[competitor]/config';
 
@@ -12,27 +13,7 @@ type PageCfg = {
   localized: boolean;
 };
 
-const STATIC_PAGES: PageCfg[] = [
-  // Localized public pages
-  { path: '/', changeFrequency: 'monthly', priority: 1, localized: true },
-  { path: '/about', changeFrequency: 'yearly', priority: 0.8, localized: true },
-  { path: '/contact', changeFrequency: 'yearly', priority: 0.8, localized: true },
-  { path: '/privacy', changeFrequency: 'monthly', priority: 0.4, localized: true },
-  { path: '/terms', changeFrequency: 'monthly', priority: 0.4, localized: true },
-  { path: '/dpa', changeFrequency: 'monthly', priority: 0.4, localized: true },
-  { path: '/changelog', changeFrequency: 'weekly', priority: 0.8, localized: true },
-  { path: '/pricing', changeFrequency: 'monthly', priority: 0.8, localized: true },
-  { path: '/features', changeFrequency: 'monthly', priority: 0.8, localized: true },
-  { path: '/features/uptime-monitoring', changeFrequency: 'monthly', priority: 0.8, localized: true },
-  { path: '/features/session-replay', changeFrequency: 'monthly', priority: 0.8, localized: true },
-  { path: '/features/error-tracking', changeFrequency: 'monthly', priority: 0.8, localized: true },
-  { path: '/features/core-web-vitals', changeFrequency: 'monthly', priority: 0.8, localized: true },
-  { path: '/features/mcp', changeFrequency: 'monthly', priority: 0.8, localized: true },
-  { path: '/subprocessors', changeFrequency: 'monthly', priority: 0.3, localized: true },
-
-  /****************** PUBLIC PAGES ******************/
-
-  // Non-localized docs
+const DOCS_PAGES: PageCfg[] = [
   { path: '/docs', changeFrequency: 'weekly', priority: 0.8, localized: false },
   { path: '/docs/installation', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/installation/cloud-hosting', changeFrequency: 'monthly', priority: 0.8, localized: false },
@@ -46,7 +27,12 @@ const STATIC_PAGES: PageCfg[] = [
   { path: '/docs/integration/session-replay', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/integration/heatmaps', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/integration/errors', changeFrequency: 'monthly', priority: 0.8, localized: false },
-  { path: '/docs/integration/custom-status-page-domain', changeFrequency: 'monthly', priority: 0.8, localized: false },
+  {
+    path: '/docs/integration/custom-status-page-domain',
+    changeFrequency: 'monthly',
+    priority: 0.8,
+    localized: false,
+  },
   { path: '/docs/dashboard', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/dashboard/referrers', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/dashboard/geography', changeFrequency: 'monthly', priority: 0.8, localized: false },
@@ -86,7 +72,10 @@ const getComparisonPages = (): PageCfg[] => {
   }));
 };
 
-const PAGES: PageCfg[] = [...STATIC_PAGES, ...getComparisonPages()];
+const getPublicPages = (): PageCfg[] =>
+  Object.values(PUBLIC_PAGES).map(({ path, sitemap }) => ({ path, ...sitemap, localized: true }));
+
+const PAGES: PageCfg[] = [...getPublicPages(), ...DOCS_PAGES, ...getComparisonPages()];
 
 const localizedPath = (path: string, locale: SupportedLanguages) => {
   if (locale === env.NEXT_PUBLIC_DEFAULT_LANGUAGE) return path;

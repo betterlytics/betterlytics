@@ -1,7 +1,7 @@
 import { featurePage } from '@/landing/components/feature/featurePage';
 import { UptimePage } from './uptimePage';
 
-const page = featurePage('uptime', '/features/uptime-monitoring', UptimePage);
+const page = featurePage('uptime', UptimePage);
 
 export const revalidate = 86400;
 export const generateMetadata = page.generateMetadata;
