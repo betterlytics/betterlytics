@@ -46,6 +46,12 @@ describe('toDataTable with the referrer table key', () => {
     expect(find('social').change?.visits).toBe(300);
   });
 
+  it('calls it a rise when a source earns money after a period of refunds', () => {
+    const earned = (visits: number) => [row('search', 'Google', 'google.com', visits)];
+    const [google] = toDataTable({ data: earned(100), compare: earned(-50), categoryKey: REFERRER_TABLE_KEY });
+    expect(google.change?.visits).toBe(300);
+  });
+
   it('still pairs rows with a URL', () => {
     expect(find('search').compare?.visits).toBe(4);
     expect(find('search').change?.visits).toBe(100);

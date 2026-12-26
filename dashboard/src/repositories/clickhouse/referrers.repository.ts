@@ -99,8 +99,13 @@ export async function getReferrerTrafficTrendBySource(
 /**
  * Get detailed referrer data for the table display: visits, bounce rate and visit duration per
  * referrer, from the sessions table so each row matches the Overview filtered to that referrer.
+ * With `urls`, only of these referrers, however few visits they brought.
  */
-export async function getReferrerTableData(siteQuery: BASiteQuery, limit: number = 100): Promise<any[]> {
+export async function getReferrerTableData(
+  siteQuery: BASiteQuery,
+  limit: number = 100,
+  urls?: string[],
+): Promise<any[]> {
   const { siteId, queryFilters, startDateTime, endDateTime } = siteQuery;
 
   const sessionSubQuery = BASessionQuery.getSessionTableSubQuery(
@@ -128,6 +133,7 @@ export async function getReferrerTableData(siteQuery: BASiteQuery, limit: number
       round(${SessionMetricSql.avgVisitDuration}) AS avg_visit_duration
     FROM ${sessionSubQuery}
     WHERE referrer_source_effective != 'internal'
+      ${urls ? safeSql`AND referrer_url IN ${SQL.StringArray({ urls })}` : safeSql``}
     GROUP BY source_type, source_name, source_url
     ORDER BY visits DESC
     LIMIT ${SQL.UInt32({ limit })}

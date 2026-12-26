@@ -17,6 +17,7 @@ import ScrollReset from '@/components/ScrollReset';
 import { TrackingScript } from './TrackingScript';
 import { IntegrationManager } from './IntegrationManager';
 import { getDashboardSettingsAction } from '@/app/actions/dashboard/dashboardSettings.action';
+import { getRevenueAccess } from '@/services/payments/revenueAccess.service';
 
 type DashboardLayoutProps = {
   params: Promise<{ dashboardId: string }>;
@@ -38,7 +39,10 @@ export default async function DashboardLayout({ children, params }: DashboardLay
   }
 
   const publicEnvironmentVariables = getPublicEnvironmentVariables();
-  const initialSettings = await getDashboardSettingsAction(dashboardId);
+  const [initialSettings, revenueAccess] = await Promise.all([
+    getDashboardSettingsAction(dashboardId),
+    getRevenueAccess(authCtx),
+  ]);
 
   const shouldEnableTracking = isFeatureEnabled('enableDashboardTracking');
   let trackingSiteId: string | null = null;
@@ -53,7 +57,7 @@ export default async function DashboardLayout({ children, params }: DashboardLay
 
   return (
     <PublicEnvironmentVariablesProvider publicEnvironmentVariables={publicEnvironmentVariables}>
-      <DashboardAuthProvider isDemo={false} role={authCtx.role}>
+      <DashboardAuthProvider isDemo={false} role={authCtx.role} showsRevenue={revenueAccess.allowed}>
         <DashboardProvider initialSettings={initialSettings}>
           <DashboardNavigationProvider basePath='/dashboard' dashboardId={dashboardId} isDemo={false}>
             <InvitationJoinedToast />

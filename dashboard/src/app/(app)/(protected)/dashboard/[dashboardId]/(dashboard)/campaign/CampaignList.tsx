@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { CampaignEmptyState, CampaignPeriodEmptyState } from './CampaignEmptyState';
 import { Button } from '@/components/ui/button';
-import { formatNumber, formatPercentage } from '@/utils/formatters';
+import { formatMoney, formatNumber, formatPercentage } from '@/utils/formatters';
 import { formatDuration } from '@/utils/dateFormatters';
 import type { CampaignListRowSummary } from '@/entities/analytics/campaign.entities';
 import UTMBreakdownTabbedTable from './UTMBreakdownTabbedTable';
@@ -13,18 +13,24 @@ import { Spinner } from '@/components/ui/spinner';
 import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '@/trpc/routers/_app';
 import { trpc } from '@/trpc/client';
-import { useBAQueryParams } from '@/trpc/hooks';
+import { useBAQueryParams, useRevenueQueryOptions } from '@/trpc/hooks';
 import CampaignSparkline from './CampaignSparkline';
 import CampaignAudienceProfile from './CampaignAudienceProfile';
 import { useLocale, useTranslations } from 'next-intl';
 import { CompactPagination } from '@/components/CompactPagination';
 import { PaginationControls } from '@/components/PaginationControls';
 import CampaignRowSkeleton from '@/components/skeleton/CampaignRowSkeleton';
+import { RevenueNotes } from '@/components/revenue/RevenueNotes';
+import { cn } from '@/lib/utils';
 
 type RouterOutputs = inferRouterOutputs<AppRouter>;
 type CampaignExpandedDetails = RouterOutputs['campaign']['expandedDetails'];
 
 type CampaignListItem = CampaignListRowSummary;
+type CampaignRevenue = RouterOutputs['revenue']['campaigns'];
+type EarnedByCampaign = Omit<CampaignRevenue['campaigns'][number], 'campaign'> & { currency: string };
+
+const NOTHING_EARNED = { visits: 0, revenue: 0, new_customers: 0, revenue_per_visit: 0 };
 
 const DEFAULT_PAGE_SIZE = 10;
 
@@ -38,6 +44,17 @@ export default function CampaignList() {
     { ...input, pageIndex, pageSize },
     options,
   );
+
+  const { data: revenue } = trpc.revenue.campaigns.useQuery(input, useRevenueQueryOptions());
+  const tRevenue = useTranslations('revenue.campaigns');
+  const locale = useLocale();
+
+  const earnedBy = useMemo(
+    () => new Map(revenue?.campaigns.map(({ campaign, ...earned }) => [campaign, earned])),
+    [revenue],
+  );
+  // Renewals keep paying for a campaign long after its last visit
+  const withoutVisits = revenue?.campaigns.filter((row) => row.visits === 0 && row.revenue !== 0) ?? [];
 
   const campaigns = (performancePage?.campaigns as CampaignListItem[]) ?? [];
   const totalCampaigns = performancePage?.totalCampaigns ?? 0;
@@ -62,7 +79,7 @@ export default function CampaignList() {
     setPageSize(newSize);
   };
 
-  if (!isLoading && campaigns.length === 0) {
+  if (!isLoading && campaigns.length === 0 && withoutVisits.length === 0) {
     return performancePage?.hasEverHadCampaigns ? <CampaignPeriodEmptyState /> : <CampaignEmptyState />;
   }
 
@@ -83,11 +100,24 @@ export default function CampaignList() {
               <CampaignListEntry
                 key={campaign.name}
                 campaign={campaign}
+                earned={
+                  revenue && { currency: revenue.currency, ...(earnedBy.get(campaign.name) ?? NOTHING_EARNED) }
+                }
                 isExpanded={expandedCampaign === campaign.name}
                 onToggle={() => toggleCampaignExpanded(campaign.name)}
               />
             );
           })}
+
+      {revenue &&
+        safePageIndex === totalPages - 1 &&
+        withoutVisits.map(({ campaign, ...earned }) => (
+          <CampaignWithoutVisits
+            key={campaign}
+            name={campaign}
+            earned={{ currency: revenue.currency, ...earned }}
+          />
+        ))}
 
       <PaginationControls
         pageIndex={safePageIndex}
@@ -97,20 +127,59 @@ export default function CampaignList() {
         onPageChange={handlePageChange}
         onPageSizeChange={handlePageSizeChange}
       />
+
+      {revenue && (
+        <RevenueNotes notes={revenue}>
+          {tRevenue('credit', { amount: formatMoney(revenue.noCampaignRevenue, revenue.currency, locale) })}
+        </RevenueNotes>
+      )}
     </div>
+  );
+}
+
+function CampaignWithoutVisits({ name, earned }: { name: string; earned: EarnedByCampaign }) {
+  const t = useTranslations('revenue.campaigns');
+  return (
+    <article className='border-border/70 bg-card/80 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 rounded-lg border px-5 py-4 shadow-sm'>
+      <CampaignHeaderTitle name={name} sessionsLabel={t('noVisits')} />
+      <div className='flex gap-6'>
+        <CampaignRevenueMetrics earned={earned} />
+      </div>
+    </article>
+  );
+}
+
+function CampaignRevenueMetrics({ earned }: { earned: EarnedByCampaign }) {
+  const t = useTranslations('components.referrers.table.columns');
+  const locale = useLocale();
+  const { currency, revenue, new_customers, revenue_per_visit } = earned;
+  return (
+    <>
+      {/* Wide enough for most amounts, so that the columns of all campaigns line up */}
+      <CampaignMetric label={t('revenue')} value={formatMoney(revenue, currency, locale)} className='min-w-20' />
+      <CampaignMetric label={t('newCustomers')} value={formatNumber(new_customers, locale)} />
+      <CampaignMetric
+        label={t('revenuePerVisit')}
+        value={revenue_per_visit === null ? '–' : formatMoney(revenue_per_visit, currency, locale)}
+        className='min-w-16'
+      />
+    </>
   );
 }
 
 type CampaignListEntryProps = {
   campaign: CampaignListItem;
+  /** Undefined while loading, and for everyone who can't see revenue. */
+  earned?: EarnedByCampaign;
   isExpanded: boolean;
   onToggle: () => void;
 };
 
-function CampaignListEntry({ campaign, isExpanded, onToggle }: CampaignListEntryProps) {
+function CampaignListEntry({ campaign, earned, isExpanded, onToggle }: CampaignListEntryProps) {
   const locale = useLocale();
   const t = useTranslations('components.campaign.campaignRow');
   const visitorsLabel = t('visitors', { count: campaign.visitors });
+  const trafficMetricClass = earned ? 'hidden xl:flex' : 'flex';
   const detailsId = `campaign-${campaign.name}-details`;
   return (
     <article className='border-border/70 bg-card/80 hover:bg-card/90 hover:border-border/90 group relative rounded-lg border p-1 shadow-sm transition duration-200 ease-out'>
@@ -121,7 +190,12 @@ function CampaignListEntry({ campaign, isExpanded, onToggle }: CampaignListEntry
         className='flex cursor-pointer items-center justify-between gap-3 px-4 py-3 lg:hidden'
         onClick={onToggle}
       >
-        <CampaignHeaderTitle name={campaign.name} sessionsLabel={visitorsLabel} />
+        <CampaignHeaderTitle
+          name={campaign.name}
+          sessionsLabel={
+            earned ? `${visitorsLabel} · ${formatMoney(earned.revenue, earned.currency, locale)}` : visitorsLabel
+          }
+        />
         <div className='flex items-center gap-2'>
           <div className='h-11 min-w-[150px] flex-1'>
             <CampaignSparkline data={campaign.sparkline} />
@@ -132,25 +206,29 @@ function CampaignListEntry({ campaign, isExpanded, onToggle }: CampaignListEntry
 
       {/* Desktop header row */}
       <div
-        className='hidden cursor-pointer grid-cols-[minmax(180px,1.5fr)_repeat(3,auto)_minmax(140px,220px)_auto] items-center gap-4 px-4 py-3 lg:grid'
+        className={cn(
+          'hidden cursor-pointer grid-cols-[minmax(180px,1.5fr)_repeat(3,auto)_minmax(140px,220px)_auto] items-center gap-4 px-4 py-3 lg:grid',
+          earned && 'xl:grid-cols-[minmax(180px,1.5fr)_repeat(6,auto)_minmax(120px,200px)_auto]',
+        )}
         onClick={onToggle}
       >
         <CampaignHeaderTitle name={campaign.name} sessionsLabel={visitorsLabel} />
 
+        {earned && <CampaignRevenueMetrics earned={earned} />}
         <CampaignMetric
           label={t('bounceRate')}
           value={formatPercentage(campaign.bounceRate, locale)}
-          className='flex'
+          className={trafficMetricClass}
         />
         <CampaignMetric
           label={t('avgSessionDuration')}
           value={formatDuration(campaign.avgSessionDuration, locale)}
-          className='flex'
+          className={trafficMetricClass}
         />
         <CampaignMetric
           label={t('pagesPerSession')}
           value={formatNumber(campaign.pagesPerSession, locale)}
-          className='flex'
+          className={trafficMetricClass}
         />
 
         <div className='h-14'>
@@ -168,6 +246,7 @@ function CampaignListEntry({ campaign, isExpanded, onToggle }: CampaignListEntry
           avgSessionDuration: campaign.avgSessionDuration,
           pagesPerSession: campaign.pagesPerSession,
         }}
+        earned={earned}
       />
     </article>
   );
@@ -213,7 +292,7 @@ function CampaignToggleButton({ isExpanded, onToggle, controlsId }: CampaignTogg
 
 function CampaignMetric({ label, value, className }: { label: string; value: string; className?: string }) {
   return (
-    <div className={`flex flex-col justify-end ${className ?? ''}`}>
+    <div className={cn('flex flex-col justify-end', className)}>
       <span className='text-muted-foreground text-[10px] leading-tight font-medium tracking-wide uppercase'>
         {label}
       </span>
@@ -231,9 +310,10 @@ type CampaignInlineUTMSectionProps = {
     avgSessionDuration: number;
     pagesPerSession: number;
   };
+  earned?: EarnedByCampaign;
 };
 
-function CampaignInlineUTMSection({ details, campaignName, summary }: CampaignInlineUTMSectionProps) {
+function CampaignInlineUTMSection({ details, campaignName, summary, earned }: CampaignInlineUTMSectionProps) {
   const { utmSource, landingPages, devices, countries, browsers, operatingSystems } = details;
   const locale = useLocale();
   const t = useTranslations('components.campaign.campaignExpandedRow');
@@ -255,7 +335,7 @@ function CampaignInlineUTMSection({ details, campaignName, summary }: CampaignIn
           />
         </div>
         <div className='space-y-3 lg:col-span-2'>
-          <div className='lg:hidden'>
+          <div className={earned ? 'xl:hidden' : 'lg:hidden'}>
             <div className='grid grid-cols-2 gap-x-4 gap-y-3 px-2'>
               <div className='space-y-0.5'>
                 <p className='text-muted-foreground text-[10px] font-medium tracking-wide uppercase'>
@@ -273,6 +353,11 @@ function CampaignInlineUTMSection({ details, campaignName, summary }: CampaignIn
                   {formatNumber(summary.pagesPerSession, locale)}
                 </p>
               </div>
+              {earned && (
+                <div className='contents lg:hidden'>
+                  <CampaignRevenueMetrics earned={earned} />
+                </div>
+              )}
             </div>
           </div>
           <div className='flex flex-col gap-3'>
@@ -299,9 +384,10 @@ type CampaignExpandedRowProps = {
     avgSessionDuration: number;
     pagesPerSession: number;
   };
+  earned?: EarnedByCampaign;
 };
 
-function CampaignExpandedRow({ isExpanded, campaignName, summary }: CampaignExpandedRowProps) {
+function CampaignExpandedRow({ isExpanded, campaignName, summary, earned }: CampaignExpandedRowProps) {
   const { input, options } = useBAQueryParams();
   const { data, status } = trpc.campaign.expandedDetails.useQuery(
     { ...input, campaignName },
@@ -334,7 +420,7 @@ function CampaignExpandedRow({ isExpanded, campaignName, summary }: CampaignExpa
       ) : null}
 
       {status === 'success' && data ? (
-        <CampaignInlineUTMSection details={data} campaignName={campaignName} summary={summary} />
+        <CampaignInlineUTMSection details={data} campaignName={campaignName} summary={summary} earned={earned} />
       ) : null}
     </div>
   );

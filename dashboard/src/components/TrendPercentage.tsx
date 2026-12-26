@@ -18,7 +18,8 @@ const TrendPercentage = React.memo(
       return null;
     }
 
-    if (percentage === 0) {
+    // Too small to show counts as no change, such as the same sales at a slightly different exchange rate
+    if (Math.abs(percentage) < 0.05) {
       return noChangeText ? <span className='text-muted-foreground/70'>({noChangeText})</span> : <span>-</span>;
     }
 

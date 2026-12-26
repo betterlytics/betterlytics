@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ColumnDef } from '@tanstack/react-table';
-import { formatNumber, formatPercentage, formatString } from '@/utils/formatters';
+import { formatMoney, formatNumber, formatPercentage, formatString } from '@/utils/formatters';
 import { formatDuration } from '@/utils/dateFormatters';
 import { ReferrerTableKey, ReferrerTableRow } from '@/entities/analytics/referrers.entities';
 import { getReferrerColor } from '@/utils/referrerColors';
@@ -14,6 +14,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { useFilterClick } from '@/hooks/use-filter-click';
 import { useReferrerCategoryLabel } from '@/hooks/use-referrer-category-label';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { BARouterOutputs } from '@/trpc/client';
+import { withRevenue, type ReferrerRow } from './referrerRevenue';
 
 export const ReferrerTab = {
   All: 'all',
@@ -48,9 +51,17 @@ const SourceTypeBadge = ({ type }: { type: string }) => {
 interface ReferrerTableProps {
   data?: ToDataTable<ReferrerTableKey, ReferrerTableRow>[];
   loading?: boolean;
+  showsRevenue?: boolean;
+  /** Undefined while loading. */
+  revenue?: BARouterOutputs['revenue']['sources'];
 }
 
-export default function ReferrerTable({ data = [], loading = false }: ReferrerTableProps) {
+export default function ReferrerTable({
+  data = [],
+  loading = false,
+  showsRevenue = false,
+  revenue,
+}: ReferrerTableProps) {
   const [activeTab, setActiveTab] = useState<ReferrerTabKey>(ReferrerTab.All);
   const locale = useLocale();
   const t = useTranslations('components.referrers.table');
@@ -60,12 +71,36 @@ export default function ReferrerTable({ data = [], loading = false }: ReferrerTa
 
   const totalVisits = data.reduce((sum, row) => sum + row.current.visits, 0);
 
-  const filteredData = data.filter((row) => {
+  const revenueColumn = (
+    dataKey: 'revenue' | 'new_customers' | 'revenue_per_visit',
+    header: string,
+    formatter: (value: number, currency: string) => string,
+  ): ColumnDef<ReferrerRow> => ({
+    id: dataKey,
+    header,
+    accessorFn: (row) => row.current[dataKey] ?? 0,
+    cell: ({ row }) =>
+      revenue ? (
+        <TableCompareCell
+          row={row.original}
+          dataKey={dataKey}
+          formatter={(value) => formatter(value, revenue.currency)}
+          allowNullish
+        />
+      ) : (
+        <Skeleton className='h-4 w-12' />
+      ),
+  });
+  const money = (value: number, currency: string) => formatMoney(value, currency, locale);
+
+  const rows = useMemo(() => withRevenue(data, revenue?.rows), [data, revenue]);
+
+  const filteredData = rows.filter((row) => {
     if (activeTab === ReferrerTab.All) return true;
     return row.current.source_type.toLowerCase() === activeTab.toLowerCase();
   });
 
-  const columns: ColumnDef<ToDataTable<ReferrerTableKey, ReferrerTableRow>>[] = [
+  const columns: ColumnDef<ReferrerRow>[] = [
     {
       accessorKey: 'source',
       header: t('columns.source'),
@@ -129,6 +164,13 @@ export default function ReferrerTable({ data = [], loading = false }: ReferrerTa
       cell: ({ getValue }) => formatPercentage(getValue<number>(), locale),
       enableSorting: true,
     },
+    ...(showsRevenue
+      ? [
+          revenueColumn('revenue', t('columns.revenue'), money),
+          revenueColumn('new_customers', t('columns.newCustomers'), (value) => formatNumber(value, locale)),
+          revenueColumn('revenue_per_visit', t('columns.revenuePerVisit'), money),
+        ]
+      : []),
     {
       accessorKey: 'bounce_rate',
       header: t('columns.bounceRate'),

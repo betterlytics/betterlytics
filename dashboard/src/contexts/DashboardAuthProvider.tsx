@@ -9,6 +9,8 @@ type DashboardAuthContextValue = {
   role: DashboardRole;
   hasPermission: (permission: Permission) => boolean; // Returns false if demo mode
   canMutate: boolean;
+  /** Whether pages have revenue to show. Says more than canViewRevenue, which only knows the role. */
+  showsRevenue: boolean;
 };
 
 const DashboardAuthContext = createContext<DashboardAuthContextValue | null>(null);
@@ -16,10 +18,16 @@ const DashboardAuthContext = createContext<DashboardAuthContextValue | null>(nul
 type DashboardAuthProviderProps = {
   isDemo: boolean;
   role: DashboardRole;
+  showsRevenue?: boolean;
   children: React.ReactNode;
 };
 
-export function DashboardAuthProvider({ isDemo, role, children }: DashboardAuthProviderProps) {
+export function DashboardAuthProvider({
+  isDemo,
+  role,
+  showsRevenue = false,
+  children,
+}: DashboardAuthProviderProps) {
   const hasPermissionCheck = useCallback(
     (permission: Permission): boolean => {
       if (isDemo) return false;
@@ -34,8 +42,9 @@ export function DashboardAuthProvider({ isDemo, role, children }: DashboardAuthP
       role,
       hasPermission: hasPermissionCheck,
       canMutate: !isDemo && role !== 'viewer',
+      showsRevenue,
     }),
-    [isDemo, role, hasPermissionCheck],
+    [isDemo, role, hasPermissionCheck, showsRevenue],
   );
 
   return <DashboardAuthContext.Provider value={value}>{children}</DashboardAuthContext.Provider>;

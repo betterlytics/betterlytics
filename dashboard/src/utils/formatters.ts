@@ -13,6 +13,22 @@ export function formatNumber(num: number, locale?: SupportedLanguages, opts?: In
 }
 
 /**
+ * Format an amount of money (e.g., $29, $1,938, $2.93). Cents only show below 100, and from 100,000 on it is
+ * shortened (e.g., $123.5K).
+ */
+export function formatMoney(amount: number, currency: string, locale?: SupportedLanguages): string {
+  const size = Math.abs(amount);
+  const hasCents = size < 100 && Math.round(size * 100) % 100 !== 0;
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    ...(size >= 100_000
+      ? { notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }
+      : { minimumFractionDigits: hasCents ? 2 : 0, maximumFractionDigits: hasCents ? 2 : 0 }),
+  }).format(amount);
+}
+
+/**
  * Format a number (e.g., 42.5) as a locale-aware percentage (e.g., 42.5%, 42,5 %).
  */
 export function formatPercentage(

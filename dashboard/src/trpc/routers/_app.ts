@@ -21,6 +21,7 @@ import { annotationsRouter } from '@/trpc/routers/annotations';
 import { systemRouter } from '@/trpc/routers/system';
 import { monitorsRouter } from '@/trpc/routers/monitors';
 import { heatmapCapturesRouter } from '@/trpc/routers/heatmapCaptures';
+import { revenueRouter } from '@/trpc/routers/revenue';
 
 export const appRouter = createRouter({
   overview: overviewRouter,
@@ -45,6 +46,7 @@ export const appRouter = createRouter({
   system: systemRouter,
   monitors: monitorsRouter,
   heatmapCaptures: heatmapCapturesRouter,
+  revenue: revenueRouter,
 });
 
 export type AppRouter = typeof appRouter;

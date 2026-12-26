@@ -12,6 +12,7 @@ export const ROLE_PERMISSIONS = {
   canPublishStatusPages: ['owner', 'admin'],
   canDeleteStatusPages: ['owner', 'admin'],
   canCaptureHeatmaps: ['owner', 'admin', 'editor'],
+  canViewRevenue: ['owner', 'admin'],
 } satisfies Record<string, readonly DashboardRole[]>;
 
 export type Permission = keyof typeof ROLE_PERMISSIONS;

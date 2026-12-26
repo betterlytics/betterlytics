@@ -33,5 +33,6 @@ function comparePercentage(current: unknown, previous?: unknown) {
     return null;
   }
 
-  return ((current - previous) / previous) * 100;
+  // Revenue can be negative, after a period with more refunds than sales
+  return ((current - previous) / Math.abs(previous)) * 100;
 }
