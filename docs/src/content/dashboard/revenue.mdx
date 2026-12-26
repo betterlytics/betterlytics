@@ -9,7 +9,11 @@ import { Callout } from "nextra/components";
 
 Connect your payment provider and see what your traffic earns: which referrers and campaigns bring in paying customers, and how much a visit from each of them is worth. It works without cookies, and you store nothing in your own database.
 
-Betterlytics supports **Stripe** and **Polar**. You can connect both to the same dashboard, and their revenue adds up.
+Betterlytics supports **Stripe** and **Polar**. You can connect both to the same dashboard, and their revenue adds up. On Betterlytics Cloud, revenue is included from the Plus plan and up.
+
+<div style={{ textAlign: "center", margin: "20px 0" }}>
+  ![Revenue on the overview](/images/dashboard/revenue-overview.webp)
+</div>
 
 ## Setting It Up
 
@@ -21,11 +25,15 @@ It takes two steps. The first one shows your revenue. The second one shows where
 2. Follow the link to create a key that can only read, and paste it into Betterlytics
 3. Your payments are imported right away, up to five years back, or as far back as your dashboard keeps data
 
-New payments show up within about five minutes.
+New payments show up within about five minutes. The import looks back only once, so if you want more history, raise the retention under **Settings > Data** before you connect.
 
-**Stripe** needs a restricted key with read access to Charges and Refunds, Checkout Sessions, Invoices, Disputes and Events. The link fills this in for you. Full secret keys (`sk_...`) are refused, because they can move money.
+<div style={{ textAlign: "center", margin: "20px 0" }}>
+  ![A connected payment provider under Settings, Revenue](/images/dashboard/revenue-settings.webp)
+</div>
 
-**Polar** needs an organization access token with `events:read`, `orders:read`, `refunds:read` and `disputes:read`.
+**Stripe** needs a key that starts with `rk_`, with read access to Charges and Refunds, Checkout Sessions, Invoices, Disputes and Events. The link fills this in for you. Stripe calls it a restricted key, or in newer accounts a secret key with limited permissions. Keys with full access (`sk_...`) are refused, because they can move money.
+
+**Polar** needs an organization access token with `events:read`, `orders:read`, `refunds:read` and `disputes:read`. Choose **No expiration**, or the import stops when the token runs out.
 
 ### 2. Link payments to visits
 
@@ -37,6 +45,8 @@ In the page, right when the buyer clicks to pay:
 const visitRef = window.betterlytics?.visitRef?.();
 ```
 
+The type definitions of the npm package don't list `visitRef` yet. In TypeScript, write `(window as any).betterlytics?.visitRef?.()` until they do.
+
 Send the value to your server, and add it where the checkout is created.
 
 With Stripe:
@@ -45,6 +55,7 @@ With Stripe:
 const session = await stripe.checkout.sessions.create({
   // ...what you already have
   metadata: {
+    // ...your own metadata, if you have any
     ...(visitRef && { betterlytics_ref: visitRef }),
   },
 });
@@ -56,6 +67,7 @@ With Polar:
 const checkout = await polar.checkouts.create({
   // ...what you already have
   metadata: {
+    // ...your own metadata, if you have any
     ...(visitRef && { betterlytics_ref: visitRef }),
   },
 });
@@ -96,7 +108,7 @@ If you create Stripe PaymentIntents or subscriptions yourself, put `betterlytics
 | What the buyer does | Revenue shows under |
 | --- | --- |
 | Arrives from Google and pays in that visit | Google |
-| Arrives from Google in the morning, comes back directly in the evening and pays | Google |
+| Arrives from Google, leaves, and comes back directly on the same day (UTC) to pay | Google |
 | Arrives from Google, and pays from a bookmark a week later | Direct |
 | Renews a subscription | The source of the first payment |
 | Gets a refund | The source of the payment that is refunded |
@@ -111,13 +123,17 @@ Coming back from a Stripe or Polar checkout never counts as a source, and neithe
 
 Revenue appears on three pages once a provider is connected:
 
-- **Overview**: a revenue tile, with a chart when you click it
+- **Overview**: a revenue tile. Click it to see the chart, the number of payments, new customers, and what was refunded or disputed
 - **Referrers**: revenue, new customers and revenue per visit for every source
 - **Campaigns**: the same for every campaign
 
+<div style={{ textAlign: "center", margin: "20px 0" }}>
+  ![Revenue by referrer](/images/dashboard/revenue-referrers.webp)
+</div>
+
 **Revenue** is what customers paid, tax included, minus refunds and disputes. Money counts on the day it moved, so a refund counts on the day of the refund. A card payment that is authorized first and captured later counts on the day it was authorized.
 
-**New customers** paid for the first time. Someone on a free trial counts from their first payment.
+**New customers** paid for the first time. Someone on a free trial counts from their first payment. Someone who pays without a customer record can't be recognized, so each of their payments counts as a new customer. Stripe Checkout makes no customer record for one-time payments unless you ask for it with `customer_creation: "always"`.
 
 **Revenue per visit** divides what was bought at a checkout by the number of visits. Renewals and plan changes are left out, since they belong to older visits.
 
@@ -125,7 +141,7 @@ Filters work on revenue too. They look at the visit that gets the credit, so pay
 
 ### Payments that aren't matched
 
-Every payment counts in the total, also when Betterlytics can't tell which visit it came from. Reports say how much that is, and **Settings > Revenue** says why:
+Every payment counts in the total on the Overview, also when Betterlytics can't tell which visit it came from. Referrers and Campaigns leave those payments out and say how much they add up to. **Settings > Revenue** says why they aren't matched:
 
 - **Without a reference**: an ad blocker stopped the script, the invoice was sent by hand, or the checkout doesn't have the code yet
 - **With a reference that no visit made**: for example when a test system shares your payment account. These are tried again for three days, in case the reference arrives late
@@ -135,7 +151,7 @@ If your dashboard keeps data for less than a year, yearly renewals can't be matc
 
 ### Currencies
 
-If your customers pay in several currencies, everything is converted to one. That starts out as the currency most of your payments are in, and you can change it in **Settings > Revenue**. Betterlytics uses the last rate the European Central Bank published before the day of the payment, so totals from the past never change. The bank covers about 30 currencies. Payments in any other currency are listed separately.
+If your customers pay in several currencies, everything is converted to one. That starts out as the currency most of your payments are in, and you can change it in **Settings > Revenue**. Betterlytics uses the last rate the European Central Bank published before the day of the payment, so a changing rate never changes past totals. The bank covers about 30 currencies. Payments in any other currency are listed separately.
 
 ## Who Can See Revenue
 
@@ -145,15 +161,23 @@ Public links and email reports never show revenue.
 
 ## One Account for Several Sites
 
-If one Stripe or Polar account sells for several sites, every dashboard you connect it to would show all of the revenue. Open the menu next to the provider in **Settings > Revenue**, click **Choose products**, and pick the ones that belong to this dashboard. You can change this at any time, and it also applies to past payments. A product you add later only counts once you pick it there, so this doesn't suit shops that create a new product for every order.
+If one Stripe or Polar account sells for several sites, every dashboard you connect it to would show all of the revenue. Open the menu next to the provider in **Settings > Revenue**, click **Choose products**, switch off **Count all products**, and pick the ones that belong to this dashboard. You can change this at any time, and it also applies to past payments.
+
+A product you add later only counts once you pick it there, so this doesn't suit shops that create a new product for every order. Payments without a product, such as those from your own payment form, don't count at all then. A purchase with products for two sites counts in full on both.
 
 ## Trying It Out
 
 You can connect a Stripe test key (`rk_test_...`) or a token from Polar's sandbox first. The dashboard then shows your test payments and says so. As soon as you connect a live key, test payments no longer count.
 
+## When a Key Stops Working
+
+Keys can be deleted, expire or lose a permission. **Settings > Revenue** then shows **Needs attention**, the reports say that recent payments are missing, and the owner of the dashboard gets an email. Click **Replace key** and paste a new one. The payments you missed are imported then.
+
+The new key has to be for the same account. To switch to another account, disconnect the provider first.
+
 ## What Betterlytics Stores
 
-For each payment, refund or dispute: the amount, currency and time, the provider's ids for the payment, customer and subscription, the products and the reference. Next to that, a copy of the visit that gets the credit: its id and start, source, campaign, landing page, location, device, browser and operating system.
+For each payment, refund or dispute: the amount, currency and time, the provider's ids for the payment, customer and subscription, the products and the reference. Next to that, a copy of the visit that gets the credit: its id and start, source, campaign, landing page, location, device, browser and operating system. The same copy is kept for each customer and subscription, so that renewals can be credited. That includes free trials that are never paid.
 
 Names, email addresses, postal addresses and card details are dropped during the import and never saved. Your key is stored encrypted, and deleted as soon as you disconnect. The payments follow within minutes.
 
@@ -173,6 +197,6 @@ Agents only get totals, never single payments or customers.
 
 ## Self-Hosting
 
-Revenue is off by default. Set `ENABLE_REVENUE=true` in `.env` and restart.
+Revenue is included, and nothing happens until you connect a provider. From then on, your server asks `api.stripe.com` or `api.polar.sh` for new payments every five minutes, and `www.ecb.europa.eu` for exchange rates once a day. It needs no webhook, so it also works behind a firewall.
 
-Your server then connects to `api.stripe.com` or `api.polar.sh` for the providers you connect, and to `www.ecb.europa.eu` once a day for exchange rates. It asks for new payments itself, so it works behind a firewall and needs no webhook.
+To remove revenue from your instance, disconnect your payment providers first, so that their payments are deleted. Then set `ENABLE_REVENUE=false` in `.env` and run `docker compose up -d --wait`.

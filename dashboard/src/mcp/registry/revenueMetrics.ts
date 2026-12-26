@@ -52,7 +52,7 @@ export const REVENUE_METRICS = [
     key: 'new_customers',
     unit: 'count',
     description:
-      'Customers who paid for the first time. Someone on a free trial counts once the first payment is made.',
+      'Customers who paid for the first time. Someone on a free trial counts once the first payment is made. Payments without a customer record each count as a new customer.',
     expression: safeSql`${RevenueMetricSql.newCustomers} AS new_customers`,
   },
   {
