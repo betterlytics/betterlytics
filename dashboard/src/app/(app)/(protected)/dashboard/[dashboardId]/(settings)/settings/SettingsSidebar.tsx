@@ -1,4 +1,13 @@
-import { Database, Shield, AlertTriangle, Users, ChevronLeft, Mail, Webhook } from 'lucide-react';
+import {
+  Database,
+  Shield,
+  AlertTriangle,
+  Users,
+  ChevronLeft,
+  Mail,
+  Webhook,
+  CircleDollarSign,
+} from 'lucide-react';
 import { MCPIcon } from '@/components/icons';
 import {
   Sidebar,
@@ -75,6 +84,16 @@ export default async function SettingsSidebar({ dashboardId }: SettingsSidebarPr
       href: `/dashboard/${dashboardId}/settings/integrations`,
       icon: <Webhook size={16} />,
     },
+    ...(isFeatureEnabled('enableRevenue')
+      ? [
+          {
+            name: t('revenue'),
+            key: 'revenue',
+            href: `/dashboard/${dashboardId}/settings/revenue`,
+            icon: <CircleDollarSign size={16} />,
+          },
+        ]
+      : []),
     {
       name: t('dangerZone'),
       key: 'danger-zone',
