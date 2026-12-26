@@ -20,7 +20,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { CompactPagination } from '@/components/CompactPagination';
 import { PaginationControls } from '@/components/PaginationControls';
 import CampaignRowSkeleton from '@/components/skeleton/CampaignRowSkeleton';
-import { RevenueNotes } from '@/components/revenue/RevenueNotes';
+import { RevenueNotes, UnmatchedRevenue } from '@/components/revenue/RevenueNotes';
 import { cn } from '@/lib/utils';
 
 type RouterOutputs = inferRouterOutputs<AppRouter>;
@@ -119,18 +119,21 @@ export default function CampaignList() {
           />
         ))}
 
-      <PaginationControls
-        pageIndex={safePageIndex}
-        totalPages={totalPages}
-        pageSize={pageSize}
-        totalItems={totalCampaigns}
-        onPageChange={handlePageChange}
-        onPageSizeChange={handlePageSizeChange}
-      />
+      {totalCampaigns > 0 && (
+        <PaginationControls
+          pageIndex={safePageIndex}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          totalItems={totalCampaigns}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+        />
+      )}
 
       {revenue && (
         <RevenueNotes notes={revenue}>
-          {tRevenue('credit', { amount: formatMoney(revenue.noCampaignRevenue, revenue.currency, locale) })}
+          <p>{tRevenue('credit', { amount: formatMoney(revenue.noCampaignRevenue, revenue.currency, locale) })}</p>
+          <UnmatchedRevenue notes={revenue} />
         </RevenueNotes>
       )}
     </div>

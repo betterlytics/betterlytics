@@ -5388,9 +5388,9 @@
   },
   "revenue": {
     "overview": {
-      "payments": "{count, plural, one {# pagamento} other {# pagamenti}}",
-      "newCustomers": "{count, plural, one {# nuovo cliente} other {# nuovi clienti}}",
-      "refunds": "{amount} rimborsati o contestati",
+      "payments": "Pagamenti",
+      "newCustomers": "Nuovi clienti",
+      "refunds": "Rimborsati o contestati",
       "unconverted": "Non inclusi: {amounts}, perché manca un tasso di cambio."
     },
     "referrers": {
@@ -5401,7 +5401,7 @@
       "noVisits": "Nessuna visita nel periodo"
     },
     "notes": {
-      "unmatched": "{amount} da {count, plural, one {# pagamento} other {# pagamenti}} non sono associati a una visita.",
+      "unmatched": "Non mostrati qui: {amount} da {count, plural, one {# pagamento} other {# pagamenti}} che non è stato possibile associare a una visita.",
       "test": "Questi sono pagamenti di prova. Collega una chiave live per vedere i ricavi reali.",
       "importing": "L'importazione dei pagamenti è ancora in corso, quindi questi numeri aumenteranno.",
       "needsAttention": "La chiave di un fornitore di pagamenti ha smesso di funzionare, quindi mancano i pagamenti recenti.",

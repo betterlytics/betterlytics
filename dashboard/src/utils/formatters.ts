@@ -17,7 +17,9 @@ export function formatNumber(num: number, locale?: SupportedLanguages, opts?: In
  * shortened (e.g., $123.5K).
  */
 export function formatMoney(amount: number, currency: string, locale?: SupportedLanguages): string {
-  const size = Math.abs(amount);
+  // A sum that cancels out can end a hair below zero, which would show as "-$0"
+  const value = Math.round(amount * 100) / 100 || 0;
+  const size = Math.abs(value);
   const hasCents = size < 100 && Math.round(size * 100) % 100 !== 0;
   return new Intl.NumberFormat(locale, {
     style: 'currency',
@@ -25,7 +27,7 @@ export function formatMoney(amount: number, currency: string, locale?: Supported
     ...(size >= 100_000
       ? { notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }
       : { minimumFractionDigits: hasCents ? 2 : 0, maximumFractionDigits: hasCents ? 2 : 0 }),
-  }).format(amount);
+  }).format(value);
 }
 
 /**

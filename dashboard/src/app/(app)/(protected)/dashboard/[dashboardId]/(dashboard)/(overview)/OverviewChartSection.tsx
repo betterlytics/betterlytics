@@ -9,7 +9,7 @@ import type { SupportedLanguages } from '@/constants/i18n';
 import { type SummaryCardData } from '@/components/dashboard/SummaryCardsSection';
 import InlineMetricsHeader from '@/components/dashboard/InlineMetricsHeader';
 import { RevenueNotes } from '@/components/revenue/RevenueNotes';
-import { formatMoney, formatPercentage } from '@/utils/formatters';
+import { formatMoney, formatNumber, formatPercentage } from '@/utils/formatters';
 import { useChartAnnotations } from '@/hooks/useChartAnnotations';
 import { useAnnotationsVisibility } from '@/hooks/use-annotations-visibility';
 import { BARouterOutputs } from '@/trpc/client';
@@ -168,7 +168,12 @@ export default function OverviewChartSection({
         cards ? (
           <>
             <InlineMetricsHeader cards={cards} />
-            {activeMetric === 'revenue' && revenue && <RevenueDetails revenue={revenue} />}
+            {revenue &&
+              (activeMetric === 'revenue' ? (
+                <RevenueDetails revenue={revenue} />
+              ) : (
+                <RevenueWarning {...revenue} />
+              ))}
           </>
         ) : undefined
       }
@@ -184,32 +189,51 @@ export default function OverviewChartSection({
   );
 }
 
+/** While another tile is open: why the number on the revenue tile is not the whole story. */
+function RevenueWarning({ isTest, importState }: Pick<RevenueSummary, 'isTest' | 'importState'>) {
+  const t = useTranslations('dashboard.metrics');
+  if (!isTest && importState === 'up_to_date') return null;
+
+  return (
+    <div className='mt-4 px-2 2xl:px-3'>
+      <p className='text-xs font-medium'>{t('revenue')}</p>
+      <RevenueNotes notes={{ isTest, importState, isFiltered: false }} />
+    </div>
+  );
+}
+
 /** What the total is made of, between the tiles and the chart. */
 function RevenueDetails({ revenue }: { revenue: RevenueSummary }) {
   const t = useTranslations('revenue.overview');
   const locale = useLocale();
-  const money = (amount: number) => formatMoney(amount, revenue.currency, locale);
 
   const details = [
-    t('payments', { count: revenue.payments }),
-    t('newCustomers', { count: revenue.newCustomers }),
-    ...(revenue.refunds !== 0 ? [t('refunds', { amount: money(-revenue.refunds) })] : []),
+    { label: t('payments'), value: formatNumber(revenue.payments, locale) },
+    { label: t('newCustomers'), value: formatNumber(revenue.newCustomers, locale) },
+    { label: t('refunds'), value: formatMoney(revenue.refunds, revenue.currency, locale) },
   ];
 
   return (
-    <div className='mt-4 space-y-1 px-2 2xl:px-3'>
-      <ul className='flex flex-wrap gap-x-4 gap-y-1 text-sm'>
-        {details.map((detail) => (
-          <li key={detail}>{detail}</li>
+    <div className='mt-4 flex flex-col gap-3 px-2 2xl:px-3'>
+      <dl className='divide-border grid grid-cols-3 divide-x sm:flex'>
+        {details.map(({ label, value }) => (
+          // At the bottom, so that the numbers stay on one line when a label takes two
+          <div key={label} className='flex min-w-0 flex-col justify-end px-3 first:pl-0 last:pr-0 sm:px-6'>
+            <dt className='text-muted-foreground text-xs'>{label}</dt>
+            <dd className='text-foreground mt-0.5 truncate text-base font-semibold'>{value}</dd>
+          </div>
         ))}
-      </ul>
+      </dl>
       <RevenueNotes notes={revenue}>
-        {revenue.unconverted.length > 0 &&
-          t('unconverted', {
-            amounts: revenue.unconverted
-              .map(({ currency, amount }) => formatMoney(amount, currency, locale))
-              .join(', '),
-          })}
+        {revenue.unconverted.length > 0 && (
+          <p>
+            {t('unconverted', {
+              amounts: revenue.unconverted
+                .map(({ currency, amount }) => formatMoney(amount, currency, locale))
+                .join(', '),
+            })}
+          </p>
+        )}
       </RevenueNotes>
     </div>
   );

@@ -1,3 +1,4 @@
+import { metricsGrid } from '@/components/dashboard/metricsGrid';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
@@ -7,7 +8,7 @@ type InlineMetricsHeaderSkeletonProps = {
 
 export default function InlineMetricsHeaderSkeleton({ titles }: InlineMetricsHeaderSkeletonProps) {
   return (
-    <div className='grid grid-cols-2 gap-1 lg:grid-cols-3 xl:grid-flow-col xl:grid-cols-none'>
+    <div className={metricsGrid(titles?.length ?? 0)}>
       {titles?.map((title, idx) => {
         return (
           <div

@@ -5388,10 +5388,10 @@
   },
   "revenue": {
     "overview": {
-      "payments": "{count, plural, one {# payment} other {# payments}}",
-      "newCustomers": "{count, plural, one {# new customer} other {# new customers}}",
-      "refunds": "{amount} refunded or disputed",
-      "unconverted": "Not included: {amounts}, because there is no exchange rate for it."
+      "payments": "Payments",
+      "newCustomers": "New customers",
+      "refunds": "Refunded or disputed",
+      "unconverted": "Not included: {amounts}, because there is no exchange rate."
     },
     "referrers": {
       "credit": "A purchase counts for the source of the visit that paid, and renewals for the source of the first payment."
@@ -5401,7 +5401,7 @@
       "noVisits": "No visits in this period"
     },
     "notes": {
-      "unmatched": "{amount} from {count, plural, one {# payment} other {# payments}} isn't matched to a visit.",
+      "unmatched": "Not shown here: {amount} from {count, plural, one {# payment} other {# payments}} that couldn't be matched to a visit.",
       "test": "These are test payments. Connect a live key to see real revenue.",
       "importing": "Payments are still being imported, so these numbers will go up.",
       "needsAttention": "A payment provider's key stopped working, so recent payments are missing.",

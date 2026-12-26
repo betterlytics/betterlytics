@@ -5388,9 +5388,9 @@
   },
   "revenue": {
     "overview": {
-      "payments": "{count, plural, one {# betaling} other {# betalinger}}",
-      "newCustomers": "{count, plural, one {# ny kunde} other {# nye kunder}}",
-      "refunds": "{amount} refunderet eller i tvist",
+      "payments": "Betalinger",
+      "newCustomers": "Nye kunder",
+      "refunds": "Refunderet eller i tvist",
       "unconverted": "Ikke medregnet: {amounts}, fordi der ikke findes en valutakurs."
     },
     "referrers": {
@@ -5401,7 +5401,7 @@
       "noVisits": "Ingen besøg i perioden"
     },
     "notes": {
-      "unmatched": "{amount} fra {count, plural, one {# betaling} other {# betalinger}} er ikke knyttet til et besøg.",
+      "unmatched": "Ikke vist her: {amount} fra {count, plural, one {# betaling} other {# betalinger}}, der ikke kunne knyttes til et besøg.",
       "test": "Dette er testbetalinger. Forbind en live-nøgle for at se den rigtige omsætning.",
       "importing": "Betalingerne er stadig ved at blive importeret, så tallene stiger endnu.",
       "needsAttention": "Nøglen til en betalingsudbyder er holdt op med at virke, så de seneste betalinger mangler.",

@@ -9,7 +9,7 @@ import { useBAQueryParams, useRevenueQueryOptions } from '@/trpc/hooks';
 import { trpc } from '@/trpc/client';
 import { useQueryState } from '@/hooks/use-query-state';
 import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
-import { RevenueNotes } from '@/components/revenue/RevenueNotes';
+import { RevenueNotes, UnmatchedRevenue } from '@/components/revenue/RevenueNotes';
 
 export default function ReferrersTableSection() {
   const { input, options } = useBAQueryParams();
@@ -40,7 +40,10 @@ export default function ReferrersTableSection() {
       </CardContent>
       {revenue && (
         <div className='pt-2'>
-          <RevenueNotes notes={revenue}>{tRevenue('credit')}</RevenueNotes>
+          <RevenueNotes notes={revenue}>
+            <p>{tRevenue('credit')}</p>
+            <UnmatchedRevenue notes={revenue} />
+          </RevenueNotes>
         </div>
       )}
     </Card>

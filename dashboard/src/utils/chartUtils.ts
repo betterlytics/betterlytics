@@ -43,7 +43,8 @@ export function formatDifference(
   const sign = diff > 0 ? '+' : '';
   const formattedDiff = formatter ? formatter(diff, locale) : formatNumber(diff, locale);
 
-  const percentageValue = (diff / previous) * 100;
+  // A day with more refunds than sales is negative, and going up from there is still a rise
+  const percentageValue = (diff / Math.abs(previous)) * 100;
   const percentage = formatPercentage(percentageValue, locale);
 
   if (previous !== 0 && includePreviousNumber) {

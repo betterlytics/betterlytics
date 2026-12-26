@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dateLabelFormatter, granularityDateFormatter } from './chartUtils';
+import { dateLabelFormatter, formatDifference, granularityDateFormatter } from './chartUtils';
 
 describe('chart date formatters in a zone', () => {
   it('labels an hour bucket with the zone wall clock', () => {
@@ -14,5 +14,16 @@ describe('chart date formatters in a zone', () => {
 
     expect(granularityDateFormatter('week', 'en', 'Asia/Tokyo')(tokyoMonday)).toContain('Sep 21');
     expect(dateLabelFormatter('week', 'en', 'Asia/Tokyo')(tokyoMonday.getTime())).toContain('Sep 21');
+  });
+});
+
+describe('formatDifference', () => {
+  it.each([
+    [150, 100, '+50% (+50)'],
+    [50, 100, '-50% (-50)'],
+    [100, -50, '+300% (+150)'], // from a day with more refunds than sales
+    [-100, -50, '-100% (-50)'],
+  ])('from %i, compared with %i', (current, previous, difference) => {
+    expect(formatDifference(current, previous, true)).toBe(difference);
   });
 });
