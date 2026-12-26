@@ -86,14 +86,14 @@ export const paymentImportScanJobDefinition = {
   deadLetter: undefined,
 } as const satisfies JobDefinition;
 
-// One per connection, by singletonKey, so a broken or slow one never holds up the others. A month of a busy account
-// can take a while, so the heartbeat is what notices a crashed worker
+// One per connection, by singletonKey, so a broken or slow one never holds up the others. The scan queues the next try.
+// A month of a busy account can take hours, so the heartbeat is what notices a crashed worker
 export const paymentImportJobDefinition = {
   name: 'payment-import',
   schedule: undefined,
-  retryLimit: 3,
-  retryBackoff: true,
-  expireInSeconds: 3600,
+  retryLimit: 0,
+  retryBackoff: false,
+  expireInSeconds: 6 * 60 * 60,
   heartbeatSeconds: 60,
   policy: 'exclusive',
   concurrency: 4,

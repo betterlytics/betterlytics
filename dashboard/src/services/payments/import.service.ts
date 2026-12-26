@@ -7,7 +7,6 @@ import {
   type PaymentReceived,
 } from '@/entities/payments/payments.entities';
 import type { PaymentRow, PaymentSourceRow } from '@/entities/payments/paymentRows.entities';
-import { canDashboardUseRevenue } from '@/lib/billing/capabilityAccess';
 import {
   findMainCurrency,
   findPayments,
@@ -21,6 +20,7 @@ import {
 } from '@/repositories/clickhouse/payments.repository';
 import {
   findPaymentConnectionForImport,
+  findPaymentScopes,
   updatePaymentConnection,
 } from '@/repositories/postgres/paymentConnection.repository';
 import { updateSettings } from '@/repositories/postgres/dashboardSettings.repository';
@@ -176,10 +176,9 @@ async function importWindow(
  * Brings one connection up to date. Progress is saved after every window, so an import that is stopped
  * goes on where it was, and a server that was off for a week catches up by itself.
  */
-export async function importPayments(connectionId: string): Promise<void> {
+export async function importPayments(connectionId: string, signal?: AbortSignal): Promise<void> {
   const connection = await findPaymentConnectionForImport(connectionId);
   if (!connection) return; // Deleted since the import was queued
-  if (!(await canDashboardUseRevenue(connection.dashboardId))) return; // Goes on where it was after an upgrade
 
   const now = new Date();
   const deadline = Date.now() + TIME_BUDGET_MS;
@@ -189,6 +188,7 @@ export async function importPayments(connectionId: string): Promise<void> {
       PAYMENT_PROVIDERS[connection.provider],
       decryptCredentials(connection.credentials),
       connection.mode,
+      { signal },
     );
 
     await retryUnresolved(connection, now);
@@ -211,7 +211,7 @@ export async function importPayments(connectionId: string): Promise<void> {
 
     if (importedUntil >= now) await chooseCurrency(connection);
   } catch (error) {
-    // Anything else is tried again by the queue, with growing pauses
+    // Anything else is tried again with the next scan
     if (!(error instanceof ProviderError) || !error.needsCustomer) throw error;
 
     // Someone may have replaced the key while this import was still using the old one
@@ -230,6 +230,11 @@ export async function importPayments(connectionId: string): Promise<void> {
 /** Reports start in the currency most payments are in. Settings can change it at any time. */
 async function chooseCurrency(connection: PaymentConnectionWithSite): Promise<void> {
   if (connection.revenueCurrency) return;
+  if (connection.mode === 'test') {
+    // Reports leave test payments out as soon as there is a live connection
+    const connections = await findPaymentScopes(connection.dashboardId);
+    if (connections.some(({ mode }) => mode === 'live')) return;
+  }
   const revenueCurrency = await findMainCurrency(connection.siteId, [connection.id]);
   if (revenueCurrency) await updateSettings(connection.dashboardId, { revenueCurrency });
 }

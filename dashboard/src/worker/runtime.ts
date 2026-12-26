@@ -46,7 +46,7 @@ async function registerWorkers(boss: PgBoss): Promise<void> {
           const endTimer = jobDurationSeconds.startTimer({ job_name: runtimeJob.name });
           jobsInFlight.inc({ job_name: runtimeJob.name });
           try {
-            await runtimeJob.handler(j.data);
+            await runtimeJob.handler(j.data, j.signal);
             jobRunsTotal.inc({ job_name: runtimeJob.name, status: 'success' });
             endTimer({ status: 'success' });
             jobLastRunTimestamp.set({ job_name: runtimeJob.name, status: 'success' }, Date.now() / 1000);

@@ -2,6 +2,7 @@
 
 import type { PaymentConnectionWithSite } from '@/entities/payments/paymentConnection.entities';
 import { PAYMENT_PROVIDER_IDS } from '@/entities/payments/payments.entities';
+import { canDashboardUseRevenue } from '@/lib/billing/capabilityAccess';
 import { deleteConnectionData, findConnectionsWithData } from '@/repositories/clickhouse/payments.repository';
 import { findAllPaymentConnections } from '@/repositories/postgres/paymentConnection.repository';
 import { paymentConnections, paymentImportDelaySeconds } from '@/services/payments/payments.metrics';
@@ -28,11 +29,13 @@ function measure(connections: PaymentConnectionWithSite[], now: Date): void {
   }
 }
 
-/** Every five minutes: queues an import for each connection, and deletes the payments of those that are gone. */
-export async function scanPaymentConnections(now: Date = new Date()): Promise<void> {
-  // Read in this order, so a provider that is connected in the meantime is never taken for one that is gone
-  const withData = await findConnectionsWithData();
-  const connections = await findAllPaymentConnections();
+/** Every five minutes: queues an import for each connection whose plan includes revenue. */
+export async function queueDueImports(now: Date = new Date()): Promise<void> {
+  const connections: PaymentConnectionWithSite[] = [];
+  for (const connection of await findAllPaymentConnections()) {
+    // The others are paused, and go on where they were after an upgrade
+    if (await canDashboardUseRevenue(connection.dashboardId)) connections.push(connection);
+  }
   measure(connections, now);
 
   // Broken keys are tried once an hour, so a connection recovers by itself when its key works again
@@ -40,13 +43,20 @@ export async function scanPaymentConnections(now: Date = new Date()): Promise<vo
   for (const { id, status } of connections) {
     if (status === 'ok' || triesBrokenKeys) await queuePaymentImport(id);
   }
+}
 
-  // Disconnecting a provider, or deleting a dashboard or an account, only deletes the connection itself. This also
-  // cleans up after an import that was still running at that moment.
-  const existing = new Set(connections.map(({ id }) => id));
-  const orphans = withData.filter(({ id }) => !existing.has(id));
-  if (orphans.length > 0) {
-    await deleteConnectionData(orphans);
-    console.info({ job: 'payment-import-scan', connections: connections.length, deleted: orphans.length });
-  }
+/**
+ * Disconnecting a provider, or deleting a dashboard or an account, only deletes the connection itself. This follows
+ * within minutes, and also cleans up after an import that was still running at that moment.
+ */
+export async function deletePaymentsOfGoneConnections(): Promise<void> {
+  // Read in this order, so a provider that is connected in the meantime is never taken for one that is gone
+  const withData = await findConnectionsWithData();
+  if (withData.length === 0) return;
+  const existing = new Set((await findAllPaymentConnections()).map(({ id }) => id));
+
+  const gone = withData.filter(({ id }) => !existing.has(id));
+  if (gone.length === 0) return;
+  await deleteConnectionData(gone);
+  console.info({ job: 'payment-import-scan', deletedConnections: gone.length });
 }

@@ -101,6 +101,44 @@ describe('matchPayments', () => {
     expect(source).toMatchObject({ session_id: '1', version: day(12).getTime() });
   });
 
+  describe('renewals', () => {
+    const visits = new Map([
+      [REF, creditTo('1')],
+      [OTHER_REF, creditTo('2', '2026-12-09 09:00:00')],
+    ]);
+    const ofSubscription = (entryId: string, at: Date, links: Partial<PaymentReceived> = {}) =>
+      payment(entryId, at, { billing: 'renewal', subscriptionId: 'sub_1', ...links });
+    const start = (links: Partial<PaymentReceived> = {}) =>
+      ofSubscription('start', day(5), { billing: 'subscription_start', ...links });
+    const laterPurchase = payment('later', day(9), { visitRef: OTHER_REF });
+
+    it.each<[string, PaymentChange[], string[]]>([
+      ['has a visit', [start({ visitRef: REF })], ['subscription', '1']],
+      ['had no reference', [start()], ['none', 'no_reference']],
+      ['was before the import began', [ofSubscription('old', day(5))], ['none', 'before_setup']],
+      [
+        'was paid with the card of an earlier purchase',
+        [payment('p1', day(2), { visitRef: REF }), start()],
+        ['subscription', '1'],
+      ],
+      [
+        'was free, after a checkout that only saved the card',
+        [checkout(day(2), { visitRef: REF, customerId: 'ann' }), ofSubscription('first', day(5))],
+        ['subscription', '1'],
+      ],
+    ])('stay with the start of their subscription when it %s', (_when, begin, credit) => {
+      const known = after(match([...begin, laterPurchase], { visits }), { visits });
+      expect(summary(match([ofSubscription('renewal', day(15))], known))).toEqual([['renewal', ...credit]]);
+    });
+
+    it('make their customer known by the visit behind the subscription', () => {
+      // A site's own form can start a free trial without a checkout. Then nothing has named the customer before
+      const trial = checkout(day(2), { visitRef: REF, subscriptionId: 'sub_1' });
+      const known = after(match([trial, ofSubscription('first', day(5))], { visits }));
+      expect(summary(match([payment('purchase', day(9))], known))).toEqual([['purchase', 'customer', '1']]);
+    });
+  });
+
   it('changes nothing when payments are read again, after their customer came back', () => {
     const changes = [
       payment('before', day(1)),

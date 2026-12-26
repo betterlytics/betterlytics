@@ -15,8 +15,8 @@ const API_VERSION = '2026-04-22.dahlia';
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Stripe keeps events for 30 days. */
 const EVENT_DAYS = 29;
-/** A renewal's invoice can be this much older than the charge that settles it, while Stripe retries the card. */
-const RETRY_DAYS = 60;
+/** An invoice can be this much older than its charge: cards are retried for two months, and some terms are 90 days. */
+const INVOICE_DAYS = 100;
 /** A voucher or a bank transfer can be paid this long after its checkout. */
 const CHECKOUT_DAYS = 14;
 
@@ -27,6 +27,9 @@ const EVENT_TYPES = [
   'refund.created',
   'refund.updated',
   'refund.failed',
+  // Accounts on an API version from before 2024-10-28 may only get these two for a refund
+  'charge.refunded',
+  'charge.refund.updated',
   'charge.dispute.created',
   'charge.dispute.updated',
   'charge.dispute.closed',
@@ -198,21 +201,18 @@ const BILLING: Record<string, BillingType> = {
 const productNameIn = (description: string | null) => /^\d+ × (.+) \(at .+\)$/.exec(description ?? '')?.[1] ?? '';
 
 function productsOf(invoice: Invoice | null, checkout: Checkout | null): { id: string; name: string }[] {
-  const lines = invoice
-    ? invoice.lines.data
-        .filter((line) => line.amount >= 0) // the rest is credit for the old plan
-        .map((line) => ({
-          id: line.pricing?.price_details?.product,
-          name: productNameIn(line.description),
-        }))
-    : (checkout?.line_items?.data ?? []).map((item) => ({
-        id: item.price?.product,
-        name: item.description ?? '',
-      }));
+  const bought = (checkout?.line_items?.data ?? []).map((item) => ({
+    id: item.price?.product,
+    name: item.description ?? '',
+  }));
+  const invoiced = invoice?.lines.data
+    .filter((line) => line.amount >= 0) // the rest is credit for the old plan
+    .map((line) => ({ id: line.pricing?.price_details?.product, name: productNameIn(line.description) }));
 
+  const names = new Map(bought.map(({ id, name }) => [id, name]));
   const byId = new Map<string, string>();
-  for (const { id, name } of lines) {
-    if (id && !byId.get(id)) byId.set(id, name);
+  for (const { id, name } of invoiced ?? bought) {
+    if (id && !byId.get(id)) byId.set(id, name || (names.get(id) ?? ''));
   }
   return [...byId].map(([id, name]) => ({ id, name }));
 }
@@ -226,6 +226,10 @@ async function* paymentFrom(charge: Charge, lookup: Lookup): AsyncGenerator<Paym
   const subscription = invoice?.parent?.subscription_details ?? null;
   const billing = (subscription && BILLING[invoice?.billing_reason ?? '']) || 'one_time';
 
+  const at = toDate(charge.created);
+  // Set by sites that make subscriptions without a checkout. Every invoice of the subscription repeats it
+  const startRef = parseVisitRef(subscription?.metadata?.betterlytics_ref);
+
   // Renewals and upgrades are charged without a checkout, so any reference found there belongs to an older payment
   let checkout: Checkout | null = null;
   let visitRef: string | null = null;
@@ -233,7 +237,16 @@ async function* paymentFrom(charge: Charge, lookup: Lookup): AsyncGenerator<Paym
     checkout = await lookup.checkoutFor({ payment_intent: intent });
   } else if (billing === 'subscription_start' && subscription) {
     checkout = await lookup.checkoutFor({ subscription: subscription.subscription });
-    visitRef = parseVisitRef(subscription.metadata?.betterlytics_ref);
+    visitRef = startRef;
+  } else if (subscription && startRef) {
+    // The start itself was never charged when it was a free trial or a free plan. This may be the first to tell of it
+    yield {
+      type: 'checkout',
+      at,
+      visitRef: startRef,
+      customerId: null,
+      subscriptionId: subscription.subscription,
+    };
   }
   if (billing === 'one_time' || billing === 'subscription_start') {
     // The last one covers sites with their own payment form: a charge gets its payment intent's metadata
@@ -244,7 +257,7 @@ async function* paymentFrom(charge: Charge, lookup: Lookup): AsyncGenerator<Paym
   yield {
     type: 'payment',
     entryId: charge.id,
-    at: toDate(charge.created),
+    at,
     ...toMoney(charge.amount_captured, charge.currency),
     billing,
     visitRef,
@@ -311,7 +324,7 @@ async function* readLists(api: ProviderApi, window: ReadWindow, done: Set<string
     'list_invoice_payments',
     '/v1/invoice_payments',
     StripeInvoicePaymentSchema,
-    startingEarlier(RETRY_DAYS),
+    startingEarlier(INVOICE_DAYS),
     { 'expand[]': 'data.invoice' },
   )) {
     if (settled.payment.payment_intent) invoices.set(settled.payment.payment_intent, settled.invoice);
@@ -383,13 +396,26 @@ async function* readEvents(
     'types[]': EVENT_TYPES,
   })) {
     const { id } = event.data.object;
-    if (done.has(id)) continue;
-    done.add(id);
+    // Names the charge and not its refund, so a charge that was read isn't done yet
+    const isRefundOfCharge = event.type === 'charge.refunded';
+    const key = isRefundOfCharge ? `refunds of ${id}` : id;
+    if (done.has(key)) continue;
+    done.add(key);
 
     if (event.type.startsWith('checkout.')) {
       const checkout = await api.find('get_checkout', `/v1/checkout/sessions/${id}`, StripeCheckoutSchema);
       if (checkout) yield* checkoutFrom(checkout);
-    } else if (event.type.startsWith('refund.')) {
+    } else if (isRefundOfCharge) {
+      const refunds = await api.get('find_refunds', '/v1/refunds', listOf(StripeRefundSchema), {
+        charge: id,
+        limit: '100',
+        'expand[]': 'data.charge.refunds',
+      });
+      for (const refund of refunds.data) {
+        done.add(refund.id);
+        yield* refundFrom(refund);
+      }
+    } else if (event.type.startsWith('refund.') || event.type === 'charge.refund.updated') {
       const refund = await api.find('get_refund', `/v1/refunds/${id}`, StripeRefundSchema, {
         'expand[]': 'charge.refunds',
       });
@@ -421,6 +447,7 @@ export const stripe = definePaymentProvider({
   checkoutCode: `const session = await stripe.checkout.sessions.create({
   // ...what you already have
   metadata: {
+    // ...your own metadata, if you have any
     ...(visitRef && { betterlytics_ref: visitRef }),
   },
 });`,
@@ -438,6 +465,7 @@ export const stripe = definePaymentProvider({
       REQUIRED_READS.map((read) => ({ ...read, params: { limit: '1' } })),
       z.unknown(),
     ),
+  hasPayment: async (api, id) => (await api.find('get_charge', `/v1/charges/${id}`, StripeChargeSchema)) !== null,
   async *read(api, window) {
     const { readsLists, events } = planReading(window, EVENT_DAYS);
     const done = new Set<string>();

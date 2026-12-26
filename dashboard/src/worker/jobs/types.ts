@@ -16,5 +16,6 @@ export type JobDefinition = {
 
 export type Job<TData = unknown> = JobDefinition & {
   runOnStart: boolean;
-  handler: (data: TData) => Promise<void>;
+  /** The signal says that the job ran out of time or the worker is stopping. Only jobs that may run long need it. */
+  handler: (data: TData, signal?: AbortSignal) => Promise<void>;
 };

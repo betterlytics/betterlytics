@@ -91,8 +91,10 @@ export function matchPayments(
     if (change.type === 'checkout' || !isFollowUp(change)) return 'no_reference';
 
     // It shares the reason of what started the subscription. If that was never seen, it was before the import began.
-    const start = change.subscriptionId && sources.get(sourceKey('subscription', change.subscriptionId));
-    return start ? start.unmatched_reason : 'before_setup';
+    const start = change.subscriptionId
+      ? sources.get(sourceKey('subscription', change.subscriptionId))
+      : undefined;
+    return start?.unmatched_reason || 'before_setup';
   }
 
   function creditFor(change: LinkedChange): Credit {
@@ -111,6 +113,8 @@ export function matchPayments(
       if (source && isMatched(source) && source.session_created_at <= paidAt) {
         return { matchedBy: type, visit: visitOf(source), reason: '' };
       }
+      // A renewal stays with the start of its subscription, whatever its customer bought since
+      if (source && type === 'subscription' && change.type === 'payment' && isFollowUp(change)) break;
     }
     return { matchedBy: 'none', visit: NO_VISIT, reason: reasonFor(change) };
   }
@@ -132,15 +136,17 @@ export function matchPayments(
         continue;
       }
 
+      // One that is new also takes over a visit that the change is only credited to: a subscription that is paid with a
+      // saved card belongs to the visit its customer was known by, and stays with it
       saveSource(key, {
         ...ids,
-        ...(hasOwnVisit ? credit.visit : NO_VISIT),
+        ...credit.visit,
         id_type: type,
         provider_id: id,
         used_at: later(existing?.used_at ?? '', toDateTimeString(change.at)),
         first_payment_id: existing?.first_payment_id ?? '',
         visit_ref: change.visitRef ?? '',
-        unmatched_reason: hasOwnVisit ? '' : reasonFor(change),
+        unmatched_reason: credit.reason,
         // Replaces whatever was there, also what a later checkout without a visit left behind
         version: Math.max(at, existing?.version ?? 0),
       });

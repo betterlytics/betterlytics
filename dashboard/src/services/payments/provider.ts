@@ -58,6 +58,8 @@ type ProviderDefinition<TField extends string> = {
   permissionsIn?: (refusal: string) => string[];
   /** Tests the key before it is saved. */
   check: (api: ProviderApi) => Promise<ConnectionCheck>;
+  /** Whether the account behind the key has this payment, so that a new key can't bring in another account. */
+  hasPayment: (api: ProviderApi, entryId: string) => Promise<boolean>;
   /** Everything that changed between two moments, in the shared format and in any order. */
   read: (api: ProviderApi, window: ReadWindow) => AsyncGenerator<PaymentChange>;
 };

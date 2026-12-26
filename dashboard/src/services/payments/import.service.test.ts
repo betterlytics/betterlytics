@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   find: vi.fn(),
   update: vi.fn(),
   updateSettings: vi.fn(),
-  isInPlan: vi.fn(),
+  scopes: vi.fn(),
   read: vi.fn(),
   notify: vi.fn(),
 }));
@@ -17,10 +17,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/repositories/clickhouse/payments.repository', () => mocks.store);
 vi.mock('@/repositories/postgres/paymentConnection.repository', () => ({
   findPaymentConnectionForImport: mocks.find,
+  findPaymentScopes: mocks.scopes,
   updatePaymentConnection: mocks.update,
 }));
 vi.mock('@/repositories/postgres/dashboardSettings.repository', () => ({ updateSettings: mocks.updateSettings }));
-vi.mock('@/lib/billing/capabilityAccess', () => ({ canDashboardUseRevenue: mocks.isInPlan }));
 vi.mock('@/services/payments/credentials', () => ({ decryptCredentials: () => ({}) }));
 vi.mock('@/services/payments/provider-api', () => ({ createProviderApi: () => ({}) }));
 vi.mock('@/services/payments/notifyConnectionProblem', () => ({ notifyConnectionProblem: mocks.notify }));
@@ -80,7 +80,6 @@ beforeEach(() => {
     connection = { ...connection, ...update };
     return true;
   });
-  mocks.isInPlan.mockResolvedValue(true);
   mocks.read.mockImplementation(async function* () {});
 });
 afterEach(() => {
@@ -117,14 +116,6 @@ describe('importPayments', () => {
 
     expect(windows()).toHaveLength(1);
     expect(mocks.updateSettings).not.toHaveBeenCalled();
-  });
-
-  it('waits while the plan leaves revenue out', async () => {
-    mocks.isInPlan.mockResolvedValue(false);
-    await importPayments(connection.id);
-
-    expect(mocks.read).not.toHaveBeenCalled();
-    expect(connection.importedUntil).toEqual(daysAgo(65));
   });
 
   it('finds the visit of a payment whose reference arrives after it', async () => {
@@ -190,5 +181,16 @@ describe('importPayments', () => {
     connection = { ...connection, revenueCurrency: 'USD' };
     await importPayments(connection.id);
     expect(mocks.updateSettings).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['chooses it while there is nothing else', [{ mode: 'test' }], 1],
+    ['leaves it to a live connection', [{ mode: 'test' }, { mode: 'live' }], 0],
+  ])('with test payments, %s', async (_what, scopes, times) => {
+    connection = { ...connection, mode: 'test' };
+    mocks.scopes.mockResolvedValue(scopes);
+    readOnce(payment);
+    await importPayments(connection.id);
+    expect(mocks.updateSettings).toHaveBeenCalledTimes(times);
   });
 });

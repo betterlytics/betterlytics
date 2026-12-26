@@ -78,7 +78,7 @@ const disputes = [
   {
     id: 'dis_ben',
     created_at: T.benDisputes,
-    status: 'needs_response',
+    status: 'lost',
     amount: 3920,
     tax_amount: 980,
     currency: 'usd',

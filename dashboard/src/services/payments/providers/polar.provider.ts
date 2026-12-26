@@ -141,9 +141,9 @@ function* refundFrom(refund: Refund): Generator<PaymentChange> {
   if (refund.status === 'failed' || refund.status === 'canceled') yield returned('refund', refund, false);
 }
 
-/** Early warnings and prevented disputes take no money, and after a won one it is given back. */
+/** Polar only takes the money once a dispute is lost, and has no event before that. */
 function disputeFrom(dispute: Dispute): PaymentChange {
-  return returned('dispute', dispute, !/warning|prevented|won/.test(dispute.status));
+  return returned('dispute', dispute, dispute.status === 'lost');
 }
 
 /** Newest first, until the items are older than the window. */
@@ -244,6 +244,7 @@ export const polar = definePaymentProvider({
   checkoutCode: `const checkout = await polar.checkouts.create({
   // ...what you already have
   metadata: {
+    // ...your own metadata, if you have any
     ...(visitRef && { betterlytics_ref: visitRef }),
   },
 });`,
@@ -263,6 +264,7 @@ export const polar = definePaymentProvider({
       REQUIRED_READS.map((read) => ({ ...read, params: { limit: '1' } })),
       z.unknown(),
     ),
+  hasPayment: async (api, id) => (await api.find('get_order', `/v1/orders/${id}`, PolarOrderSchema)) !== null,
   async *read(api, window) {
     const { readsLists, events } = planReading(window, EVENT_DAYS);
     const orders = new Map<string, Order>();

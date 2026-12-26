@@ -28,6 +28,8 @@ export type ProviderApiOptions = {
   sleep?: (ms: number) => Promise<void>;
   /** How often a request is tried when the provider is busy or down. */
   attempts?: number;
+  /** Aborted when the job that needs the answers was given up. */
+  signal?: AbortSignal;
 };
 
 const sleepFor = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -51,7 +53,7 @@ export function createProviderApi(
   provider: PaymentProvider,
   credentials: Record<string, string>,
   mode: ProviderMode,
-  { fetch: fetchImpl = fetch, sleep = sleepFor, attempts = MAX_ATTEMPTS }: ProviderApiOptions = {},
+  { fetch: fetchImpl = fetch, sleep = sleepFor, attempts = MAX_ATTEMPTS, signal }: ProviderApiOptions = {},
 ): ProviderApi {
   const { baseUrl, headers } = provider.request(credentials, mode);
 
@@ -114,6 +116,7 @@ export function createProviderApi(
     }
 
     for (let attempt = 0; ; attempt++) {
+      signal?.throwIfAborted();
       const answer = await measured(operation, () => ask(url, schema, mayBeGone));
 
       if (answer.outcome === 'success') return answer.data;

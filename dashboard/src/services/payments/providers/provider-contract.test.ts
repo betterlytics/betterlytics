@@ -27,7 +27,6 @@ vi.mock('@/repositories/postgres/paymentConnection.repository', () => ({
   updatePaymentConnection: mocks.connection.update,
 }));
 vi.mock('@/repositories/postgres/dashboardSettings.repository', () => ({ updateSettings: mocks.updateSettings }));
-vi.mock('@/lib/billing/capabilityAccess', () => ({ canDashboardUseRevenue: async () => true }));
 vi.mock('@/services/payments/credentials', () => ({ decryptCredentials: () => mocks.credentials }));
 vi.mock('@/services/payments/notifyConnectionProblem', () => ({ notifyConnectionProblem: mocks.notify }));
 

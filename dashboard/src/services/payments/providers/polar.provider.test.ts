@@ -89,7 +89,7 @@ describe('polar', () => {
   it.each([
     ['early_warning', ['0.00']],
     ['prevented', ['0.00']],
-    ['needs_response', ['-10.00']],
+    ['needs_response', ['0.00']], // Polar takes the money once it is lost
     ['lost', ['-10.00']],
     ['won', ['0.00']],
   ])('counts a dispute that is %s as %j, tax included', async (status, amounts) => {

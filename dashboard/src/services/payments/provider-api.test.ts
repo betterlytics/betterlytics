@@ -20,6 +20,7 @@ const provider = definePaymentProvider({
   }),
   permissionsIn: (refusal) => refusal.match(/perm_\w+/g) ?? [],
   check: async () => ({ ok: true }),
+  hasPayment: async () => true,
   async *read() {},
 });
 
@@ -50,6 +51,19 @@ describe('createProviderApi', () => {
   it('drops every field the schema does not list', async () => {
     fetchMock.mockResolvedValue(answer(200, { id: '1', email: 'ann@example.com' }));
     expect(await api.get('read', '/things/1', Schema)).toEqual({ id: '1' });
+  });
+
+  it('asks nothing more once its job was given up', async () => {
+    const job = new AbortController();
+    const ofJob = createProviderApi(provider, { apiKey: 'key_1' }, 'live', {
+      fetch: fetchMock,
+      sleep: async () => job.abort(),
+      signal: job.signal,
+    });
+    fetchMock.mockResolvedValue(answer(503));
+
+    await expect(ofJob.get('read', '/things', Schema)).rejects.toThrow('aborted');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('waits as long as the provider asks before it tries again', async () => {

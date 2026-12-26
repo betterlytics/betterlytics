@@ -48,6 +48,17 @@ const readRefund = (refund: { status: string; amount: number }, ofCharge: Record
 
 const amountsOf = (changes: PaymentChange[]) => changes.map((change) => 'amount' in change && change.amount);
 
+/** The invoice that the charge above settles. */
+const invoiceOf = (billing_reason: string, metadata: Record<string, string> = {}, lines: unknown[] = []) => ({
+  id: 'inpay_1',
+  payment: { payment_intent: 'pi_ch_1' },
+  invoice: {
+    billing_reason,
+    lines: list(lines),
+    parent: { subscription_details: { subscription: 'sub_1', metadata } },
+  },
+});
+
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(NOW) });
 });
@@ -80,25 +91,22 @@ describe('stripe', () => {
       [
         'in the metadata of a subscription that was made without a checkout',
         paid,
-        {
-          '/v1/invoice_payments': list([
-            {
-              id: 'inpay_1',
-              payment: { payment_intent: 'pi_ch_1' },
-              invoice: {
-                billing_reason: 'subscription_create',
-                lines: list([]),
-                parent: {
-                  subscription_details: { subscription: 'sub_1', metadata: { betterlytics_ref: REF } },
-                },
-              },
-            },
-          ]),
-        },
+        { '/v1/invoice_payments': list([invoiceOf('subscription_create', { betterlytics_ref: REF })]) },
       ],
     ])('%s', async (_where, object, lists) => {
       expect(await readCharge(object, lists)).toMatchObject([{ visitRef: REF }]);
     });
+
+    it.each(['subscription_cycle', 'subscription_update'])(
+      'of a subscription without a checkout whose start was free, on %s',
+      async (reason) => {
+        const invoices = list([invoiceOf(reason, { betterlytics_ref: REF })]);
+        expect(await readCharge(paid, { '/v1/invoice_payments': invoices })).toMatchObject([
+          { type: 'checkout', visitRef: REF, subscriptionId: 'sub_1', customerId: null },
+          { type: 'payment', visitRef: null, subscriptionId: 'sub_1', customerId: 'cus_1' },
+        ]);
+      },
+    );
 
     it("but not an id that the site uses for itself, which isn't passed on either", async () => {
       const changes = await readCharge(paid, { '/v1/checkout/sessions': list([session]) });
@@ -108,7 +116,36 @@ describe('stripe', () => {
     });
   });
 
-  it('looks further back for checkouts that stayed open and for invoices of cards that were declined', async () => {
+  it('names a product of an invoice after what the checkout calls it', async () => {
+    const line = (product: string, amount: number, description: string) => ({
+      amount,
+      description,
+      pricing: { price_details: { product } },
+    });
+    const invoice = {
+      billing_reason: 'manual',
+      lines: list([line('book', 2900, 'Book for Ann'), line('plan', 0, '2 × Plan (at €0.00 / month)')]),
+      parent: null,
+    };
+    const session = {
+      ...checkout('cs_1', NOW, null, 'cus_1', { payment_intent: 'pi_ch_1' }),
+      line_items: list([{ description: 'Book', price: { product: 'book' } }]),
+    };
+    const changes = await readCharge(paid, {
+      '/v1/invoice_payments': list([{ id: 'inpay_1', payment: { payment_intent: 'pi_ch_1' }, invoice }]),
+      '/v1/checkout/sessions': list([session]),
+    });
+    expect(changes).toMatchObject([
+      {
+        products: [
+          { id: 'book', name: 'Book' },
+          { id: 'plan', name: 'Plan' },
+        ],
+      },
+    ]);
+  });
+
+  it('looks further back for checkouts that stayed open and for invoices that were paid late', async () => {
     const from = new Date('2026-12-01T00:00:00Z');
     const api = fakeApi({}, list([]));
     const get = vi.spyOn(api, 'get');
@@ -121,7 +158,7 @@ describe('stripe', () => {
       }),
     );
     expect(daysEarlier).toEqual({
-      list_invoice_payments: 60,
+      list_invoice_payments: 100,
       list_checkouts: 14,
       list_charges: 0,
       list_refunds: 0,
@@ -137,6 +174,23 @@ describe('stripe', () => {
     ['canceled', ['0.00']],
   ])('counts a refund that is %s as %j', async (status, amounts) => {
     expect(amountsOf(await readRefund({ status, amount: 1000 }, {}))).toEqual(amounts);
+  });
+
+  it('reads the refunds of a charge for accounts whose API version has no event for the refund itself', async () => {
+    const event = (type: string, id: string) => ({ id: `evt_${type}`, type, data: { object: { id } } });
+    const refund = { id: 're_1', created: 1, status: 'succeeded', amount: 1000, currency: 'eur' };
+    const changes = await readAll(
+      stripe,
+      fakeApi({
+        '/v1/events': list([event('charge.refunded', 'ch_1'), event('charge.succeeded', 'ch_1')]),
+        '/v1/invoice_payments': list([]),
+        '/v1/checkout/sessions': list([]),
+        '/v1/charges/ch_1': paid,
+        '/v1/refunds': list([{ ...refund, charge: { ...paid, refunds: list([{ id: 're_1' }]) } }]),
+      }),
+      LATELY,
+    );
+    expect(amountsOf(changes)).toEqual(['-10.00', '29.00']);
   });
 
   // Before API version 2025-03-31, Stripe made a refund for money that was reserved and never taken

@@ -9,5 +9,5 @@ export type PaymentImportPayload = { connectionId: string };
 export const paymentImportJob: Job<PaymentImportPayload> = {
   ...paymentImportJobDefinition,
   runOnStart: false,
-  handler: ({ connectionId }) => importPayments(connectionId),
+  handler: ({ connectionId }, signal) => importPayments(connectionId, signal),
 };
