@@ -1,0 +1,178 @@
+---
+title: "Revenue"
+description: "Connect Stripe or Polar to Betterlytics and see which referrers and campaigns bring in paying customers, without cookies."
+---
+
+import { Callout } from "nextra/components";
+
+# Revenue
+
+Connect your payment provider and see what your traffic earns: which referrers and campaigns bring in paying customers, and how much a visit from each of them is worth. It works without cookies, and you store nothing in your own database.
+
+Betterlytics supports **Stripe** and **Polar**. You can connect both to the same dashboard, and their revenue adds up.
+
+## Setting It Up
+
+It takes two steps. The first one shows your revenue. The second one shows where it comes from.
+
+### 1. Connect your payment provider
+
+1. Go to **Dashboard > Settings > Revenue** and click **Connect** next to Stripe or Polar
+2. Follow the link to create a key that can only read, and paste it into Betterlytics
+3. Your payments are imported right away, up to five years back, or as far back as your dashboard keeps data
+
+New payments show up within about five minutes.
+
+**Stripe** needs a restricted key with read access to Charges and Refunds, Checkout Sessions, Invoices, Disputes and Events. The link fills this in for you. Full secret keys (`sk_...`) are refused, because they can move money.
+
+**Polar** needs an organization access token with `events:read`, `orders:read`, `refunds:read` and `disputes:read`.
+
+### 2. Link payments to visits
+
+When someone buys, your checkout passes a random reference on to the payment provider. Betterlytics knows which visit made that reference, so when the payment comes back with it, the two can be matched.
+
+In the page, right when the buyer clicks to pay:
+
+```js
+const visitRef = window.betterlytics?.visitRef?.();
+```
+
+Send the value to your server, and add it where the checkout is created.
+
+With Stripe:
+
+```js
+const session = await stripe.checkout.sessions.create({
+  // ...what you already have
+  metadata: {
+    ...(visitRef && { betterlytics_ref: visitRef }),
+  },
+});
+```
+
+With Polar:
+
+```js
+const checkout = await polar.checkouts.create({
+  // ...what you already have
+  metadata: {
+    ...(visitRef && { betterlytics_ref: visitRef }),
+  },
+});
+```
+
+`visitRef()` returns nothing when the tracking script isn't there, for example because of an ad blocker. The code above then leaves the reference out, and your checkout works as before.
+
+<Callout type="info">
+Using a coding agent? **Settings > Revenue** has a button that copies a ready-made prompt for it.
+</Callout>
+
+#### Payment links
+
+Add the reference to the link when it is clicked. Stripe takes it as `client_reference_id`, and Polar as `reference_id`:
+
+```html
+<a href="https://buy.stripe.com/your-link" id="buy">Buy</a>
+
+<script>
+  document.getElementById("buy").addEventListener("click", function () {
+    const visitRef = window.betterlytics?.visitRef?.();
+    if (!visitRef) return;
+    const url = new URL(this.href);
+    url.searchParams.set("client_reference_id", visitRef);
+    this.href = url;
+  });
+</script>
+```
+
+If you already send an id of your own in that field, keep it. Betterlytics ignores values it didn't make and never saves them, but those payments can't be matched this way.
+
+#### Your own payment form
+
+If you create Stripe PaymentIntents or subscriptions yourself, put `betterlytics_ref` in their metadata instead.
+
+## Which Visit Gets the Credit
+
+| What the buyer does | Revenue shows under |
+| --- | --- |
+| Arrives from Google and pays in that visit | Google |
+| Arrives from Google in the morning, comes back directly in the evening and pays | Google |
+| Arrives from Google, and pays from a bookmark a week later | Direct |
+| Renews a subscription | The source of the first payment |
+| Gets a refund | The source of the payment that is refunded |
+
+Betterlytics looks at the visit that paid. If that visit was direct, an earlier visit by the same visitor on the same day gets the credit. It can't look back further, because visitors get a new anonymous id every day at midnight UTC. That is what makes Betterlytics work without cookies.
+
+So **Direct** often means a customer who came back to pay. This matters most if you sell subscriptions with a trial or a long decision time, and least if people buy during their first visit.
+
+Coming back from a Stripe or Polar checkout never counts as a source, and neither does logging in with Google, Apple or Microsoft.
+
+## Reading the Numbers
+
+Revenue appears on three pages once a provider is connected:
+
+- **Overview**: a revenue tile, with a chart when you click it
+- **Referrers**: revenue, new customers and revenue per visit for every source
+- **Campaigns**: the same for every campaign
+
+**Revenue** is what customers paid, tax included, minus refunds and disputes. Money counts on the day it moved, so a refund counts on the day of the refund. A card payment that is authorized first and captured later counts on the day it was authorized.
+
+**New customers** paid for the first time. Someone on a free trial counts from their first payment.
+
+**Revenue per visit** divides what was bought at a checkout by the number of visits. Renewals and plan changes are left out, since they belong to older visits.
+
+Filters work on revenue too. They look at the visit that gets the credit, so payments that aren't matched to a visit are left out as soon as you filter. Filters on pages, events and properties need that visit itself. They also leave out renewals whose visit is older than your dashboard keeps data.
+
+### Payments that aren't matched
+
+Every payment counts in the total, also when Betterlytics can't tell which visit it came from. Reports say how much that is, and **Settings > Revenue** says why:
+
+- **Without a reference**: an ad blocker stopped the script, the invoice was sent by hand, or the checkout doesn't have the code yet
+- **With a reference that no visit made**: for example when a test system shares your payment account. These are tried again for three days, in case the reference arrives late
+- **From before you connected**: the payment, or the start of its subscription, is older than the connection. These don't lower the share of matched payments, because nothing could have matched them
+
+If your dashboard keeps data for less than a year, yearly renewals can't be matched, because the visit behind them has been deleted by then.
+
+### Currencies
+
+If your customers pay in several currencies, everything is converted to one. That starts out as the currency most of your payments are in, and you can change it in **Settings > Revenue**. Betterlytics uses the last rate the European Central Bank published before the day of the payment, so totals from the past never change. The bank covers about 30 currencies. Payments in any other currency are listed separately.
+
+## Who Can See Revenue
+
+Owners and admins. They can open it to all members with a switch in **Settings > Revenue**. The same rule covers every page and the [MCP server](/dashboard/mcp).
+
+Public links and email reports never show revenue.
+
+## One Account for Several Sites
+
+If one Stripe or Polar account sells for several sites, every dashboard you connect it to would show all of the revenue. Open the menu next to the provider in **Settings > Revenue**, click **Choose products**, and pick the ones that belong to this dashboard. You can change this at any time, and it also applies to past payments. A product you add later only counts once you pick it there, so this doesn't suit shops that create a new product for every order.
+
+## Trying It Out
+
+You can connect a Stripe test key (`rk_test_...`) or a token from Polar's sandbox first. The dashboard then shows your test payments and says so. As soon as you connect a live key, test payments no longer count.
+
+## What Betterlytics Stores
+
+For each payment, refund or dispute: the amount, currency and time, the provider's ids for the payment, customer and subscription, the products and the reference. Next to that, a copy of the visit that gets the credit: its id and start, source, campaign, landing page, location, device, browser and operating system.
+
+Names, email addresses, postal addresses and card details are dropped during the import and never saved. Your key is stored encrypted, and deleted as soon as you disconnect. The payments follow within minutes.
+
+<Callout type="info">
+Betterlytics can't tell who a visitor is, but you can look up a payment in Stripe or Polar and see who made it. So for people who buy, the visit they paid in is no longer anonymous to you. Mention this in your privacy policy if your local law asks for it.
+</Callout>
+
+## Asking an AI Agent
+
+Agents connected to the [MCP server](/dashboard/mcp) can use `query_revenue`. Some questions to try:
+
+- "Which campaign brought in the most new customers this month?"
+- "Is a visit from Hacker News worth more than one from Google?"
+- "How much of last week's revenue came from renewals?"
+
+Agents only get totals, never single payments or customers.
+
+## Self-Hosting
+
+Revenue is off by default. Set `ENABLE_REVENUE=true` in `.env` and restart.
+
+Your server then connects to `api.stripe.com` or `api.polar.sh` for the providers you connect, and to `www.ecb.europa.eu` once a day for exchange rates. It asks for new payments itself, so it works behind a firewall and needs no webhook.

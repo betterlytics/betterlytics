@@ -6,6 +6,8 @@ const meta = {
   geography: "Geography",
   devices: "Device Breakdown",
   campaigns: "Campaigns",
+  // Reachable from Settings > Revenue. Give it a title here once revenue is on for everyone
+  revenue: { title: "Revenue", display: "hidden" },
   "behavior-separator": { type: "separator", title: "Behavior" },
   "user-journey": "User Journey",
   funnels: "Funnels",
