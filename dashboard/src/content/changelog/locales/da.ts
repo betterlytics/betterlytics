@@ -1,5 +1,122 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v170ChangelogEntryDa: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.7.0',
+    releasedAt: '2026-12-26',
+    title: 'Omsætning fra Stripe & Polar',
+    summary:
+      'Forbind Stripe eller Polar, og se, hvilke kilder og kampagner der giver betalende kunder, uden cookies. Denne udgivelse gør også heatmaps tilgængelige på mobilen og viser den samme gennemsnitlige besøgsvarighed overalt.',
+  },
+  sections: [
+    {
+      id: 'v170-new-features',
+      title: 'Nye funktioner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Forbind Stripe eller Polar, og se din omsætning i oversigten, lige ved siden af din trafik.',
+            'Henvisninger og Kampagner viser nu omsætning, nye kunder og værdien af et besøg for hver kilde og kampagne.',
+            'Betalinger knyttes til besøg med en tilfældig reference, som din checkout sender med. Det kræver ingen cookies, og navne, e-mailadresser og kortoplysninger bliver aldrig gemt.',
+            'Kun ejere og administratorer ser omsætningen, indtil en af dem viser den til alle medlemmer.',
+            'Claude, Cursor og andre MCP-klienter kan svare på spørgsmål om din omsætning.',
+            'Omsætning er med fra Plus-planen og op, og når du selv hoster.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Heatmaps virker nu på mobilen.',
+            'Administratorer af en self-hosted instans får nu besked, når der er en nyere version af Betterlytics.',
+            'Kosovo og Gibraltar har nu deres egne områder på verdenskortet.',
+            'Diverse forbedringer af brugervenligheden på tværs af dashboardet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: ['Den gennemsnitlige besøgsvarighed tæller nu alle sessioner med, så den er ens overalt.'],
+        },
+      ],
+    },
+    {
+      id: 'v170-security',
+      title: 'Sikkerhed',
+      blocks: [
+        {
+          type: 'list',
+          items: ['Generelle sikkerheds- og afhængighedsopdateringer for at holde Betterlytics stabil og sikker.'],
+        },
+      ],
+    },
+  ],
+};
+
+const v170ChangelogModalDa: ChangelogEntryData = {
+  metadata: v170ChangelogEntryDa.metadata,
+  sections: [
+    {
+      id: 'v170-modal-new-features',
+      title: 'Nye funktioner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Forbind Stripe eller Polar under Indstillinger > Omsætning, og se, hvilke kilder og kampagner der giver betalende kunder.',
+            'Det virker uden cookies, og navne, e-mailadresser og kortoplysninger bliver aldrig gemt.',
+            'Omsætning er med fra Plus-planen og op, og når du selv hoster.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-modal-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Heatmaps virker nu på mobilen.',
+            'Diverse forbedringer af brugervenligheden på tværs af dashboardet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-modal-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: ['Den gennemsnitlige besøgsvarighed er nu ens overalt.'],
+        },
+      ],
+    },
+    {
+      id: 'v170-modal-security',
+      title: 'Sikkerhed',
+      blocks: [
+        {
+          type: 'list',
+          items: ['Generelle sikkerheds- og afhængighedsopdateringer for at holde Betterlytics stabil og sikker.'],
+        },
+      ],
+    },
+  ],
+};
+
 const v161ChangelogEntryDa: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.1',
@@ -1176,9 +1293,10 @@ const v144ChangelogEntryDa: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalDa = v161ChangelogModalDa;
+export const latestChangelogModalDa = v170ChangelogModalDa;
 
 export const changelogEntriesDa: readonly ChangelogEntryData[] = [
+  v170ChangelogEntryDa,
   v161ChangelogEntryDa,
   v160ChangelogEntryDa,
   v154ChangelogEntryDa,
