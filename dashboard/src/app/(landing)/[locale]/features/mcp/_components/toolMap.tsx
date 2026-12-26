@@ -29,6 +29,7 @@ const GROUPS = [
       'list_dashboards',
       'query',
       'query_sessions',
+      'query_revenue',
       'user_journeys',
       'funnel_preview',
       'list_funnels',

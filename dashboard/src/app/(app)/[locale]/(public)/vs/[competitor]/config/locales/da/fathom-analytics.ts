@@ -61,6 +61,11 @@ export const fathom: ComparisonLocaleContent = {
           { name: 'Custom events', betterlytics: true, competitor: true },
           { name: 'Global properties', betterlytics: true, competitor: false },
           { name: 'Campaign tracking (UTM)', betterlytics: true, competitor: true },
+          {
+            name: 'Omsætning fra Stripe og Polar',
+            betterlytics: 'Fra $9/måned',
+            competitor: 'Via værdier på events',
+          },
           { name: 'Tracking af udgående links', betterlytics: true, competitor: true },
           { name: 'Funnel-analyse', betterlytics: true, competitor: false },
           { name: 'User journey tracking', betterlytics: true, competitor: false },

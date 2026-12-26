@@ -742,7 +742,7 @@
         "permissions": {
           "title": "What {client} can do",
           "read": "Read analytics",
-          "readDescription": "Traffic, events, funnels and errors on the dashboards you pick.",
+          "readDescription": "Traffic, events, funnels, errors, uptime and, if you can see it, revenue on the dashboards you pick.",
           "roleNote": "It can never do more than your role allows."
         },
         "dashboards": {
@@ -1028,6 +1028,10 @@
           "title": "Funnels",
           "description": "Track user progress through defined steps and identify drop-off points."
         },
+        "revenue": {
+          "title": "Revenue",
+          "description": "Connect Stripe or Polar and see which sources and campaigns bring in paying customers, and what a visit from each is worth. Without cookies."
+        },
         "annotations": {
           "title": "Annotations",
           "description": "Add notes to your analytics timeline to track events or campaign changes."
@@ -1126,7 +1130,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Ask Claude, Cursor or another AI assistant about your traffic, funnels, errors and uptime. Connect by signing in and choose which dashboards it can read."
+          "description": "Ask Claude, Cursor or another AI assistant about your traffic, revenue, funnels, errors and uptime. Connect by signing in and choose which dashboards it can read."
         },
         "emailSupport": {
           "title": "Email Support",
@@ -1271,7 +1275,7 @@
       "title": "Point your *own*\nagent at it",
       "lede": "MCP is built in. Ask in plain language, get answers across all of it.",
       "lead": "Ask questions, not queries.",
-      "body": "Your agent reads the schema and joins across traffic, funnels, errors and uptime.",
+      "body": "Your agent reads the schema and joins across traffic, funnels, revenue, errors and uptime.",
       "worksWith": "Works with",
       "any": "And any other client that speaks MCP over HTTP.",
       "cta": "Set up MCP"
@@ -1354,7 +1358,7 @@
     },
     "cta": {
       "title": "Add one script and watch your first visitor arrive",
-      "lede": "The free tier is the same script, dashboard and unsampled data as every paid plan. No credit card required.",
+      "lede": "The free tier has the same script and the same unsampled data as every paid plan. No credit card required.",
       "primary": "Get started free",
       "secondary": "View docs"
     },
@@ -2570,7 +2574,7 @@
         "connection": {
           "unit": "connection",
           "label": "From funnels to stack traces",
-          "body": "Traffic, journeys, funnels, errors, uptime and status pages all answer through the same connection."
+          "body": "Traffic, journeys, funnels, revenue, errors, uptime and status pages all answer through the same connection."
         },
         "free": {
           "value": "Free",
@@ -2613,6 +2617,7 @@
           "list_dashboards": "Which of our sites can you see?",
           "query": "Which pages got the most visitors from Hacker News this week?",
           "query_sessions": "Which landing pages have the highest bounce rate this month?",
+          "query_revenue": "Which campaign brought in the most paying customers this month?",
           "user_journeys": "Where do visitors go after the pricing page?",
           "funnel_preview": "How many people who start signing up actually finish?",
           "list_funnels": "Which step of our onboarding funnel loses the most people?",
@@ -2657,7 +2662,7 @@
         "trust": {
           "read": {
             "title": "Reads only",
-            "body": "All 14 tools only read. Your agent can't change settings, delete data or post incidents."
+            "body": "All 15 tools only read. Your agent can't change settings, delete data or post incidents."
           },
           "scope": {
             "title": "You choose what it sees",
@@ -2677,7 +2682,7 @@
         "items": {
           "what": {
             "q": "What is MCP?",
-            "a": "MCP, the Model Context Protocol, is an open standard that lets AI agents call tools in other apps. With Betterlytics MCP, agents like Claude, Cursor and Codex can read your traffic, errors, uptime and status pages, so they answer with your real numbers."
+            "a": "MCP, the Model Context Protocol, is an open standard that lets AI agents call tools in other apps. With Betterlytics MCP, agents like Claude, Cursor and Codex can read your traffic, revenue, errors, uptime and status pages, so they answer with your real numbers."
           },
           "free": {
             "q": "Does MCP cost extra?",
@@ -2689,7 +2694,7 @@
           },
           "scope": {
             "q": "What can my agent see?",
-            "a": "Nearly everything on the dashboards you pick: traffic, sessions, events, funnels, journeys, global properties, errors with their stack traces and session trails, monitors, incidents and status pages."
+            "a": "Nearly everything on the dashboards you pick: traffic, sessions, events, funnels, journeys, global properties, errors with their stack traces and session trails, monitors, incidents and status pages. It sees revenue only if you can (from the Plus plan up), and only as totals."
           },
           "provider": {
             "q": "Does my data go to the AI provider?",
@@ -2744,6 +2749,7 @@
       "uptimeUnlimited": "Unlimited uptime monitors & status pages",
       "statusPagesPro": "White-label status pages",
       "emailReports": "Scheduled email reports",
+      "revenue": "Revenue from Stripe and Polar",
       "slaGuarantee": "Uptime SLA with priority support",
       "sitesCount": "{count, plural, one {# site} other {# sites}}",
       "teamMembersCount": "{count, plural, one {# team member} other {# team members per site}}",
@@ -2824,7 +2830,7 @@
         }
       },
       "dashboardFeatures": {
-        "name": "All dashboard features"
+        "name": "Full web analytics dashboard"
       },
       "sessionReplay": {
         "name": "Session replay",
@@ -2854,6 +2860,9 @@
       },
       "campaignTracking": {
         "name": "Campaign & UTM tracking"
+      },
+      "revenue": {
+        "name": "Revenue from Stripe and Polar"
       },
       "errorTracking": {
         "name": "Client-side error tracking"

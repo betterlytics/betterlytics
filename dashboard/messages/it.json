@@ -742,7 +742,7 @@
         "permissions": {
           "title": "Cosa può fare {client}",
           "read": "Leggere le statistiche",
-          "readDescription": "Traffico, eventi, funnel ed errori sulle dashboard che scegli.",
+          "readDescription": "Traffico, eventi, funnel, errori, uptime e, se puoi vederli, ricavi sulle dashboard che scegli.",
           "roleNote": "Non può mai fare più di quanto consente il tuo ruolo."
         },
         "dashboards": {
@@ -1028,6 +1028,10 @@
           "title": "Funnel",
           "description": "Traccia la progressione degli utenti attraverso step definiti e identifica i punti di abbandono."
         },
+        "revenue": {
+          "title": "Ricavi",
+          "description": "Collega Stripe o Polar e scopri quali fonti e campagne portano clienti paganti e quanto vale una visita da ciascuna. Senza cookie."
+        },
         "annotations": {
           "title": "Annotazioni",
           "description": "Aggiungi note alla timeline analytics per tracciare eventi o modifiche alle campagne."
@@ -1126,7 +1130,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Chiedi a Claude, Cursor o a un altro assistente AI del tuo traffico, dei funnel, degli errori e dell'uptime. Ti colleghi con un semplice accesso e scegli quali dashboard può leggere."
+          "description": "Chiedi a Claude, Cursor o a un altro assistente AI del tuo traffico, dei ricavi, dei funnel, degli errori e dell'uptime. Ti colleghi con un semplice accesso e scegli quali dashboard può leggere."
         },
         "emailSupport": {
           "title": "Supporto Email",
@@ -1271,7 +1275,7 @@
       "title": "Collega il *tuo*\nagente",
       "lede": "MCP è già integrato. Fai domande in linguaggio naturale e ottieni risposte su tutti i tuoi dati.",
       "lead": "Fai domande, non query.",
-      "body": "Il tuo agente legge lo schema e incrocia traffico, funnel, errori e uptime.",
+      "body": "Il tuo agente legge lo schema e incrocia traffico, funnel, ricavi, errori e uptime.",
       "worksWith": "Funziona con",
       "any": "E qualsiasi altro client che supporti MCP via HTTP.",
       "cta": "Configura MCP"
@@ -1354,7 +1358,7 @@
     },
     "cta": {
       "title": "Aggiungi uno script e guarda arrivare il tuo primo visitatore",
-      "lede": "Il piano gratuito ha lo stesso script, la stessa dashboard e gli stessi dati non campionati di tutti i piani a pagamento. Non serve la carta di credito.",
+      "lede": "Il piano gratuito ha lo stesso script e gli stessi dati non campionati di tutti i piani a pagamento. Non serve la carta di credito.",
       "primary": "Inizia gratis",
       "secondary": "Leggi la documentazione"
     },
@@ -2570,7 +2574,7 @@
         "connection": {
           "unit": "connessione",
           "label": "Dai funnel agli stack trace",
-          "body": "Traffico, percorsi utente, funnel, errori, uptime e pagine di stato passano tutti dalla stessa connessione."
+          "body": "Traffico, percorsi utente, funnel, ricavi, errori, uptime e pagine di stato passano tutti dalla stessa connessione."
         },
         "free": {
           "value": "Gratis",
@@ -2613,6 +2617,7 @@
           "list_dashboards": "Quali dei nostri siti riesci a vedere?",
           "query": "Quali pagine hanno ricevuto più visitatori da Hacker News questa settimana?",
           "query_sessions": "Quali landing page hanno la frequenza di rimbalzo più alta questo mese?",
+          "query_revenue": "Quale campagna ha portato più clienti paganti questo mese?",
           "user_journeys": "Dove vanno i visitatori dopo la pagina dei prezzi?",
           "funnel_preview": "Quante persone che iniziano a registrarsi arrivano davvero in fondo?",
           "list_funnels": "Quale passaggio del nostro funnel di onboarding perde più persone?",
@@ -2657,7 +2662,7 @@
         "trust": {
           "read": {
             "title": "Sola lettura",
-            "body": "Tutti i 14 strumenti sono in sola lettura. Il tuo agente non può modificare impostazioni, eliminare dati o pubblicare incidenti."
+            "body": "Tutti i 15 strumenti sono in sola lettura. Il tuo agente non può modificare impostazioni, eliminare dati o pubblicare incidenti."
           },
           "scope": {
             "title": "Decidi tu cosa vede",
@@ -2677,7 +2682,7 @@
         "items": {
           "what": {
             "q": "Cos’è MCP?",
-            "a": "MCP, il Model Context Protocol, è uno standard aperto che permette agli agenti AI di usare strumenti di altre app. Con Betterlytics MCP, agenti come Claude, Cursor e Codex possono leggere traffico, errori, uptime e pagine di stato del tuo sito, così rispondono con i tuoi numeri reali."
+            "a": "MCP, il Model Context Protocol, è uno standard aperto che permette agli agenti AI di usare strumenti di altre app. Con Betterlytics MCP, agenti come Claude, Cursor e Codex possono leggere traffico, ricavi, errori, uptime e pagine di stato del tuo sito, così rispondono con i tuoi numeri reali."
           },
           "free": {
             "q": "MCP ha un costo aggiuntivo?",
@@ -2689,7 +2694,7 @@
           },
           "scope": {
             "q": "Cosa può vedere il mio agente?",
-            "a": "Quasi tutti i dati delle dashboard che scegli: traffico, sessioni, eventi, funnel, percorsi utente, proprietà globali, errori con stack trace e traccia della sessione, monitor, incidenti e pagine di stato."
+            "a": "Quasi tutti i dati delle dashboard che scegli: traffico, sessioni, eventi, funnel, percorsi utente, proprietà globali, errori con stack trace e traccia della sessione, monitor, incidenti e pagine di stato. Vede i ricavi solo se puoi vederli anche tu (dal piano Plus in su), e solo come totali."
           },
           "provider": {
             "q": "I miei dati vengono inviati al provider AI?",
@@ -2744,6 +2749,7 @@
       "uptimeUnlimited": "Monitor uptime e pagine di stato illimitati",
       "statusPagesPro": "Pagine di stato white-label",
       "emailReports": "Report email pianificati",
+      "revenue": "Ricavi da Stripe e Polar",
       "slaGuarantee": "SLA di uptime con supporto prioritario",
       "sitesCount": "{count, plural, one {# sito} other {# siti}}",
       "teamMembersCount": "{count, plural, one {# membro del team} other {# membri del team per sito}}",
@@ -2824,7 +2830,7 @@
         }
       },
       "dashboardFeatures": {
-        "name": "Tutte le funzionalità dashboard"
+        "name": "Dashboard di web analytics completa"
       },
       "sessionReplay": {
         "name": "Replay sessioni",
@@ -2854,6 +2860,9 @@
       },
       "campaignTracking": {
         "name": "Tracciamento campagne e UTM"
+      },
+      "revenue": {
+        "name": "Ricavi da Stripe e Polar"
       },
       "errorTracking": {
         "name": "Monitoraggio errori lato client"

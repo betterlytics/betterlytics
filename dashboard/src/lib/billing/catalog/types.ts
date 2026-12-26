@@ -52,6 +52,7 @@ export type PlanHighlight =
         | 'statusPageCustomDomain'
         | 'prioritySupport'
         | 'emailReports'
+        | 'revenue'
         | 'samlSso'
         | 'auditLog'
         | 'slaGuarantee'

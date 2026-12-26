@@ -62,6 +62,7 @@ export const umami: ComparisonLocaleContent = {
           { name: 'Eventi personalizzati', betterlytics: true, competitor: true },
           { name: 'Proprietà globali', betterlytics: true, competitor: 'Tramite proprietà di sessione' },
           { name: 'Tracciamento campagne (UTM)', betterlytics: true, competitor: true },
+          { name: 'Ricavi da Stripe e Polar', betterlytics: 'Da $9/mese', competitor: 'Solo Cloud, da $20/mese' },
           { name: 'Tracciamento link in uscita', betterlytics: true, competitor: true },
           { name: 'Analisi funnel', betterlytics: true, competitor: true },
           { name: 'Tracciamento dei percorsi utente', betterlytics: true, competitor: true },

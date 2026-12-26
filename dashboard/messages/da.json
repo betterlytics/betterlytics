@@ -742,7 +742,7 @@
         "permissions": {
           "title": "Hvad {client} kan",
           "read": "Læse statistik",
-          "readDescription": "Trafik, hændelser, tragte og fejl på de dashboards, du vælger.",
+          "readDescription": "Trafik, hændelser, tragte, fejl, oppetid og, hvis du selv kan se den, omsætning på de dashboards, du vælger.",
           "roleNote": "Den kan aldrig mere, end din rolle tillader."
         },
         "dashboards": {
@@ -1028,6 +1028,10 @@
           "title": "Funnels",
           "description": "Spor brugerfremgang gennem definerede trin og identificer frafaldspunkter."
         },
+        "revenue": {
+          "title": "Omsætning",
+          "description": "Forbind Stripe eller Polar, og se, hvilke kilder og kampagner der giver betalende kunder, og hvad et besøg fra hver af dem er værd. Uden cookies."
+        },
         "annotations": {
           "title": "Annotationer",
           "description": "Tilføj noter til din analysetidslinje for at spore events eller kampagneændringer."
@@ -1126,7 +1130,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Spørg Claude, Cursor eller en anden AI-assistent om din trafik, dine funnels, fejl og oppetid. Forbind ved at logge ind, og vælg hvilke dashboards den må læse."
+          "description": "Spørg Claude, Cursor eller en anden AI-assistent om trafik, omsætning, funnels, fejl og oppetid. Forbind ved at logge ind, og vælg hvilke dashboards den må læse."
         },
         "emailSupport": {
           "title": "E-mail-support",
@@ -1271,7 +1275,7 @@
       "title": "Sæt din *egen*\nagent på sagen",
       "lede": "MCP er indbygget. Spørg på almindeligt dansk, og få svar på tværs af det hele.",
       "lead": "Stil spørgsmål, ikke queries.",
-      "body": "Din agent læser skemaet og kobler trafik, funnels, fejl og oppetid sammen.",
+      "body": "Din agent læser skemaet og kobler trafik, funnels, omsætning, fejl og oppetid sammen.",
       "worksWith": "Virker med",
       "any": "Og enhver anden klient der taler MCP over HTTP.",
       "cta": "Sæt MCP op"
@@ -1354,7 +1358,7 @@
     },
     "cta": {
       "title": "Tilføj ét script og se din første besøgende dukke op",
-      "lede": "Den gratis plan har samme script, dashboard og data uden sampling som alle betalte planer. Intet kreditkort nødvendigt.",
+      "lede": "Den gratis plan har samme script og samme data uden sampling som alle betalte planer. Intet kreditkort nødvendigt.",
       "primary": "Kom i gang gratis",
       "secondary": "Se dokumentationen"
     },
@@ -2570,7 +2574,7 @@
         "connection": {
           "unit": "forbindelse",
           "label": "Fra funnels til stack traces",
-          "body": "Trafik, brugerrejser, funnels, fejl, oppetid og statussider kan alle hentes via den samme forbindelse."
+          "body": "Trafik, brugerrejser, funnels, omsætning, fejl, oppetid og statussider kan alle hentes via den samme forbindelse."
         },
         "free": {
           "value": "Gratis",
@@ -2613,6 +2617,7 @@
           "list_dashboards": "Hvilke af vores websites kan du se?",
           "query": "Hvilke sider fik flest besøgende fra Hacker News i denne uge?",
           "query_sessions": "Hvilke landingssider har den højeste afvisningsrate i denne måned?",
+          "query_revenue": "Hvilken kampagne gav flest betalende kunder i denne måned?",
           "user_journeys": "Hvor går de besøgende hen efter prissiden?",
           "funnel_preview": "Hvor mange af dem, der begynder at tilmelde sig, gennemfører faktisk?",
           "list_funnels": "Ved hvilket trin i vores onboarding-funnel falder flest fra?",
@@ -2657,7 +2662,7 @@
         "trust": {
           "read": {
             "title": "Kun læseadgang",
-            "body": "Alle 14 værktøjer kan kun læse. Din agent kan ikke ændre indstillinger, slette data eller oprette hændelser."
+            "body": "Alle 15 værktøjer kan kun læse. Din agent kan ikke ændre indstillinger, slette data eller oprette hændelser."
           },
           "scope": {
             "title": "Du bestemmer, hvad den ser",
@@ -2677,7 +2682,7 @@
         "items": {
           "what": {
             "q": "Hvad er MCP?",
-            "a": "MCP, Model Context Protocol, er en åben standard, der lader AI-agenter bruge værktøjer i andre apps. Med Betterlytics MCP kan agenter som Claude, Cursor og Codex læse trafik, fejl, oppetid og statussider for dit website, så de svarer ud fra dine rigtige tal."
+            "a": "MCP, Model Context Protocol, er en åben standard, der lader AI-agenter bruge værktøjer i andre apps. Med Betterlytics MCP kan agenter som Claude, Cursor og Codex læse trafik, omsætning, fejl, oppetid og statussider for dit website, så de svarer ud fra dine rigtige tal."
           },
           "free": {
             "q": "Koster MCP ekstra?",
@@ -2689,7 +2694,7 @@
           },
           "scope": {
             "q": "Hvad kan min agent se?",
-            "a": "Næsten alt på de dashboards, du vælger: trafik, sessioner, events, funnels, brugerrejser, globale egenskaber, fejl med stack traces og sessionsforløb, monitorer, hændelser og statussider."
+            "a": "Næsten alt på de dashboards, du vælger: trafik, sessioner, events, funnels, brugerrejser, globale egenskaber, fejl med stack traces og sessionsforløb, monitorer, hændelser og statussider. Omsætning kan den kun se, hvis du selv kan (fra Plus-planen og op), og kun som samlede tal."
           },
           "provider": {
             "q": "Bliver mine data sendt til AI-udbyderen?",
@@ -2744,6 +2749,7 @@
       "uptimeUnlimited": "Ubegrænset antal uptime-monitorer og statussider",
       "statusPagesPro": "White-label statussider",
       "emailReports": "Planlagte e-mailrapporter",
+      "revenue": "Omsætning fra Stripe og Polar",
       "slaGuarantee": "Oppetids-SLA med prioriteret support",
       "sitesCount": "{count, plural, one {# hjemmeside} other {# hjemmesider}}",
       "teamMembersCount": "{count, plural, one {# team-medlem} other {# team-medlemmer pr. hjemmeside}}",
@@ -2824,7 +2830,7 @@
         }
       },
       "dashboardFeatures": {
-        "name": "Alle dashboard-funktioner"
+        "name": "Komplet web-analytics dashboard"
       },
       "sessionReplay": {
         "name": "Sessionsafspilning",
@@ -2854,6 +2860,9 @@
       },
       "campaignTracking": {
         "name": "Kampagne- og UTM-sporing"
+      },
+      "revenue": {
+        "name": "Omsætning fra Stripe og Polar"
       },
       "errorTracking": {
         "name": "Klientside-fejlsporing"

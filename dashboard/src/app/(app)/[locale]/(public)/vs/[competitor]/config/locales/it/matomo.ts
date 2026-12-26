@@ -64,6 +64,11 @@ export const matomo: ComparisonLocaleContent = {
           { name: 'Eventi personalizzati', betterlytics: true, competitor: true },
           { name: 'Proprietà globali', betterlytics: true, competitor: 'Tramite dimensioni personalizzate' },
           { name: 'Tracciamento campagne (UTM)', betterlytics: true, competitor: true },
+          {
+            name: 'Ricavi da Stripe e Polar',
+            betterlytics: 'Da $9/mese',
+            competitor: 'Tramite tracciamento e-commerce',
+          },
           { name: 'Tracciamento dei percorsi utente', betterlytics: true, competitor: true },
           { name: 'Analisi dei funnel', betterlytics: true, competitor: true },
           { name: 'Session replay', betterlytics: true, competitor: true },
@@ -126,7 +131,7 @@ export const matomo: ComparisonLocaleContent = {
     },
     {
       title: 'Tutto in un unico posto',
-      content: `Matomo Cloud copre analytics e session recording, ma non ha uptime monitoring. L’interfaccia è potente, ma può risultare complessa.\n\nBetterlytics riunisce analytics, session replay, uptime monitoring con avvisi tramite Slack, Discord e Teams, e performance tracking in un’unica soluzione. Un’interfaccia pulita, nessun plugin da acquistare, tutti i moduli in ogni piano.`,
+      content: `Matomo Cloud copre analytics e session recording, ma non ha uptime monitoring. L’interfaccia è potente, ma può risultare complessa.\n\nBetterlytics riunisce analytics, session replay, uptime monitoring con avvisi tramite Slack, Discord e Teams, e performance tracking in un’unica soluzione. Un’interfaccia pulita e nessun plugin da acquistare.`,
       icon: 'layers',
     },
   ],

@@ -123,6 +123,7 @@ const plus: PlanDefinition = {
     { kind: 'replays' },
     { kind: 'heatmaps' },
     { kind: 'uptime' },
+    feature('revenue'),
     feature('advancedChecks'),
     feature('emailReports'),
     feature('statusPageCustomDomain'),

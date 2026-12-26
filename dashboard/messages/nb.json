@@ -742,7 +742,7 @@
         "permissions": {
           "title": "Hva {client} kan gjøre",
           "read": "Lese statistikk",
-          "readDescription": "Trafikk, hendelser, trakter og feil på dashbordene du velger.",
+          "readDescription": "Trafikk, hendelser, trakter, feil, oppetid og, hvis du selv kan se den, omsetning på dashbordene du velger.",
           "roleNote": "Den kan aldri gjøre mer enn rollen din tillater."
         },
         "dashboards": {
@@ -1028,6 +1028,10 @@
           "title": "Trakter",
           "description": "Spor brukerprogresjon gjennom definerte steg og identifiser frafalls-punkter."
         },
+        "revenue": {
+          "title": "Omsetning",
+          "description": "Koble til Stripe eller Polar, og se hvilke kilder og kampanjer som gir betalende kunder, og hva et besøk fra hver av dem er verdt. Uten informasjonskapsler."
+        },
         "annotations": {
           "title": "Notater",
           "description": "Legg til notater i analysetidslinjen for å følge hendelser eller kampanjeendringer."
@@ -1126,7 +1130,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Spør Claude, Cursor eller en annen AI-assistent om trafikk, trakter, feil og oppetid. Koble til ved å logge inn, og velg hvilke dashbord den kan lese."
+          "description": "Spør Claude, Cursor eller en annen AI-assistent om trafikk, omsetning, trakter, feil og oppetid. Koble til ved å logge inn, og velg hvilke dashbord den kan lese."
         },
         "emailSupport": {
           "title": "E-postsupport",
@@ -1271,7 +1275,7 @@
       "title": "Slipp din *egen*\nagent løs på dataene",
       "lede": "Betterlytics har innebygd MCP. Spør på vanlig norsk og få svar på tvers av alt sammen.",
       "lead": "Still spørsmål, ikke spørringer.",
-      "body": "Agenten din leser skjemaet og kobler sammen trafikk, trakter, feil og oppetid.",
+      "body": "Agenten din leser skjemaet og kobler sammen trafikk, trakter, omsetning, feil og oppetid.",
       "worksWith": "Fungerer med",
       "any": "Og alle andre klienter som snakker MCP over HTTP.",
       "cta": "Sett opp MCP"
@@ -1354,7 +1358,7 @@
     },
     "cta": {
       "title": "Legg inn ett skript og se den første besøkende tikke inn",
-      "lede": "På gratisplanen får du samme skript, samme dashboard og samme data uten sampling som på alle betalte planer. Du trenger ikke kredittkort.",
+      "lede": "På gratisplanen får du samme skript og samme data uten sampling som på alle betalte planer. Du trenger ikke kredittkort.",
       "primary": "Kom i gang gratis",
       "secondary": "Les dokumentasjonen"
     },
@@ -2570,7 +2574,7 @@
         "connection": {
           "unit": "tilkobling",
           "label": "Fra trakter til stack traces",
-          "body": "Trafikk, brukerreiser, trakter, feil, oppetid og statussider kan alle hentes via den samme tilkoblingen."
+          "body": "Trafikk, brukerreiser, trakter, omsetning, feil, oppetid og statussider kan alle hentes via den samme tilkoblingen."
         },
         "free": {
           "value": "Gratis",
@@ -2613,6 +2617,7 @@
           "list_dashboards": "Hvilke av nettstedene våre kan du se?",
           "query": "Hvilke sider fikk flest besøkende fra Hacker News denne uken?",
           "query_sessions": "Hvilke landingssider har høyest fluktfrekvens denne måneden?",
+          "query_revenue": "Hvilken kampanje ga flest betalende kunder denne måneden?",
           "user_journeys": "Hvor går de besøkende videre fra prissiden?",
           "funnel_preview": "Hvor mange av dem som begynner å registrere seg, fullfører faktisk?",
           "list_funnels": "Hvilket trinn i onboarding-trakten vår mister flest?",
@@ -2657,7 +2662,7 @@
         "trust": {
           "read": {
             "title": "Kun lesetilgang",
-            "body": "Alle de 14 verktøyene kan bare lese. Agenten din kan ikke endre innstillinger, slette data eller legge ut driftsmeldinger."
+            "body": "Alle de 15 verktøyene kan bare lese. Agenten din kan ikke endre innstillinger, slette data eller legge ut driftsmeldinger."
           },
           "scope": {
             "title": "Du bestemmer hva den ser",
@@ -2677,7 +2682,7 @@
         "items": {
           "what": {
             "q": "Hva er MCP?",
-            "a": "MCP, Model Context Protocol, er en åpen standard som lar AI-agenter bruke verktøy i andre apper. Med Betterlytics MCP kan agenter som Claude, Cursor og Codex lese trafikk, feil, oppetid og statussider for nettstedet ditt, så de svarer med de faktiske tallene dine."
+            "a": "MCP, Model Context Protocol, er en åpen standard som lar AI-agenter bruke verktøy i andre apper. Med Betterlytics MCP kan agenter som Claude, Cursor og Codex lese trafikk, omsetning, feil, oppetid og statussider for nettstedet ditt, så de svarer med de faktiske tallene dine."
           },
           "free": {
             "q": "Koster MCP ekstra?",
@@ -2689,7 +2694,7 @@
           },
           "scope": {
             "q": "Hva kan agenten min se?",
-            "a": "Nesten alt på dashbordene du velger: trafikk, sesjoner, hendelser, trakter, brukerreiser, globale egenskaper, feil med stack traces og sesjonsforløp, monitorer, driftshendelser og statussider."
+            "a": "Nesten alt på dashbordene du velger: trafikk, sesjoner, hendelser, trakter, brukerreiser, globale egenskaper, feil med stack traces og sesjonsforløp, monitorer, driftshendelser og statussider. Omsetning ser den bare hvis du selv kan se den (fra Plus-planen og oppover), og bare som totaler."
           },
           "provider": {
             "q": "Blir dataene mine sendt til AI-leverandøren?",
@@ -2744,6 +2749,7 @@
       "uptimeUnlimited": "Ubegrenset antall oppetidsmonitorer og statussider",
       "statusPagesPro": "White-label statussider",
       "emailReports": "Planlagte e-postrapporter",
+      "revenue": "Omsetning fra Stripe og Polar",
       "slaGuarantee": "Oppetids-SLA med prioritert support",
       "sitesCount": "{count, plural, one {# nettsted} other {# nettsteder}}",
       "teamMembersCount": "{count, plural, one {# teammedlem} other {# teammedlemmer per nettsted}}",
@@ -2824,7 +2830,7 @@
         }
       },
       "dashboardFeatures": {
-        "name": "Alle dashboardfunksjoner"
+        "name": "Komplett dashboard for nettanalyse"
       },
       "sessionReplay": {
         "name": "Sesjonsavspilling",
@@ -2854,6 +2860,9 @@
       },
       "campaignTracking": {
         "name": "Kampanje- og UTM-sporing"
+      },
+      "revenue": {
+        "name": "Omsetning fra Stripe og Polar"
       },
       "errorTracking": {
         "name": "Klientside-feilsporing"

@@ -64,6 +64,11 @@ export const googleAnalytics: ComparisonLocaleContent = {
           { name: 'Traktanalyse', betterlytics: true, competitor: true },
           { name: 'Sporing av brukerreiser', betterlytics: true, competitor: true },
           { name: 'Kampanjesporing (UTM)', betterlytics: true, competitor: true },
+          {
+            name: 'Omsetning fra Stripe og Polar',
+            betterlytics: 'Fra $9/måned',
+            competitor: 'Via e-handelshendelser',
+          },
           { name: 'Sporing av utgående lenker', betterlytics: true, competitor: true },
           { name: 'Session replay', betterlytics: true, competitor: false },
           { name: 'Varmekart', betterlytics: true, competitor: false },
@@ -124,7 +129,7 @@ export const googleAnalytics: ComparisonLocaleContent = {
     },
     {
       title: 'Ingen skjulte kostnader',
-      content: `Google Analytics er "gratis", men den skjulte kostnaden er at du gir Google dataene dine. Enterprise-funksjoner? GA360 har ingen offentlig pris; du må kontakte Googles salgsteam.\n\nBetterlytics er transparent. Starter på $9/måned med et gratisnivå. Session replay, overvåking og alle andre moduler inkludert i alle planer. Ingen overraskende regninger, ingen kompromisser med data.`,
+      content: `Google Analytics er "gratis", men den skjulte kostnaden er at du gir Google dataene dine. Enterprise-funksjoner? GA360 har ingen offentlig pris; du må kontakte Googles salgsteam.\n\nBetterlytics er transparent. Starter på $9/måned med et gratisnivå. Session replay, varmekart, feilsporing og overvåking er inkludert i alle planer. Ingen overraskende regninger, ingen kompromisser med data.`,
       icon: 'dollar',
     },
     {
