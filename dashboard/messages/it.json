@@ -5442,10 +5442,11 @@
         "some": "{count, plural, one {Qui conta solo # prodotto} other {Qui contano solo # prodotti}}"
       },
       "matching": {
-        "share": "Ultimi 30 giorni: {matched} pagamenti su {total} associati a una visita ({share})",
-        "noReference": "{count, plural, one {# è arrivato} other {# sono arrivati}} senza riferimento. Di solito dipende da un ad blocker, da una fattura inviata a mano o da un checkout senza il codice qui sotto.",
+        "period": "Ultimi 30 giorni",
+        "share": "{matched} pagamenti su {total} associati a una visita ({share})",
+        "noReference": "{count, plural, one {# è arrivato} other {# sono arrivati}} senza riferimento. Di solito dipende da un ad blocker, da una fattura inviata manualmente o da un checkout senza il codice qui sotto.",
         "unknownReference": "{count, plural, one {# è arrivato} other {# sono arrivati}} con un riferimento che nessuna visita a questo sito ha creato.",
-        "beforeSetup": "{count, plural, one {# pagamento non è contato qui, perché risale, come abbonamento o come pagamento,} other {# pagamenti non sono contati qui, perché risalgono, come abbonamento o come pagamento,}} a prima del collegamento."
+        "beforeSetup": "{count, plural, one {# pagamento, o il relativo abbonamento, risale a prima del collegamento, quindi non può essere associato a una visita. Conta comunque nei ricavi.} other {# pagamenti, o i relativi abbonamenti, risalgono a prima del collegamento, quindi non possono essere associati a una visita. Contano comunque nei ricavi.}}"
       },
       "problems": {
         "wrong_kind": "Questo non è il tipo giusto di chiave {name}. Dovrebbe essere simile a {example}",
@@ -5456,6 +5457,7 @@
         "unexpected_response": "{name} ha inviato una risposta che Betterlytics non capisce. Riprova più tardi.",
         "already_connected": "{name} è già connesso. Sostituisci invece la sua chiave.",
         "other_mode": "I pagamenti reali richiedono una chiave live, quelli di prova una chiave di test.",
+        "other_account": "Questa chiave appartiene a un account {name} diverso da quello dei pagamenti già presenti. Per cambiare account, disconnetti prima questo, poi collega l'altro.",
         "key_stopped": "{name} non accetta più la chiave, quindi i pagamenti non vengono aggiornati. Incollane una nuova per continuare."
       },
       "keyDialog": {
@@ -5463,7 +5465,7 @@
         "replaceTitle": "Sostituisci la chiave di {name}",
         "safety": "La chiave può solo leggere. Viene salvata cifrata, e i nomi e gli indirizzi email dei tuoi clienti non vengono mai salvati.",
         "createPrefilled": "Crea una chiave in {name}. Nome e permessi sono già compilati, devi solo confermare.",
-        "createManually": "Crea un token di accesso in {name} e assegnagli solo questi permessi:",
+        "createManually": "Crea un token di accesso senza scadenza in {name} e assegnagli solo questi permessi:",
         "open": "Apri {name}",
         "paste": "Incolla qui la chiave",
         "cancel": "Annulla",
@@ -5479,7 +5481,7 @@
         "browser": "Nella pagina, quando l'acquirente fa clic per pagare. Poi invia il valore al tuo server.",
         "server": "Sul tuo server, dove crea il checkout:",
         "docs": "Link di pagamento e altre configurazioni",
-        "copyPrompt": "Copia il prompt per un agente di programmazione",
+        "copyPrompt": "Copia il prompt per un agente AI",
         "promptCopied": "Copiato",
         "copyFailed": "Copia non riuscita"
       },
@@ -5487,7 +5489,7 @@
         "title": "Visualizzazione",
         "currency": "Valuta",
         "currencyHint": "I pagamenti in altre valute vengono convertiti all'ultimo tasso della Banca centrale europea prima del giorno del pagamento.",
-        "currencyPending": "Impostata dalla prima importazione",
+        "currencyPending": "Impostata dai primi pagamenti",
         "members": "Mostra i ricavi a tutti i membri",
         "membersOn": "Tutti i membri di questa dashboard vedono i ricavi. I link pubblici e i report via email non li mostrano mai.",
         "membersOff": "Solo proprietari e amministratori vedono i ricavi. I link pubblici e i report via email non li mostrano mai.",
@@ -5498,7 +5500,7 @@
         "title": "Quali prodotti contano qui?",
         "description": "Per quando un solo account {name} vende per più siti. Tutto il resto rimane fuori dai ricavi di questa dashboard.",
         "all": "Conta tutti i prodotti",
-        "later": "Un prodotto che aggiungi in seguito conta solo dopo che lo scegli qui.",
+        "later": "Un prodotto che aggiungi in seguito conta solo dopo che lo scegli qui, e i pagamenti senza un prodotto non contano affatto.",
         "empty": "I prodotti compaiono qui quando qualcuno li ha pagati.",
         "cancel": "Annulla",
         "save": "Salva"

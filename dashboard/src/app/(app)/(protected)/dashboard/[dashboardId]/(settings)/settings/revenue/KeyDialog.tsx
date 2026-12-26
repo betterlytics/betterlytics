@@ -35,6 +35,7 @@ export function KeyDialog({ provider, connection, onClose }: KeyDialogProps) {
   const { id, name, fields, permissions, createKey } = provider;
   const t = useTranslations('revenue.settings.keyDialog');
   const tProblems = useTranslations('revenue.settings.problems');
+  const tToast = useTranslations('revenue.settings.toast');
   const router = useRouter();
   const dashboardId = useDashboardId();
   const [isPending, startTransition] = useTransition();
@@ -61,7 +62,7 @@ export function KeyDialog({ provider, connection, onClose }: KeyDialogProps) {
         onClose();
         router.refresh();
       } catch {
-        setError(tProblems('unavailable', { name }));
+        setError(tToast('error'));
       }
     });
   };

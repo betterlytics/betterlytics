@@ -63,7 +63,7 @@ export const replacePaymentCredentialsAction = manageRevenue(
   async (ctx: AuthContext, connectionId: string, credentials: Record<string, string>): Promise<ConnectResult> => {
     await requireRevenuePlan(ctx.dashboardId);
     return replacePaymentCredentials(
-      ctx.dashboardId,
+      ctx,
       ConnectionIdSchema.parse(connectionId),
       CredentialsInputSchema.parse(credentials),
     );

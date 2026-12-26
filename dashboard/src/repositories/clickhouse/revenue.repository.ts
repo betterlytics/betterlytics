@@ -80,7 +80,7 @@ export async function getRevenueTotals(scope: RevenueScope, query: BASiteQuery):
       ${RevenueMetricSql.payments} AS payments,
       ${RevenueMetricSql.newCustomers} AS new_customers,
       sumIf(value, matched_by = 'none') AS unmatched_revenue,
-      countIf(kind = 'payment' AND matched_by = 'none') AS unmatched_payments,
+      uniqExactIf(if(kind = 'payment', entry_id, payment_id), matched_by = 'none') AS unmatched_payments,
       sumIf(value, matched_by != 'none' AND utm_campaign = '') AS no_campaign_revenue,
       countIf(NOT is_converted) AS unconverted
     FROM ${await paymentRows(scope, query)}
@@ -207,6 +207,20 @@ export async function getMatchingByConnection(
     GROUP BY connection_id
   `);
   return ConnectionMatchingSchema.array().parse(rows);
+}
+
+/** The provider's id of the newest payment of a connection. Null when it has none. */
+export async function findLatestPaymentId(siteId: string, connectionId: string): Promise<string | null> {
+  const rows = (await select(safeSql`
+    SELECT entry_id
+    FROM analytics.payments
+    WHERE site_id = ${SQL.String({ siteId })}
+      AND connection_id = ${SQL.String({ connectionId })}
+      AND kind = 'payment'
+    ORDER BY occurred_at DESC
+    LIMIT 1
+  `)) as { entry_id: string }[];
+  return rows[0]?.entry_id ?? null;
 }
 
 /** Every product that was ever paid for, by its latest name. */

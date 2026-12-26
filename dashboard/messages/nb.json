@@ -5442,10 +5442,11 @@
         "some": "{count, plural, one {Bare # produkt teller her} other {Bare # produkter teller her}}"
       },
       "matching": {
-        "share": "Siste 30 dager: {matched} av {total} betalinger er knyttet til et besøk ({share})",
-        "noReference": "{count} kom uten en referanse. Det skyldes som regel en annonseblokkerer, en faktura sendt for hånd eller en kasse uten koden nedenfor.",
+        "period": "Siste 30 dager",
+        "share": "{matched} av {total} betalinger er knyttet til et besøk ({share})",
+        "noReference": "{count} kom uten en referanse. Det skyldes som regel en annonseblokkerer, en faktura som er sendt manuelt, eller en kasse uten koden nedenfor.",
         "unknownReference": "{count} kom med en referanse som ingen besøk på dette nettstedet har laget.",
-        "beforeSetup": "{count, plural, one {# betaling er ikke talt med her, fordi den, eller abonnementet bak den,} other {# betalinger er ikke talt med her, fordi de, eller abonnementene bak dem,}} er fra før du koblet til."
+        "beforeSetup": "{count, plural, one {# betaling, eller abonnementet bak den, er fra før du koblet til, så den kan ikke knyttes til et besøk. Den teller fortsatt med i omsetningen.} other {# betalinger, eller abonnementene bak dem, er fra før du koblet til, så de kan ikke knyttes til et besøk. De teller fortsatt med i omsetningen.}}"
       },
       "problems": {
         "wrong_kind": "Dette er ikke riktig type {name}-nøkkel. Den skal ligne {example}",
@@ -5456,6 +5457,7 @@
         "unexpected_response": "{name} sendte et svar som Betterlytics ikke forstår. Prøv igjen senere.",
         "already_connected": "{name} er allerede koblet til. Bytt nøkkelen i stedet.",
         "other_mode": "Ekte betalinger krever en live-nøkkel, og testbetalinger en testnøkkel.",
+        "other_account": "Nøkkelen hører til en annen {name}-konto enn betalingene her. Vil du bytte konto, må du først koble fra denne og deretter koble til den andre.",
         "key_stopped": "{name} godtar ikke lenger nøkkelen, så betalingene oppdateres ikke. Lim inn en ny for å fortsette."
       },
       "keyDialog": {
@@ -5463,7 +5465,7 @@
         "replaceTitle": "Bytt {name}-nøkkelen",
         "safety": "Nøkkelen kan bare lese. Den lagres kryptert, og navnene og e-postadressene til kundene dine blir aldri lagret.",
         "createPrefilled": "Opprett en nøkkel i {name}. Navn og tillatelser er allerede fylt ut, så du trenger bare å bekrefte.",
-        "createManually": "Opprett et tilgangstoken i {name}, og gi det bare disse tillatelsene:",
+        "createManually": "Opprett et tilgangstoken uten utløpsdato i {name}, og gi det bare disse tillatelsene:",
         "open": "Åpne {name}",
         "paste": "Lim inn nøkkelen her",
         "cancel": "Avbryt",
@@ -5477,7 +5479,7 @@
         "title": "Knytt betalinger til besøk",
         "description": "Uten dette teller betalinger med i totalen, men ikke for en kilde eller kampanje.",
         "browser": "På siden, når kjøperen klikker for å betale. Send deretter verdien til serveren din.",
-        "server": "På serveren din, der den oppretter kassen:",
+        "server": "På serveren din, der betalingen opprettes:",
         "docs": "Betalingslenker og andre oppsett",
         "copyPrompt": "Kopier prompt til en kodeagent",
         "promptCopied": "Kopiert",
@@ -5487,7 +5489,7 @@
         "title": "Visning",
         "currency": "Valuta",
         "currencyHint": "Betalinger i andre valutaer regnes om med Den europeiske sentralbankens siste kurs før betalingsdagen.",
-        "currencyPending": "Velges ved den første importen",
+        "currencyPending": "Velges ut fra de første betalingene dine",
         "members": "Vis omsetning til alle medlemmer",
         "membersOn": "Alle medlemmer av dette dashbordet ser omsetningen. Offentlige lenker og e-postrapporter viser den aldri.",
         "membersOff": "Bare eiere og administratorer ser omsetningen. Offentlige lenker og e-postrapporter viser den aldri.",
@@ -5498,7 +5500,7 @@
         "title": "Hvilke produkter teller her?",
         "description": "For når én {name}-konto selger for flere nettsteder. Alt annet holdes utenfor omsetningen på dette dashbordet.",
         "all": "Tell med alle produkter",
-        "later": "Et produkt som du legger til senere, teller først når du velger det her.",
+        "later": "Et produkt som du legger til senere, teller først når du velger det her, og betalinger uten et produkt teller ikke i det hele tatt.",
         "empty": "Produkter vises her når noen har betalt for dem.",
         "cancel": "Avbryt",
         "save": "Lagre"

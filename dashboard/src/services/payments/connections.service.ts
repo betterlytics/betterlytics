@@ -16,6 +16,7 @@ import type {
 import type { AuthContext } from '@/entities/auth/authContext.entities';
 import { canDashboardUseRevenue } from '@/lib/billing/capabilityAccess';
 import {
+  findLatestPaymentId,
   getMatchingByConnection,
   getPaidProducts,
   getRevenueCurrencies,
@@ -36,6 +37,7 @@ import {
   ProviderError,
   type ConnectionCheck,
   type PaymentProvider,
+  type ProviderApi,
 } from '@/services/payments/provider';
 import { createProviderApi } from '@/services/payments/provider-api';
 import { PAYMENT_PROVIDERS } from '@/services/payments/providers';
@@ -49,7 +51,7 @@ const MAX_HISTORY_DAYS = 5 * 365;
 const MATCHING_DAYS = 30;
 
 type Credentials = Record<string, string>;
-type TestedCredentials = { mode: ProviderMode; check: ConnectionCheck };
+type TestedCredentials = { mode: ProviderMode; api: ProviderApi; check: ConnectionCheck };
 
 /** What Settings needs to know about the providers. Nothing in here is secret. */
 function getProviderSetups(): ProviderSetup[] {
@@ -127,7 +129,7 @@ async function testCredentials(provider: PaymentProvider, credentials: Credentia
     try {
       // Someone is waiting for the answer, so one try has to do
       const api = createProviderApi(provider, credentials, mode, { attempts: 1 });
-      return { mode, check: await provider.check(api) };
+      return { mode, api, check: await provider.check(api) };
     } catch (error) {
       const isRefused = error instanceof ProviderError && error.code === 'invalid_credentials';
       if (!isRefused || mode === modes.at(-1)) throw error;
@@ -145,14 +147,14 @@ const failure = (problem: ConnectProblem, missingPermissions: string[] = []): Co
 async function test(
   providerId: PaymentProviderId,
   credentials: Credentials,
-): Promise<{ mode: ProviderMode } | { failed: ConnectResult }> {
+): Promise<Omit<TestedCredentials, 'check'> | { failed: ConnectResult }> {
   const provider = PAYMENT_PROVIDERS[providerId];
   const refused = (code: ProviderErrorCode, permissions: string[]) => ({
     failed: failure(code, permissionLabels(provider, permissions)),
   });
   try {
-    const { mode, check } = await testCredentials(provider, credentials);
-    return check.ok ? { mode } : refused('missing_permission', check.missingPermissions);
+    const { mode, api, check } = await testCredentials(provider, credentials);
+    return check.ok ? { mode, api } : refused('missing_permission', check.missingPermissions);
   } catch (error) {
     if (!(error instanceof ProviderError)) throw error;
     return refused(error.code, error.permissions);
@@ -199,7 +201,7 @@ export async function connectPaymentProvider(
 
 /** For a key that was replaced or lacked a permission. The payments so far, and their visits, stay. */
 export async function replacePaymentCredentials(
-  dashboardId: string,
+  { dashboardId, siteId }: Pick<AuthContext, 'dashboardId' | 'siteId'>,
   connectionId: string,
   input: Credentials,
 ): Promise<ConnectResult> {
@@ -210,6 +212,12 @@ export async function replacePaymentCredentials(
   const tested = await test(connection.provider, credentials);
   if ('failed' in tested) return tested.failed;
   if (tested.mode !== connection.mode) return failure('other_mode');
+
+  // The payments of another account would be added to those that are already here
+  const paymentId = await findLatestPaymentId(siteId, connection.id);
+  if (paymentId && !(await PAYMENT_PROVIDERS[connection.provider].hasPayment(tested.api, paymentId))) {
+    return failure('other_account');
+  }
 
   await updatePaymentConnection(connection.id, {
     credentials: encryptCredentials(credentials),

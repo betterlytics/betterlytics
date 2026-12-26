@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   enqueueJob: vi.fn(),
   updateSettings: vi.fn(),
   getMatchingByConnection: vi.fn(async () => []),
+  latestPaymentId: null as string | null,
 }));
 
 vi.mock('@/repositories/postgres/paymentConnection.repository', () => ({
@@ -42,6 +43,7 @@ vi.mock('@/repositories/postgres/paymentConnection.repository', () => ({
   deletePaymentConnection: vi.fn(),
 }));
 vi.mock('@/repositories/clickhouse/revenue.repository', () => ({
+  findLatestPaymentId: async () => mocks.latestPaymentId,
   getMatchingByConnection: mocks.getMatchingByConnection,
   getPaidProducts: async () => [],
   getRevenueCurrencies: async () => ['EUR', 'USD'],
@@ -86,10 +88,12 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.connections = [];
   mocks.dataRetentionDays = 365;
+  mocks.latestPaymentId = null;
   refuse = () => undefined;
   vi.stubGlobal('fetch', async (url: URL) => {
     const server = url.hostname.includes('stripe') ? stripeServer : polarServer;
-    return refuse(url) ?? Response.json(server(url.pathname, url.searchParams) ?? {});
+    const body = server(url.pathname, url.searchParams);
+    return refuse(url) ?? Response.json(body ?? {}, { status: body ? 200 : 404 });
   });
 });
 
@@ -171,6 +175,8 @@ describe('connecting a provider', () => {
 });
 
 describe('a connection that is there', () => {
+  const site = { dashboardId: 'dash-1', siteId: 'site-1' };
+
   beforeEach(async () => {
     await connect('stripe', STRIPE);
     Object.assign(mocks.connections[0], { status: 'needs_attention', problem: 'invalid_credentials' });
@@ -179,7 +185,8 @@ describe('a connection that is there', () => {
 
   it('works again after its key is replaced, and goes on where it was', async () => {
     const { importedUntil } = mocks.connections[0];
-    expect(await replacePaymentCredentials('dash-1', 'connection-1', { apiKey: 'rk_live_2' })).toMatchObject({
+    mocks.latestPaymentId = 'ch_ann1';
+    expect(await replacePaymentCredentials(site, 'connection-1', { apiKey: 'rk_live_2' })).toMatchObject({
       ok: true,
       connection: { status: 'ok', problem: null },
     });
@@ -187,10 +194,14 @@ describe('a connection that is there', () => {
     expect(mocks.enqueueJob).toHaveBeenCalledWith('payment-import', 'connection-1');
   });
 
-  it('keeps test payments out of a live connection', async () => {
-    expect(await replacePaymentCredentials('dash-1', 'connection-1', { apiKey: 'rk_test_1' })).toMatchObject({
+  it.each([
+    ['test payments', { apiKey: 'rk_test_1' }, 'ch_ann1', 'other_mode'],
+    ['the payments of another account', { apiKey: 'rk_live_2' }, 'ch_elsewhere', 'other_account'],
+  ])('keeps %s out of a live connection', async (_what, credentials, latestPaymentId, problem) => {
+    mocks.latestPaymentId = latestPaymentId;
+    expect(await replacePaymentCredentials(site, 'connection-1', credentials)).toMatchObject({
       ok: false,
-      problem: 'other_mode',
+      problem,
     });
     expect(mocks.connections).toMatchObject([{ status: 'needs_attention' }]);
   });
@@ -199,7 +210,7 @@ describe('a connection that is there', () => {
     await choosePaymentProducts('dash-1', 'connection-1', ['book']);
     expect(mocks.connections).toMatchObject([{ productIds: ['book'] }]);
 
-    await getRevenueSettings({ dashboardId: 'dash-1', siteId: 'site-1' });
+    await getRevenueSettings(site);
     const ofThisSite = [expect.objectContaining({ id: 'connection-1', productIds: ['book'] })];
     expect(mocks.getMatchingByConnection).toHaveBeenCalledWith('site-1', ofThisSite, expect.any(String));
 

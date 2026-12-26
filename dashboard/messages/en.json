@@ -5442,10 +5442,11 @@
         "some": "{count, plural, one {Only # product counts here} other {Only # products count here}}"
       },
       "matching": {
-        "share": "Last 30 days: {matched} of {total} payments matched to a visit ({share})",
+        "period": "Last 30 days",
+        "share": "{matched} of {total} payments matched to a visit ({share})",
         "noReference": "{count} came without a reference. That is usually an ad blocker, an invoice sent by hand, or a checkout without the code below.",
         "unknownReference": "{count} came with a reference that no visit to this site made.",
-        "beforeSetup": "{count, plural, one {# payment isn't counted here, because it, or the subscription behind it, is} other {# payments aren't counted here, because they, or the subscriptions behind them, are}} from before you connected."
+        "beforeSetup": "{count, plural, one {# payment, or the subscription behind it, is from before you connected, so it can't be matched to a visit. It still counts in your revenue.} other {# payments, or the subscriptions behind them, are from before you connected, so they can't be matched to a visit. They still count in your revenue.}}"
       },
       "problems": {
         "wrong_kind": "This isn't the right kind of {name} key. It should look like {example}",
@@ -5456,6 +5457,7 @@
         "unexpected_response": "{name} sent an answer that Betterlytics doesn't understand. Try again later.",
         "already_connected": "{name} is already connected. Replace its key instead.",
         "other_mode": "Live payments need a live key, and test payments a test key.",
+        "other_account": "This key belongs to a different {name} account than the payments here. To switch accounts, disconnect this one first, then connect the other.",
         "key_stopped": "{name} no longer accepts the key, so payments aren't updated. Paste a new one to continue."
       },
       "keyDialog": {
@@ -5463,7 +5465,7 @@
         "replaceTitle": "Replace the {name} key",
         "safety": "The key can only read. It is stored encrypted, and your customers' names and email addresses are never saved.",
         "createPrefilled": "Create a key in {name}. Its name and permissions are already filled in, so you only have to confirm.",
-        "createManually": "Create an access token in {name}, and give it only these permissions:",
+        "createManually": "Create an access token in {name} that doesn't expire, and give it only these permissions:",
         "open": "Open {name}",
         "paste": "Paste the key here",
         "cancel": "Cancel",
@@ -5487,7 +5489,7 @@
         "title": "Display",
         "currency": "Currency",
         "currencyHint": "Payments in other currencies are converted at the European Central Bank's last rate before the day of the payment.",
-        "currencyPending": "Set by the first import",
+        "currencyPending": "Set by your first payments",
         "members": "Show revenue to all members",
         "membersOn": "Every member of this dashboard sees revenue. Public links and email reports never show it.",
         "membersOff": "Only owners and admins see revenue. Public links and email reports never show it.",
@@ -5498,7 +5500,7 @@
         "title": "Which products count here?",
         "description": "For when one {name} account sells for several sites. Everything else stays out of this dashboard's revenue.",
         "all": "Count all products",
-        "later": "A product that you add later only counts once you pick it here.",
+        "later": "A product that you add later only counts once you pick it here, and payments without a product don't count at all.",
         "empty": "Products show up here once someone has paid for them.",
         "cancel": "Cancel",
         "save": "Save"

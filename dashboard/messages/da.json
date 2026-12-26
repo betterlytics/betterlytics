@@ -5442,10 +5442,11 @@
         "some": "{count, plural, one {Kun # produkt tæller med her} other {Kun # produkter tæller med her}}"
       },
       "matching": {
-        "share": "Seneste 30 dage: {matched} af {total} betalinger er knyttet til et besøg ({share})",
-        "noReference": "{count} kom uden en reference. Det skyldes som regel en adblocker, en faktura sendt i hånden eller en checkout uden koden nedenfor.",
+        "period": "Seneste 30 dage",
+        "share": "{matched} af {total} betalinger er knyttet til et besøg ({share})",
+        "noReference": "{count} kom uden en reference. Det skyldes som regel en adblocker, en faktura, der er sendt manuelt, eller en checkout uden koden nedenfor.",
         "unknownReference": "{count} kom med en reference, som intet besøg på dette website har lavet.",
-        "beforeSetup": "{count, plural, one {# betaling er ikke talt med her, fordi den, eller abonnementet bag den,} other {# betalinger er ikke talt med her, fordi de, eller abonnementerne bag dem,}} er fra før du forbandt."
+        "beforeSetup": "{count, plural, one {# betaling, eller abonnementet bag den, er fra før du forbandt, så den kan ikke knyttes til et besøg. Den tæller stadig med i omsætningen.} other {# betalinger, eller abonnementerne bag dem, er fra før du forbandt, så de kan ikke knyttes til et besøg. De tæller stadig med i omsætningen.}}"
       },
       "problems": {
         "wrong_kind": "Det er ikke den rigtige slags {name}-nøgle. Den skal ligne {example}",
@@ -5456,6 +5457,7 @@
         "unexpected_response": "{name} sendte et svar, som Betterlytics ikke forstår. Prøv igen senere.",
         "already_connected": "{name} er allerede forbundet. Udskift nøglen i stedet.",
         "other_mode": "Rigtige betalinger kræver en live-nøgle, og testbetalinger en testnøgle.",
+        "other_account": "Nøglen hører til en anden {name}-konto end betalingerne her. Vil du skifte konto, så afbryd først denne, og forbind derefter den anden.",
         "key_stopped": "{name} accepterer ikke længere nøglen, så betalingerne bliver ikke opdateret. Indsæt en ny for at fortsætte."
       },
       "keyDialog": {
@@ -5463,7 +5465,7 @@
         "replaceTitle": "Udskift {name}-nøglen",
         "safety": "Nøglen kan kun læse. Den gemmes krypteret, og dine kunders navne og e-mailadresser bliver aldrig gemt.",
         "createPrefilled": "Opret en nøgle i {name}. Navn og rettigheder er allerede udfyldt, så du skal kun bekræfte.",
-        "createManually": "Opret et adgangstoken i {name}, og giv det kun disse rettigheder:",
+        "createManually": "Opret et adgangstoken uden udløbsdato i {name}, og giv det kun disse rettigheder:",
         "open": "Åbn {name}",
         "paste": "Indsæt nøglen her",
         "cancel": "Annuller",
@@ -5487,7 +5489,7 @@
         "title": "Visning",
         "currency": "Valuta",
         "currencyHint": "Betalinger i andre valutaer omregnes med Den Europæiske Centralbanks seneste kurs før betalingsdagen.",
-        "currencyPending": "Vælges ved den første import",
+        "currencyPending": "Vælges ud fra dine første betalinger",
         "members": "Vis omsætning til alle medlemmer",
         "membersOn": "Alle medlemmer af dette dashboard ser omsætningen. Offentlige links og e-mailrapporter viser den aldrig.",
         "membersOff": "Kun ejere og administratorer ser omsætningen. Offentlige links og e-mailrapporter viser den aldrig.",
@@ -5498,7 +5500,7 @@
         "title": "Hvilke produkter tæller med her?",
         "description": "Til når én {name}-konto sælger for flere websites. Alt andet holdes ude af dette dashboards omsætning.",
         "all": "Tæl alle produkter med",
-        "later": "Et produkt, som du tilføjer senere, tæller først med, når du vælger det her.",
+        "later": "Et produkt, som du tilføjer senere, tæller først med, når du vælger det her, og betalinger uden et produkt tæller slet ikke med.",
         "empty": "Produkter vises her, når nogen har betalt for dem.",
         "cancel": "Annuller",
         "save": "Gem"

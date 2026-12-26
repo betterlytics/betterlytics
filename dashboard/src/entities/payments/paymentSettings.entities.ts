@@ -32,6 +32,7 @@ export const ConnectProblemSchema = z.enum([
   ...ProviderErrorCodeSchema.options,
   'already_connected',
   'other_mode', // a test key for a live connection, or the other way round
+  'other_account',
 ]);
 
 export const ConnectResultSchema = z.discriminatedUnion('ok', [

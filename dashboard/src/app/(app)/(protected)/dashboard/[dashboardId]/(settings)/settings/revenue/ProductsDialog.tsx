@@ -35,6 +35,8 @@ export function ProductsDialog({ name, chosen, products, isPending, onClose, onS
   // One that was chosen stays in the list, also when its payments are too old to be kept
   const known = new Map(products.map((product) => [product.id, product.name]));
   const options = [...new Set([...known.keys(), ...chosen])];
+  const names = products.map((product) => product.name);
+  const sharesItsName = (id: string) => names.filter((name) => name && name === known.get(id)).length > 1;
 
   const toggle = (id: string, isSelected: boolean) => {
     const next = new Set(selected);
@@ -75,8 +77,14 @@ export function ProductsDialog({ name, chosen, products, isPending, onClose, onS
                       disabled={isPending}
                       onCheckedChange={(value) => toggle(id, value === true)}
                     />
-                    <Label htmlFor={`product-${id}`} className='min-w-0 cursor-pointer leading-normal font-normal'>
-                      <span className='truncate'>{known.get(id) || id}</span>
+                    <Label
+                      htmlFor={`product-${id}`}
+                      className='min-w-0 cursor-pointer flex-wrap gap-x-2 gap-y-0 leading-normal font-normal'
+                    >
+                      <span className='min-w-0 break-words'>{known.get(id) || id}</span>
+                      {sharesItsName(id) && (
+                        <span className='text-muted-foreground font-mono text-xs break-all'>{id}</span>
+                      )}
                     </Label>
                   </li>
                 ))}

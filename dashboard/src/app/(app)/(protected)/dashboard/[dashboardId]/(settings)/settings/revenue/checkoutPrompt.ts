@@ -11,13 +11,15 @@ export function checkoutPrompt({ name, checkoutCode, linkParameter }: ProviderSe
 
 ${BROWSER_CODE}
 
-It returns a string, or undefined when the Betterlytics script isn't there, for example because of an ad blocker.
+It returns a string, or undefined when the Betterlytics script isn't there, for example because of an ad blocker. The type definitions of the @betterlytics/tracker package may not list visitRef yet, so cast window where TypeScript complains.
 
 2. Send the value to the server, along with the request that creates the checkout.
 
 3. On the server, add it to the metadata of the ${name} checkout as betterlytics_ref, next to any metadata that is already there:
 
 ${checkoutCode}
+
+Where the project makes ${name} payments or subscriptions without a checkout, add it to their metadata instead.
 
 4. Where the project opens a ${name} payment link instead, add the value to the link as the query parameter ${linkParameter}.
 

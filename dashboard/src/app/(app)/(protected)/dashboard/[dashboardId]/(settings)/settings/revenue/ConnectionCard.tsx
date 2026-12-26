@@ -51,17 +51,17 @@ export function ConnectionCard({
             {connection.mode === 'test' && <StatusBadge status='test' />}
           </div>
           <ConnectionStatus connection={connection} name={name} isPaused={isPaused} />
+          {isBroken && !isPaused && (
+            <Button size='sm' className='mt-2 cursor-pointer' onClick={onReplaceKey}>
+              {t('actions.replaceKey')}
+            </Button>
+          )}
           {connection.productIds.length > 0 && (
             <p className='text-muted-foreground text-xs'>
               {t('products.some', { count: connection.productIds.length })}
             </p>
           )}
         </div>
-        {isBroken && !isPaused && (
-          <Button size='sm' className='cursor-pointer' onClick={onReplaceKey}>
-            {t('actions.replaceKey')}
-          </Button>
-        )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -169,12 +169,13 @@ function Matching({ matching }: { matching: ConnectionMatching }) {
 
   return (
     <div className='bg-muted/40 ml-8 space-y-2 rounded-md p-3 text-xs'>
+      <p className='text-muted-foreground'>{t('period')}</p>
       {total > 0 && (
         <>
           <p className='font-medium'>
             {t('share', { matched, total, share: formatPercentage(Math.floor((100 * matched) / total), locale) })}
           </p>
-          <Progress value={(100 * matched) / total} color='var(--primary)' className='h-1.5' />
+          <Progress value={(100 * matched) / total} color='var(--primary)' className='h-1.5' aria-hidden />
         </>
       )}
       <ul className='text-muted-foreground space-y-1'>
@@ -202,7 +203,12 @@ export function AvailableProvider({ name, isTesting, onConnect }: AvailableProvi
         <span className='text-sm font-semibold'>{name}</span>
         {isTesting && <p className='text-muted-foreground text-xs'>{t('goLive')}</p>}
       </div>
-      <Button size='sm' className='cursor-pointer' onClick={onConnect}>
+      <Button
+        size='sm'
+        className='cursor-pointer'
+        aria-label={t('keyDialog.connectTitle', { name })}
+        onClick={onConnect}
+      >
         <Plus className='size-3.5' />
         {t('actions.connect')}
       </Button>
