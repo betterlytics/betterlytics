@@ -16,10 +16,14 @@ import { getStripeClient } from '@/lib/billing/stripe-client';
 import { createStripeCheckoutSession, syncCheckoutSession } from '@/actions/stripe.action';
 import type { SelectedPlan } from '@/types/pricing';
 import { getPlan } from '@/lib/billing/catalog';
+import { useClientFeatureFlags } from '@/hooks/use-client-feature-flags';
 
 // Minimum DialogContent width at which Stripe embedded_page renders as two-column
 const STRIPE_TWO_COLUMN_MIN_PX = 1060;
 const SUCCESS_AUTO_CLOSE_MS = 2400;
+
+// The npm package's types don't have visitRef() yet
+type TrackerWithVisitRef = { visitRef?: () => string | undefined };
 
 interface EmbeddedCheckoutDialogProps {
   open: boolean;
@@ -32,6 +36,7 @@ export function EmbeddedCheckoutDialog({ open, onOpenChange, plan }: EmbeddedChe
   const router = useRouter();
   const queryClient = useQueryClient();
   const { PUBLIC_STRIPE_PUBLISHABLE_KEY } = usePublicEnvironmentVariablesContext();
+  const revenueEnabled = useClientFeatureFlags().isFeatureFlagEnabled('enableRevenue');
 
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -53,7 +58,9 @@ export function EmbeddedCheckoutDialog({ open, onOpenChange, plan }: EmbeddedChe
     }
     let canceled = false;
     (async () => {
-      const result = await createStripeCheckoutSession(plan);
+      const tracker = window.betterlytics as TrackerWithVisitRef | undefined;
+      const visitRef = revenueEnabled ? tracker?.visitRef?.() : undefined;
+      const result = await createStripeCheckoutSession(plan, visitRef);
       if (canceled) return;
       if (result.success) {
         setClientSecret(result.data.clientSecret);
@@ -66,7 +73,7 @@ export function EmbeddedCheckoutDialog({ open, onOpenChange, plan }: EmbeddedChe
     return () => {
       canceled = true;
     };
-  }, [open, plan, clientSecret, t]);
+  }, [open, plan, clientSecret, revenueEnabled, t]);
 
   useEffect(() => {
     if (!open) {

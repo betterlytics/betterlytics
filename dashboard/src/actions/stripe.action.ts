@@ -17,6 +17,7 @@ import { isFeatureEnabled } from '@/lib/feature-flags';
 import { purchasableLookupKey } from '@/lib/billing/catalog';
 import { livePromo, promoTerms } from '@/lib/billing/promo';
 import { z } from 'zod';
+import { parseVisitRef } from '@/entities/payments/payments.entities';
 
 async function getPriceByLookupKey(lookupKey: string): Promise<Stripe.Price> {
   try {
@@ -61,7 +62,7 @@ export type EmbeddedCheckoutSession = {
 const CHECKOUT_SESSION_TTL_SECONDS = 30 * 60;
 
 export const createStripeCheckoutSession = withUserAuth(
-  async (user: User, planData: SelectedPlan): Promise<EmbeddedCheckoutSession> => {
+  async (user: User, planData: SelectedPlan, visitRef?: string): Promise<EmbeddedCheckoutSession> => {
     try {
       const validatedPlan = SelectedPlanSchema.parse(planData);
 
@@ -97,6 +98,9 @@ export const createStripeCheckoutSession = withUserAuth(
         throw new UserException(`This plan is not available in ${effectiveCurrency}. Please contact support.`);
       }
 
+      // Lets our own dashboard credit this subscription to the visit it was bought in
+      const betterlytics_ref = isFeatureEnabled('enableRevenue') ? parseVisitRef(visitRef) : null;
+
       const promo = promoTerms(livePromo(isFeatureEnabled('isCloud')), validatedPlan.interval);
 
       const checkoutSession = await stripe.checkout.sessions.create({
@@ -118,6 +122,7 @@ export const createStripeCheckoutSession = withUserAuth(
           requestedCurrency: validatedPlan.currency,
           effectiveCurrency,
           isInitialSubscription: 'true',
+          ...(betterlytics_ref && { betterlytics_ref }),
         },
         return_url: `${env.PUBLIC_BASE_URL}/billing?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
         redirect_on_completion: 'if_required',
