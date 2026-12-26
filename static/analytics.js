@@ -187,6 +187,34 @@
       .catch(function () {});
   }
 
+  // A random reference to the current visit, for a checkout to pass on to the payment provider: a payment
+  // that comes back with it is credited to this visit. It only lives in this page's memory, and one made
+  // less than a minute ago is reused, so a double click or a render loop doesn't send a stream of events.
+  var latestVisitRef = null;
+  function visitRef() {
+    if (capturing) return;
+    try {
+      var now = Date.now();
+      if (!latestVisitRef || now - latestVisitRef.madeAt > 60000) {
+        // randomUUID is missing on plain http
+        var random = crypto.randomUUID
+          ? crypto.randomUUID()
+          : Array.from(
+              crypto.getRandomValues(new Uint8Array(16)),
+              function (b) {
+                return ("0" + b.toString(16)).slice(-2);
+              },
+            ).join("");
+        var ref = "bl_" + random;
+        sendEvent("visit_ref", { properties: JSON.stringify({ ref: ref }) });
+        latestVisitRef = { ref: ref, madeAt: now };
+      }
+      return latestVisitRef.ref;
+    } catch (e) {
+      // Nothing in here may ever stop a sale
+    }
+  }
+
   var queuedEvents = (window.betterlytics && window.betterlytics.q) || [];
   var queuedGlobalProperties =
     (window.betterlytics && window.betterlytics.gq) || [];
@@ -219,6 +247,7 @@
     getGlobalProperties: function () {
       return Object.assign({}, globalProperties);
     },
+    visitRef: visitRef,
     setReplayConsent: function (consented) {
       var CONSENT_KEY = "betterlytics:replay_consent";
       try {

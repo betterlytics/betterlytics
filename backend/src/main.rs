@@ -42,6 +42,7 @@ mod storage;
 mod telemetry;
 mod ua_parser;
 mod url_utils;
+mod visit_ref;
 mod visitor;
 mod utils;
 mod validation;

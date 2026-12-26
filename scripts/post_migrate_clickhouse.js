@@ -109,6 +109,12 @@ async function main() {
     await client.command({
       query: `GRANT ALTER DELETE ON analytics.* TO worker_role`,
     });
+    // The payment import writes these; everything else is written by the backend
+    for (const table of ["payments", "payment_sources", "exchange_rates"]) {
+      await client.command({
+        query: `GRANT INSERT ON analytics.${table} TO worker_role`,
+      });
+    }
     await client.command({ query: `GRANT worker_role TO ${workerUser}` });
 
     console.log(

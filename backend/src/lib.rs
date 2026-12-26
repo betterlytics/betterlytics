@@ -24,6 +24,7 @@ pub mod session;
 pub mod site_config;
 pub mod ua_parser;
 pub mod url_utils;
+pub mod visit_ref;
 pub mod visitor;
 pub mod utils;
 pub mod validation;
