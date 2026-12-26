@@ -36,7 +36,7 @@ async function registerWorkers(boss: PgBoss): Promise<void> {
   for (const job of enabledJobs) {
     const runtimeJob = job as RuntimeJob;
 
-    await boss.work(runtimeJob.name, async ([j]) =>
+    await boss.work(runtimeJob.name, { localConcurrency: runtimeJob.concurrency ?? 1 }, async ([j]) =>
       // root: each job attempt is its own trace, also inside a dashboard request context in embedded mode
       tracer.startActiveSpan(
         runtimeJob.name,

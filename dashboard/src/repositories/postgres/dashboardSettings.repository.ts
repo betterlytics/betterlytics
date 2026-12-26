@@ -145,12 +145,13 @@ export async function findRetentionPurgeCandidates(createdBefore: Date): Promise
     const rows = await prisma.dashboard.findMany({
       where: {
         deletedAt: null,
-        createdAt: { lte: createdBefore },
+        OR: [{ createdAt: { lte: createdBefore } }, { paymentConnections: { some: {} } }],
         settings: { isNot: null },
       },
       select: {
         siteId: true,
         createdAt: true,
+        _count: { select: { paymentConnections: true } },
         settings: {
           select: {
             dataRetentionDays: true,
@@ -165,6 +166,7 @@ export async function findRetentionPurgeCandidates(createdBefore: Date): Promise
       RetentionPurgeCandidateSchema.parse({
         siteId: row.siteId,
         createdAt: row.createdAt,
+        hasPayments: row._count.paymentConnections > 0,
         dataRetentionDays: row.settings!.dataRetentionDays,
         retentionGraceUntil: row.settings!.retentionGraceUntil,
         retentionGraceRestoreDays: row.settings!.retentionGraceRestoreDays,

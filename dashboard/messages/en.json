@@ -2960,6 +2960,7 @@
         "reports": "Email Reports",
         "mcp": "MCP",
         "integrations": "Integrations",
+        "revenue": "Revenue",
         "dangerZone": "Danger Zone"
       }
     },
@@ -2967,6 +2968,7 @@
       "uniqueVisitors": "Unique Visitors",
       "totalPageviews": "Total Pageviews",
       "bounceRate": "Bounce Rate",
+      "revenue": "Revenue",
       "avgVisitDuration": "Avg. Visit Duration",
       "sessions": "Sessions",
       "pagesPerSession": "Pages per Session",
@@ -3993,6 +3995,9 @@
           "percentage": "Percentage",
           "bounceRate": "Bounce Rate",
           "avgVisitDuration": "Avg. Visit Duration",
+          "revenue": "Revenue",
+          "newCustomers": "New Customers",
+          "revenuePerVisit": "Revenue / Visit",
           "direct": "Direct",
           "unknown": "Unknown"
         }
@@ -4861,6 +4866,7 @@
       "heatmapPageLimit": "You have reached your heatmap page limit. Upgrade to {plan} to capture more pages.",
       "statusPageCustomDomain": "Custom domains require the {plan} plan",
       "statusPageBranding": "Removing Betterlytics branding requires the {plan} plan",
+      "revenue": "Revenue requires the {plan} plan",
       "limitReached": "You have reached the limit of your plan. Contact us if you need more."
     },
     "account": {
@@ -5378,6 +5384,136 @@
     "toast": {
       "removed": "Removed {name} from this dashboard.",
       "removeError": "Failed to remove access."
+    }
+  },
+  "revenue": {
+    "overview": {
+      "payments": "{count, plural, one {# payment} other {# payments}}",
+      "newCustomers": "{count, plural, one {# new customer} other {# new customers}}",
+      "refunds": "{amount} refunded or disputed",
+      "unconverted": "Not included: {amounts}, because there is no exchange rate for it."
+    },
+    "referrers": {
+      "credit": "A purchase counts for the source of the visit that paid, and renewals for the source of the first payment."
+    },
+    "campaigns": {
+      "credit": "A purchase counts for the campaign of the visit that paid, and renewals for the campaign of the first payment. {amount} came from visits without a campaign.",
+      "noVisits": "No visits in this period"
+    },
+    "notes": {
+      "unmatched": "{amount} from {count, plural, one {# payment} other {# payments}} isn't matched to a visit.",
+      "test": "These are test payments. Connect a live key to see real revenue.",
+      "importing": "Payments are still being imported, so these numbers will go up.",
+      "needsAttention": "A payment provider's key stopped working, so recent payments are missing.",
+      "delayed": "Payments haven't been updated for over an hour, so recent ones are missing. Betterlytics keeps trying.",
+      "filtered": "With filters, only payments that were matched to a visit count.",
+      "openSettings": "Open settings",
+      "why": "Why?"
+    },
+    "settings": {
+      "title": "Revenue",
+      "intro": "See which visits turn into paying customers. Betterlytics reads your payments with a read-only key, and two lines in your checkout tell it which visit paid.",
+      "membersOnly": "Only owners and admins can change these settings.",
+      "connections": {
+        "title": "Payment providers",
+        "description": "Where your customers pay. New payments show up within about five minutes."
+      },
+      "status": {
+        "connected": "Connected",
+        "needsAttention": "Needs attention",
+        "test": "Test mode",
+        "paused": "Paused"
+      },
+      "updated": "Updated {time}",
+      "importing": "Importing your payments, up to {date} so far",
+      "delayed": "Not updated since {date}. Betterlytics keeps trying.",
+      "paused": "Your plan doesn't include revenue, so payments aren't updated.",
+      "goLive": "Connect a live key to replace the test payments.",
+      "locked": "Revenue is included from the {plan} plan and up.",
+      "upgrade": "Upgrade to {plan}",
+      "actions": {
+        "connect": "Connect",
+        "replaceKey": "Replace key",
+        "chooseProducts": "Choose products",
+        "disconnect": "Disconnect",
+        "more": "More actions for {name}"
+      },
+      "products": {
+        "some": "{count, plural, one {Only # product counts here} other {Only # products count here}}"
+      },
+      "matching": {
+        "share": "Last 30 days: {matched} of {total} payments matched to a visit ({share})",
+        "noReference": "{count} came without a reference. That is usually an ad blocker, an invoice sent by hand, or a checkout without the code below.",
+        "unknownReference": "{count} came with a reference that no visit to this site made.",
+        "beforeSetup": "{count, plural, one {# payment isn't counted here, because it, or the subscription behind it, is} other {# payments aren't counted here, because they, or the subscriptions behind them, are}} from before you connected."
+      },
+      "problems": {
+        "wrong_kind": "This isn't the right kind of {name} key. It should look like {example}",
+        "invalid_credentials": "{name} doesn't accept this key. Check that you copied all of it.",
+        "missing_permission": "This key can't read everything that's needed. Missing in {name}: {permissions}",
+        "rate_limited": "{name} is getting too many requests. Try again in a minute.",
+        "unavailable": "{name} didn't answer. Try again in a minute.",
+        "unexpected_response": "{name} sent an answer that Betterlytics doesn't understand. Try again later.",
+        "already_connected": "{name} is already connected. Replace its key instead.",
+        "other_mode": "Live payments need a live key, and test payments a test key.",
+        "key_stopped": "{name} no longer accepts the key, so payments aren't updated. Paste a new one to continue."
+      },
+      "keyDialog": {
+        "connectTitle": "Connect {name}",
+        "replaceTitle": "Replace the {name} key",
+        "safety": "The key can only read. It is stored encrypted, and your customers' names and email addresses are never saved.",
+        "createPrefilled": "Create a key in {name}. Its name and permissions are already filled in, so you only have to confirm.",
+        "createManually": "Create an access token in {name}, and give it only these permissions:",
+        "open": "Open {name}",
+        "paste": "Paste the key here",
+        "cancel": "Cancel",
+        "connect": "Connect",
+        "replace": "Replace",
+        "checking": "Checking...",
+        "connected": "{name} is connected. Your payments are being imported.",
+        "replaced": "The {name} key is replaced."
+      },
+      "code": {
+        "title": "Link payments to visits",
+        "description": "Without this, payments count in the total but not for a source or campaign.",
+        "browser": "In the page, when the buyer clicks to pay. Then send the value to your server.",
+        "server": "On your server, where it creates the checkout:",
+        "docs": "Payment links and other setups",
+        "copyPrompt": "Copy prompt for a coding agent",
+        "promptCopied": "Copied",
+        "copyFailed": "Couldn't copy it"
+      },
+      "options": {
+        "title": "Display",
+        "currency": "Currency",
+        "currencyHint": "Payments in other currencies are converted at the European Central Bank's last rate before the day of the payment.",
+        "currencyPending": "Set by the first import",
+        "members": "Show revenue to all members",
+        "membersOn": "Every member of this dashboard sees revenue. Public links and email reports never show it.",
+        "membersOff": "Only owners and admins see revenue. Public links and email reports never show it.",
+        "saved": "Saved.",
+        "error": "Failed to save."
+      },
+      "productsDialog": {
+        "title": "Which products count here?",
+        "description": "For when one {name} account sells for several sites. Everything else stays out of this dashboard's revenue.",
+        "all": "Count all products",
+        "later": "A product that you add later only counts once you pick it here.",
+        "empty": "Products show up here once someone has paid for them.",
+        "cancel": "Cancel",
+        "save": "Save"
+      },
+      "disconnectDialog": {
+        "title": "Disconnect {name}?",
+        "description": "Betterlytics deletes the key and these payments. Nothing changes in {name}, and you can connect it again later.",
+        "confirm": "Disconnect",
+        "pending": "Disconnecting..."
+      },
+      "toast": {
+        "error": "Something went wrong. Try again.",
+        "productsSaved": "Saved.",
+        "disconnected": "{name} is disconnected."
+      }
     }
   },
   "integrationsSettings": {

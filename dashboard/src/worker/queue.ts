@@ -3,6 +3,7 @@
 import type { PgBoss } from 'pg-boss';
 import { getBoss } from '@/lib/pgboss';
 import { JOB_DEFINITIONS, type JobName } from '@/worker/jobs/definitions';
+import type { JobDefinition } from '@/worker/jobs/types';
 
 type SendOptions = Parameters<PgBoss['send']>[2];
 type CreateQueueOptions = NonNullable<Parameters<PgBoss['createQueue']>[1]>;
@@ -13,7 +14,7 @@ const globalForQueue = globalThis as unknown as QueueGlobal;
 async function syncJobQueues(boss: PgBoss): Promise<void> {
   console.info(`Syncing ${JOB_DEFINITIONS.length} job queues.`);
 
-  for (const job of JOB_DEFINITIONS) {
+  for (const job of JOB_DEFINITIONS as readonly JobDefinition[]) {
     const queueOptions: CreateQueueOptions = {
       retryLimit: job.retryLimit,
       retryBackoff: job.retryBackoff,
@@ -26,6 +27,10 @@ async function syncJobQueues(boss: PgBoss): Promise<void> {
 
     if (job.policy) {
       queueOptions.policy = job.policy;
+    }
+
+    if (job.heartbeatSeconds) {
+      queueOptions.heartbeatSeconds = job.heartbeatSeconds;
     }
 
     await boss.createQueue(job.name, queueOptions);

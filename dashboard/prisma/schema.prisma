@@ -243,6 +243,7 @@ model Dashboard {
   mcpGrantExclusions McpGrantExcludedDashboard[]
   heatmapCaptureLinks HeatmapCaptureLink[]
   heatmapCaptures HeatmapCapture[]
+  paymentConnections PaymentConnection[]
 
   @@index([createdAt])
 }
@@ -396,6 +397,11 @@ model DashboardSettings {
 
   // AI access: off refuses every MCP call to the dashboard, without touching the grants that name it
   aiAccessEnabled Boolean @default(true)
+
+  // Revenue: owners and admins always see it, everyone else on the dashboard only when this is on
+  revenueVisibleToMembers Boolean @default(false)
+  // What payments are converted to in reports; set by the first import, to the currency most payments are in
+  revenueCurrency String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -763,6 +769,33 @@ model DashboardIntegration {
 
   @@unique([dashboardId, type])
   @@index([dashboardId])
+}
+
+/// A payment provider that a dashboard reads its revenue from. The payments themselves are in ClickHouse
+/// (analytics.payments, by connection id). Deleting a connection deletes its key at once, and the import
+/// deletes the payments of every connection that is gone.
+model PaymentConnection {
+  id          String    @id @default(cuid())
+  dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+  dashboardId String
+
+  provider    String // one of PAYMENT_PROVIDER_IDS
+  mode        String // "live" or "test"; test payments never count towards live ones
+  credentials Json // { encrypted }, like DashboardIntegration.config
+
+  // Only payments for these products count on this dashboard; empty counts all of them
+  productIds String[] @default([])
+
+  // Every change before this moment has been imported
+  importedUntil      DateTime
+  status             String   @default("ok") // "ok" or "needs_attention"
+  problem            String? // our own error code, never the provider's text
+  missingPermissions String[] @default([])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([dashboardId, provider, mode])
 }
 
 model SentEmail {

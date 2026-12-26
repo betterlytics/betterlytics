@@ -47,7 +47,11 @@ export function instrumentClickHouse<T extends ClickHouseAdapterClient>(
 
   const dbName = options?.dbName ?? 'default';
 
-  function traced<R>(sql: string, run: () => Promise<R>): Promise<R> {
+  function traced<R>(
+    sql: string,
+    run: () => Promise<R>,
+    attributes: Record<string, string | number> = {},
+  ): Promise<R> {
     const operation = inferOperation(sql);
     const { hash: queryHash, normalized: queryNormalized } = normalizeQuery(sql);
 
@@ -59,6 +63,7 @@ export function instrumentClickHouse<T extends ClickHouseAdapterClient>(
         'db.statement': sanitizeStatement(sql),
         'db.query.name': queryHash,
         'db.query.normalized': queryNormalized,
+        ...attributes,
       });
       try {
         const out = await run();
@@ -87,6 +92,15 @@ export function instrumentClickHouse<T extends ClickHouseAdapterClient>(
       if (prop === 'command') {
         return function (sql: string, reqParams?: AdapterCommandOptions): Promise<void> {
           return traced(sql, () => (target.command as T['command']).call(target, sql, reqParams));
+        };
+      }
+
+      if (prop === 'insert') {
+        return function (table: string, rows: Record<string, unknown>[]): Promise<void> {
+          // Only the table and the number of rows: the rows themselves can hold amounts and customer ids
+          return traced(`INSERT INTO ${table}`, () => (target.insert as T['insert']).call(target, table, rows), {
+            'db.rows': rows.length,
+          });
         };
       }
 

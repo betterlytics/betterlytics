@@ -21,6 +21,7 @@ import { createMemberRemovedEmailTemplate } from './template/member-removed-mail
 import { createMonitorDownEmailTemplate } from './template/monitor-down-mail';
 import { createMonitorRecoveryEmailTemplate } from './template/monitor-recovery-mail';
 import { createMonitorSslEmailTemplate } from './template/monitor-ssl-mail';
+import { createPaymentConnectionProblemEmailTemplate } from './template/payment-connection-problem-mail';
 import {
   MonitorDownEmailDataSchema,
   MonitorRecoveryEmailDataSchema,
@@ -157,6 +158,11 @@ export const EMAIL_TYPES = {
     saasOnly: false,
     schema: MonitorSslEmailDataSchema,
     sender: MONITOR_ALERT_SENDER,
+  },
+  'payment-connection-problem': {
+    template: createPaymentConnectionProblemEmailTemplate,
+    saasOnly: false,
+    retry: DEFAULT_RETRY,
   },
 } as const satisfies Record<string, EmailTypeDefinition>;
 

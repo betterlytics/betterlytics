@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SQL, safeSql } from './safe-sql';
+import { prefixParams, SQL, safeSql } from './safe-sql';
 
 describe('SafeSQL tests', () => {
   it('returns empty string and object on no input', () => {
@@ -88,5 +88,13 @@ describe('SafeSQL tests', () => {
 
     expect(actual.taggedSql).toBe(expected.taggedSql);
     expect(actual.taggedParams).toEqual(expected.taggedParams);
+  });
+
+  it('renames parameters, so two pieces can use one name for different values', () => {
+    const inner = prefixParams(safeSql`date > ${SQL.DateTime({ from: '2026-01-01 00:00:00' })}`, 'inner_');
+    const actual = safeSql`date > ${SQL.DateTime({ from: '2026-12-01 00:00:00' })} AND id IN (${inner})`;
+
+    expect(actual.taggedSql).toBe('date > {from:DateTime} AND id IN (date > {inner_from:DateTime})');
+    expect(actual.taggedParams).toEqual({ from: '2026-12-01 00:00:00', inner_from: '2026-01-01 00:00:00' });
   });
 });

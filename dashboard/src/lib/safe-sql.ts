@@ -88,6 +88,19 @@ export function safeSql<T extends SQLTaggedExpression[]>(
   );
 }
 
+/** Renames the parameters of a piece of SQL, so it fits into a query that uses the same names for other values. */
+export function prefixParams(
+  { taggedSql, taggedParams }: SQLTaggedExpression,
+  prefix: string,
+): SQLTaggedExpression {
+  return {
+    taggedSql: taggedSql.replace(/\{(\w+):/g, `{${prefix}$1:`),
+    taggedParams: Object.fromEntries(
+      Object.entries(taggedParams).map(([name, value]) => [`${prefix}${name}`, value]),
+    ),
+  };
+}
+
 export const SQL = {
   // "Primitives"
   String: asType<string>('String'),
@@ -95,6 +108,7 @@ export const SQL = {
   UInt32: asType<number>('UInt32'),
   DateTime: asType<string>('DateTime'),
   UInt32Array: asType<Array<number>>('Array(UInt32)'),
+  UInt64Array: asType<Array<bigint>>('Array(UInt64)'),
   StringArray: asType<Array<string>>('Array(String)'),
 
   /**

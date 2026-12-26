@@ -2960,6 +2960,7 @@
         "reports": "Report Email",
         "mcp": "MCP",
         "integrations": "Integrazioni",
+        "revenue": "Ricavi",
         "dangerZone": "Zona pericolosa"
       }
     },
@@ -2967,6 +2968,7 @@
       "uniqueVisitors": "Visitatori unici",
       "totalPageviews": "Visualizzazioni totali",
       "bounceRate": "Frequenza di rimbalzo",
+      "revenue": "Ricavi",
       "avgVisitDuration": "Durata media visita",
       "sessions": "Sessioni",
       "pagesPerSession": "Pagine per sessione",
@@ -3993,6 +3995,9 @@
           "percentage": "Percentuale",
           "bounceRate": "Frequenza di rimbalzo",
           "avgVisitDuration": "Durata media visita",
+          "revenue": "Ricavi",
+          "newCustomers": "Nuovi clienti",
+          "revenuePerVisit": "Ricavi / visita",
           "direct": "Diretto",
           "unknown": "Sconosciuto"
         }
@@ -4861,6 +4866,7 @@
       "heatmapPageLimit": "Hai raggiunto il limite di pagine con heatmap. Passa a {plan} per catturarne altre.",
       "statusPageCustomDomain": "I domini personalizzati richiedono il piano {plan}",
       "statusPageBranding": "La rimozione del branding Betterlytics richiede il piano {plan}",
+      "revenue": "I ricavi richiedono il piano {plan}",
       "limitReached": "Hai raggiunto il limite del tuo piano. Contattaci se ti serve di più."
     },
     "account": {
@@ -5378,6 +5384,136 @@
     "toast": {
       "removed": "{name} rimosso da questa dashboard.",
       "removeError": "Impossibile rimuovere l'accesso."
+    }
+  },
+  "revenue": {
+    "overview": {
+      "payments": "{count, plural, one {# pagamento} other {# pagamenti}}",
+      "newCustomers": "{count, plural, one {# nuovo cliente} other {# nuovi clienti}}",
+      "refunds": "{amount} rimborsati o contestati",
+      "unconverted": "Non inclusi: {amounts}, perché manca un tasso di cambio."
+    },
+    "referrers": {
+      "credit": "Un acquisto conta per la fonte della visita in cui è avvenuto il pagamento, i rinnovi per la fonte del primo pagamento."
+    },
+    "campaigns": {
+      "credit": "Un acquisto conta per la campagna della visita in cui è avvenuto il pagamento, i rinnovi per la campagna del primo pagamento. {amount} provengono da visite senza campagna.",
+      "noVisits": "Nessuna visita nel periodo"
+    },
+    "notes": {
+      "unmatched": "{amount} da {count, plural, one {# pagamento} other {# pagamenti}} non sono associati a una visita.",
+      "test": "Questi sono pagamenti di prova. Collega una chiave live per vedere i ricavi reali.",
+      "importing": "L'importazione dei pagamenti è ancora in corso, quindi questi numeri aumenteranno.",
+      "needsAttention": "La chiave di un fornitore di pagamenti ha smesso di funzionare, quindi mancano i pagamenti recenti.",
+      "delayed": "I pagamenti non vengono aggiornati da più di un'ora, quindi mancano i più recenti. Betterlytics continua a riprovare.",
+      "filtered": "Con i filtri contano solo i pagamenti associati a una visita.",
+      "openSettings": "Apri le impostazioni",
+      "why": "Perché?"
+    },
+    "settings": {
+      "title": "Ricavi",
+      "intro": "Scopri quali visite diventano clienti paganti. Betterlytics legge i tuoi pagamenti con una chiave di sola lettura, e due righe nel tuo checkout indicano quale visita ha pagato.",
+      "membersOnly": "Solo proprietari e amministratori possono modificare queste impostazioni.",
+      "connections": {
+        "title": "Fornitori di pagamento",
+        "description": "Dove pagano i tuoi clienti. I nuovi pagamenti compaiono entro circa cinque minuti."
+      },
+      "status": {
+        "connected": "Connesso",
+        "needsAttention": "Richiede attenzione",
+        "test": "Modalità di prova",
+        "paused": "In pausa"
+      },
+      "updated": "Aggiornato {time}",
+      "importing": "Importazione dei pagamenti in corso, per ora fino al {date}",
+      "delayed": "Non aggiornato dal {date}. Betterlytics continua a riprovare.",
+      "paused": "Il tuo piano non include i ricavi, quindi i pagamenti non vengono aggiornati.",
+      "goLive": "Collega una chiave live per sostituire i pagamenti di prova.",
+      "locked": "I ricavi sono inclusi dal piano {plan} in su.",
+      "upgrade": "Passa a {plan}",
+      "actions": {
+        "connect": "Collega",
+        "replaceKey": "Sostituisci chiave",
+        "chooseProducts": "Scegli prodotti",
+        "disconnect": "Disconnetti",
+        "more": "Altre azioni per {name}"
+      },
+      "products": {
+        "some": "{count, plural, one {Qui conta solo # prodotto} other {Qui contano solo # prodotti}}"
+      },
+      "matching": {
+        "share": "Ultimi 30 giorni: {matched} pagamenti su {total} associati a una visita ({share})",
+        "noReference": "{count, plural, one {# è arrivato} other {# sono arrivati}} senza riferimento. Di solito dipende da un ad blocker, da una fattura inviata a mano o da un checkout senza il codice qui sotto.",
+        "unknownReference": "{count, plural, one {# è arrivato} other {# sono arrivati}} con un riferimento che nessuna visita a questo sito ha creato.",
+        "beforeSetup": "{count, plural, one {# pagamento non è contato qui, perché risale, come abbonamento o come pagamento,} other {# pagamenti non sono contati qui, perché risalgono, come abbonamento o come pagamento,}} a prima del collegamento."
+      },
+      "problems": {
+        "wrong_kind": "Questo non è il tipo giusto di chiave {name}. Dovrebbe essere simile a {example}",
+        "invalid_credentials": "{name} non accetta questa chiave. Controlla di averla copiata per intero.",
+        "missing_permission": "Questa chiave non può leggere tutto il necessario. Manca in {name}: {permissions}",
+        "rate_limited": "{name} sta ricevendo troppe richieste. Riprova tra un minuto.",
+        "unavailable": "{name} non ha risposto. Riprova tra un minuto.",
+        "unexpected_response": "{name} ha inviato una risposta che Betterlytics non capisce. Riprova più tardi.",
+        "already_connected": "{name} è già connesso. Sostituisci invece la sua chiave.",
+        "other_mode": "I pagamenti reali richiedono una chiave live, quelli di prova una chiave di test.",
+        "key_stopped": "{name} non accetta più la chiave, quindi i pagamenti non vengono aggiornati. Incollane una nuova per continuare."
+      },
+      "keyDialog": {
+        "connectTitle": "Collega {name}",
+        "replaceTitle": "Sostituisci la chiave di {name}",
+        "safety": "La chiave può solo leggere. Viene salvata cifrata, e i nomi e gli indirizzi email dei tuoi clienti non vengono mai salvati.",
+        "createPrefilled": "Crea una chiave in {name}. Nome e permessi sono già compilati, devi solo confermare.",
+        "createManually": "Crea un token di accesso in {name} e assegnagli solo questi permessi:",
+        "open": "Apri {name}",
+        "paste": "Incolla qui la chiave",
+        "cancel": "Annulla",
+        "connect": "Collega",
+        "replace": "Sostituisci",
+        "checking": "Verifica in corso...",
+        "connected": "{name} è connesso. I tuoi pagamenti sono in fase di importazione.",
+        "replaced": "La chiave di {name} è stata sostituita."
+      },
+      "code": {
+        "title": "Collega i pagamenti alle visite",
+        "description": "Senza questo, i pagamenti contano nel totale ma non per una fonte o una campagna.",
+        "browser": "Nella pagina, quando l'acquirente fa clic per pagare. Poi invia il valore al tuo server.",
+        "server": "Sul tuo server, dove crea il checkout:",
+        "docs": "Link di pagamento e altre configurazioni",
+        "copyPrompt": "Copia il prompt per un agente di programmazione",
+        "promptCopied": "Copiato",
+        "copyFailed": "Copia non riuscita"
+      },
+      "options": {
+        "title": "Visualizzazione",
+        "currency": "Valuta",
+        "currencyHint": "I pagamenti in altre valute vengono convertiti all'ultimo tasso della Banca centrale europea prima del giorno del pagamento.",
+        "currencyPending": "Impostata dalla prima importazione",
+        "members": "Mostra i ricavi a tutti i membri",
+        "membersOn": "Tutti i membri di questa dashboard vedono i ricavi. I link pubblici e i report via email non li mostrano mai.",
+        "membersOff": "Solo proprietari e amministratori vedono i ricavi. I link pubblici e i report via email non li mostrano mai.",
+        "saved": "Salvato.",
+        "error": "Salvataggio non riuscito."
+      },
+      "productsDialog": {
+        "title": "Quali prodotti contano qui?",
+        "description": "Per quando un solo account {name} vende per più siti. Tutto il resto rimane fuori dai ricavi di questa dashboard.",
+        "all": "Conta tutti i prodotti",
+        "later": "Un prodotto che aggiungi in seguito conta solo dopo che lo scegli qui.",
+        "empty": "I prodotti compaiono qui quando qualcuno li ha pagati.",
+        "cancel": "Annulla",
+        "save": "Salva"
+      },
+      "disconnectDialog": {
+        "title": "Disconnettere {name}?",
+        "description": "Betterlytics elimina la chiave e questi pagamenti. In {name} non cambia nulla, e puoi ricollegarlo in seguito.",
+        "confirm": "Disconnetti",
+        "pending": "Disconnessione..."
+      },
+      "toast": {
+        "error": "Qualcosa è andato storto. Riprova.",
+        "productsSaved": "Salvato.",
+        "disconnected": "{name} è stato disconnesso."
+      }
     }
   },
   "integrationsSettings": {

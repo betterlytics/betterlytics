@@ -20,6 +20,7 @@ export interface AdapterCommandOptions {
 export interface ClickHouseAdapterClient {
   query: (sql: string, reqParams?: AdapterQueryOptions) => QueryCursorLike;
   command: (sql: string, reqParams?: AdapterCommandOptions) => Promise<void>;
+  insert: (table: string, rows: Record<string, unknown>[]) => Promise<void>;
   // Object-mode batches of rows, raw text without the trailing newline. The two
   // observability Proxies only intercept 'query', so this is uninstrumented and unlimited.
   queryStream: (sql: string, reqParams: AdapterQueryOptions) => Promise<AsyncIterable<QueryStreamRow[]>>;
@@ -75,6 +76,10 @@ export function createClickHouseAdapter(config: AdapterConfig): ClickHouseAdapte
         query: sql,
         query_params: reqParams?.params ?? {},
       });
+    },
+    async insert(table: string, rows: Record<string, unknown>[]): Promise<void> {
+      if (rows.length === 0) return;
+      await client.insert({ table, values: rows, format: 'JSONEachRow' });
     },
     async queryStream(sql: string, reqParams: AdapterQueryOptions): Promise<AsyncIterable<QueryStreamRow[]>> {
       streamClient ??= connect(config.streamMaxOpenConnections);

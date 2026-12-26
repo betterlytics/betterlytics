@@ -5,6 +5,9 @@ import { subscriptionEndingScanJob } from '@/worker/jobs/billing/subscription-en
 import { onboardingEmailsJob } from '@/worker/jobs/onboarding/onboarding-emails.job';
 import { retentionPurgeJob } from './data-retention/retention-purge.job';
 import { telemetryPingJob } from '@/worker/jobs/system/telemetry-ping.job';
+import { exchangeRatesJob } from '@/worker/jobs/payments/exchange-rates.job';
+import { paymentImportJob } from '@/worker/jobs/payments/payment-import.job';
+import { paymentImportScanJob } from '@/worker/jobs/payments/payment-import-scan.job';
 
 export const JOB_REGISTRY = [
   emailReportsJob,
@@ -14,4 +17,7 @@ export const JOB_REGISTRY = [
   retentionPurgeJob,
   onboardingEmailsJob,
   telemetryPingJob,
+  paymentImportScanJob,
+  paymentImportJob,
+  exchangeRatesJob,
 ];

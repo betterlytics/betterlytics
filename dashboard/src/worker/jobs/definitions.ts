@@ -76,6 +76,41 @@ export const telemetryPingJobDefinition = {
   selfHostOnly: true,
 } as const satisfies JobDefinition;
 
+export const paymentImportScanJobDefinition = {
+  name: 'payment-import-scan',
+  schedule: '*/5 * * * *',
+  retryLimit: 0,
+  retryBackoff: false,
+  expireInSeconds: 240,
+  policy: 'exclusive',
+  deadLetter: undefined,
+} as const satisfies JobDefinition;
+
+// One per connection, by singletonKey, so a broken or slow one never holds up the others. A month of a busy account
+// can take a while, so the heartbeat is what notices a crashed worker
+export const paymentImportJobDefinition = {
+  name: 'payment-import',
+  schedule: undefined,
+  retryLimit: 3,
+  retryBackoff: true,
+  expireInSeconds: 3600,
+  heartbeatSeconds: 60,
+  policy: 'exclusive',
+  concurrency: 4,
+  deadLetter: undefined,
+} as const satisfies JobDefinition;
+
+// The European Central Bank sets its rates around 16:00 CET on working days
+export const exchangeRatesJobDefinition = {
+  name: 'exchange-rates',
+  schedule: '40 15 * * *',
+  retryLimit: 5,
+  retryBackoff: true,
+  expireInSeconds: 300,
+  policy: 'exclusive',
+  deadLetter: undefined,
+} as const satisfies JobDefinition;
+
 export const JOB_DEFINITIONS = [
   emailReportsJobDefinition,
   sendEmailJobDefinition,
@@ -84,6 +119,9 @@ export const JOB_DEFINITIONS = [
   subscriptionEndingScanJobDefinition,
   onboardingEmailsJobDefinition,
   telemetryPingJobDefinition,
+  paymentImportScanJobDefinition,
+  paymentImportJobDefinition,
+  exchangeRatesJobDefinition,
 ] as const;
 
 export type JobName = (typeof JOB_DEFINITIONS)[number]['name'];

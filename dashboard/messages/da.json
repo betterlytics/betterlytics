@@ -2960,6 +2960,7 @@
         "reports": "E-mail-rapporter",
         "mcp": "MCP",
         "integrations": "Integrationer",
+        "revenue": "Omsætning",
         "dangerZone": "Farezone"
       }
     },
@@ -2967,6 +2968,7 @@
       "uniqueVisitors": "Unikke besøgende",
       "totalPageviews": "Samlede sidevisninger",
       "bounceRate": "Afvisningsprocent",
+      "revenue": "Omsætning",
       "avgVisitDuration": "Gns. besøgstid",
       "sessions": "Sessioner",
       "pagesPerSession": "Sider pr. session",
@@ -3993,6 +3995,9 @@
           "percentage": "Procent",
           "bounceRate": "Afvisningsprocent",
           "avgVisitDuration": "Gns. besøgstid",
+          "revenue": "Omsætning",
+          "newCustomers": "Nye kunder",
+          "revenuePerVisit": "Omsætning / besøg",
           "direct": "Direkte",
           "unknown": "Ukendt"
         }
@@ -4861,6 +4866,7 @@
       "heatmapPageLimit": "Du har nået din grænse for heatmap-sider. Opgrader til {plan} for at optage flere sider.",
       "statusPageCustomDomain": "Eget domæne kræver {plan}-planen",
       "statusPageBranding": "Fjernelse af Betterlytics-branding kræver {plan}-planen",
+      "revenue": "Omsætning kræver {plan}-planen",
       "limitReached": "Du har nået grænsen for din plan. Kontakt os, hvis du har brug for mere."
     },
     "account": {
@@ -5378,6 +5384,136 @@
     "toast": {
       "removed": "{name} er fjernet fra dette dashboard.",
       "removeError": "Kunne ikke fjerne adgangen."
+    }
+  },
+  "revenue": {
+    "overview": {
+      "payments": "{count, plural, one {# betaling} other {# betalinger}}",
+      "newCustomers": "{count, plural, one {# ny kunde} other {# nye kunder}}",
+      "refunds": "{amount} refunderet eller i tvist",
+      "unconverted": "Ikke medregnet: {amounts}, fordi der ikke findes en valutakurs."
+    },
+    "referrers": {
+      "credit": "Et køb tæller for kilden til det besøg, hvor der blev betalt, og fornyelser for kilden til den første betaling."
+    },
+    "campaigns": {
+      "credit": "Et køb tæller for kampagnen bag det besøg, hvor der blev betalt, og fornyelser for kampagnen bag den første betaling. {amount} kom fra besøg uden kampagne.",
+      "noVisits": "Ingen besøg i perioden"
+    },
+    "notes": {
+      "unmatched": "{amount} fra {count, plural, one {# betaling} other {# betalinger}} er ikke knyttet til et besøg.",
+      "test": "Dette er testbetalinger. Forbind en live-nøgle for at se den rigtige omsætning.",
+      "importing": "Betalingerne er stadig ved at blive importeret, så tallene stiger endnu.",
+      "needsAttention": "Nøglen til en betalingsudbyder er holdt op med at virke, så de seneste betalinger mangler.",
+      "delayed": "Betalingerne er ikke blevet opdateret i over en time, så de seneste mangler. Betterlytics bliver ved med at prøve.",
+      "filtered": "Med filtre tæller kun betalinger, der er knyttet til et besøg.",
+      "openSettings": "Åbn indstillinger",
+      "why": "Hvorfor?"
+    },
+    "settings": {
+      "title": "Omsætning",
+      "intro": "Se, hvilke besøg der bliver til betalende kunder. Betterlytics læser dine betalinger med en nøgle, der kun kan læse, og to linjer i din checkout fortæller, hvilket besøg der betalte.",
+      "membersOnly": "Kun ejere og administratorer kan ændre disse indstillinger.",
+      "connections": {
+        "title": "Betalingsudbydere",
+        "description": "Der, hvor dine kunder betaler. Nye betalinger vises inden for cirka fem minutter."
+      },
+      "status": {
+        "connected": "Forbundet",
+        "needsAttention": "Kræver handling",
+        "test": "Testtilstand",
+        "paused": "På pause"
+      },
+      "updated": "Opdateret {time}",
+      "importing": "Importerer dine betalinger, foreløbig til og med {date}",
+      "delayed": "Ikke opdateret siden {date}. Betterlytics bliver ved med at prøve.",
+      "paused": "Din plan omfatter ikke omsætning, så betalingerne bliver ikke opdateret.",
+      "goLive": "Forbind en live-nøgle for at erstatte testbetalingerne.",
+      "locked": "Omsætning er med fra {plan}-planen og op.",
+      "upgrade": "Opgrader til {plan}",
+      "actions": {
+        "connect": "Forbind",
+        "replaceKey": "Udskift nøgle",
+        "chooseProducts": "Vælg produkter",
+        "disconnect": "Afbryd",
+        "more": "Flere handlinger for {name}"
+      },
+      "products": {
+        "some": "{count, plural, one {Kun # produkt tæller med her} other {Kun # produkter tæller med her}}"
+      },
+      "matching": {
+        "share": "Seneste 30 dage: {matched} af {total} betalinger er knyttet til et besøg ({share})",
+        "noReference": "{count} kom uden en reference. Det skyldes som regel en adblocker, en faktura sendt i hånden eller en checkout uden koden nedenfor.",
+        "unknownReference": "{count} kom med en reference, som intet besøg på dette website har lavet.",
+        "beforeSetup": "{count, plural, one {# betaling er ikke talt med her, fordi den, eller abonnementet bag den,} other {# betalinger er ikke talt med her, fordi de, eller abonnementerne bag dem,}} er fra før du forbandt."
+      },
+      "problems": {
+        "wrong_kind": "Det er ikke den rigtige slags {name}-nøgle. Den skal ligne {example}",
+        "invalid_credentials": "{name} accepterer ikke denne nøgle. Tjek, at du har kopieret det hele.",
+        "missing_permission": "Nøglen kan ikke læse alt det nødvendige. Mangler i {name}: {permissions}",
+        "rate_limited": "{name} får for mange forespørgsler. Prøv igen om et minut.",
+        "unavailable": "{name} svarede ikke. Prøv igen om et minut.",
+        "unexpected_response": "{name} sendte et svar, som Betterlytics ikke forstår. Prøv igen senere.",
+        "already_connected": "{name} er allerede forbundet. Udskift nøglen i stedet.",
+        "other_mode": "Rigtige betalinger kræver en live-nøgle, og testbetalinger en testnøgle.",
+        "key_stopped": "{name} accepterer ikke længere nøglen, så betalingerne bliver ikke opdateret. Indsæt en ny for at fortsætte."
+      },
+      "keyDialog": {
+        "connectTitle": "Forbind {name}",
+        "replaceTitle": "Udskift {name}-nøglen",
+        "safety": "Nøglen kan kun læse. Den gemmes krypteret, og dine kunders navne og e-mailadresser bliver aldrig gemt.",
+        "createPrefilled": "Opret en nøgle i {name}. Navn og rettigheder er allerede udfyldt, så du skal kun bekræfte.",
+        "createManually": "Opret et adgangstoken i {name}, og giv det kun disse rettigheder:",
+        "open": "Åbn {name}",
+        "paste": "Indsæt nøglen her",
+        "cancel": "Annuller",
+        "connect": "Forbind",
+        "replace": "Udskift",
+        "checking": "Tjekker...",
+        "connected": "{name} er forbundet. Dine betalinger bliver importeret.",
+        "replaced": "{name}-nøglen er udskiftet."
+      },
+      "code": {
+        "title": "Knyt betalinger til besøg",
+        "description": "Uden dette tæller betalinger med i totalen, men ikke for en kilde eller kampagne.",
+        "browser": "På siden, når køberen klikker for at betale. Send derefter værdien til din server.",
+        "server": "På din server, hvor den opretter checkouten:",
+        "docs": "Betalingslinks og andre opsætninger",
+        "copyPrompt": "Kopiér prompt til en kodeagent",
+        "promptCopied": "Kopieret",
+        "copyFailed": "Kunne ikke kopiere"
+      },
+      "options": {
+        "title": "Visning",
+        "currency": "Valuta",
+        "currencyHint": "Betalinger i andre valutaer omregnes med Den Europæiske Centralbanks seneste kurs før betalingsdagen.",
+        "currencyPending": "Vælges ved den første import",
+        "members": "Vis omsætning til alle medlemmer",
+        "membersOn": "Alle medlemmer af dette dashboard ser omsætningen. Offentlige links og e-mailrapporter viser den aldrig.",
+        "membersOff": "Kun ejere og administratorer ser omsætningen. Offentlige links og e-mailrapporter viser den aldrig.",
+        "saved": "Gemt.",
+        "error": "Kunne ikke gemme."
+      },
+      "productsDialog": {
+        "title": "Hvilke produkter tæller med her?",
+        "description": "Til når én {name}-konto sælger for flere websites. Alt andet holdes ude af dette dashboards omsætning.",
+        "all": "Tæl alle produkter med",
+        "later": "Et produkt, som du tilføjer senere, tæller først med, når du vælger det her.",
+        "empty": "Produkter vises her, når nogen har betalt for dem.",
+        "cancel": "Annuller",
+        "save": "Gem"
+      },
+      "disconnectDialog": {
+        "title": "Afbryd {name}?",
+        "description": "Betterlytics sletter nøglen og disse betalinger. Intet ændres i {name}, og du kan forbinde det igen senere.",
+        "confirm": "Afbryd",
+        "pending": "Afbryder..."
+      },
+      "toast": {
+        "error": "Noget gik galt. Prøv igen.",
+        "productsSaved": "Gemt.",
+        "disconnected": "{name} er afbrudt."
+      }
     }
   },
   "integrationsSettings": {
