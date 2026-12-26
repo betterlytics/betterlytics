@@ -2,6 +2,8 @@ import { METRICS, METRIC_KEYS } from '@/mcp/registry/metrics';
 import { DIMENSIONS, DIMENSION_KEYS } from '@/mcp/registry/dimensions';
 import { SESSION_METRICS } from '@/mcp/registry/sessionMetrics';
 import { SESSION_DIMENSIONS } from '@/mcp/registry/sessionDimensions';
+import { REVENUE_METRICS } from '@/mcp/registry/revenueMetrics';
+import { NOT_MATCHED, REVENUE_DIMENSIONS } from '@/mcp/registry/revenueDimensions';
 import { FILTER_COLUMNS, FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
 import { getFilterColumnDescription } from '@/mcp/registry/filterColumns';
 import { TIME_RANGE_VALUES } from '@/utils/timeRanges';
@@ -10,7 +12,7 @@ import { DASHBOARD_ID_DESCRIPTION } from '@/mcp/context';
 
 type ToolInput = { name: string; type: string; required: boolean; description: string };
 type ToolDescription = { name: string; description: string; inputs: ToolInput[] };
-export type ToolAvailability = { uptimeMonitoring: boolean; publicStatusPages: boolean };
+export type ToolAvailability = { revenue: boolean; uptimeMonitoring: boolean; publicStatusPages: boolean };
 
 const TIMEZONE_INPUT: ToolInput = {
   name: 'timezone',
@@ -49,6 +51,7 @@ type SchemaDescription = {
   order: { validValues: string[]; default: string };
   timezone: { format: string; examples: string[]; unknown: string };
   querySessions: QuerySessionsDescription;
+  queryRevenue?: QueryRevenueDescription;
   tools: { name: string; description: string; inputs: ToolInput[] }[];
 };
 
@@ -61,6 +64,16 @@ type QuerySessionsDescription = {
   filterSemantics: { sessionColumns: string; eventColumns: string; globalProperties: string };
   emptyValues: string;
   timeSeries: string;
+};
+
+type QueryRevenueDescription = {
+  description: string;
+  metrics: { key: string; unit: string; description: string }[];
+  dimensions: { key: string; description: string }[];
+  credit: string;
+  notMatched: string;
+  dates: string;
+  answer: string;
 };
 
 export function getSchemaDescription(available: ToolAvailability): SchemaDescription {
@@ -126,6 +139,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
       unknown: 'An unknown time zone is rejected with an input validation error and returns no data.',
     },
     querySessions: QUERY_SESSIONS_DESCRIPTION,
+    ...(available.revenue ? { queryRevenue: QUERY_REVENUE_DESCRIPTION } : {}),
     tools: [
       {
         name: 'query',
@@ -190,6 +204,7 @@ function describeDashboardSchema(available: ToolAvailability): Omit<SchemaDescri
         ],
       },
       QUERY_SESSIONS_TOOL,
+      ...(available.revenue ? [QUERY_REVENUE_TOOL] : []),
       {
         name: 'user_journeys',
         description:
@@ -385,22 +400,20 @@ const QUERY_SESSIONS_DESCRIPTION: QuerySessionsDescription = {
     'With a granularity, rows are bucketed by session start in the requested timezone. Without dimensions, dates without sessions are filled with zeros; with dimensions, only dates where a value had sessions are returned, so a missing date means zero. visitors counts each visitor only in the bucket of their first session, so the buckets add up to the total visitors.',
 };
 
-const QUERY_SESSIONS_TOOL: ToolDescription = {
-  name: 'query_sessions',
-  description:
-    'Query aggregate session analytics (bounce rate, visit duration, pages per session, landing and exit pages). See the querySessions field of this schema for metrics, dimensions and semantics.',
-  inputs: [
+/** The inputs of the tools that aggregate by metrics and dimensions of their own section. */
+function aggregateInputs(section: 'querySessions' | 'queryRevenue'): ToolInput[] {
+  return [
     {
       name: 'metrics',
       type: 'string[]',
       required: true,
-      description: 'Metrics to query (see querySessions.metrics). At least one required.',
+      description: `Metrics to query (see ${section}.metrics). At least one required.`,
     },
     {
       name: 'dimensions',
       type: 'string[]',
       required: false,
-      description: 'Dimensions to group by (see querySessions.dimensions).',
+      description: `Dimensions to group by (see ${section}.dimensions).`,
     },
     {
       name: 'timeRange',
@@ -447,7 +460,35 @@ const QUERY_SESSIONS_TOOL: ToolDescription = {
       required: false,
       description: 'Max rows to return (1-10000). Defaults to 100.',
     },
-  ],
+  ];
+}
+
+const QUERY_SESSIONS_TOOL: ToolDescription = {
+  name: 'query_sessions',
+  description:
+    'Query aggregate session analytics (bounce rate, visit duration, pages per session, landing and exit pages). See the querySessions field of this schema for metrics, dimensions and semantics.',
+  inputs: aggregateInputs('querySessions'),
+};
+
+const QUERY_REVENUE_DESCRIPTION: QueryRevenueDescription = {
+  description:
+    'The query_revenue tool adds up payments from the connected payment providers. It uses the metrics and dimensions below. timeRanges, customDateRange, granularities, order, timezone, filterOperators, filterFormat and the filter columns of query_sessions work the same. Only members who can see revenue on the dashboard get an answer.',
+  metrics: REVENUE_METRICS.map((m) => ({ key: m.key, unit: m.unit, description: m.description })),
+  dimensions: REVENUE_DIMENSIONS.map((d) => ({ key: d.key, description: d.description })),
+  credit:
+    'Visit dimensions describe the visit that gets the credit: the visit that paid or, if that one was direct, the latest earlier visit that day with a source. Renewals keep the visit of the first payment, which can be long before the range. Visitor ids change every day, so a purchase on a later day than the first visit usually shows as direct.',
+  notMatched: `Payments without a visit have "${NOT_MATCHED}" as the value of every visit dimension, so a breakdown always adds up to the total. An empty value means that there was a visit, but without that value. Filters only keep payments that were matched to a visit.`,
+  dates:
+    'Money counts on the day it was paid or returned, in the requested timezone. So refunds can fall into a later range than their payment, and the visit behind a payment can be older than the range.',
+  answer:
+    'An object with the currency, the rows, how payments were matched, the time of the last import, and warnings that belong with the numbers. All amounts are converted to that currency.',
+};
+
+const QUERY_REVENUE_TOOL: ToolDescription = {
+  name: 'query_revenue',
+  description:
+    'Query revenue, payments, new customers and revenue per visit by traffic source, campaign, landing page, geography or device. See the queryRevenue field of this schema for metrics, dimensions and semantics.',
+  inputs: aggregateInputs('queryRevenue'),
 };
 
 const MONITORING_TOOLS: ToolDescription[] = [

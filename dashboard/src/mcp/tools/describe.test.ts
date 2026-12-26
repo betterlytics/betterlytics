@@ -4,8 +4,11 @@ import { METRIC_KEYS } from '@/mcp/registry/metrics';
 import { DIMENSION_KEYS } from '@/mcp/registry/dimensions';
 import { SESSION_METRIC_KEYS } from '@/mcp/registry/sessionMetrics';
 import { SESSION_DIMENSION_KEYS } from '@/mcp/registry/sessionDimensions';
+import { REVENUE_METRIC_KEYS } from '@/mcp/registry/revenueMetrics';
+import { REVENUE_DIMENSION_KEYS } from '@/mcp/registry/revenueDimensions';
 
-const ALL_ENABLED: ToolAvailability = { uptimeMonitoring: true, publicStatusPages: true };
+const ALL_ENABLED: ToolAvailability = { revenue: true, uptimeMonitoring: true, publicStatusPages: true };
+const NONE_ENABLED: ToolAvailability = { revenue: false, uptimeMonitoring: false, publicStatusPages: false };
 
 describe('getSchemaDescription', () => {
   it('returns all expected top-level keys', () => {
@@ -122,20 +125,21 @@ describe('getSchemaDescription', () => {
   });
 
   it('omits the optional tool groups when their deployment flags are off', () => {
-    const { tools } = getSchemaDescription({ uptimeMonitoring: false, publicStatusPages: false });
+    const { tools } = getSchemaDescription(NONE_ENABLED);
     const names = tools.map((t) => t.name);
 
     expect(names).not.toContain('list_monitors');
     expect(names).not.toContain('list_monitor_incidents');
     expect(names).not.toContain('list_status_pages');
     expect(names).not.toContain('list_incident_suggestions');
+    expect(names).not.toContain('query_revenue');
     // The always-on tools are untouched.
     expect(names).toContain('query');
     expect(names).toContain('list_errors');
   });
 
   it('can advertise monitoring without status pages', () => {
-    const { tools } = getSchemaDescription({ uptimeMonitoring: true, publicStatusPages: false });
+    const { tools } = getSchemaDescription({ ...NONE_ENABLED, uptimeMonitoring: true });
     const names = tools.map((t) => t.name);
 
     expect(names).toContain('list_monitors');
@@ -187,8 +191,20 @@ describe('getSchemaDescription', () => {
     expect(querySessions.emptyValues).toContain('"*"');
   });
 
+  it('documents query_revenue, and only where revenue is turned on', () => {
+    const { queryRevenue, tools } = getSchemaDescription(ALL_ENABLED);
+
+    expect(queryRevenue?.metrics.map((m) => m.key)).toEqual([...REVENUE_METRIC_KEYS]);
+    expect(queryRevenue?.dimensions.map((d) => d.key)).toEqual([...REVENUE_DIMENSION_KEYS]);
+    expect(queryRevenue?.notMatched).toContain('(not matched)');
+    const inputsOf = (name: string) => tools.find((t) => t.name === name)?.inputs.map((i) => i.name);
+    expect(inputsOf('query_revenue')).toEqual(inputsOf('query_sessions'));
+
+    expect(getSchemaDescription(NONE_ENABLED).queryRevenue).toBeUndefined();
+  });
+
   it('includes query_sessions in the tools section with the query inputs', () => {
-    const { tools } = getSchemaDescription({ uptimeMonitoring: false, publicStatusPages: false });
+    const { tools } = getSchemaDescription(NONE_ENABLED);
 
     const query = tools.find((t) => t.name === 'query');
     const querySessions = tools.find((t) => t.name === 'query_sessions');

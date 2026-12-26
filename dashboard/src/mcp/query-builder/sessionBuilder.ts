@@ -13,6 +13,7 @@ import {
 import {
   isSessionPageFilterColumn,
   type McpQuerySessionsInput,
+  type McpSessionFilter,
   type McpSessionPageFilter,
 } from '@/mcp/entities/mcp.entities';
 import { z } from 'zod';
@@ -59,17 +60,7 @@ export function buildSessionsQuery(input: McpQuerySessionsInput, siteId: string)
     return { column: dim.column, columnSql, selectSql };
   });
 
-  const pageFilters: McpSessionPageFilter[] = [];
-  const queryFilters: QueryFilter[] = [];
-  (input.filters ?? []).forEach((filter, i) => {
-    const { column } = filter;
-    if (!isSessionPageFilterColumn(column)) {
-      queryFilters.push({ ...filter, column, id: `mcp_filter_${i}` });
-    } else if (filter.values.every(Boolean)) {
-      // Incomplete filters are skipped, as the session subquery does for the other columns.
-      pageFilters.push({ ...filter, column });
-    }
-  });
+  const { queryFilters, pageFilterColumns, pageFilterSql } = splitSessionFilters(input.filters);
 
   const countsFirstSessions = isTimeSeries && metrics.some((m) => m.timeSeriesExpression);
 
@@ -78,7 +69,7 @@ export function buildSessionsQuery(input: McpQuerySessionsInput, siteId: string)
     ...(countsFirstSessions ? (['visitor_id'] as const) : []),
     ...metrics.flatMap((m) => m.columns),
     ...dimensions.map((d) => d.column),
-    ...pageFilters.map((f) => f.column),
+    ...pageFilterColumns,
   ]);
 
   const sessionSubQuery = BASessionQuery.getSessionTableSubQuery(
@@ -92,10 +83,7 @@ export function buildSessionsQuery(input: McpQuerySessionsInput, siteId: string)
   const dimensionColumns = dimensions.map((d) => d.columnSql);
 
   // Breakdowns leave out sessions without a value for any requested dimension.
-  const sessionWhere = [
-    ...pageFilters.map((filter, i) => buildPageFilter(filter, i)),
-    ...dimensionColumns.map((column) => safeSql`${column} != ''`),
-  ];
+  const sessionWhere = [...pageFilterSql, ...dimensionColumns.map((column) => safeSql`${column} != ''`)];
 
   // A visitor counts once, in the bucket of their first selected session (per group).
   const firstSessionWindow = countsFirstSessions
@@ -177,6 +165,27 @@ function buildTimeSeriesQuery(opts: {
   const query = timeWrapper(innerQuery);
 
   return { taggedSql: query.taggedSql, taggedParams: query.taggedParams };
+}
+
+/** Entry and exit page filters go on top of the session subquery, which takes care of all other columns. */
+export function splitSessionFilters(filters: McpSessionFilter[] = []) {
+  const pageFilters: McpSessionPageFilter[] = [];
+  const queryFilters: QueryFilter[] = [];
+  filters.forEach((filter, i) => {
+    const { column } = filter;
+    if (!isSessionPageFilterColumn(column)) {
+      queryFilters.push({ ...filter, column, id: `mcp_filter_${i}` });
+    } else if (filter.values.every(Boolean)) {
+      // Incomplete filters are skipped, as the session subquery does for the other columns.
+      pageFilters.push({ ...filter, column });
+    }
+  });
+
+  return {
+    queryFilters,
+    pageFilterColumns: pageFilters.map(({ column }) => column),
+    pageFilterSql: pageFilters.map((filter, i) => buildPageFilter(filter, i)),
+  };
 }
 
 /** Entry and exit page filters, with the same pattern and `*` semantics as the other filters. */
