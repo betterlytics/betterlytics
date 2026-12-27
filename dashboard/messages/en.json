@@ -110,7 +110,7 @@
           },
           "gdpr": {
             "question": "Is Betterlytics really GDPR compliant?",
-            "answer": "Yes, absolutely! We don't use cookies, don't collect personal data, and all data processing is done in compliance with GDPR, CCPA, and other privacy regulations."
+            "answer": "Yes, absolutely! We don't use cookies, don't collect personal data by default, and all data processing is done in compliance with GDPR, CCPA, and other privacy regulations."
           },
           "migrate": {
             "question": "Can I migrate from Google Analytics?",
@@ -182,7 +182,7 @@
       "lastUpdated": "Last updated:",
       "tldr": {
         "title": "TL;DR",
-        "body": "For website visitors, we do not use cookies and we do not collect any personal data. If you decide to create an account, we ask for the bare minimum and only share it with services that are absolutely necessary for the app to function."
+        "body": "For website visitors, we do not use cookies, and by default we do not collect any personal data. If you decide to create an account, we ask for the bare minimum and only share it with services that are absolutely necessary for the app to function."
       },
       "scope": {
         "title": "Scope of This Policy",
@@ -210,7 +210,7 @@
         "li4": "No information is shared with advertising companies.",
         "li5": "No information is mined and harvested for personal and behavioral trends.",
         "li6": "No information is monetized.",
-        "finalRemarks1": "All analytics data is aggregated and anonymized to prevent identification of individual visitors. Certain optional features (such as session replay, heatmaps, custom identifiers, or user event tracking) may enable website owners to collect additional data, which could include personal or pseudo-anonymous information depending on configuration. In such cases, the website owner — not Betterlytics — is the data controller and is responsible for obtaining consent and ensuring compliance with applicable privacy laws (such as GDPR or CCPA).",
+        "finalRemarks1": "All analytics data is aggregated and anonymized to prevent identification of individual visitors. Certain optional features (such as session replay, heatmaps, revenue from a connected payment provider, custom identifiers, or user event tracking) may enable website owners to collect additional data, which could include personal or pseudo-anonymous information depending on configuration. In such cases, the website owner — not Betterlytics — is the data controller and is responsible for obtaining consent and ensuring compliance with applicable privacy laws (such as GDPR or CCPA).",
         "finalRemarks2": "While Betterlytics is designed to collect only anonymized data by default, it is possible that personal data may be accidentally transmitted by website owners — for example, via URL paths, query parameters, or custom event data. In such cases, Betterlytics acts as a data processor of the received data and processes it solely according to our standard procedures. Website owners remain the data controllers and are responsible for masking or removing personal data and ensuring compliance with applicable privacy laws (such as GDPR or CCPA). We encourage website owners to follow best practices to prevent personal data from being sent accidentally. For more information about responsibilities related to the use of Betterlytics and optional features, please refer to our Terms of Service.",
         "finalRemarks3": "When processing website visitor data that includes personal or pseudo-anonymous information on behalf of our customers, Betterlytics acts as a data processor under GDPR, and the website owner acts as the data controller responsible for determining the lawful basis for processing and ensuring compliance."
       },
@@ -243,7 +243,7 @@
         "li1": "EU-based hosting: All data is processed and stored on servers located within the European Union, ensuring GDPR compliance.",
         "li2": "Immediate anonymization: IP addresses are anonymized immediately upon receipt, before any processing or storage occurs.",
         "li3": "No cross-site tracking: Each website's data is isolated and tracked separately with unique site identifiers.",
-        "li4": "Aggregated reporting: All analytics reports show aggregated data only, with no ability to identify individual visitors.",
+        "li4": "Aggregated reporting: By default, analytics reports show aggregated data only, with no ability to identify individual visitors.",
         "li5": "Daily fingerprint rotation: Visitor fingerprints change daily, preventing long-term tracking of individuals."
       },
       "customer": {
@@ -345,7 +345,7 @@
         "title": "Acceptable Use",
         "intro": "Betterlytics is designed for legitimate website analytics and is built as an open source project for transparency. You agree not to use our service to:",
         "li1": "Track visitors without their knowledge or in violation of privacy laws",
-        "li2": "Collect or process personally identifiable information (PII) unless you have a lawful basis to do so under applicable privacy laws (such as valid user consent). By default, Betterlytics is designed to avoid collecting PII. Certain optional features — such as session replay, heatmaps, custom identifiers, or user event tracking — or accidental inclusion of personal data in URLs, query parameters, or event payloads, may result in the collection of personal or pseudo-anonymous information. In such cases, the website owner — not Betterlytics — is the data controller and is responsible for masking, obtaining consent, and ensuring compliance with applicable privacy laws (such as GDPR or CCPA).",
+        "li2": "Collect or process personally identifiable information (PII) unless you have a lawful basis to do so under applicable privacy laws (such as valid user consent). By default, Betterlytics is designed to avoid collecting PII. Certain optional features — such as session replay, heatmaps, revenue from a connected payment provider, custom identifiers, or user event tracking — or accidental inclusion of personal data in URLs, query parameters, or event payloads, may result in the collection of personal or pseudo-anonymous information. In such cases, the website owner — not Betterlytics — is the data controller and is responsible for masking, obtaining consent, and ensuring compliance with applicable privacy laws (such as GDPR or CCPA).",
         "li3": "Generate artificial or bot traffic to inflate statistics or abuse our infrastructure",
         "li4": "Track websites you don't own without explicit permission",
         "li5": "Abuse our service infrastructure, bypass rate limits, or send malformed data that could harm our systems",
@@ -394,7 +394,7 @@
         "yourRightsTitle": "Your Data Rights",
         "yourRightsBody": "You own 100% of your analytics data. We claim no intellectual property rights over your website data and will never sell or share it with third parties.",
         "anonymousDataTitle": "Anonymous Analytics",
-        "anonymousDataBody": "By default, analytics data collected through Betterlytics is anonymized and designed to prevent the identification of individual visitors. Personally identifiable information is not collected or stored unless customers enable specific features (e.g., session replays, heatmaps, custom identifiers) that may involve pseudo-anonymous or personal data. We act as a data processor when handling personal or pseudo-anonymous data you provide (e.g., in features like session replays or heatmaps). You are the data controller and must ensure compliance with GDPR, CCPA, or other applicable data laws (e.g. obtaining consent, disclosing in your privacy policy).",
+        "anonymousDataBody": "By default, analytics data collected through Betterlytics is anonymized and designed to prevent the identification of individual visitors. Personally identifiable information is not collected or stored unless customers enable specific features (e.g., session replays, heatmaps, revenue from a connected payment provider, custom identifiers) that may involve pseudo-anonymous or personal data. We act as a data processor when handling personal or pseudo-anonymous data you provide (e.g., in features like session replays, heatmaps or revenue). You are the data controller and must ensure compliance with GDPR, CCPA, or other applicable data laws (e.g. obtaining consent, disclosing in your privacy policy).",
         "dpaTitle": "Data Processing Agreement",
         "dpaBodyPrefix": "For enterprise customers and GDPR compliance, our comprehensive Data Processing Agreement (DPA) is available at",
         "dpaBodySuffix": ". The DPA forms part of these Terms of Service and governs how we process data on your behalf.",
@@ -473,15 +473,15 @@
       "scope": {
         "title": "Scope of This DPA",
         "body": "This Data Processing Agreement (“DPA”) forms part of the Betterlytics Terms of Service and governs the processing of data when you use the Betterlytics hosted cloud service available at betterlytics.io and our official domains. This DPA does not apply to self-hosted installations of our open source software; if you self-host Betterlytics, you are responsible for your own data processing agreements and compliance with applicable laws.",
-        "appliesTo": "This DPA applies to the processing of website visitor data collected via Betterlytics analytics scripts, including both:",
+        "appliesTo": "This DPA applies to the processing of website visitor data collected via Betterlytics analytics scripts, and of payment data imported from a payment provider you connect, including both:",
         "li1": "Anonymous data (default, anonymized analytics), and",
-        "li2": "Personal or pseudo-anonymous data (optional features, or any accidental inclusion of personal or pseudo-anonymous data in URLs, query parameters, or event payloads), e.g., session replay, heatmaps, custom identifiers, or custom events."
+        "li2": "Personal or pseudo-anonymous data (optional features, or any accidental inclusion of personal or pseudo-anonymous data in URLs, query parameters, or event payloads), e.g., session replay, heatmaps, revenue from a connected payment provider, custom identifiers, or custom events."
       },
       "definitions": {
         "title": "Definitions",
-        "controller": "\"Data Controller\": You (the customer) who determines the purposes and means of processing data from your website visitors.",
+        "controller": "\"Data Controller\": You (the customer) who determines the purposes and means of processing data from your website visitors and, if you connect a payment provider, your customers.",
         "processor": "\"Data Processor\": Betterlytics, who processes data on your behalf according to your instructions and this DPA.",
-        "processing": "\"Processing\": Collection, storage, analysis, and reporting of website visitor data.",
+        "processing": "\"Processing\": Collection, storage, analysis, and reporting of website visitor data, and of payment data from a payment provider you connect.",
         "personalData": "\"Personal Data\": Any information relating to an identified or identifiable natural person. In Betterlytics, this includes any data collected via optional features or accidentally included in default tracking (URLs, query parameters, or event payloads).",
         "subprocessor": "\"Subprocessor\": Any third-party service engaged by Betterlytics to assist with data processing."
       },
@@ -491,6 +491,7 @@
         "npLi1": "Providing analytics on website traffic and visitor behavior.",
         "npLi2": "Generating aggregated reports on website traffic and usage patterns",
         "npLi3": "Detecting and filtering bot traffic for accurate statistics",
+        "npPayments": "Importing payments from a payment provider you connect, and crediting them to the visits they came from",
         "categoriesTitle": "Categories of Data",
         "categoriesIntro": "Anonymous data (default):",
         "catLi1": "Anonymized IP addresses (last octet removed immediately)",
@@ -500,7 +501,7 @@
         "catLi5": "Page URLs and referrer information",
         "catLi6": "Daily-rotating visitor fingerprints (anonymous identification)",
         "subjectsTitle": "Data Subjects",
-        "sLi1": "Website visitors whose data is captured by the Betterlytics scripts.",
+        "sLi1": "Website visitors whose data is captured by the Betterlytics scripts, and customers whose payments are imported from a payment provider you connect.",
         "sLi2": "When only anonymous data is collected, data subjects cannot be identified.",
         "sLi3": "For optional features or accidental inclusion of personal/pseudo-anonymous data, data subjects may be identifiable. The Data Controller is responsible for lawful processing.",
         "locationTitle": "Processing Location",
@@ -510,6 +511,7 @@
         "pdLi2": "Custom event data containing user identifiers or PII",
         "pdLi3": "Visitor identifiers or custom identifiers",
         "pdHeatmapClicks": "Heatmap click data (page position, element selector and device), not linked to a visitor or session",
+        "pdPayments": "Payment data from a payment provider you connect (amount, currency, time, products and the provider's IDs for the payment, customer and subscription), linked to the visit that gets the credit. Names, email addresses and card details are not stored",
         "pdLi4": "Potential personal/pseudo-anonymous data (via optional features or accidental inclusion in default tracking)"
       },
       "dataController": {
@@ -545,7 +547,7 @@
       "rights": {
         "title": "Data Subject Rights",
         "li1": "For anonymous data: Data subject rights do not apply, as individuals cannot be identified.",
-        "li2": "When personal or pseudo-anonymous data is collected—whether through optional features (e.g., session replay, heatmaps, custom identifiers, custom events) or accidentally included in default tracking (URLs, query parameters, or event payloads)—Betterlytics will assist the Data Controller in fulfilling data subject rights under GDPR. This includes requests for access, correction, deletion, restriction of processing, or objection, as applicable."
+        "li2": "When personal or pseudo-anonymous data is collected—whether through optional features (e.g., session replay, heatmaps, revenue from a connected payment provider, custom identifiers, custom events) or accidentally included in default tracking (URLs, query parameters, or event payloads)—Betterlytics will assist the Data Controller in fulfilling data subject rights under GDPR. This includes requests for access, correction, deletion, restriction of processing, or objection, as applicable."
       },
       "breach": {
         "title": "Data Breach Notification",
@@ -742,7 +744,7 @@
         "permissions": {
           "title": "What {client} can do",
           "read": "Read analytics",
-          "readDescription": "Traffic, events, funnels and errors on the dashboards you pick.",
+          "readDescription": "Traffic, events, funnels, errors, uptime and, if you can see it, revenue on the dashboards you pick.",
           "roleNote": "It can never do more than your role allows."
         },
         "dashboards": {
@@ -1028,6 +1030,10 @@
           "title": "Funnels",
           "description": "Track user progress through defined steps and identify drop-off points."
         },
+        "revenue": {
+          "title": "Revenue",
+          "description": "Connect Stripe or Polar and see which sources and campaigns bring in paying customers, and what a visit from each is worth. Without cookies."
+        },
         "annotations": {
           "title": "Annotations",
           "description": "Add notes to your analytics timeline to track events or campaign changes."
@@ -1126,7 +1132,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Ask Claude, Cursor or another AI assistant about your traffic, funnels, errors and uptime. Connect by signing in and choose which dashboards it can read."
+          "description": "Ask Claude, Cursor or another AI assistant about your traffic, revenue, funnels, errors and uptime. Connect by signing in and choose which dashboards it can read."
         },
         "emailSupport": {
           "title": "Email Support",
@@ -1271,7 +1277,7 @@
       "title": "Point your *own*\nagent at it",
       "lede": "MCP is built in. Ask in plain language, get answers across all of it.",
       "lead": "Ask questions, not queries.",
-      "body": "Your agent reads the schema and joins across traffic, funnels, errors and uptime.",
+      "body": "Your agent reads the schema and joins across traffic, funnels, revenue, errors and uptime.",
       "worksWith": "Works with",
       "any": "And any other client that speaks MCP over HTTP.",
       "cta": "Set up MCP"
@@ -1354,7 +1360,7 @@
     },
     "cta": {
       "title": "Add one script and watch your first visitor arrive",
-      "lede": "The free tier is the same script, dashboard and unsampled data as every paid plan. No credit card required.",
+      "lede": "The free tier has the same script and the same unsampled data as every paid plan. No credit card required.",
       "primary": "Get started free",
       "secondary": "View docs"
     },
@@ -2570,7 +2576,7 @@
         "connection": {
           "unit": "connection",
           "label": "From funnels to stack traces",
-          "body": "Traffic, journeys, funnels, errors, uptime and status pages all answer through the same connection."
+          "body": "Traffic, journeys, funnels, revenue, errors, uptime and status pages all answer through the same connection."
         },
         "free": {
           "value": "Free",
@@ -2613,6 +2619,7 @@
           "list_dashboards": "Which of our sites can you see?",
           "query": "Which pages got the most visitors from Hacker News this week?",
           "query_sessions": "Which landing pages have the highest bounce rate this month?",
+          "query_revenue": "Which campaign brought in the most paying customers this month?",
           "user_journeys": "Where do visitors go after the pricing page?",
           "funnel_preview": "How many people who start signing up actually finish?",
           "list_funnels": "Which step of our onboarding funnel loses the most people?",
@@ -2657,7 +2664,7 @@
         "trust": {
           "read": {
             "title": "Reads only",
-            "body": "All 14 tools only read. Your agent can't change settings, delete data or post incidents."
+            "body": "All 15 tools only read. Your agent can't change settings, delete data or post incidents."
           },
           "scope": {
             "title": "You choose what it sees",
@@ -2677,7 +2684,7 @@
         "items": {
           "what": {
             "q": "What is MCP?",
-            "a": "MCP, the Model Context Protocol, is an open standard that lets AI agents call tools in other apps. With Betterlytics MCP, agents like Claude, Cursor and Codex can read your traffic, errors, uptime and status pages, so they answer with your real numbers."
+            "a": "MCP, the Model Context Protocol, is an open standard that lets AI agents call tools in other apps. With Betterlytics MCP, agents like Claude, Cursor and Codex can read your traffic, revenue, errors, uptime and status pages, so they answer with your real numbers."
           },
           "free": {
             "q": "Does MCP cost extra?",
@@ -2689,7 +2696,7 @@
           },
           "scope": {
             "q": "What can my agent see?",
-            "a": "Nearly everything on the dashboards you pick: traffic, sessions, events, funnels, journeys, global properties, errors with their stack traces and session trails, monitors, incidents and status pages."
+            "a": "Nearly everything on the dashboards you pick: traffic, sessions, events, funnels, journeys, global properties, errors with their stack traces and session trails, monitors, incidents and status pages. It sees revenue only if you can (from the Plus plan up), and only as totals."
           },
           "provider": {
             "q": "Does my data go to the AI provider?",
@@ -2744,6 +2751,7 @@
       "uptimeUnlimited": "Unlimited uptime monitors & status pages",
       "statusPagesPro": "White-label status pages",
       "emailReports": "Scheduled email reports",
+      "revenue": "Revenue from Stripe and Polar",
       "slaGuarantee": "Uptime SLA with priority support",
       "sitesCount": "{count, plural, one {# site} other {# sites}}",
       "teamMembersCount": "{count, plural, one {# team member} other {# team members per site}}",
@@ -2824,7 +2832,7 @@
         }
       },
       "dashboardFeatures": {
-        "name": "All dashboard features"
+        "name": "Full web analytics dashboard"
       },
       "sessionReplay": {
         "name": "Session replay",
@@ -2854,6 +2862,9 @@
       },
       "campaignTracking": {
         "name": "Campaign & UTM tracking"
+      },
+      "revenue": {
+        "name": "Revenue from Stripe and Polar"
       },
       "errorTracking": {
         "name": "Client-side error tracking"
@@ -2960,6 +2971,7 @@
         "reports": "Email Reports",
         "mcp": "MCP",
         "integrations": "Integrations",
+        "revenue": "Revenue",
         "dangerZone": "Danger Zone"
       }
     },
@@ -2967,6 +2979,7 @@
       "uniqueVisitors": "Unique Visitors",
       "totalPageviews": "Total Pageviews",
       "bounceRate": "Bounce Rate",
+      "revenue": "Revenue",
       "avgVisitDuration": "Avg. Visit Duration",
       "sessions": "Sessions",
       "pagesPerSession": "Pages per Session",
@@ -3993,6 +4006,9 @@
           "percentage": "Percentage",
           "bounceRate": "Bounce Rate",
           "avgVisitDuration": "Avg. Visit Duration",
+          "revenue": "Revenue",
+          "newCustomers": "New Customers",
+          "revenuePerVisit": "Revenue / Visit",
           "direct": "Direct",
           "unknown": "Unknown"
         }
@@ -4669,7 +4685,7 @@
         },
         "retentionConfirm": {
           "title": "Change retention period?",
-          "description": "Changing retention to {period} means events older than {period} may be permanently deleted during the next scheduled cleanup."
+          "description": "Changing retention to {period} means data older than {period} may be permanently deleted during the next scheduled cleanup."
         },
         "siteRules": {
           "title": "Site Rules",
@@ -4861,6 +4877,7 @@
       "heatmapPageLimit": "You have reached your heatmap page limit. Upgrade to {plan} to capture more pages.",
       "statusPageCustomDomain": "Custom domains require the {plan} plan",
       "statusPageBranding": "Removing Betterlytics branding requires the {plan} plan",
+      "revenue": "Revenue requires the {plan} plan",
       "limitReached": "You have reached the limit of your plan. Contact us if you need more."
     },
     "account": {
@@ -5378,6 +5395,138 @@
     "toast": {
       "removed": "Removed {name} from this dashboard.",
       "removeError": "Failed to remove access."
+    }
+  },
+  "revenue": {
+    "overview": {
+      "payments": "Payments",
+      "newCustomers": "New customers",
+      "refunds": "Refunded or disputed",
+      "unconverted": "Not included: {amounts}, because there is no exchange rate."
+    },
+    "referrers": {
+      "credit": "A purchase counts for the source of the visit that paid, and renewals for the source of the first payment."
+    },
+    "campaigns": {
+      "credit": "A purchase counts for the campaign of the visit that paid, and renewals for the campaign of the first payment. {amount} came from visits without a campaign.",
+      "noVisits": "No visits in this period"
+    },
+    "notes": {
+      "unmatched": "Not shown here: {amount} from {count, plural, one {# payment} other {# payments}} that couldn't be matched to a visit.",
+      "test": "These are test payments. Connect a live key to see real revenue.",
+      "importing": "Payments are still being imported, so these numbers will go up.",
+      "needsAttention": "A payment provider's key stopped working, so recent payments are missing.",
+      "delayed": "Payments haven't been updated for over an hour, so recent ones are missing. Betterlytics keeps trying.",
+      "filtered": "With filters, only payments that were matched to a visit count.",
+      "openSettings": "Open settings",
+      "why": "Why?"
+    },
+    "settings": {
+      "title": "Revenue",
+      "intro": "See which visits turn into paying customers. Betterlytics reads your payments with a read-only key, and two lines in your checkout tell it which visit paid.",
+      "membersOnly": "Only owners and admins can change these settings.",
+      "connections": {
+        "title": "Payment providers",
+        "description": "Where your customers pay. New payments show up within about five minutes."
+      },
+      "status": {
+        "connected": "Connected",
+        "needsAttention": "Needs attention",
+        "test": "Test mode",
+        "paused": "Paused"
+      },
+      "updated": "Updated {time}",
+      "importing": "Importing your payments, up to {date} so far",
+      "delayed": "Not updated since {date}. Betterlytics keeps trying.",
+      "paused": "Your plan doesn't include revenue, so payments aren't updated.",
+      "goLive": "Connect a live key to replace the test payments.",
+      "locked": "Revenue is included from the {plan} plan and up.",
+      "upgrade": "Upgrade to {plan}",
+      "actions": {
+        "connect": "Connect",
+        "replaceKey": "Replace key",
+        "chooseProducts": "Choose products",
+        "disconnect": "Disconnect",
+        "more": "More actions for {name}"
+      },
+      "products": {
+        "some": "{count, plural, one {Only # product counts here} other {Only # products count here}}"
+      },
+      "matching": {
+        "period": "Last 30 days",
+        "share": "{matched} of {total} payments matched to a visit ({share})",
+        "noReference": "{count} came without a reference. That is usually an ad blocker, an invoice sent by hand, or a checkout without the code below.",
+        "unknownReference": "{count} came with a reference that no visit to this site made.",
+        "beforeSetup": "{count, plural, one {# payment, or the subscription behind it, is from before you connected, so it can't be matched to a visit. It still counts in your revenue.} other {# payments, or the subscriptions behind them, are from before you connected, so they can't be matched to a visit. They still count in your revenue.}}"
+      },
+      "problems": {
+        "wrong_kind": "This isn't the right kind of {name} key. It should look like {example}",
+        "invalid_credentials": "{name} doesn't accept this key. Check that you copied all of it.",
+        "missing_permission": "This key can't read everything that's needed. Missing in {name}: {permissions}",
+        "rate_limited": "{name} is getting too many requests. Try again in a minute.",
+        "unavailable": "{name} didn't answer. Try again in a minute.",
+        "unexpected_response": "{name} sent an answer that Betterlytics doesn't understand. Try again later.",
+        "already_connected": "{name} is already connected. Replace its key instead.",
+        "other_mode": "Live payments need a live key, and test payments a test key.",
+        "other_account": "This key belongs to a different {name} account than the payments here. To switch accounts, disconnect this one first, then connect the other.",
+        "key_stopped": "{name} no longer accepts the key, so payments aren't updated. Paste a new one to continue."
+      },
+      "keyDialog": {
+        "connectTitle": "Connect {name}",
+        "replaceTitle": "Replace the {name} key",
+        "safety": "The key can only read. It is stored encrypted, and your customers' names and email addresses are never saved.",
+        "createPrefilled": "Create a key in {name}. Its name and permissions are already filled in, so you only have to confirm.",
+        "createManually": "Create an access token in {name} that doesn't expire, and give it only these permissions:",
+        "open": "Open {name}",
+        "paste": "Paste the key here",
+        "cancel": "Cancel",
+        "connect": "Connect",
+        "replace": "Replace",
+        "checking": "Checking...",
+        "connected": "{name} is connected. Your payments are being imported.",
+        "replaced": "The {name} key is replaced."
+      },
+      "code": {
+        "title": "Link payments to visits",
+        "description": "Without this, payments count in the total but not for a source or campaign.",
+        "browser": "In the page, when the buyer clicks to pay. Then send the value to your server.",
+        "server": "On your server, where it creates the checkout:",
+        "docs": "Payment links and other setups",
+        "copyPrompt": "Copy prompt for a coding agent",
+        "promptCopied": "Copied",
+        "copyFailed": "Couldn't copy it"
+      },
+      "options": {
+        "title": "Display",
+        "currency": "Currency",
+        "currencyHint": "Payments in other currencies are converted at the European Central Bank's last rate before the day of the payment.",
+        "currencyPending": "Set by your first payments",
+        "members": "Show revenue to all members",
+        "membersOn": "Every member of this dashboard sees revenue. Public links and email reports never show it.",
+        "membersOff": "Only owners and admins see revenue. Public links and email reports never show it.",
+        "saved": "Saved.",
+        "error": "Failed to save."
+      },
+      "productsDialog": {
+        "title": "Which products count here?",
+        "description": "For when one {name} account sells for several sites. Everything else stays out of this dashboard's revenue.",
+        "all": "Count all products",
+        "later": "A product that you add later only counts once you pick it here, and payments without a product don't count at all.",
+        "empty": "Products show up here once someone has paid for them.",
+        "cancel": "Cancel",
+        "save": "Save"
+      },
+      "disconnectDialog": {
+        "title": "Disconnect {name}?",
+        "description": "Betterlytics deletes the key and these payments. Nothing changes in {name}, and you can connect it again later.",
+        "confirm": "Disconnect",
+        "pending": "Disconnecting..."
+      },
+      "toast": {
+        "error": "Something went wrong. Try again.",
+        "productsSaved": "Saved.",
+        "disconnected": "{name} is disconnected."
+      }
     }
   },
   "integrationsSettings": {

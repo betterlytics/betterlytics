@@ -1,5 +1,126 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v170ChangelogEntryIt: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.7.0',
+    releasedAt: '2026-12-26',
+    title: 'Ricavi da Stripe e Polar',
+    summary:
+      'Collega Stripe o Polar e scopri quali fonti e campagne portano clienti paganti, senza cookie. Questa versione porta inoltre le heatmap sui telefoni e mostra la stessa durata media delle visite in ogni vista.',
+  },
+  sections: [
+    {
+      id: 'v170-new-features',
+      title: 'Nuove funzionalità',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Collega Stripe o Polar e vedi i tuoi ricavi nella Panoramica, accanto al traffico.',
+            'Siti di riferimento e Campagne ora mostrano i ricavi, i nuovi clienti e il valore di una visita per ogni fonte e campagna.',
+            'I pagamenti vengono associati alle visite con un riferimento casuale che il tuo checkout trasmette. Non servono cookie, e nomi, indirizzi email e dati delle carte non vengono mai salvati.',
+            'Solo proprietari e amministratori vedono i ricavi, finché uno di loro non li mostra a tutti i membri.',
+            'Claude, Cursor e altri client MCP possono rispondere a domande sui tuoi ricavi.',
+            'I ricavi sono inclusi dal piano Plus in su e nella versione self-hosted.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Le heatmap ora funzionano sui telefoni.',
+            "Gli amministratori di un'istanza self-hosted ora vedono un avviso quando esce una versione più recente di Betterlytics.",
+            'Kosovo e Gibilterra ora hanno una propria forma sulla mappa mondiale.',
+            'Vari miglioramenti di usabilità in tutta la dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-fixes',
+      title: 'Correzioni',
+      blocks: [
+        {
+          type: 'list',
+          items: ['La durata media delle visite ora conta tutte le sessioni, quindi è la stessa in ogni vista.'],
+        },
+      ],
+    },
+    {
+      id: 'v170-security',
+      title: 'Sicurezza',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Aggiornamenti generali di sicurezza e delle dipendenze per mantenere Betterlytics stabile e sicuro.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v170ChangelogModalIt: ChangelogEntryData = {
+  metadata: v170ChangelogEntryIt.metadata,
+  sections: [
+    {
+      id: 'v170-modal-new-features',
+      title: 'Nuove funzionalità',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Collega Stripe o Polar in Impostazioni > Ricavi e scopri quali fonti e campagne portano clienti paganti.',
+            'Funziona senza cookie, e nomi, indirizzi email e dati delle carte non vengono mai salvati.',
+            'I ricavi sono inclusi dal piano Plus in su e nella versione self-hosted.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-modal-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Le heatmap ora funzionano sui telefoni.',
+            'Vari miglioramenti di usabilità in tutta la dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-modal-fixes',
+      title: 'Correzioni',
+      blocks: [
+        {
+          type: 'list',
+          items: ['La durata media delle visite ora è la stessa in ogni vista.'],
+        },
+      ],
+    },
+    {
+      id: 'v170-modal-security',
+      title: 'Sicurezza',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Aggiornamenti generali di sicurezza e delle dipendenze per mantenere Betterlytics stabile e sicuro.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const v161ChangelogEntryIt: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.1',
@@ -1186,9 +1307,10 @@ const v144ChangelogEntryIt: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalIt = v161ChangelogModalIt;
+export const latestChangelogModalIt = v170ChangelogModalIt;
 
 export const changelogEntriesIt: readonly ChangelogEntryData[] = [
+  v170ChangelogEntryIt,
   v161ChangelogEntryIt,
   v160ChangelogEntryIt,
   v154ChangelogEntryIt,

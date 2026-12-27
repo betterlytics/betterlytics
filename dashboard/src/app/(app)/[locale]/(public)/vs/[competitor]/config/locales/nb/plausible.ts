@@ -62,6 +62,11 @@ export const plausible: ComparisonLocaleContent = {
           { name: 'Globale egenskaper', betterlytics: true, competitor: true },
           { name: 'Traktanalyse', betterlytics: true, competitor: true },
           { name: 'Kampanjesporing (UTM)', betterlytics: true, competitor: true },
+          {
+            name: 'Omsetning fra Stripe og Polar',
+            betterlytics: 'Fra $9/måned',
+            competitor: 'Via egendefinerte hendelser, kun på Business-planen',
+          },
           { name: 'Sporing av utgående lenker', betterlytics: true, competitor: true },
           { name: 'Sporing av brukerreiser', betterlytics: true, competitor: 'Kun på Business-planen' },
           { name: 'Annotasjoner', betterlytics: true, competitor: true },

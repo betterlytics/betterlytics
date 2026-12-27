@@ -61,6 +61,9 @@ const prismaMock = vi.hoisted(() => {
     heatmapCaptureLink: {
       deleteMany: vi.fn(),
     },
+    paymentConnection: {
+      deleteMany: vi.fn(),
+    },
     adminAuditLog: {
       updateMany: vi.fn(),
     },

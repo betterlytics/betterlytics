@@ -110,7 +110,7 @@
           },
           "gdpr": {
             "question": "Betterlytics è davvero conforme al GDPR?",
-            "answer": "Sì, assolutamente! Non utilizziamo cookie, non raccogliamo dati personali e tutta l'elaborazione dei dati è fatta in conformità con GDPR, CCPA e altre regolamentazioni sulla privacy."
+            "answer": "Sì, assolutamente! Non utilizziamo cookie, per impostazione predefinita non raccogliamo dati personali e tutta l'elaborazione dei dati è fatta in conformità con GDPR, CCPA e altre regolamentazioni sulla privacy."
           },
           "migrate": {
             "question": "Posso migrare da Google Analytics?",
@@ -182,7 +182,7 @@
       "lastUpdated": "Ultimo aggiornamento:",
       "tldr": {
         "title": "Riepilogo",
-        "body": "Per i visitatori del sito, non usiamo cookie e non raccogliamo alcun dato personale. Se decidi di creare un account, chiediamo solo lo stretto necessario e lo condividiamo esclusivamente con i servizi assolutamente necessari al funzionamento dell’app."
+        "body": "Per i visitatori del sito, non usiamo cookie e, per impostazione predefinita, non raccogliamo alcun dato personale. Se decidi di creare un account, chiediamo solo lo stretto necessario e lo condividiamo esclusivamente con i servizi assolutamente necessari al funzionamento dell’app."
       },
       "scope": {
         "title": "Ambito di Questa Informativa",
@@ -210,7 +210,7 @@
         "li4": "Nessuna informazione viene condivisa con società pubblicitarie.",
         "li5": "Nessuna informazione viene estratta o utilizzata per dedurre tendenze personali o comportamentali.",
         "li6": "Nessuna informazione viene monetizzata.",
-        "finalRemarks1": "Tutti i dati analitici sono aggregati e anonimizzati per impedire l’identificazione dei singoli visitatori. Alcune funzionalità opzionali (come session replay, heatmap, identificatori personalizzati o tracciamento degli eventi utente) possono consentire ai proprietari dei siti di raccogliere dati aggiuntivi, che potrebbero includere informazioni personali o pseudo-anonime a seconda della configurazione. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile dell’ottenimento del consenso e di garantire la conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
+        "finalRemarks1": "Tutti i dati analitici sono aggregati e anonimizzati per impedire l’identificazione dei singoli visitatori. Alcune funzionalità opzionali (come session replay, heatmap, ricavi da un fornitore di pagamenti collegato, identificatori personalizzati o tracciamento degli eventi utente) possono consentire ai proprietari dei siti di raccogliere dati aggiuntivi, che potrebbero includere informazioni personali o pseudo-anonime a seconda della configurazione. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile dell’ottenimento del consenso e di garantire la conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
         "finalRemarks2": "Sebbene Betterlytics sia progettato per raccogliere solo dati anonimizzati per impostazione predefinita, è possibile che dati personali vengano trasmessi accidentalmente dai proprietari dei siti — ad esempio, tramite percorsi URL, parametri di query o dati di eventi personalizzati. In tali casi, Betterlytics agisce come responsabile del trattamento dei dati ricevuti e li elabora esclusivamente secondo le nostre procedure standard. I proprietari dei siti rimangono i titolari del trattamento e sono responsabili della mascheratura o rimozione dei dati personali e di garantire la conformità alle leggi sulla privacy applicabili (come GDPR o CCPA). Incoraggiamo i proprietari dei siti a seguire le best practice per evitare l’invio accidentale di dati personali. Per ulteriori informazioni sulle responsabilità relative all’uso di Betterlytics e delle funzionalità opzionali, consulta i nostri Termini di Servizio.",
         "finalRemarks3": "Quando trattiamo dati dei visitatori del sito che includono informazioni personali o pseudo-anonime per conto dei nostri clienti, Betterlytics agisce come responsabile del trattamento ai sensi del GDPR, e il proprietario del sito agisce come titolare del trattamento, responsabile di determinare la base giuridica per il trattamento e di garantirne la conformità."
       },
@@ -243,7 +243,7 @@
         "li1": "Hosting nell’UE: Tutti i dati sono elaborati e archiviati su server situati all’interno dell’Unione Europea, garantendo la conformità al GDPR.",
         "li2": "Anonimizzazione immediata: Gli indirizzi IP sono anonimizzati immediatamente al momento della ricezione, prima di qualsiasi elaborazione o archiviazione.",
         "li3": "Nessun tracciamento cross-site: I dati di ciascun sito sono isolati e tracciati separatamente con identificatori univoci del sito.",
-        "li4": "Report aggregati: Tutti i report analitici mostrano solo dati aggregati, senza possibilità di identificare i singoli visitatori.",
+        "li4": "Report aggregati: Per impostazione predefinita, i report analitici mostrano solo dati aggregati, senza possibilità di identificare i singoli visitatori.",
         "li5": "Rotazione giornaliera dell’impronta: Le impronte digitali dei visitatori cambiano ogni giorno, impedendo il tracciamento a lungo termine degli individui."
       },
       "customer": {
@@ -345,7 +345,7 @@
         "title": "Uso Accettabile",
         "intro": "Betterlytics è progettato per analisi legittime dei siti web ed è costruito come progetto open source per la trasparenza. Accetti di non utilizzare il nostro servizio per:",
         "li1": "Tracciare i visitatori senza la loro conoscenza o in violazione delle leggi sulla privacy",
-        "li2": "Raccogliere o trattare informazioni personali identificabili (PII) a meno che tu non abbia una base giuridica per farlo ai sensi delle leggi sulla privacy applicabili (come un valido consenso dell’utente). Per impostazione predefinita, Betterlytics è progettato per evitare la raccolta di PII. Alcune funzionalità opzionali — come session replay, heatmap, identificatori personalizzati o tracciamento di eventi utente — o l’inclusione accidentale di dati personali in URL, parametri di query o payload degli eventi, possono comportare la raccolta di informazioni personali o pseudo-anonime. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile della mascheratura, dell’ottenimento del consenso e della conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
+        "li2": "Raccogliere o trattare informazioni personali identificabili (PII) a meno che tu non abbia una base giuridica per farlo ai sensi delle leggi sulla privacy applicabili (come un valido consenso dell’utente). Per impostazione predefinita, Betterlytics è progettato per evitare la raccolta di PII. Alcune funzionalità opzionali — come session replay, heatmap, ricavi da un fornitore di pagamenti collegato, identificatori personalizzati o tracciamento di eventi utente — o l’inclusione accidentale di dati personali in URL, parametri di query o payload degli eventi, possono comportare la raccolta di informazioni personali o pseudo-anonime. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile della mascheratura, dell’ottenimento del consenso e della conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
         "li3": "Generare traffico artificiale o bot per gonfiare le statistiche o abusare della nostra infrastruttura",
         "li4": "Tracciare siti web che non possiedi senza esplicita autorizzazione",
         "li5": "Abusare dell’infrastruttura del nostro servizio, bypassare i limiti di frequenza o inviare dati malformati che potrebbero danneggiare i nostri sistemi",
@@ -394,7 +394,7 @@
         "yourRightsTitle": "I tuoi diritti sui dati",
         "yourRightsBody": "Tu possiedi il 100% dei tuoi dati analitici. Non rivendichiamo alcun diritto di proprietà intellettuale sui dati del tuo sito web e non li venderemo mai né li condivideremo con terze parti.",
         "anonymousDataTitle": "Analisi anonime",
-        "anonymousDataBody": "Per impostazione predefinita, i dati analitici raccolti tramite Betterlytics sono anonimizzati e progettati per prevenire l’identificazione dei singoli visitatori. Le informazioni personali non vengono raccolte o archiviate a meno che i clienti non abilitino funzionalità specifiche (ad es. session replay, heatmap, identificatori personalizzati) che possono comportare dati pseudo-anonimi o personali. Quando gestiamo dati personali o pseudo-anonimi che fornisci (ad es. in funzionalità come session replay o heatmap), agiamo come responsabile del trattamento. Tu sei il titolare del trattamento e devi garantire la conformità al GDPR, CCPA o ad altre leggi applicabili sui dati (ad es. ottenere il consenso, indicarlo nella tua informativa sulla privacy).",
+        "anonymousDataBody": "Per impostazione predefinita, i dati analitici raccolti tramite Betterlytics sono anonimizzati e progettati per prevenire l’identificazione dei singoli visitatori. Le informazioni personali non vengono raccolte o archiviate a meno che i clienti non abilitino funzionalità specifiche (ad es. session replay, heatmap, ricavi da un fornitore di pagamenti collegato, identificatori personalizzati) che possono comportare dati pseudo-anonimi o personali. Quando gestiamo dati personali o pseudo-anonimi che fornisci (ad es. in funzionalità come session replay, heatmap o ricavi), agiamo come responsabile del trattamento. Tu sei il titolare del trattamento e devi garantire la conformità al GDPR, CCPA o ad altre leggi applicabili sui dati (ad es. ottenere il consenso, indicarlo nella tua informativa sulla privacy).",
         "dpaTitle": "Accordo sul Trattamento dei Dati (DPA)",
         "dpaBodyPrefix": "Per i clienti enterprise e la conformità al GDPR, il nostro completo Accordo sul Trattamento dei Dati (DPA) è disponibile su",
         "dpaBodySuffix": ". Il DPA fa parte di questi Termini di Servizio e disciplina il modo in cui trattiamo i dati per tuo conto.",
@@ -473,15 +473,15 @@
       "scope": {
         "title": "Ambito di Questo DPA",
         "body": "Questo Accordo sul Trattamento dei Dati (“DPA”) fa parte dei Termini di Servizio di Betterlytics e disciplina il trattamento dei dati quando utilizzi il servizio cloud ospitato Betterlytics disponibile su betterlytics.io e sui nostri domini ufficiali. Questo DPA non si applica alle installazioni self-hosted del nostro software open source; se esegui il self-hosting di Betterlytics, sei responsabile dei tuoi accordi sul trattamento dei dati e della conformità alle leggi applicabili.",
-        "appliesTo": "Questo DPA si applica al trattamento dei dati dei visitatori del sito web raccolti tramite gli script di analisi Betterlytics, includendo sia:",
+        "appliesTo": "Questo DPA si applica al trattamento dei dati dei visitatori del sito web raccolti tramite gli script di analisi Betterlytics e dei dati di pagamento importati da un fornitore di pagamenti che colleghi, includendo sia:",
         "li1": "Dati anonimi (analitiche predefinite e anonimizzate), e",
-        "li2": "Dati personali o pseudo-anonimi (funzionalità opzionali o qualsiasi inclusione accidentale di dati personali o pseudo-anonimi in URL, parametri di query o payload degli eventi), ad es. session replay, heatmap, identificatori personalizzati o eventi personalizzati."
+        "li2": "Dati personali o pseudo-anonimi (funzionalità opzionali o qualsiasi inclusione accidentale di dati personali o pseudo-anonimi in URL, parametri di query o payload degli eventi), ad es. session replay, heatmap, ricavi da un fornitore di pagamenti collegato, identificatori personalizzati o eventi personalizzati."
       },
       "definitions": {
         "title": "Definizioni",
-        "controller": "\"Titolare del trattamento\": Tu (il cliente) che determini le finalità e i mezzi del trattamento dei dati dei visitatori del tuo sito web.",
+        "controller": "\"Titolare del trattamento\": Tu (il cliente) che determini le finalità e i mezzi del trattamento dei dati dei visitatori del tuo sito web e, se colleghi un fornitore di pagamenti, dei tuoi clienti.",
         "processor": "\"Responsabile del trattamento\": Betterlytics, che tratta i dati per tuo conto secondo le tue istruzioni e questo DPA.",
-        "processing": "\"Trattamento\": Raccolta, archiviazione, analisi e reportistica dei dati dei visitatori del sito web.",
+        "processing": "\"Trattamento\": Raccolta, archiviazione, analisi e reportistica dei dati dei visitatori del sito web e dei dati di pagamento di un fornitore di pagamenti che colleghi.",
         "personalData": "\"Dati personali\": Qualsiasi informazione relativa a una persona fisica identificata o identificabile. In Betterlytics, questo include qualsiasi dato raccolto tramite funzionalità opzionali o incluso accidentalmente nel tracciamento predefinito (URL, parametri di query o payload degli eventi).",
         "subprocessor": "\"Sub-responsabile\": Qualsiasi servizio di terza parte coinvolto da Betterlytics per assistere nel trattamento dei dati."
       },
@@ -491,6 +491,7 @@
         "npLi1": "Fornire analisi sul traffico del sito web e sul comportamento dei visitatori.",
         "npLi2": "Generare report aggregati sul traffico del sito web e sui modelli di utilizzo",
         "npLi3": "Rilevare e filtrare il traffico bot per statistiche accurate",
+        "npPayments": "Importare i pagamenti da un fornitore di pagamenti che colleghi e attribuirli alle visite da cui provengono",
         "categoriesTitle": "Categorie di dati",
         "categoriesIntro": "Dati anonimi (predefiniti):",
         "catLi1": "Indirizzi IP anonimizzati (ultimo ottetto rimosso immediatamente)",
@@ -500,7 +501,7 @@
         "catLi5": "URL delle pagine e informazioni sul referrer",
         "catLi6": "Impronte digitali dei visitatori a rotazione giornaliera (identificazione anonima)",
         "subjectsTitle": "Interessati",
-        "sLi1": "Visitatori del sito web i cui dati sono acquisiti dagli script Betterlytics.",
+        "sLi1": "Visitatori del sito web i cui dati sono acquisiti dagli script Betterlytics e clienti i cui pagamenti sono importati da un fornitore di pagamenti che colleghi.",
         "sLi2": "Quando vengono raccolti solo dati anonimi, gli interessati non possono essere identificati.",
         "sLi3": "Per funzionalità opzionali o inclusioni accidentali di dati personali/pseudo-anonimi, gli interessati possono essere identificabili. Il Titolare del trattamento è responsabile del trattamento lecito.",
         "locationTitle": "Luogo del trattamento",
@@ -510,6 +511,7 @@
         "pdLi2": "Dati di eventi personalizzati contenenti identificatori utente o PII",
         "pdLi3": "Identificatori dei visitatori o identificatori personalizzati",
         "pdHeatmapClicks": "Dati dei clic per le heatmap (posizione nella pagina, selettore dell’elemento e dispositivo), non collegati a un visitatore o a una sessione",
+        "pdPayments": "Dati di pagamento da un fornitore di pagamenti che colleghi (importo, valuta, data e ora, prodotti e gli ID del fornitore per pagamento, cliente e abbonamento), collegati alla visita a cui viene attribuito il pagamento. Nomi, indirizzi email e dati delle carte non vengono conservati",
         "pdLi4": "Potenziali dati personali/pseudo-anonimi (tramite funzionalità opzionali o inclusioni accidentali nel tracciamento predefinito)"
       },
       "dataController": {
@@ -545,7 +547,7 @@
       "rights": {
         "title": "Diritti degli interessati",
         "li1": "Per i dati anonimi: I diritti degli interessati non si applicano, poiché gli individui non possono essere identificati.",
-        "li2": "Quando vengono raccolti dati personali o pseudo-anonimi — tramite funzionalità opzionali (ad es., session replay, heatmap, identificatori personalizzati, eventi personalizzati) o inclusi accidentalmente nel tracciamento predefinito (URL, parametri di query o payload degli eventi) — Betterlytics assisterà il Titolare del trattamento nel soddisfare i diritti degli interessati previsti dal GDPR. Ciò include richieste di accesso, correzione, cancellazione, limitazione del trattamento o opposizione, ove applicabile."
+        "li2": "Quando vengono raccolti dati personali o pseudo-anonimi — tramite funzionalità opzionali (ad es., session replay, heatmap, ricavi da un fornitore di pagamenti collegato, identificatori personalizzati, eventi personalizzati) o inclusi accidentalmente nel tracciamento predefinito (URL, parametri di query o payload degli eventi) — Betterlytics assisterà il Titolare del trattamento nel soddisfare i diritti degli interessati previsti dal GDPR. Ciò include richieste di accesso, correzione, cancellazione, limitazione del trattamento o opposizione, ove applicabile."
       },
       "breach": {
         "title": "Notifica di violazione dei dati",
@@ -742,7 +744,7 @@
         "permissions": {
           "title": "Cosa può fare {client}",
           "read": "Leggere le statistiche",
-          "readDescription": "Traffico, eventi, funnel ed errori sulle dashboard che scegli.",
+          "readDescription": "Traffico, eventi, funnel, errori, uptime e, se puoi vederli, ricavi sulle dashboard che scegli.",
           "roleNote": "Non può mai fare più di quanto consente il tuo ruolo."
         },
         "dashboards": {
@@ -1028,6 +1030,10 @@
           "title": "Funnel",
           "description": "Traccia la progressione degli utenti attraverso step definiti e identifica i punti di abbandono."
         },
+        "revenue": {
+          "title": "Ricavi",
+          "description": "Collega Stripe o Polar e scopri quali fonti e campagne portano clienti paganti e quanto vale una visita da ciascuna. Senza cookie."
+        },
         "annotations": {
           "title": "Annotazioni",
           "description": "Aggiungi note alla timeline analytics per tracciare eventi o modifiche alle campagne."
@@ -1126,7 +1132,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Chiedi a Claude, Cursor o a un altro assistente AI del tuo traffico, dei funnel, degli errori e dell'uptime. Ti colleghi con un semplice accesso e scegli quali dashboard può leggere."
+          "description": "Chiedi a Claude, Cursor o a un altro assistente AI del tuo traffico, dei ricavi, dei funnel, degli errori e dell'uptime. Ti colleghi con un semplice accesso e scegli quali dashboard può leggere."
         },
         "emailSupport": {
           "title": "Supporto Email",
@@ -1271,7 +1277,7 @@
       "title": "Collega il *tuo*\nagente",
       "lede": "MCP è già integrato. Fai domande in linguaggio naturale e ottieni risposte su tutti i tuoi dati.",
       "lead": "Fai domande, non query.",
-      "body": "Il tuo agente legge lo schema e incrocia traffico, funnel, errori e uptime.",
+      "body": "Il tuo agente legge lo schema e incrocia traffico, funnel, ricavi, errori e uptime.",
       "worksWith": "Funziona con",
       "any": "E qualsiasi altro client che supporti MCP via HTTP.",
       "cta": "Configura MCP"
@@ -1354,7 +1360,7 @@
     },
     "cta": {
       "title": "Aggiungi uno script e guarda arrivare il tuo primo visitatore",
-      "lede": "Il piano gratuito ha lo stesso script, la stessa dashboard e gli stessi dati non campionati di tutti i piani a pagamento. Non serve la carta di credito.",
+      "lede": "Il piano gratuito ha lo stesso script e gli stessi dati non campionati di tutti i piani a pagamento. Non serve la carta di credito.",
       "primary": "Inizia gratis",
       "secondary": "Leggi la documentazione"
     },
@@ -2570,7 +2576,7 @@
         "connection": {
           "unit": "connessione",
           "label": "Dai funnel agli stack trace",
-          "body": "Traffico, percorsi utente, funnel, errori, uptime e pagine di stato passano tutti dalla stessa connessione."
+          "body": "Traffico, percorsi utente, funnel, ricavi, errori, uptime e pagine di stato passano tutti dalla stessa connessione."
         },
         "free": {
           "value": "Gratis",
@@ -2613,6 +2619,7 @@
           "list_dashboards": "Quali dei nostri siti riesci a vedere?",
           "query": "Quali pagine hanno ricevuto più visitatori da Hacker News questa settimana?",
           "query_sessions": "Quali landing page hanno la frequenza di rimbalzo più alta questo mese?",
+          "query_revenue": "Quale campagna ha portato più clienti paganti questo mese?",
           "user_journeys": "Dove vanno i visitatori dopo la pagina dei prezzi?",
           "funnel_preview": "Quante persone che iniziano a registrarsi arrivano davvero in fondo?",
           "list_funnels": "Quale passaggio del nostro funnel di onboarding perde più persone?",
@@ -2657,7 +2664,7 @@
         "trust": {
           "read": {
             "title": "Sola lettura",
-            "body": "Tutti i 14 strumenti sono in sola lettura. Il tuo agente non può modificare impostazioni, eliminare dati o pubblicare incidenti."
+            "body": "Tutti i 15 strumenti sono in sola lettura. Il tuo agente non può modificare impostazioni, eliminare dati o pubblicare incidenti."
           },
           "scope": {
             "title": "Decidi tu cosa vede",
@@ -2677,7 +2684,7 @@
         "items": {
           "what": {
             "q": "Cos’è MCP?",
-            "a": "MCP, il Model Context Protocol, è uno standard aperto che permette agli agenti AI di usare strumenti di altre app. Con Betterlytics MCP, agenti come Claude, Cursor e Codex possono leggere traffico, errori, uptime e pagine di stato del tuo sito, così rispondono con i tuoi numeri reali."
+            "a": "MCP, il Model Context Protocol, è uno standard aperto che permette agli agenti AI di usare strumenti di altre app. Con Betterlytics MCP, agenti come Claude, Cursor e Codex possono leggere traffico, ricavi, errori, uptime e pagine di stato del tuo sito, così rispondono con i tuoi numeri reali."
           },
           "free": {
             "q": "MCP ha un costo aggiuntivo?",
@@ -2689,7 +2696,7 @@
           },
           "scope": {
             "q": "Cosa può vedere il mio agente?",
-            "a": "Quasi tutti i dati delle dashboard che scegli: traffico, sessioni, eventi, funnel, percorsi utente, proprietà globali, errori con stack trace e traccia della sessione, monitor, incidenti e pagine di stato."
+            "a": "Quasi tutti i dati delle dashboard che scegli: traffico, sessioni, eventi, funnel, percorsi utente, proprietà globali, errori con stack trace e traccia della sessione, monitor, incidenti e pagine di stato. Vede i ricavi solo se puoi vederli anche tu (dal piano Plus in su), e solo come totali."
           },
           "provider": {
             "q": "I miei dati vengono inviati al provider AI?",
@@ -2744,6 +2751,7 @@
       "uptimeUnlimited": "Monitor uptime e pagine di stato illimitati",
       "statusPagesPro": "Pagine di stato white-label",
       "emailReports": "Report email pianificati",
+      "revenue": "Ricavi da Stripe e Polar",
       "slaGuarantee": "SLA di uptime con supporto prioritario",
       "sitesCount": "{count, plural, one {# sito} other {# siti}}",
       "teamMembersCount": "{count, plural, one {# membro del team} other {# membri del team per sito}}",
@@ -2824,7 +2832,7 @@
         }
       },
       "dashboardFeatures": {
-        "name": "Tutte le funzionalità dashboard"
+        "name": "Dashboard di web analytics completa"
       },
       "sessionReplay": {
         "name": "Replay sessioni",
@@ -2854,6 +2862,9 @@
       },
       "campaignTracking": {
         "name": "Tracciamento campagne e UTM"
+      },
+      "revenue": {
+        "name": "Ricavi da Stripe e Polar"
       },
       "errorTracking": {
         "name": "Monitoraggio errori lato client"
@@ -2960,6 +2971,7 @@
         "reports": "Report Email",
         "mcp": "MCP",
         "integrations": "Integrazioni",
+        "revenue": "Ricavi",
         "dangerZone": "Zona pericolosa"
       }
     },
@@ -2967,6 +2979,7 @@
       "uniqueVisitors": "Visitatori unici",
       "totalPageviews": "Visualizzazioni totali",
       "bounceRate": "Frequenza di rimbalzo",
+      "revenue": "Ricavi",
       "avgVisitDuration": "Durata media visita",
       "sessions": "Sessioni",
       "pagesPerSession": "Pagine per sessione",
@@ -3993,6 +4006,9 @@
           "percentage": "Percentuale",
           "bounceRate": "Frequenza di rimbalzo",
           "avgVisitDuration": "Durata media visita",
+          "revenue": "Ricavi",
+          "newCustomers": "Nuovi clienti",
+          "revenuePerVisit": "Ricavi / visita",
           "direct": "Diretto",
           "unknown": "Sconosciuto"
         }
@@ -4669,7 +4685,7 @@
         },
         "retentionConfirm": {
           "title": "Cambiare periodo di conservazione?",
-          "description": "Modificare la conservazione a {period} significa che gli eventi più vecchi di {period} potrebbero essere eliminati definitivamente alla prossima pulizia programmata."
+          "description": "Modificare la conservazione a {period} significa che i dati più vecchi di {period} potrebbero essere eliminati definitivamente alla prossima pulizia programmata."
         },
         "siteRules": {
           "title": "Regole del sito",
@@ -4861,6 +4877,7 @@
       "heatmapPageLimit": "Hai raggiunto il limite di pagine con heatmap. Passa a {plan} per catturarne altre.",
       "statusPageCustomDomain": "I domini personalizzati richiedono il piano {plan}",
       "statusPageBranding": "La rimozione del branding Betterlytics richiede il piano {plan}",
+      "revenue": "I ricavi richiedono il piano {plan}",
       "limitReached": "Hai raggiunto il limite del tuo piano. Contattaci se ti serve di più."
     },
     "account": {
@@ -5378,6 +5395,138 @@
     "toast": {
       "removed": "{name} rimosso da questa dashboard.",
       "removeError": "Impossibile rimuovere l'accesso."
+    }
+  },
+  "revenue": {
+    "overview": {
+      "payments": "Pagamenti",
+      "newCustomers": "Nuovi clienti",
+      "refunds": "Rimborsati o contestati",
+      "unconverted": "Non inclusi: {amounts}, perché manca un tasso di cambio."
+    },
+    "referrers": {
+      "credit": "Un acquisto conta per la fonte della visita in cui è avvenuto il pagamento, i rinnovi per la fonte del primo pagamento."
+    },
+    "campaigns": {
+      "credit": "Un acquisto conta per la campagna della visita in cui è avvenuto il pagamento, i rinnovi per la campagna del primo pagamento. {amount} provengono da visite senza campagna.",
+      "noVisits": "Nessuna visita nel periodo"
+    },
+    "notes": {
+      "unmatched": "Non mostrati qui: {amount} da {count, plural, one {# pagamento} other {# pagamenti}} che non è stato possibile associare a una visita.",
+      "test": "Questi sono pagamenti di prova. Collega una chiave live per vedere i ricavi reali.",
+      "importing": "L'importazione dei pagamenti è ancora in corso, quindi questi numeri aumenteranno.",
+      "needsAttention": "La chiave di un fornitore di pagamenti ha smesso di funzionare, quindi mancano i pagamenti recenti.",
+      "delayed": "I pagamenti non vengono aggiornati da più di un'ora, quindi mancano i più recenti. Betterlytics continua a riprovare.",
+      "filtered": "Con i filtri contano solo i pagamenti associati a una visita.",
+      "openSettings": "Apri le impostazioni",
+      "why": "Perché?"
+    },
+    "settings": {
+      "title": "Ricavi",
+      "intro": "Scopri quali visite diventano clienti paganti. Betterlytics legge i tuoi pagamenti con una chiave di sola lettura, e due righe nel tuo checkout indicano quale visita ha pagato.",
+      "membersOnly": "Solo proprietari e amministratori possono modificare queste impostazioni.",
+      "connections": {
+        "title": "Fornitori di pagamento",
+        "description": "Dove pagano i tuoi clienti. I nuovi pagamenti compaiono entro circa cinque minuti."
+      },
+      "status": {
+        "connected": "Connesso",
+        "needsAttention": "Richiede attenzione",
+        "test": "Modalità di prova",
+        "paused": "In pausa"
+      },
+      "updated": "Aggiornato {time}",
+      "importing": "Importazione dei pagamenti in corso, per ora fino al {date}",
+      "delayed": "Non aggiornato dal {date}. Betterlytics continua a riprovare.",
+      "paused": "Il tuo piano non include i ricavi, quindi i pagamenti non vengono aggiornati.",
+      "goLive": "Collega una chiave live per sostituire i pagamenti di prova.",
+      "locked": "I ricavi sono inclusi dal piano {plan} in su.",
+      "upgrade": "Passa a {plan}",
+      "actions": {
+        "connect": "Collega",
+        "replaceKey": "Sostituisci chiave",
+        "chooseProducts": "Scegli prodotti",
+        "disconnect": "Disconnetti",
+        "more": "Altre azioni per {name}"
+      },
+      "products": {
+        "some": "{count, plural, one {Qui conta solo # prodotto} other {Qui contano solo # prodotti}}"
+      },
+      "matching": {
+        "period": "Ultimi 30 giorni",
+        "share": "{matched} pagamenti su {total} associati a una visita ({share})",
+        "noReference": "{count, plural, one {# è arrivato} other {# sono arrivati}} senza riferimento. Di solito dipende da un ad blocker, da una fattura inviata manualmente o da un checkout senza il codice qui sotto.",
+        "unknownReference": "{count, plural, one {# è arrivato} other {# sono arrivati}} con un riferimento che nessuna visita a questo sito ha creato.",
+        "beforeSetup": "{count, plural, one {# pagamento, o il relativo abbonamento, risale a prima del collegamento, quindi non può essere associato a una visita. Conta comunque nei ricavi.} other {# pagamenti, o i relativi abbonamenti, risalgono a prima del collegamento, quindi non possono essere associati a una visita. Contano comunque nei ricavi.}}"
+      },
+      "problems": {
+        "wrong_kind": "Questo non è il tipo giusto di chiave {name}. Dovrebbe essere simile a {example}",
+        "invalid_credentials": "{name} non accetta questa chiave. Controlla di averla copiata per intero.",
+        "missing_permission": "Questa chiave non può leggere tutto il necessario. Manca in {name}: {permissions}",
+        "rate_limited": "{name} sta ricevendo troppe richieste. Riprova tra un minuto.",
+        "unavailable": "{name} non ha risposto. Riprova tra un minuto.",
+        "unexpected_response": "{name} ha inviato una risposta che Betterlytics non capisce. Riprova più tardi.",
+        "already_connected": "{name} è già connesso. Sostituisci invece la sua chiave.",
+        "other_mode": "I pagamenti reali richiedono una chiave live, quelli di prova una chiave di test.",
+        "other_account": "Questa chiave appartiene a un account {name} diverso da quello dei pagamenti già presenti. Per cambiare account, disconnetti prima questo, poi collega l'altro.",
+        "key_stopped": "{name} non accetta più la chiave, quindi i pagamenti non vengono aggiornati. Incollane una nuova per continuare."
+      },
+      "keyDialog": {
+        "connectTitle": "Collega {name}",
+        "replaceTitle": "Sostituisci la chiave di {name}",
+        "safety": "La chiave può solo leggere. Viene salvata cifrata, e i nomi e gli indirizzi email dei tuoi clienti non vengono mai salvati.",
+        "createPrefilled": "Crea una chiave in {name}. Nome e permessi sono già compilati, devi solo confermare.",
+        "createManually": "Crea un token di accesso senza scadenza in {name} e assegnagli solo questi permessi:",
+        "open": "Apri {name}",
+        "paste": "Incolla qui la chiave",
+        "cancel": "Annulla",
+        "connect": "Collega",
+        "replace": "Sostituisci",
+        "checking": "Verifica in corso...",
+        "connected": "{name} è connesso. I tuoi pagamenti sono in fase di importazione.",
+        "replaced": "La chiave di {name} è stata sostituita."
+      },
+      "code": {
+        "title": "Collega i pagamenti alle visite",
+        "description": "Senza questo, i pagamenti contano nel totale ma non per una fonte o una campagna.",
+        "browser": "Nella pagina, quando l'acquirente fa clic per pagare. Poi invia il valore al tuo server.",
+        "server": "Sul tuo server, dove crea il checkout:",
+        "docs": "Link di pagamento e altre configurazioni",
+        "copyPrompt": "Copia il prompt per un agente AI",
+        "promptCopied": "Copiato",
+        "copyFailed": "Copia non riuscita"
+      },
+      "options": {
+        "title": "Visualizzazione",
+        "currency": "Valuta",
+        "currencyHint": "I pagamenti in altre valute vengono convertiti all'ultimo tasso della Banca centrale europea prima del giorno del pagamento.",
+        "currencyPending": "Impostata dai primi pagamenti",
+        "members": "Mostra i ricavi a tutti i membri",
+        "membersOn": "Tutti i membri di questa dashboard vedono i ricavi. I link pubblici e i report via email non li mostrano mai.",
+        "membersOff": "Solo proprietari e amministratori vedono i ricavi. I link pubblici e i report via email non li mostrano mai.",
+        "saved": "Salvato.",
+        "error": "Salvataggio non riuscito."
+      },
+      "productsDialog": {
+        "title": "Quali prodotti contano qui?",
+        "description": "Per quando un solo account {name} vende per più siti. Tutto il resto rimane fuori dai ricavi di questa dashboard.",
+        "all": "Conta tutti i prodotti",
+        "later": "Un prodotto che aggiungi in seguito conta solo dopo che lo scegli qui, e i pagamenti senza un prodotto non contano affatto.",
+        "empty": "I prodotti compaiono qui quando qualcuno li ha pagati.",
+        "cancel": "Annulla",
+        "save": "Salva"
+      },
+      "disconnectDialog": {
+        "title": "Disconnettere {name}?",
+        "description": "Betterlytics elimina la chiave e questi pagamenti. In {name} non cambia nulla, e puoi ricollegarlo in seguito.",
+        "confirm": "Disconnetti",
+        "pending": "Disconnessione..."
+      },
+      "toast": {
+        "error": "Qualcosa è andato storto. Riprova.",
+        "productsSaved": "Salvato.",
+        "disconnected": "{name} è stato disconnesso."
+      }
     }
   },
   "integrationsSettings": {

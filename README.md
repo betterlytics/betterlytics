@@ -29,13 +29,13 @@ Most teams piece together how their website is doing from four or five tools: on
 | Category                   | Features                                                                                                                 |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | **Core Analytics**         | Page views, visitors, bounce rate, traffic sources, geographic insights, device analytics, real-time data, custom events |
-| **Advanced Analytics**     | Session replay, heatmaps, user journeys, funnels, time period comparisons, annotations, outbound link tracking           |
+| **Advanced Analytics**     | Session replay, heatmaps, user journeys, funnels, revenue from Stripe and Polar, time period comparisons, annotations, outbound link tracking |
 | **Performance Monitoring** | Core Web Vitals (LCP, INP, CLS, TTFB), uptime monitoring, SSL certificate monitoring, public status pages with custom domain support |
 | **Error Tracking**         | Client-side errors captured and grouped automatically, with stack traces and links to the session replay |
 | **Privacy & Compliance**   | Cookieless tracking, GDPR/CCPA/PECR ready, EU hosting, data anonymization, open source                                   |
 | **Access & Security**      | Role-based access control, two-factor authentication, OAuth (Google, GitHub)                                             |
 | **Developer Experience**   | Simple script tag, framework SDKs (React, Next.js), self-hosting option, ~3.5KB payload                                    |
-| **AI Agents**              | Built-in MCP server, so Claude, Codex or any MCP client can query your traffic, funnels, errors and uptime |
+| **AI Agents**              | Built-in MCP server, so Claude, Codex or any MCP client can query your traffic, revenue, funnels, errors and uptime |
 
 **[View all features →](https://betterlytics.io/features)**
 
@@ -76,6 +76,10 @@ Betterlytics can be used as a managed cloud service or self-hosted on your own i
 ### Events and Live Event Insights
 
 ![Events Analytics](.github/assets/betterlytics-showcase-events.webp)
+
+### Revenue
+
+![Revenue](.github/assets/betterlytics-showcase-revenue.webp)
 
 ### Session Replay
 

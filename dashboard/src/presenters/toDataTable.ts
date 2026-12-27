@@ -33,7 +33,8 @@ function rowChange<D extends Record<string, unknown>>({ row, compareRow, enabled
 
     return {
       ...acc,
-      [key]: enabled ? (100 * difference) / (compareValue || 1) : undefined,
+      // Revenue can be negative, after a period with more refunds than sales
+      [key]: enabled ? (100 * difference) / (Math.abs(compareValue) || 1) : undefined,
     };
   }, {} as D);
 }

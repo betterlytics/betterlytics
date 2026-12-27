@@ -7,6 +7,7 @@ import type { McpContext, McpDashboard } from '@/mcp/context';
 const execute = vi.hoisted(() => ({
   executeQuery: vi.fn(),
   executeQuerySessions: vi.fn(),
+  executeQueryRevenue: vi.fn(),
   executeUserJourneys: vi.fn(),
   executeFunnelPreview: vi.fn(),
   executeListFunnels: vi.fn(),
@@ -30,8 +31,12 @@ vi.mock('@/services/analytics/statusPage.service', () => ({}));
 vi.mock('@/services/analytics/publicStatusPage.service', () => ({}));
 vi.mock('@/services/analytics/statusPageIncident.service', () => ({}));
 vi.mock('@/repositories/clickhouse/globalProperties.repository', () => ({}));
+vi.mock('@/repositories/clickhouse/revenue.repository', () => ({}));
+vi.mock('@/services/analytics/revenue.service', () => ({}));
+vi.mock('@/services/payments/revenueAccess.service', () => ({}));
 vi.mock('@/mcp/tools/query', () => ({ executeQuery: execute.executeQuery }));
 vi.mock('@/mcp/tools/querySessions', () => ({ executeQuerySessions: execute.executeQuerySessions }));
+vi.mock('@/mcp/tools/queryRevenue', () => ({ executeQueryRevenue: execute.executeQueryRevenue }));
 vi.mock('@/mcp/tools/userJourneys', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   executeUserJourneys: execute.executeUserJourneys,
@@ -92,6 +97,12 @@ const DASHBOARD_TOOLS = [
     args: { ...RANGE, metrics: ['sessions'] },
     fn: execute.executeQuerySessions,
     ids: ['siteId'],
+  },
+  {
+    name: 'query_revenue',
+    args: { ...RANGE, metrics: ['net_revenue'] },
+    fn: execute.executeQueryRevenue,
+    ids: ['siteId', 'dashboardId', 'role'],
   },
   { name: 'user_journeys', args: RANGE, fn: execute.executeUserJourneys, ids: ['siteId'] },
   {
@@ -337,6 +348,18 @@ describe('createMcpServer', () => {
         { ...RANGE, metrics: [] },
         { ...RANGE, metrics: ['sessions'], orderBy: 'date' },
         { ...RANGE, metrics: ['sessions'], orderBy: 'bounce_rate' },
+      ],
+    },
+    {
+      name: 'query_revenue',
+      load: async () =>
+        (await vi.importActual<typeof import('@/mcp/tools/queryRevenue')>('@/mcp/tools/queryRevenue'))
+          .executeQueryRevenue,
+      cases: [
+        ...rangeRejections({ metrics: ['net_revenue'] }),
+        { ...RANGE, metrics: [] },
+        { ...RANGE, metrics: ['net_revenue'], orderBy: 'payments' },
+        { ...RANGE, metrics: ['revenue_per_visit'], dimensions: ['billing'] },
       ],
     },
     {

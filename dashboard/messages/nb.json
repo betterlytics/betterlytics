@@ -110,7 +110,7 @@
           },
           "gdpr": {
             "question": "Er Betterlytics virkelig GDPR-kompatibel?",
-            "answer": "Ja, absolutt! Vi bruker ikke informasjonskapsler, samler ikke inn persondata, og all databehandling skjer i tråd med GDPR, CCPA og andre personvernregler."
+            "answer": "Ja, absolutt! Vi bruker ikke informasjonskapsler, samler som standard ikke inn persondata, og all databehandling skjer i tråd med GDPR, CCPA og andre personvernregler."
           },
           "migrate": {
             "question": "Kan jeg migrere fra Google Analytics?",
@@ -182,7 +182,7 @@
       "lastUpdated": "Sist oppdatert:",
       "tldr": {
         "title": "Kort forklart",
-        "body": "For besøkende på nettsteder bruker vi ikke informasjonskapsler, og vi samler ikke inn persondata. Hvis du velger å opprette en konto, ber vi om et absolutt minimum og deler kun med tjenester som er strengt nødvendige for at appen skal fungere."
+        "body": "For besøkende på nettsteder bruker vi ikke informasjonskapsler, og som standard samler vi ikke inn persondata. Hvis du velger å opprette en konto, ber vi om et absolutt minimum og deler kun med tjenester som er strengt nødvendige for at appen skal fungere."
       },
       "scope": {
         "title": "Virkeområde for denne erklæringen",
@@ -210,7 +210,7 @@
         "li4": "Ingen informasjon deles med annonseselskaper.",
         "li5": "Ingen informasjon utvinnes for personlige eller atferdsbaserte trender.",
         "li6": "Ingen informasjon kommersialiseres.",
-        "finalRemarks1": "Alle analysedata aggregeres og anonymiseres for å forhindre identifisering av enkeltbesøkende. Enkelte valgfrie funksjoner (som sesjonsavspilling, varmekart, egendefinerte identifikatorer eller sporing av brukerhendelser) kan gjøre det mulig for nettstedseiere å samle inn ytterligere data, som avhengig av konfigurasjon kan inkludere personopplysninger eller pseudo-anonym informasjon. I slike tilfeller er nettstedseieren — ikke Betterlytics — behandlingsansvarlig og ansvarlig for å innhente samtykke og sikre overholdelse av gjeldende personvernlovgivning (som GDPR eller CCPA).",
+        "finalRemarks1": "Alle analysedata aggregeres og anonymiseres for å forhindre identifisering av enkeltbesøkende. Enkelte valgfrie funksjoner (som sesjonsavspilling, varmekart, omsetning fra en tilkoblet betalingsleverandør, egendefinerte identifikatorer eller sporing av brukerhendelser) kan gjøre det mulig for nettstedseiere å samle inn ytterligere data, som avhengig av konfigurasjon kan inkludere personopplysninger eller pseudo-anonym informasjon. I slike tilfeller er nettstedseieren — ikke Betterlytics — behandlingsansvarlig og ansvarlig for å innhente samtykke og sikre overholdelse av gjeldende personvernlovgivning (som GDPR eller CCPA).",
         "finalRemarks2": "Selv om Betterlytics er utformet for kun å samle inn anonymiserte data som standard, er det mulig at personopplysninger utilsiktet kan overføres av nettstedseiere — for eksempel via URL-stier, spørringsparametere eller egendefinerte hendelsesdata. I slike tilfeller opptrer Betterlytics som databehandler for mottatte data og behandler dem kun i tråd med våre standardprosedyrer. Nettstedseiere forblir behandlingsansvarlige og er ansvarlige for å maskere eller fjerne personopplysninger og sikre overholdelse av gjeldende personvernlovgivning (som GDPR eller CCPA). Vi oppfordrer nettstedseiere til å følge beste praksis for å forhindre at personopplysninger sendes utilsiktet. For mer informasjon om ansvar knyttet til bruk av Betterlytics og valgfrie funksjoner, se våre tjenestevilkår.",
         "finalRemarks3": "Når vi behandler nettstedbesøksdata som inkluderer personopplysninger eller pseudo-anonym informasjon på vegne av våre kunder, opptrer Betterlytics som databehandler etter GDPR, og nettstedseieren opptrer som behandlingsansvarlig med ansvar for å fastslå behandlingsgrunnlag og sikre overholdelse."
       },
@@ -243,7 +243,7 @@
         "li1": "EU-basert hosting: Alle data behandles og lagres på servere i EU, noe som sikrer GDPR-overholdelse.",
         "li2": "Umiddelbar anonymisering: IP-adresser anonymiseres umiddelbart ved mottak, før behandling eller lagring skjer.",
         "li3": "Ingen sporing på tvers av nettsteder: Hvert nettsted sine data er isolert og spores separat med unike nettsted-ID-er.",
-        "li4": "Aggregert rapportering: Alle analyserapporter viser kun aggregerte data, uten mulighet til å identifisere enkeltbesøkende.",
+        "li4": "Aggregert rapportering: Som standard viser analyserapporter kun aggregerte data, uten mulighet til å identifisere enkeltbesøkende.",
         "li5": "Daglig rotasjon av fingeravtrykk: Besøksfingeravtrykk endres daglig for å forhindre langsiktig sporing av enkeltpersoner."
       },
       "customer": {
@@ -345,7 +345,7 @@
         "title": "Akseptabel bruk",
         "intro": "Betterlytics er utviklet for legitim nettanalyse og bygget som et åpen kildekode-prosjekt for transparens. Du samtykker i å ikke bruke tjenesten vår til å:",
         "li1": "Sporing av besøkende uten deres kjennskap eller i strid med personvernlovgivning",
-        "li2": "Samle inn eller behandle personlig identifiserbar informasjon (PII) uten gyldig behandlingsgrunnlag etter gjeldende personvernlovgivning (som gyldig brukersamtykke). Betterlytics er som standard designet for å unngå innsamling av PII. Enkelte valgfrie funksjoner — som sesjonsavspilling, varmekart, egendefinerte identifikatorer eller sporing av brukerhendelser — eller utilsiktet inkludering av persondata i URL-er, spørringsparametere eller hendelsespayloads, kan føre til innsamling av personopplysninger eller pseudo-anonym informasjon. I slike tilfeller er nettstedseieren — ikke Betterlytics — behandlingsansvarlig og ansvarlig for maskering, samtykke og overholdelse av gjeldende personvernlovgivning (som GDPR eller CCPA).",
+        "li2": "Samle inn eller behandle personlig identifiserbar informasjon (PII) uten gyldig behandlingsgrunnlag etter gjeldende personvernlovgivning (som gyldig brukersamtykke). Betterlytics er som standard designet for å unngå innsamling av PII. Enkelte valgfrie funksjoner — som sesjonsavspilling, varmekart, omsetning fra en tilkoblet betalingsleverandør, egendefinerte identifikatorer eller sporing av brukerhendelser — eller utilsiktet inkludering av persondata i URL-er, spørringsparametere eller hendelsespayloads, kan føre til innsamling av personopplysninger eller pseudo-anonym informasjon. I slike tilfeller er nettstedseieren — ikke Betterlytics — behandlingsansvarlig og ansvarlig for maskering, samtykke og overholdelse av gjeldende personvernlovgivning (som GDPR eller CCPA).",
         "li3": "Generere kunstig eller bot-trafikk for å blåse opp statistikk eller misbruke infrastrukturen vår",
         "li4": "Sporing av nettsteder du ikke eier uten uttrykkelig tillatelse",
         "li5": "Misbruke tjenesteinfrastrukturen vår, omgå rate-limits eller sende feilformatert data som kan skade systemene våre",
@@ -394,7 +394,7 @@
         "yourRightsTitle": "Dine datarettigheter",
         "yourRightsBody": "Du eier 100 % av analysedataene dine. Vi gjør ingen krav på immaterielle rettigheter til nettsteddataene dine og vil aldri selge eller dele dem med tredjeparter.",
         "anonymousDataTitle": "Anonym analyse",
-        "anonymousDataBody": "Som standard er analysedata samlet inn gjennom Betterlytics anonymisert og utformet for å hindre identifisering av enkeltbesøkende. Personlig identifiserbar informasjon samles ikke inn eller lagres med mindre kunder aktiverer spesifikke funksjoner (f.eks. sesjonsavspilling, varmekart, egendefinerte identifikatorer) som kan innebære pseudo-anonym eller personlig data. Vi opptrer som databehandler når vi håndterer personopplysninger eller pseudo-anonym data du oppgir (f.eks. i funksjoner som sesjonsavspilling eller varmekart). Du er behandlingsansvarlig og må sikre overholdelse av GDPR, CCPA eller annen relevant datalovgivning (f.eks. innhenting av samtykke, opplysning i personvernerklæringen din).",
+        "anonymousDataBody": "Som standard er analysedata samlet inn gjennom Betterlytics anonymisert og utformet for å hindre identifisering av enkeltbesøkende. Personlig identifiserbar informasjon samles ikke inn eller lagres med mindre kunder aktiverer spesifikke funksjoner (f.eks. sesjonsavspilling, varmekart, omsetning fra en tilkoblet betalingsleverandør, egendefinerte identifikatorer) som kan innebære pseudo-anonym eller personlig data. Vi opptrer som databehandler når vi håndterer personopplysninger eller pseudo-anonym data du oppgir (f.eks. i funksjoner som sesjonsavspilling, varmekart eller omsetning). Du er behandlingsansvarlig og må sikre overholdelse av GDPR, CCPA eller annen relevant datalovgivning (f.eks. innhenting av samtykke, opplysning i personvernerklæringen din).",
         "dpaTitle": "Databehandleravtale",
         "dpaBodyPrefix": "For bedriftskunder og GDPR-overholdelse er vår omfattende databehandleravtale (DPA) tilgjengelig på",
         "dpaBodySuffix": ". DPA-en er en del av disse tjenestevilkårene og regulerer hvordan vi behandler data på dine vegne.",
@@ -473,15 +473,15 @@
       "scope": {
         "title": "Virkeområde for denne DPA-en",
         "body": "Denne databehandleravtalen («DPA») er en del av Betterlytics sine tjenestevilkår og regulerer behandling av data når du bruker Betterlytics sin hostede skyløsning tilgjengelig på betterlytics.io og våre offisielle domener. Denne DPA-en gjelder ikke selvhostede installasjoner av vår programvare med åpen kildekode; hvis du selvhoster Betterlytics, er du ansvarlig for egne databehandleravtaler og overholdelse av gjeldende lover.",
-        "appliesTo": "Denne DPA-en gjelder behandling av nettstedbesøksdata samlet inn via Betterlytics-skript, inkludert både:",
+        "appliesTo": "Denne DPA-en gjelder behandling av nettstedbesøksdata samlet inn via Betterlytics-skript og av betalingsdata importert fra en betalingsleverandør du kobler til, inkludert både:",
         "li1": "Anonyme data (standard, anonymisert analyse), og",
-        "li2": "Personopplysninger eller pseudo-anonyme data (valgfrie funksjoner, eller utilsiktet inkludering av slike data i URL-er, spørringsparametere eller hendelsespayloads), f.eks. sesjonsavspilling, varmekart, egendefinerte identifikatorer eller egendefinerte hendelser."
+        "li2": "Personopplysninger eller pseudo-anonyme data (valgfrie funksjoner, eller utilsiktet inkludering av slike data i URL-er, spørringsparametere eller hendelsespayloads), f.eks. sesjonsavspilling, varmekart, omsetning fra en tilkoblet betalingsleverandør, egendefinerte identifikatorer eller egendefinerte hendelser."
       },
       "definitions": {
         "title": "Definisjoner",
-        "controller": "\"Behandlingsansvarlig\": Du (kunden) som bestemmer formål og midler for behandling av data fra nettstedbesøkende.",
+        "controller": "\"Behandlingsansvarlig\": Du (kunden) som bestemmer formål og midler for behandling av data fra nettstedbesøkende og, hvis du kobler til en betalingsleverandør, kundene dine.",
         "processor": "\"Databehandler\": Betterlytics, som behandler data på dine vegne i henhold til dine instrukser og denne DPA-en.",
-        "processing": "\"Behandling\": Innsamling, lagring, analyse og rapportering av nettstedbesøksdata.",
+        "processing": "\"Behandling\": Innsamling, lagring, analyse og rapportering av nettstedbesøksdata og av betalingsdata fra en betalingsleverandør du kobler til.",
         "personalData": "\"Personopplysninger\": Enhver informasjon knyttet til en identifisert eller identifiserbar fysisk person. I Betterlytics inkluderer dette data samlet inn via valgfrie funksjoner eller utilsiktet inkludert i standardsporing (URL-er, spørringsparametere eller hendelsespayloads).",
         "subprocessor": "\"Underdatabehandler\": Enhver tredjepartstjeneste engasjert av Betterlytics for å bistå med databehandling."
       },
@@ -491,6 +491,7 @@
         "npLi1": "Levere analyse av nettstedstrafikk og besøksatferd.",
         "npLi2": "Generere aggregerte rapporter om nettstedstrafikk og bruksmønstre",
         "npLi3": "Oppdage og filtrere bot-trafikk for nøyaktig statistikk",
+        "npPayments": "Importere betalinger fra en betalingsleverandør du kobler til, og tilskrive dem besøkene de kom fra",
         "categoriesTitle": "Datakategorier",
         "categoriesIntro": "Anonyme data (standard):",
         "catLi1": "Anonymiserte IP-adresser (siste oktett fjernes umiddelbart)",
@@ -500,7 +501,7 @@
         "catLi5": "Side-URL-er og henvisningsinformasjon",
         "catLi6": "Daglig roterende besøksfingeravtrykk (anonym identifikasjon)",
         "subjectsTitle": "Registrerte",
-        "sLi1": "Nettstedbesøkende hvis data fanges opp av Betterlytics-skript.",
+        "sLi1": "Nettstedbesøkende hvis data fanges opp av Betterlytics-skript, og kunder hvis betalinger importeres fra en betalingsleverandør du kobler til.",
         "sLi2": "Når kun anonyme data samles inn, kan registrerte ikke identifiseres.",
         "sLi3": "Ved valgfrie funksjoner eller utilsiktet inkludering av personopplysninger/pseudo-anonyme data kan registrerte være identifiserbare. Behandlingsansvarlig er ansvarlig for lovlig behandling.",
         "locationTitle": "Behandlingssted",
@@ -510,6 +511,7 @@
         "pdLi2": "Egendefinerte hendelsesdata med brukeridentifikatorer eller PII",
         "pdLi3": "Besøksidentifikatorer eller egendefinerte identifikatorer",
         "pdHeatmapClicks": "Klikkdata for varmekart (plassering på siden, elementselektor og enhet), ikke knyttet til en besøkende eller sesjon",
+        "pdPayments": "Betalingsdata fra en betalingsleverandør du kobler til (beløp, valuta, tidspunkt, produkter og leverandørens ID-er for betaling, kunde og abonnement), knyttet til besøket som betalingen tilskrives. Navn, e-postadresser og kortopplysninger lagres ikke",
         "pdLi4": "Mulige personopplysninger/pseudo-anonyme data (via valgfrie funksjoner eller utilsiktet inkludering i standardsporing)"
       },
       "dataController": {
@@ -545,7 +547,7 @@
       "rights": {
         "title": "Rettigheter for registrerte",
         "li1": "For anonyme data: Rettigheter for registrerte gjelder ikke, siden enkeltpersoner ikke kan identifiseres.",
-        "li2": "Når personopplysninger eller pseudo-anonyme data samles inn—enten via valgfrie funksjoner (f.eks. sesjonsavspilling, varmekart, egendefinerte identifikatorer, egendefinerte hendelser) eller utilsiktet inkludert i standardsporing (URL-er, spørringsparametere eller hendelsespayloads)—vil Betterlytics bistå behandlingsansvarlig med å oppfylle rettigheter etter GDPR. Dette inkluderer forespørsler om innsyn, retting, sletting, begrensning av behandling eller innsigelse, der det er relevant."
+        "li2": "Når personopplysninger eller pseudo-anonyme data samles inn—enten via valgfrie funksjoner (f.eks. sesjonsavspilling, varmekart, omsetning fra en tilkoblet betalingsleverandør, egendefinerte identifikatorer, egendefinerte hendelser) eller utilsiktet inkludert i standardsporing (URL-er, spørringsparametere eller hendelsespayloads)—vil Betterlytics bistå behandlingsansvarlig med å oppfylle rettigheter etter GDPR. Dette inkluderer forespørsler om innsyn, retting, sletting, begrensning av behandling eller innsigelse, der det er relevant."
       },
       "breach": {
         "title": "Varsling ved databrudd",
@@ -742,7 +744,7 @@
         "permissions": {
           "title": "Hva {client} kan gjøre",
           "read": "Lese statistikk",
-          "readDescription": "Trafikk, hendelser, trakter og feil på dashbordene du velger.",
+          "readDescription": "Trafikk, hendelser, trakter, feil, oppetid og, hvis du selv kan se den, omsetning på dashbordene du velger.",
           "roleNote": "Den kan aldri gjøre mer enn rollen din tillater."
         },
         "dashboards": {
@@ -1028,6 +1030,10 @@
           "title": "Trakter",
           "description": "Spor brukerprogresjon gjennom definerte steg og identifiser frafalls-punkter."
         },
+        "revenue": {
+          "title": "Omsetning",
+          "description": "Koble til Stripe eller Polar, og se hvilke kilder og kampanjer som gir betalende kunder, og hva et besøk fra hver av dem er verdt. Uten informasjonskapsler."
+        },
         "annotations": {
           "title": "Notater",
           "description": "Legg til notater i analysetidslinjen for å følge hendelser eller kampanjeendringer."
@@ -1126,7 +1132,7 @@
         },
         "mcpServer": {
           "title": "MCP",
-          "description": "Spør Claude, Cursor eller en annen AI-assistent om trafikk, trakter, feil og oppetid. Koble til ved å logge inn, og velg hvilke dashbord den kan lese."
+          "description": "Spør Claude, Cursor eller en annen AI-assistent om trafikk, omsetning, trakter, feil og oppetid. Koble til ved å logge inn, og velg hvilke dashbord den kan lese."
         },
         "emailSupport": {
           "title": "E-postsupport",
@@ -1271,7 +1277,7 @@
       "title": "Slipp din *egen*\nagent løs på dataene",
       "lede": "Betterlytics har innebygd MCP. Spør på vanlig norsk og få svar på tvers av alt sammen.",
       "lead": "Still spørsmål, ikke spørringer.",
-      "body": "Agenten din leser skjemaet og kobler sammen trafikk, trakter, feil og oppetid.",
+      "body": "Agenten din leser skjemaet og kobler sammen trafikk, trakter, omsetning, feil og oppetid.",
       "worksWith": "Fungerer med",
       "any": "Og alle andre klienter som snakker MCP over HTTP.",
       "cta": "Sett opp MCP"
@@ -1354,7 +1360,7 @@
     },
     "cta": {
       "title": "Legg inn ett skript og se den første besøkende tikke inn",
-      "lede": "På gratisplanen får du samme skript, samme dashboard og samme data uten sampling som på alle betalte planer. Du trenger ikke kredittkort.",
+      "lede": "På gratisplanen får du samme skript og samme data uten sampling som på alle betalte planer. Du trenger ikke kredittkort.",
       "primary": "Kom i gang gratis",
       "secondary": "Les dokumentasjonen"
     },
@@ -2570,7 +2576,7 @@
         "connection": {
           "unit": "tilkobling",
           "label": "Fra trakter til stack traces",
-          "body": "Trafikk, brukerreiser, trakter, feil, oppetid og statussider kan alle hentes via den samme tilkoblingen."
+          "body": "Trafikk, brukerreiser, trakter, omsetning, feil, oppetid og statussider kan alle hentes via den samme tilkoblingen."
         },
         "free": {
           "value": "Gratis",
@@ -2613,6 +2619,7 @@
           "list_dashboards": "Hvilke av nettstedene våre kan du se?",
           "query": "Hvilke sider fikk flest besøkende fra Hacker News denne uken?",
           "query_sessions": "Hvilke landingssider har høyest fluktfrekvens denne måneden?",
+          "query_revenue": "Hvilken kampanje ga flest betalende kunder denne måneden?",
           "user_journeys": "Hvor går de besøkende videre fra prissiden?",
           "funnel_preview": "Hvor mange av dem som begynner å registrere seg, fullfører faktisk?",
           "list_funnels": "Hvilket trinn i onboarding-trakten vår mister flest?",
@@ -2657,7 +2664,7 @@
         "trust": {
           "read": {
             "title": "Kun lesetilgang",
-            "body": "Alle de 14 verktøyene kan bare lese. Agenten din kan ikke endre innstillinger, slette data eller legge ut driftsmeldinger."
+            "body": "Alle de 15 verktøyene kan bare lese. Agenten din kan ikke endre innstillinger, slette data eller legge ut driftsmeldinger."
           },
           "scope": {
             "title": "Du bestemmer hva den ser",
@@ -2677,7 +2684,7 @@
         "items": {
           "what": {
             "q": "Hva er MCP?",
-            "a": "MCP, Model Context Protocol, er en åpen standard som lar AI-agenter bruke verktøy i andre apper. Med Betterlytics MCP kan agenter som Claude, Cursor og Codex lese trafikk, feil, oppetid og statussider for nettstedet ditt, så de svarer med de faktiske tallene dine."
+            "a": "MCP, Model Context Protocol, er en åpen standard som lar AI-agenter bruke verktøy i andre apper. Med Betterlytics MCP kan agenter som Claude, Cursor og Codex lese trafikk, omsetning, feil, oppetid og statussider for nettstedet ditt, så de svarer med de faktiske tallene dine."
           },
           "free": {
             "q": "Koster MCP ekstra?",
@@ -2689,7 +2696,7 @@
           },
           "scope": {
             "q": "Hva kan agenten min se?",
-            "a": "Nesten alt på dashbordene du velger: trafikk, sesjoner, hendelser, trakter, brukerreiser, globale egenskaper, feil med stack traces og sesjonsforløp, monitorer, driftshendelser og statussider."
+            "a": "Nesten alt på dashbordene du velger: trafikk, sesjoner, hendelser, trakter, brukerreiser, globale egenskaper, feil med stack traces og sesjonsforløp, monitorer, driftshendelser og statussider. Omsetning ser den bare hvis du selv kan se den (fra Plus-planen og oppover), og bare som totaler."
           },
           "provider": {
             "q": "Blir dataene mine sendt til AI-leverandøren?",
@@ -2744,6 +2751,7 @@
       "uptimeUnlimited": "Ubegrenset antall oppetidsmonitorer og statussider",
       "statusPagesPro": "White-label statussider",
       "emailReports": "Planlagte e-postrapporter",
+      "revenue": "Omsetning fra Stripe og Polar",
       "slaGuarantee": "Oppetids-SLA med prioritert support",
       "sitesCount": "{count, plural, one {# nettsted} other {# nettsteder}}",
       "teamMembersCount": "{count, plural, one {# teammedlem} other {# teammedlemmer per nettsted}}",
@@ -2824,7 +2832,7 @@
         }
       },
       "dashboardFeatures": {
-        "name": "Alle dashboardfunksjoner"
+        "name": "Komplett dashboard for nettanalyse"
       },
       "sessionReplay": {
         "name": "Sesjonsavspilling",
@@ -2854,6 +2862,9 @@
       },
       "campaignTracking": {
         "name": "Kampanje- og UTM-sporing"
+      },
+      "revenue": {
+        "name": "Omsetning fra Stripe og Polar"
       },
       "errorTracking": {
         "name": "Klientside-feilsporing"
@@ -2960,6 +2971,7 @@
         "reports": "E-postrapporter",
         "mcp": "MCP",
         "integrations": "Integrasjoner",
+        "revenue": "Omsetning",
         "dangerZone": "Faresone"
       }
     },
@@ -2967,6 +2979,7 @@
       "uniqueVisitors": "Unike besøkende",
       "totalPageviews": "Totale sidevisninger",
       "bounceRate": "Fluktfrekvens",
+      "revenue": "Omsetning",
       "avgVisitDuration": "Gj.sn. besøksvarighet",
       "sessions": "Sesjoner",
       "pagesPerSession": "Sider per sesjon",
@@ -3993,6 +4006,9 @@
           "percentage": "Prosent",
           "bounceRate": "Fluktfrekvens",
           "avgVisitDuration": "Gj.sn. besøkstid",
+          "revenue": "Omsetning",
+          "newCustomers": "Nye kunder",
+          "revenuePerVisit": "Omsetning / besøk",
           "direct": "Direkte",
           "unknown": "Ukjent"
         }
@@ -4669,7 +4685,7 @@
         },
         "retentionConfirm": {
           "title": "Endre oppbevaringsperiode?",
-          "description": "Hvis du endrer oppbevaringen til {period}, kan hendelser eldre enn {period} bli slettet permanent ved neste planlagte opprydding."
+          "description": "Hvis du endrer oppbevaringen til {period}, kan data eldre enn {period} bli slettet permanent ved neste planlagte opprydding."
         },
         "siteRules": {
           "title": "Nettstedsregler",
@@ -4861,6 +4877,7 @@
       "heatmapPageLimit": "Du har nådd grensen for sider med varmekart. Oppgrader til {plan} for å ta opp flere sider.",
       "statusPageCustomDomain": "Eget domene krever {plan}-planen",
       "statusPageBranding": "Å fjerne Betterlytics-merking krever {plan}-planen",
+      "revenue": "Omsetning krever {plan}-planen",
       "limitReached": "Du har nådd grensen for planen din. Kontakt oss hvis du trenger mer."
     },
     "account": {
@@ -5378,6 +5395,138 @@
     "toast": {
       "removed": "{name} er fjernet fra dette dashbordet.",
       "removeError": "Kunne ikke fjerne tilgangen."
+    }
+  },
+  "revenue": {
+    "overview": {
+      "payments": "Betalinger",
+      "newCustomers": "Nye kunder",
+      "refunds": "Refundert eller i tvist",
+      "unconverted": "Ikke medregnet: {amounts}, fordi det ikke finnes en valutakurs."
+    },
+    "referrers": {
+      "credit": "Et kjøp teller for kilden til besøket der det ble betalt, og fornyelser for kilden til den første betalingen."
+    },
+    "campaigns": {
+      "credit": "Et kjøp teller for kampanjen bak besøket der det ble betalt, og fornyelser for kampanjen bak den første betalingen. {amount} kom fra besøk uten kampanje.",
+      "noVisits": "Ingen besøk i perioden"
+    },
+    "notes": {
+      "unmatched": "Ikke vist her: {amount} fra {count, plural, one {# betaling} other {# betalinger}} som ikke kunne knyttes til et besøk.",
+      "test": "Dette er testbetalinger. Koble til en live-nøkkel for å se den virkelige omsetningen.",
+      "importing": "Betalingene blir fortsatt importert, så tallene vil stige.",
+      "needsAttention": "Nøkkelen til en betalingsleverandør har sluttet å virke, så de nyeste betalingene mangler.",
+      "delayed": "Betalingene har ikke blitt oppdatert på over en time, så de nyeste mangler. Betterlytics fortsetter å prøve.",
+      "filtered": "Med filtre teller bare betalinger som er knyttet til et besøk.",
+      "openSettings": "Åpne innstillinger",
+      "why": "Hvorfor?"
+    },
+    "settings": {
+      "title": "Omsetning",
+      "intro": "Se hvilke besøk som blir til betalende kunder. Betterlytics leser betalingene dine med en nøkkel som bare kan lese, og to linjer i kassen din forteller hvilket besøk som betalte.",
+      "membersOnly": "Bare eiere og administratorer kan endre disse innstillingene.",
+      "connections": {
+        "title": "Betalingsleverandører",
+        "description": "Der kundene dine betaler. Nye betalinger vises innen omtrent fem minutter."
+      },
+      "status": {
+        "connected": "Tilkoblet",
+        "needsAttention": "Krever handling",
+        "test": "Testmodus",
+        "paused": "På pause"
+      },
+      "updated": "Oppdatert {time}",
+      "importing": "Importerer betalingene dine, foreløpig til og med {date}",
+      "delayed": "Ikke oppdatert siden {date}. Betterlytics fortsetter å prøve.",
+      "paused": "Planen din omfatter ikke omsetning, så betalingene oppdateres ikke.",
+      "goLive": "Koble til en live-nøkkel for å erstatte testbetalingene.",
+      "locked": "Omsetning er inkludert fra {plan}-planen og oppover.",
+      "upgrade": "Oppgrader til {plan}",
+      "actions": {
+        "connect": "Koble til",
+        "replaceKey": "Bytt nøkkel",
+        "chooseProducts": "Velg produkter",
+        "disconnect": "Koble fra",
+        "more": "Flere handlinger for {name}"
+      },
+      "products": {
+        "some": "{count, plural, one {Bare # produkt teller her} other {Bare # produkter teller her}}"
+      },
+      "matching": {
+        "period": "Siste 30 dager",
+        "share": "{matched} av {total} betalinger er knyttet til et besøk ({share})",
+        "noReference": "{count} kom uten en referanse. Det skyldes som regel en annonseblokkerer, en faktura som er sendt manuelt, eller en kasse uten koden nedenfor.",
+        "unknownReference": "{count} kom med en referanse som ingen besøk på dette nettstedet har laget.",
+        "beforeSetup": "{count, plural, one {# betaling, eller abonnementet bak den, er fra før du koblet til, så den kan ikke knyttes til et besøk. Den teller fortsatt med i omsetningen.} other {# betalinger, eller abonnementene bak dem, er fra før du koblet til, så de kan ikke knyttes til et besøk. De teller fortsatt med i omsetningen.}}"
+      },
+      "problems": {
+        "wrong_kind": "Dette er ikke riktig type {name}-nøkkel. Den skal ligne {example}",
+        "invalid_credentials": "{name} godtar ikke denne nøkkelen. Sjekk at du har kopiert hele.",
+        "missing_permission": "Nøkkelen kan ikke lese alt som trengs. Mangler i {name}: {permissions}",
+        "rate_limited": "{name} får for mange forespørsler. Prøv igjen om et minutt.",
+        "unavailable": "{name} svarte ikke. Prøv igjen om et minutt.",
+        "unexpected_response": "{name} sendte et svar som Betterlytics ikke forstår. Prøv igjen senere.",
+        "already_connected": "{name} er allerede koblet til. Bytt nøkkelen i stedet.",
+        "other_mode": "Ekte betalinger krever en live-nøkkel, og testbetalinger en testnøkkel.",
+        "other_account": "Nøkkelen hører til en annen {name}-konto enn betalingene her. Vil du bytte konto, må du først koble fra denne og deretter koble til den andre.",
+        "key_stopped": "{name} godtar ikke lenger nøkkelen, så betalingene oppdateres ikke. Lim inn en ny for å fortsette."
+      },
+      "keyDialog": {
+        "connectTitle": "Koble til {name}",
+        "replaceTitle": "Bytt {name}-nøkkelen",
+        "safety": "Nøkkelen kan bare lese. Den lagres kryptert, og navnene og e-postadressene til kundene dine blir aldri lagret.",
+        "createPrefilled": "Opprett en nøkkel i {name}. Navn og tillatelser er allerede fylt ut, så du trenger bare å bekrefte.",
+        "createManually": "Opprett et tilgangstoken uten utløpsdato i {name}, og gi det bare disse tillatelsene:",
+        "open": "Åpne {name}",
+        "paste": "Lim inn nøkkelen her",
+        "cancel": "Avbryt",
+        "connect": "Koble til",
+        "replace": "Bytt",
+        "checking": "Sjekker...",
+        "connected": "{name} er koblet til. Betalingene dine blir importert.",
+        "replaced": "{name}-nøkkelen er byttet."
+      },
+      "code": {
+        "title": "Knytt betalinger til besøk",
+        "description": "Uten dette teller betalinger med i totalen, men ikke for en kilde eller kampanje.",
+        "browser": "På siden, når kjøperen klikker for å betale. Send deretter verdien til serveren din.",
+        "server": "På serveren din, der betalingen opprettes:",
+        "docs": "Betalingslenker og andre oppsett",
+        "copyPrompt": "Kopier prompt til en kodeagent",
+        "promptCopied": "Kopiert",
+        "copyFailed": "Kunne ikke kopiere"
+      },
+      "options": {
+        "title": "Visning",
+        "currency": "Valuta",
+        "currencyHint": "Betalinger i andre valutaer regnes om med Den europeiske sentralbankens siste kurs før betalingsdagen.",
+        "currencyPending": "Velges ut fra de første betalingene dine",
+        "members": "Vis omsetning til alle medlemmer",
+        "membersOn": "Alle medlemmer av dette dashbordet ser omsetningen. Offentlige lenker og e-postrapporter viser den aldri.",
+        "membersOff": "Bare eiere og administratorer ser omsetningen. Offentlige lenker og e-postrapporter viser den aldri.",
+        "saved": "Lagret.",
+        "error": "Kunne ikke lagre."
+      },
+      "productsDialog": {
+        "title": "Hvilke produkter teller her?",
+        "description": "For når én {name}-konto selger for flere nettsteder. Alt annet holdes utenfor omsetningen på dette dashbordet.",
+        "all": "Tell med alle produkter",
+        "later": "Et produkt som du legger til senere, teller først når du velger det her, og betalinger uten et produkt teller ikke i det hele tatt.",
+        "empty": "Produkter vises her når noen har betalt for dem.",
+        "cancel": "Avbryt",
+        "save": "Lagre"
+      },
+      "disconnectDialog": {
+        "title": "Koble fra {name}?",
+        "description": "Betterlytics sletter nøkkelen og disse betalingene. Ingenting endres i {name}, og du kan koble det til igjen senere.",
+        "confirm": "Koble fra",
+        "pending": "Kobler fra..."
+      },
+      "toast": {
+        "error": "Noe gikk galt. Prøv igjen.",
+        "productsSaved": "Lagret.",
+        "disconnected": "{name} er koblet fra."
+      }
     }
   },
   "integrationsSettings": {

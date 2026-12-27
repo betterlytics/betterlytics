@@ -64,6 +64,11 @@ export const matomo: ComparisonLocaleContent = {
           { name: 'Custom events', betterlytics: true, competitor: true },
           { name: 'Global properties', betterlytics: true, competitor: 'Via custom dimensions' },
           { name: 'Campaign tracking (UTM)', betterlytics: true, competitor: true },
+          {
+            name: 'Revenue from Stripe and Polar',
+            betterlytics: 'From $9/month',
+            competitor: 'Via ecommerce tracking',
+          },
           { name: 'User journey tracking', betterlytics: true, competitor: true },
           { name: 'Funnel analysis', betterlytics: true, competitor: true },
           { name: 'Session replay', betterlytics: true, competitor: true },
@@ -123,7 +128,7 @@ export const matomo: ComparisonLocaleContent = {
     },
     {
       title: 'Everything in One Place',
-      content: `Matomo Cloud covers analytics and session recording, but has no uptime monitoring. The interface is powerful but can feel overwhelming.\n\nBetterlytics bundles analytics, session replay, uptime monitoring with alerts via Slack, Discord, and Teams, and performance tracking together. One clean interface, no plugins to buy, and every module on every plan.`,
+      content: `Matomo Cloud covers analytics and session recording, but has no uptime monitoring. The interface is powerful but can feel overwhelming.\n\nBetterlytics bundles analytics, session replay, uptime monitoring with alerts via Slack, Discord, and Teams, and performance tracking together. One clean interface, and no plugins to buy.`,
       icon: 'layers',
     },
   ],

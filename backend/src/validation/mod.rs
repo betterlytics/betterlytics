@@ -5,6 +5,7 @@ use std::str::FromStr;
 use url::Url;
 use crate::analytics::RawTrackingEvent;
 use crate::site_config::SiteConfigCache;
+use crate::visit_ref::parse_visit_ref;
 use sha2::{Digest, Sha256};
 use tracing::warn;
 
@@ -119,6 +120,10 @@ impl EventValidator {
 
         if raw_event.event_name == "client_error" {
             self.validate_client_error_fields(raw_event)?;
+        }
+
+        if !raw_event.is_custom_event && raw_event.event_name == "visit_ref" && parse_visit_ref(&raw_event.properties).is_none() {
+            return Err(ValidationError::InvalidJson("visit_ref event needs a valid ref".to_string()));
         }
 
         // only present for custom events
@@ -404,6 +409,7 @@ fn is_known_event_name(name: &str) -> bool {
             | "scroll_depth"
             | "engagement"
             | "client_error"
+            | "visit_ref"
     )
 }
 
@@ -553,6 +559,21 @@ mod tests {
             let result = validator().validate_event_internal(&event, "127.0.0.1");
             assert!(result.is_ok(), "expected '{name}' to validate");
         }
+    }
+
+    #[test]
+    fn visit_ref_needs_a_valid_reference() {
+        let mut event = raw_event("visit_ref", false);
+        event.properties = r#"{"ref":"bl_0b9f6c1e-4a51-4c0e-9d53-6f1f0a9e2b77"}"#.to_string();
+        assert!(validator().validate_event_internal(&event, "127.0.0.1").is_ok());
+
+        event.properties = r#"{"ref":"ann@example.com"}"#.to_string();
+        let result = validator().validate_event_internal(&event, "127.0.0.1");
+        assert!(matches!(result, Err(ValidationError::InvalidJson(_))));
+
+        // A site's own event with this name isn't one of ours
+        event.is_custom_event = true;
+        assert!(validator().validate_event_internal(&event, "127.0.0.1").is_ok());
     }
 
     #[test]

@@ -363,6 +363,8 @@ export async function softDeleteDashboardsWith(
     where: { dashboardId: { in: dashboardIds }, status: 'pending' },
     data: { status: 'cancelled' },
   });
+  // Deletes the providers' keys at once; the payment import then deletes the payments themselves
+  await tx.paymentConnection.deleteMany({ where: { dashboardId: { in: dashboardIds } } });
   return released.map((page) => page.slug);
 }
 

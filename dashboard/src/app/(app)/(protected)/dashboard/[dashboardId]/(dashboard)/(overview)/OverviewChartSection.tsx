@@ -4,16 +4,18 @@ import { useMemo } from 'react';
 import InteractiveChart from '@/components/InteractiveChart';
 import { formatDuration } from '@/utils/dateFormatters';
 import { useTimeRangeContext } from '@/contexts/TimeRangeContextProvider';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { SupportedLanguages } from '@/constants/i18n';
 import { type SummaryCardData } from '@/components/dashboard/SummaryCardsSection';
 import InlineMetricsHeader from '@/components/dashboard/InlineMetricsHeader';
-import { formatPercentage } from '@/utils/formatters';
+import { RevenueNotes } from '@/components/revenue/RevenueNotes';
+import { formatMoney, formatNumber, formatPercentage } from '@/utils/formatters';
 import { useChartAnnotations } from '@/hooks/useChartAnnotations';
 import { useAnnotationsVisibility } from '@/hooks/use-annotations-visibility';
 import { BARouterOutputs } from '@/trpc/client';
 
-type ActiveMetric = 'visitors' | 'sessions' | 'pageviews' | 'bounceRate' | 'avgDuration' | 'pagesPerSession';
+export type ActiveMetric =
+  'visitors' | 'sessions' | 'pageviews' | 'bounceRate' | 'avgDuration' | 'pagesPerSession' | 'revenue';
 
 interface MetricConfig {
   title: string;
@@ -23,21 +25,27 @@ interface MetricConfig {
 }
 
 type SummaryAndChartData = BARouterOutputs['overview']['summaryAndChart'];
+type RevenueSummary = BARouterOutputs['revenue']['summary'];
 
 export default function OverviewChartSection({
   activeMetric,
   visitorsData,
   pageviewsData,
   sessionMetricsData,
+  revenue,
   cards,
 }: {
   activeMetric: ActiveMetric;
   visitorsData: SummaryAndChartData['visitorsAreaChart'];
   pageviewsData: SummaryAndChartData['pageviewsAreaChart'];
   sessionMetricsData: SummaryAndChartData['sessionMetrics'];
+  /** Undefined while loading, and for everyone who can't see it. */
+  revenue?: RevenueSummary;
   cards?: SummaryCardData[];
 }) {
   const t = useTranslations('dashboard');
+
+  const revenueCurrency = revenue?.currency;
 
   const metricConfigs: Record<ActiveMetric, MetricConfig> = useMemo(
     () => ({
@@ -73,8 +81,14 @@ export default function OverviewChartSection({
         color: 'var(--chart-1)',
         formatValue: formatDuration,
       },
+      revenue: {
+        title: t('metrics.revenue'),
+        valueField: 'revenue',
+        color: 'var(--chart-1)',
+        formatValue: (value, locale) => (revenueCurrency ? formatMoney(value, revenueCurrency, locale) : ''),
+      },
     }),
-    [t],
+    [t, revenueCurrency],
   );
 
   const { chartData, comparisonMap, incomplete, incompleteStart } = useMemo(() => {
@@ -121,10 +135,17 @@ export default function OverviewChartSection({
           incomplete: sessionMetricsData.avgVisitDuration.incomplete,
           incompleteStart: sessionMetricsData.avgVisitDuration.incompleteStart,
         };
+      case 'revenue':
+        return {
+          chartData: revenue?.areaChart.data ?? [],
+          comparisonMap: revenue?.areaChart.comparisonMap,
+          incomplete: revenue?.areaChart.incomplete,
+          incompleteStart: revenue?.areaChart.incompleteStart,
+        };
       default:
         return { chartData: [], comparisonMap: undefined, incomplete: undefined, incompleteStart: undefined };
     }
-  }, [activeMetric, visitorsData, pageviewsData, sessionMetricsData]);
+  }, [activeMetric, visitorsData, pageviewsData, sessionMetricsData, revenue]);
 
   const currentMetricConfig = useMemo(() => metricConfigs[activeMetric], [activeMetric, metricConfigs]);
   const { granularity } = useTimeRangeContext();
@@ -143,9 +164,21 @@ export default function OverviewChartSection({
       formatValue={currentMetricConfig.formatValue}
       granularity={granularity}
       comparisonMap={comparisonMap}
-      headerContent={cards ? <InlineMetricsHeader cards={cards} /> : undefined}
+      headerContent={
+        cards ? (
+          <>
+            <InlineMetricsHeader cards={cards} />
+            {revenue &&
+              (activeMetric === 'revenue' ? (
+                <RevenueDetails revenue={revenue} />
+              ) : (
+                <RevenueWarning {...revenue} />
+              ))}
+          </>
+        ) : undefined
+      }
       tooltipTitle={currentMetricConfig.title}
-      labelPaddingLeft={activeMetric === 'avgDuration' ? 20 : undefined}
+      labelPaddingLeft={activeMetric === 'avgDuration' || activeMetric === 'revenue' ? 20 : undefined}
       annotations={annotations}
       onAddAnnotation={createAnnotation}
       onUpdateAnnotation={updateAnnotation}
@@ -153,5 +186,55 @@ export default function OverviewChartSection({
       annotationsVisible={annotationsVisible}
       onToggleAnnotationsVisible={toggleAnnotationsVisible}
     />
+  );
+}
+
+/** While another tile is open: why the number on the revenue tile is not the whole story. */
+function RevenueWarning({ isTest, importState }: Pick<RevenueSummary, 'isTest' | 'importState'>) {
+  const t = useTranslations('dashboard.metrics');
+  if (!isTest && importState === 'up_to_date') return null;
+
+  return (
+    <div className='mt-4 px-2 2xl:px-3'>
+      <p className='text-xs font-medium'>{t('revenue')}</p>
+      <RevenueNotes notes={{ isTest, importState, isFiltered: false }} />
+    </div>
+  );
+}
+
+/** What the total is made of, between the tiles and the chart. */
+function RevenueDetails({ revenue }: { revenue: RevenueSummary }) {
+  const t = useTranslations('revenue.overview');
+  const locale = useLocale();
+
+  const details = [
+    { label: t('payments'), value: formatNumber(revenue.payments, locale) },
+    { label: t('newCustomers'), value: formatNumber(revenue.newCustomers, locale) },
+    { label: t('refunds'), value: formatMoney(revenue.refunds, revenue.currency, locale) },
+  ];
+
+  return (
+    <div className='mt-4 flex flex-col gap-3 px-2 2xl:px-3'>
+      <dl className='divide-border grid grid-cols-3 divide-x sm:flex'>
+        {details.map(({ label, value }) => (
+          // At the bottom, so that the numbers stay on one line when a label takes two
+          <div key={label} className='flex min-w-0 flex-col justify-end px-3 first:pl-0 last:pr-0 sm:px-6'>
+            <dt className='text-muted-foreground text-xs'>{label}</dt>
+            <dd className='text-foreground mt-0.5 truncate text-base font-semibold'>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <RevenueNotes notes={revenue}>
+        {revenue.unconverted.length > 0 && (
+          <p>
+            {t('unconverted', {
+              amounts: revenue.unconverted
+                .map(({ currency, amount }) => formatMoney(amount, currency, locale))
+                .join(', '),
+            })}
+          </p>
+        )}
+      </RevenueNotes>
+    </div>
   );
 }

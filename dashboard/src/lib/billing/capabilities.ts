@@ -36,6 +36,10 @@ export type HeatmapCapabilities = {
   maxPages: number;
 };
 
+export type RevenueCapabilities = {
+  revenueEnabled: boolean;
+};
+
 export type PlanCapabilities = {
   dashboards: DashboardCapabilities;
   monitoring: MonitoringCapabilities;
@@ -44,6 +48,7 @@ export type PlanCapabilities = {
   statusPages: StatusPagesCapabilities;
   sessionReplay: SessionReplayCapabilities;
   heatmaps: HeatmapCapabilities;
+  revenue: RevenueCapabilities;
 };
 
 export const UNLIMITED_COUNT = Number.MAX_SAFE_INTEGER;

@@ -64,6 +64,11 @@ export const googleAnalytics: ComparisonLocaleContent = {
           { name: 'Funnel analysis', betterlytics: true, competitor: true },
           { name: 'User journey tracking', betterlytics: true, competitor: true },
           { name: 'Campaign tracking (UTM)', betterlytics: true, competitor: true },
+          {
+            name: 'Revenue from Stripe and Polar',
+            betterlytics: 'From $9/month',
+            competitor: 'Via ecommerce events',
+          },
           { name: 'Outbound link tracking', betterlytics: true, competitor: true },
           { name: 'Session replay', betterlytics: true, competitor: false },
           { name: 'Heatmaps', betterlytics: true, competitor: false },
@@ -125,7 +130,7 @@ export const googleAnalytics: ComparisonLocaleContent = {
     },
     {
       title: 'No Hidden Costs',
-      content: `Google Analytics is "free" but the hidden cost is giving Google your data. Enterprise features? GA360 has no public price; you have to talk to Google's sales team.\n\nBetterlytics is transparent. Starts at $9/month with a free tier. Session replay, monitoring and every other module included on every plan. No surprise bills, no data trade-offs.`,
+      content: `Google Analytics is "free" but the hidden cost is giving Google your data. Enterprise features? GA360 has no public price; you have to talk to Google's sales team.\n\nBetterlytics is transparent. Starts at $9/month with a free tier. Session replay, heatmaps, error tracking and monitoring are included on every plan. No surprise bills, no data trade-offs.`,
       icon: 'dollar',
     },
     {

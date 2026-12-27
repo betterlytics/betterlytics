@@ -62,6 +62,11 @@ export const umami: ComparisonLocaleContent = {
           { name: 'Custom events', betterlytics: true, competitor: true },
           { name: 'Global properties', betterlytics: true, competitor: 'Via session properties' },
           { name: 'Kampagnesporing (UTM)', betterlytics: true, competitor: true },
+          {
+            name: 'Omsætning fra Stripe og Polar',
+            betterlytics: 'Fra $9/måned',
+            competitor: 'Kun Cloud, fra $20/måned',
+          },
           { name: 'Sporing af udgående links', betterlytics: true, competitor: true },
           { name: 'Funnel-analyse', betterlytics: true, competitor: true },
           { name: 'Sporing af brugerrejser', betterlytics: true, competitor: true },

@@ -46,6 +46,7 @@ import {
   Sparkles,
   BotOff,
   CircleDot,
+  CircleDollarSign,
 } from 'lucide-react';
 
 import { MCPIcon } from '@/components/icons';
@@ -85,6 +86,7 @@ const CATEGORIES = [
       { id: 'errorTracking', icon: Bug, href: ERRORS },
       { id: 'userJourneys', icon: GitBranch },
       { id: 'funnels', icon: TrendingUp },
+      { id: 'revenue', icon: CircleDollarSign },
       { id: 'annotations', icon: StickyNote },
       { id: 'timePeriodComparison', icon: BarChart3 },
       { id: 'outboundLinks', icon: ExternalLink },

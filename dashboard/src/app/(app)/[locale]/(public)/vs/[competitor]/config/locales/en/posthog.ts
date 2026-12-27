@@ -65,6 +65,11 @@ export const posthog: ComparisonLocaleContent = {
           { name: 'Funnel analysis', betterlytics: true, competitor: true },
           { name: 'User journey tracking', betterlytics: true, competitor: true },
           { name: 'Campaign tracking (UTM)', betterlytics: true, competitor: true },
+          {
+            name: 'Revenue from Stripe and Polar',
+            betterlytics: 'From $9/month',
+            competitor: 'Stripe only, in beta',
+          },
           { name: 'Session replay', betterlytics: true, competitor: true },
           { name: 'Heatmaps', betterlytics: true, competitor: true },
           { name: 'Client-side error tracking', betterlytics: true, competitor: true },

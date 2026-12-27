@@ -70,6 +70,7 @@ export const posthog: ComparisonLocaleContent = {
           { name: 'Analisi dei funnel', betterlytics: true, competitor: true },
           { name: 'Tracciamento dei percorsi utente', betterlytics: true, competitor: true },
           { name: 'Tracciamento campagne (UTM)', betterlytics: true, competitor: true },
+          { name: 'Ricavi da Stripe e Polar', betterlytics: 'Da $9/mese', competitor: 'Solo Stripe, in beta' },
           { name: 'Session replay', betterlytics: true, competitor: true },
           { name: 'Heatmap', betterlytics: true, competitor: true },
           { name: 'Core Web Vitals', betterlytics: true, competitor: true },

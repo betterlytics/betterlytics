@@ -20,6 +20,7 @@ const prismaMock = vi.hoisted(() => ({
   statusPage: { updateManyAndReturn: vi.fn() },
   dashboardInvitation: { updateMany: vi.fn() },
   heatmapCaptureLink: { deleteMany: vi.fn() },
+  paymentConnection: { deleteMany: vi.fn() },
   $transaction: vi.fn(),
 }));
 
@@ -176,6 +177,16 @@ describe('deleteDashboard', () => {
     expect(prismaMock.dashboardInvitation.updateMany).toHaveBeenCalledWith({
       where: { dashboardId: { in: ['d1'] }, status: 'pending' },
       data: { status: 'cancelled' },
+    });
+  });
+
+  it("deletes the payment providers' keys instead of keeping them on a deleted dashboard", async () => {
+    prismaMock.statusPage.updateManyAndReturn.mockResolvedValue([]);
+
+    await deleteDashboard('d1');
+
+    expect(prismaMock.paymentConnection.deleteMany).toHaveBeenCalledWith({
+      where: { dashboardId: { in: ['d1'] } },
     });
   });
 

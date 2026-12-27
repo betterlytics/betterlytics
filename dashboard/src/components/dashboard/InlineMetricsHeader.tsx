@@ -3,6 +3,7 @@
 import React from 'react';
 import { ResponsiveContainer, Area, AreaChart } from 'recharts';
 import { MousePointerClick } from 'lucide-react';
+import { metricsGrid } from './metricsGrid';
 import type { SummaryCardData } from './SummaryCardsSection';
 import { cn } from '@/lib/utils';
 import { TrendPercentage } from '@/components/TrendPercentage';
@@ -22,7 +23,7 @@ export default function InlineMetricsHeader({ cards, pinFooter }: InlineMetricsH
   const locale = useLocale();
 
   return (
-    <div className='grid grid-cols-2 gap-1 lg:grid-cols-3 xl:grid-flow-col xl:grid-cols-none'>
+    <div className={metricsGrid(cards.length)}>
       {cards.map((card, idx) => {
         return (
           <button

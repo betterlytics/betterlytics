@@ -1,5 +1,119 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v170ChangelogEntryEn: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.7.0',
+    releasedAt: '2026-12-26',
+    title: 'Revenue from Stripe & Polar',
+    summary:
+      'Connect Stripe or Polar and see which sources and campaigns bring in paying customers, without cookies. This release also brings heatmaps to phones and makes the average visit duration the same in every view.',
+  },
+  sections: [
+    {
+      id: 'v170-new-features',
+      title: 'New Features',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Connect Stripe or Polar and see your revenue on the Overview, right next to your traffic.',
+            'Referrers and Campaigns now show the revenue, the new customers and what a visit is worth for each source and campaign.',
+            'Payments are matched to visits with a random reference that your checkout passes along. It needs no cookies, and names, email addresses and card details are never saved.',
+            'Only owners and admins see revenue, until one of them shows it to all members.',
+            'Claude, Cursor and other MCP clients can answer questions about your revenue.',
+            'Revenue is included from the Plus plan and up, and when you self-host.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-improvements',
+      title: 'Improvements',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Heatmaps now work on phones.',
+            'Admins of a self-hosted instance now see a notice when a newer version of Betterlytics is out.',
+            'Kosovo and Gibraltar now have their own shapes on the world map.',
+            'Various usability improvements across the dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-fixes',
+      title: 'Fixes',
+      blocks: [
+        {
+          type: 'list',
+          items: ['The average visit duration now counts every session, so it is the same in every view.'],
+        },
+      ],
+    },
+    {
+      id: 'v170-security',
+      title: 'Security',
+      blocks: [
+        {
+          type: 'list',
+          items: ['General security and dependency updates to keep Betterlytics stable and secure.'],
+        },
+      ],
+    },
+  ],
+};
+
+const v170ChangelogModalEn: ChangelogEntryData = {
+  metadata: v170ChangelogEntryEn.metadata,
+  sections: [
+    {
+      id: 'v170-modal-new-features',
+      title: 'New Features',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Connect Stripe or Polar under Settings > Revenue and see which sources and campaigns bring in paying customers.',
+            'It works without cookies, and names, email addresses and card details are never saved.',
+            'Revenue is included from the Plus plan and up, and when you self-host.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-modal-improvements',
+      title: 'Improvements',
+      blocks: [
+        {
+          type: 'list',
+          items: ['Heatmaps now work on phones.', 'Various usability improvements across the dashboard.'],
+        },
+      ],
+    },
+    {
+      id: 'v170-modal-fixes',
+      title: 'Fixes',
+      blocks: [
+        {
+          type: 'list',
+          items: ['The average visit duration is now the same in every view.'],
+        },
+      ],
+    },
+    {
+      id: 'v170-modal-security',
+      title: 'Security',
+      blocks: [
+        {
+          type: 'list',
+          items: ['General security and dependency updates to keep Betterlytics stable and secure.'],
+        },
+      ],
+    },
+  ],
+};
+
 const v161ChangelogEntryEn: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.1',
@@ -1174,9 +1288,10 @@ const v144ChangelogEntryEn: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalEn = v161ChangelogModalEn;
+export const latestChangelogModalEn = v170ChangelogModalEn;
 
 export const changelogEntriesEn: readonly ChangelogEntryData[] = [
+  v170ChangelogEntryEn,
   v161ChangelogEntryEn,
   v160ChangelogEntryEn,
   v154ChangelogEntryEn,

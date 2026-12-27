@@ -59,7 +59,7 @@ export function DataRetentionClampEmail(data: DataRetentionClampEmailData) {
           new plan.
         </P>
         <P className='m-0 mt-2 font-semibold text-amber-600'>
-          Events older than {next} will be deleted on <strong>{graceDate}</strong> unless you upgrade before then.
+          Data older than {next} will be deleted on <strong>{graceDate}</strong> unless you upgrade before then.
         </P>
       </InfoBox>
 
@@ -67,8 +67,8 @@ export function DataRetentionClampEmail(data: DataRetentionClampEmailData) {
         <H2 className='mt-0'>What happens next</H2>
         <P className='text-slate-600'>
           We hold your historical data unchanged until <strong>{graceDate}</strong>. After that date, the next
-          scheduled cleanup will permanently delete events older than {next}. If you upgrade to a plan that
-          supports your previous retention window before then, we restore it automatically.
+          scheduled cleanup will permanently delete data older than {next}. If you upgrade to a plan that supports
+          your previous retention window before then, we restore it automatically.
         </P>
         <EmailButton href={withEmailUtm(data.upgradeUrl, CAMPAIGN, 'primary_cta')}>Upgrade Your Plan</EmailButton>
       </ContentSection>

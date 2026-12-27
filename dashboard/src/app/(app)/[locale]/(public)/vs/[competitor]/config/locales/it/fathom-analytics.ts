@@ -65,6 +65,11 @@ export const fathom: ComparisonLocaleContent = {
           { name: 'Eventi personalizzati', betterlytics: true, competitor: true },
           { name: 'Proprietà globali', betterlytics: true, competitor: false },
           { name: 'Tracciamento campagne (UTM)', betterlytics: true, competitor: true },
+          {
+            name: 'Ricavi da Stripe e Polar',
+            betterlytics: 'Da $9/mese',
+            competitor: 'Tramite i valori degli eventi',
+          },
           { name: 'Tracciamento link in uscita', betterlytics: true, competitor: true },
           { name: 'Analisi dei funnel', betterlytics: true, competitor: false },
           { name: 'Tracciamento dei percorsi utente', betterlytics: true, competitor: false },

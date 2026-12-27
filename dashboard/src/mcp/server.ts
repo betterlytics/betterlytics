@@ -4,7 +4,12 @@ import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js';
 import { getSchemaDescription, type ToolAvailability } from '@/mcp/tools/describe';
 import { executeQuery } from '@/mcp/tools/query';
 import { executeQuerySessions } from '@/mcp/tools/querySessions';
-import { McpQueryInputSchema, McpQuerySessionsInputSchema } from '@/mcp/entities/mcp.entities';
+import { executeQueryRevenue } from '@/mcp/tools/queryRevenue';
+import {
+  McpQueryInputSchema,
+  McpQueryRevenueInputSchema,
+  McpQuerySessionsInputSchema,
+} from '@/mcp/entities/mcp.entities';
 import { executeUserJourneys, McpUserJourneysInputSchema } from '@/mcp/tools/userJourneys';
 import { executeFunnelPreview, McpFunnelPreviewInputSchema } from '@/mcp/tools/funnelPreview';
 import { executeListFunnels, McpListFunnelsInputSchema } from '@/mcp/tools/listFunnels';
@@ -139,6 +144,17 @@ const ANALYTICS_TOOLS: DashboardTool[] = [
   },
 ];
 
+const REVENUE_TOOLS: DashboardTool[] = [
+  {
+    name: 'query_revenue',
+    title: 'Query revenue',
+    description:
+      'Query revenue from the connected payment providers: net and gross revenue, refunds, payments, new customers, average payment and revenue per visit, as totals or as an hourly or daily series, broken down by the visit that gets the credit (landing page, device, geography, referrer, UTM fields) or by billing type and provider. Every answer names the currency, says how many payments were matched to a visit, when payments were last imported, and which visit gets the credit. Payments without a visit stay in breakdowns as "(not matched)". Filters take the same columns as query_sessions and leave those payments out. Amounts are totals: single payments and customers are never returned. Use describe first: its queryRevenue section lists the metrics with units and the dimensions.',
+    inputSchema: McpQueryRevenueInputSchema,
+    execute: (params, d) => executeQueryRevenue(params, d.siteId, d.dashboardId, d.role),
+  },
+];
+
 const MONITORING_TOOLS: DashboardTool[] = [
   {
     name: 'list_monitors',
@@ -179,6 +195,7 @@ const STATUS_PAGE_TOOLS: DashboardTool[] = [
 
 function toolAvailability(): ToolAvailability {
   return {
+    revenue: isFeatureEnabled('enableRevenue'),
     uptimeMonitoring: isFeatureEnabled('enableUptimeMonitoring'),
     publicStatusPages: isFeatureEnabled('enablePublicStatusPages'),
   };
@@ -187,6 +204,7 @@ function toolAvailability(): ToolAvailability {
 function dashboardTools(available: ToolAvailability): DashboardTool[] {
   return [
     ...ANALYTICS_TOOLS,
+    ...(available.revenue ? REVENUE_TOOLS : []),
     ...(available.uptimeMonitoring ? MONITORING_TOOLS : []),
     ...(available.publicStatusPages ? STATUS_PAGE_TOOLS : []),
   ];

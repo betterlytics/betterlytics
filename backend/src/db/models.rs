@@ -207,6 +207,7 @@ pub enum EventType {
     ScrollDepth = 5,
     ClientError = 6,
     Engagement = 7,
+    VisitRef = 8,
 }
 
 #[derive(clickhouse::Row, Serialize, Debug)]
@@ -366,7 +367,7 @@ mod tests {
 
     #[test]
     fn known_event_types_convert() {
-        for name in ["pageview", "custom", "outbound_link", "cwv", "engagement"] {
+        for name in ["pageview", "custom", "outbound_link", "cwv", "engagement", "visit_ref"] {
             assert!(EventRow::from_processed(processed_event(name)).is_some());
         }
     }

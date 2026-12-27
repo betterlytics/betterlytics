@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: S
   return generateSEO(await buildSEOConfig(SEO_CONFIGS.dpa), { locale });
 }
 
-const UPDATED_AT = new Date('2026-12-11');
+const UPDATED_AT = new Date('2026-12-26');
 
 export default async function DPAPage() {
   if (!env.IS_CLOUD) {
@@ -98,6 +98,7 @@ export default async function DPAPage() {
                 <NumberedLi num='3.1.1'>{t('processingDetails.npLi1')}</NumberedLi>
                 <NumberedLi num='3.1.2'>{t('processingDetails.npLi2')}</NumberedLi>
                 <NumberedLi num='3.1.3'>{t('processingDetails.npLi3')}</NumberedLi>
+                <NumberedLi num='3.1.4'>{t('processingDetails.npPayments')}</NumberedLi>
               </ul>
 
               <Subheading num='3.2'>{t('processingDetails.categoriesTitle')}</Subheading>
@@ -117,6 +118,7 @@ export default async function DPAPage() {
                 <li>{t('processingDetails.pdLi2')}</li>
                 <li>{t('processingDetails.pdLi3')}</li>
                 <li>{t('processingDetails.pdHeatmapClicks')}</li>
+                <li>{t('processingDetails.pdPayments')}</li>
                 <li>{t('processingDetails.pdLi4')}</li>
               </ul>
 

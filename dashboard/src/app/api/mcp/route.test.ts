@@ -32,6 +32,7 @@ vi.mock('@/services/analytics/statusPageIncident.service', () => ({}));
 vi.mock('@/repositories/clickhouse/globalProperties.repository', () => ({}));
 vi.mock('@/mcp/tools/query', () => ({ executeQuery: mocks.executeQuery }));
 vi.mock('@/mcp/tools/querySessions', () => ({ executeQuerySessions: vi.fn() }));
+vi.mock('@/mcp/tools/queryRevenue', () => ({ executeQueryRevenue: vi.fn() }));
 
 import { POST } from '@/app/api/mcp/route';
 

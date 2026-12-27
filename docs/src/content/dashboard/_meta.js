@@ -6,6 +6,7 @@ const meta = {
   geography: "Geography",
   devices: "Device Breakdown",
   campaigns: "Campaigns",
+  revenue: "Revenue",
   "behavior-separator": { type: "separator", title: "Behavior" },
   "user-journey": "User Journey",
   funnels: "Funnels",

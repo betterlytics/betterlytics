@@ -1,5 +1,126 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v170ChangelogEntryNb: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.7.0',
+    releasedAt: '2026-12-26',
+    title: 'Omsetning fra Stripe og Polar',
+    summary:
+      'Koble til Stripe eller Polar, og se hvilke kilder og kampanjer som gir betalende kunder, uten informasjonskapsler. Denne utgivelsen gjør også varmekart tilgjengelig på mobilen og viser den samme gjennomsnittlige besøksvarigheten overalt.',
+  },
+  sections: [
+    {
+      id: 'v170-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Koble til Stripe eller Polar, og se omsetningen din i oversikten, rett ved siden av trafikken.',
+            'Henvisere og Kampanjer viser nå omsetning, nye kunder og hva et besøk er verdt for hver kilde og kampanje.',
+            'Betalinger knyttes til besøk med en tilfeldig referanse som kassen din sender med. Det krever ingen informasjonskapsler, og navn, e-postadresser og kortopplysninger lagres aldri.',
+            'Bare eiere og administratorer ser omsetningen, til en av dem viser den til alle medlemmer.',
+            'Claude, Cursor og andre MCP-klienter kan svare på spørsmål om omsetningen din.',
+            'Omsetning er inkludert fra Plus-planen og oppover, og når du hoster selv.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Varmekart fungerer nå på mobilen.',
+            'Administratorer av en selvhostet instans får nå beskjed når det finnes en nyere versjon av Betterlytics.',
+            'Kosovo og Gibraltar har nå egne områder på verdenskartet.',
+            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: ['Den gjennomsnittlige besøksvarigheten teller nå med alle sesjoner, så den er lik overalt.'],
+        },
+      ],
+    },
+    {
+      id: 'v170-security',
+      title: 'Sikkerhet',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Generelle sikkerhets- og avhengighetsoppdateringer for å holde Betterlytics stabilt og sikkert.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v170ChangelogModalNb: ChangelogEntryData = {
+  metadata: v170ChangelogEntryNb.metadata,
+  sections: [
+    {
+      id: 'v170-modal-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Koble til Stripe eller Polar under Innstillinger > Omsetning, og se hvilke kilder og kampanjer som gir betalende kunder.',
+            'Det fungerer uten informasjonskapsler, og navn, e-postadresser og kortopplysninger lagres aldri.',
+            'Omsetning er inkludert fra Plus-planen og oppover, og når du hoster selv.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-modal-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Varmekart fungerer nå på mobilen.',
+            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-modal-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: ['Den gjennomsnittlige besøksvarigheten er nå lik overalt.'],
+        },
+      ],
+    },
+    {
+      id: 'v170-modal-security',
+      title: 'Sikkerhet',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Generelle sikkerhets- og avhengighetsoppdateringer for å holde Betterlytics stabilt og sikkert.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const v161ChangelogEntryNb: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.1',
@@ -1184,9 +1305,10 @@ const v144ChangelogEntryNb: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalNb = v161ChangelogModalNb;
+export const latestChangelogModalNb = v170ChangelogModalNb;
 
 export const changelogEntriesNb: readonly ChangelogEntryData[] = [
+  v170ChangelogEntryNb,
   v161ChangelogEntryNb,
   v160ChangelogEntryNb,
   v154ChangelogEntryNb,

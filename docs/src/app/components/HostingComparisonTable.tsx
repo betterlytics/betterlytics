@@ -51,6 +51,11 @@ const FEATURE_CATEGORIES: FeatureCategory[] = [
       { name: "Campaign tracking (UTM)", cloud: true, selfHosted: true },
       { name: "Outbound link tracking", cloud: true, selfHosted: true },
       { name: "Chart annotations", cloud: true, selfHosted: true },
+      {
+        name: "Revenue from Stripe and Polar",
+        cloud: "Plus and up",
+        selfHosted: true,
+      },
     ],
   },
   {

@@ -55,6 +55,7 @@ const FEATURE_CATEGORIES: FeatureCategory[] = [
       { key: 'customEvents', value: true },
       { key: 'webVitals', value: true },
       { key: 'campaignTracking', value: true },
+      { key: 'revenue', value: (plan) => plan.capabilities.revenue.revenueEnabled },
       {
         key: 'sessionReplay',
         value: (plan) =>

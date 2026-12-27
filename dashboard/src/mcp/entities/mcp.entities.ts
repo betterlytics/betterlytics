@@ -3,6 +3,8 @@ import { METRIC_KEYS } from '@/mcp/registry/metrics';
 import { DIMENSION_KEYS } from '@/mcp/registry/dimensions';
 import { SESSION_METRIC_KEYS } from '@/mcp/registry/sessionMetrics';
 import { SESSION_DIMENSION_KEYS } from '@/mcp/registry/sessionDimensions';
+import { REVENUE_METRIC_KEYS } from '@/mcp/registry/revenueMetrics';
+import { REVENUE_DIMENSION_KEYS, REVENUE_PAYMENT_DIMENSION_KEYS } from '@/mcp/registry/revenueDimensions';
 import { FilterColumnSchema, FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
 import { TIME_RANGE_VALUES, type TimeRangeValue } from '@/utils/timeRanges';
 import type { GranularityRangeValues } from '@/utils/granularityRanges';
@@ -192,6 +194,41 @@ export type McpSessionPageFilter = McpSessionFilter & { column: SessionPageFilte
 export function isSessionPageFilterColumn(column: string): column is SessionPageFilterColumn {
   return (SESSION_PAGE_FILTER_COLUMNS as readonly string[]).includes(column);
 }
+
+const McpQueryRevenueInputBaseSchema = McpQuerySessionsInputBaseSchema.extend({
+  metrics: z
+    .array(z.enum(REVENUE_METRIC_KEYS))
+    .min(1)
+    .describe('Revenue metrics to query, e.g. ["net_revenue", "new_customers"]'),
+  dimensions: z
+    .array(z.enum(REVENUE_DIMENSION_KEYS))
+    .optional()
+    .describe('Dimensions to group by, e.g. ["referrer_source_name"]'),
+  orderBy: z
+    .enum(['date', ...REVENUE_METRIC_KEYS, ...REVENUE_DIMENSION_KEYS])
+    .optional()
+    .describe(
+      'Requested metric or dimension to sort by. Defaults to first metric. Time-series queries (with granularity) are always sorted by date.',
+    ),
+});
+
+const revenuePerVisitRefinement = {
+  check: (data: SessionOrderFields) =>
+    !data.metrics.includes('revenue_per_visit') ||
+    !(data.dimensions ?? []).some((key) => (REVENUE_PAYMENT_DIMENSION_KEYS as readonly string[]).includes(key)),
+  message: `revenue_per_visit is not available by ${REVENUE_PAYMENT_DIMENSION_KEYS.join(' or ')}, because visits have neither`,
+};
+
+export const McpQueryRevenueInputSchema = McpQueryRevenueInputBaseSchema.refine(
+  customDateRangeRefinement.check,
+  customDateRangeRefinement,
+)
+  .refine(dateOrderRefinement.check, dateOrderRefinement)
+  .refine(sessionOrderByRefinement.check, sessionOrderByRefinement)
+  .refine(sessionOrderByDateRefinement.check, sessionOrderByDateRefinement)
+  .refine(revenuePerVisitRefinement.check, revenuePerVisitRefinement);
+
+export type McpQueryRevenueInput = z.infer<typeof McpQueryRevenueInputSchema>;
 
 export const McpQueryResultSchema = z.array(z.record(z.string(), z.union([z.string(), z.number(), z.null()])));
 export type McpQueryResult = z.infer<typeof McpQueryResultSchema>;

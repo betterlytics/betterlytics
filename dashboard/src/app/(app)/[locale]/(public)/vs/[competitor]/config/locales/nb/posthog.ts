@@ -65,6 +65,11 @@ export const posthog: ComparisonLocaleContent = {
           { name: 'Traktanalyse', betterlytics: true, competitor: true },
           { name: 'Sporing av brukerreiser', betterlytics: true, competitor: true },
           { name: 'Kampanjesporing (UTM)', betterlytics: true, competitor: true },
+          {
+            name: 'Omsetning fra Stripe og Polar',
+            betterlytics: 'Fra $9/måned',
+            competitor: 'Kun Stripe, i beta',
+          },
           { name: 'Session replay', betterlytics: true, competitor: true },
           { name: 'Varmekart', betterlytics: true, competitor: true },
           { name: 'Core Web Vitals', betterlytics: true, competitor: true },

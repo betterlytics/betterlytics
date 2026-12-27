@@ -20,7 +20,8 @@ type UpgradeMessageKey =
   | 'capabilities.statusPageLimit'
   | 'capabilities.heatmapPageLimit'
   | 'capabilities.statusPageCustomDomain'
-  | 'capabilities.statusPageBranding';
+  | 'capabilities.statusPageBranding'
+  | 'capabilities.revenue';
 
 async function resolveLazy<T>(value: LazyValue<T>): Promise<T> {
   return typeof value === 'function' ? await (value as () => T | Promise<T>)() : value;

@@ -102,6 +102,30 @@ This guide explains how all metrics in your Betterlytics dashboard are calculate
 - **Unique Users:** Number of different visitors who triggered the event
 - **Average per User:** How many times each user performed the action on average
 
+## Revenue Metrics
+
+These appear once you [connect a payment provider](/dashboard/revenue).
+
+### Revenue
+**Definition:** What your customers paid during the selected time period, tax included, minus refunds and disputes.
+
+**How it's calculated:**
+- A payment counts at the time it was made, and a refund or dispute at the time it happened
+- Payments in other currencies are converted at the rate of the European Central Bank from before the day of the payment
+- Payments that can't be matched to a visit count in the total, but not for any source or campaign
+
+### New Customers
+**Definition:** Customers who paid for the first time during the selected time period. Someone on a free trial counts from their first payment. Payments without a customer record each count as a new customer.
+
+### Revenue per Visit
+**Definition:** What a visit from a source or campaign is worth on average.
+
+**How it's calculated:**
+```
+Revenue from purchases / Sessions
+```
+Renewals and plan changes are left out, because they belong to older visits.
+
 ## Device and Browser Analytics
 
 ### Device Types

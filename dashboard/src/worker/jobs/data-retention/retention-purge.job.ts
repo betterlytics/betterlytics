@@ -44,6 +44,20 @@ const RETENTION_DELETE_STATEMENTS = [
       WHERE site_id IN {siteIds:Array(String)}
       AND timestamp < toDateTime({cutoff:UInt32})`,
   },
+  {
+    table: 'analytics.payments',
+    query: `DELETE FROM analytics.payments
+      WHERE site_id IN {siteIds:Array(String)}
+      AND occurred_at < toDateTime({cutoff:UInt32})`,
+  },
+  {
+    // With a year of retention, a yearly renewal needs its row after exactly a year, or a few weeks later when
+    // the card is declined at first
+    table: 'analytics.payment_sources',
+    query: `DELETE FROM analytics.payment_sources
+      WHERE site_id IN {siteIds:Array(String)}
+      AND used_at < toDateTime({cutoff:UInt32}) - INTERVAL 30 DAY`,
+  },
 ] as const;
 
 type RetentionPurgeTarget = {
@@ -65,7 +79,8 @@ function resolveRetentionPurgeTarget(candidate: RetentionPurgeCandidate, now: Da
   const effectiveRetentionDays = graceActive ? candidate.retentionGraceRestoreDays! : candidate.dataRetentionDays;
   const retentionCutoff = nowMs - effectiveRetentionDays * DAY_MS;
 
-  if (candidate.createdAt.getTime() > retentionCutoff) return null;
+  // Nothing on a dashboard is older than the dashboard itself, except for payments: those are imported
+  if (candidate.createdAt.getTime() > retentionCutoff && !candidate.hasPayments) return null;
 
   return {
     siteId: candidate.siteId,

@@ -66,6 +66,11 @@ export const matomo: ComparisonLocaleContent = {
           { name: 'Custom events', betterlytics: true, competitor: true },
           { name: 'Global properties', betterlytics: true, competitor: 'Via brugerdefinerede dimensioner' },
           { name: 'Campaign tracking (UTM)', betterlytics: true, competitor: true },
+          {
+            name: 'Omsætning fra Stripe og Polar',
+            betterlytics: 'Fra $9/måned',
+            competitor: 'Via e-commerce-sporing',
+          },
           { name: 'User journey tracking', betterlytics: true, competitor: true },
           { name: 'Funnel-analyse', betterlytics: true, competitor: true },
           { name: 'Session replay', betterlytics: true, competitor: true },
@@ -124,7 +129,7 @@ export const matomo: ComparisonLocaleContent = {
     },
     {
       title: 'Alt samlet ét sted',
-      content: `Matomo Cloud dækker analytics og session recording, men har ingen uptime monitoring. Interfacet er kraftfuldt, men kan føles overvældende.\n\nBetterlytics samler analytics, session replay, uptime monitoring med advarsler via Slack, Discord og Teams, samt performance tracking ét sted. Ét overskueligt interface, ingen plugins der skal købes, og alle moduler i alle planer.`,
+      content: `Matomo Cloud dækker analytics og session recording, men har ingen uptime monitoring. Interfacet er kraftfuldt, men kan føles overvældende.\n\nBetterlytics samler analytics, session replay, uptime monitoring med advarsler via Slack, Discord og Teams, samt performance tracking ét sted. Ét overskueligt interface, og ingen plugins der skal købes.`,
       icon: 'layers',
     },
   ],

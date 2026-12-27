@@ -14,6 +14,8 @@ export const TimeRangeValueSchema = z.enum(
   TIME_RANGE_PRESETS.map((preset) => preset.value) as [string, ...string[]],
 );
 
+const CurrencyCodeSchema = z.string().regex(/^[A-Z]{3}$/);
+
 export const DashboardSettingsSchema = z
   .object({
     id: z.string(),
@@ -44,6 +46,10 @@ export const DashboardSettingsSchema = z
     // AI access
     aiAccessEnabled: z.boolean(),
 
+    // Revenue
+    revenueVisibleToMembers: z.boolean(),
+    revenueCurrency: CurrencyCodeSchema.nullable(),
+
     createdAt: z.date(),
     updatedAt: z.date(),
   })
@@ -65,6 +71,8 @@ export const DashboardSettingsCreateSchema = z
     alertsEnabled: z.boolean(),
     alertsThreshold: z.number().int().positive(),
     aiAccessEnabled: z.boolean(),
+    revenueVisibleToMembers: z.boolean(),
+    revenueCurrency: CurrencyCodeSchema.nullable(),
   })
   .strict();
 
@@ -80,6 +88,8 @@ export const DashboardSettingsUpdateSchema = z.object({
   alertsEnabled: z.boolean().optional(),
   alertsThreshold: z.number().int().positive().optional(),
   aiAccessEnabled: z.boolean().optional(),
+  revenueVisibleToMembers: z.boolean().optional(),
+  revenueCurrency: CurrencyCodeSchema.nullable().optional(),
 });
 
 export const DashboardSettingsInternalPatchSchema = DashboardSettingsUpdateSchema.extend({
@@ -107,6 +117,7 @@ export const DashboardWithReportSettingsSchema = z.object({
 export const RetentionPurgeCandidateSchema = z.object({
   siteId: z.string(),
   createdAt: z.date(),
+  hasPayments: z.boolean(),
   dataRetentionDays: DataRetentionDaysSchema,
   retentionGraceUntil: z.date().nullable(),
   retentionGraceRestoreDays: z.number().int().positive().nullable(),
@@ -148,6 +159,8 @@ export const DEFAULT_DASHBOARD_SETTINGS: Omit<
   alertsEnabled: false,
   alertsThreshold: 1000,
   aiAccessEnabled: true,
+  revenueVisibleToMembers: false,
+  revenueCurrency: null,
 };
 
 export type DashboardSettingsUpdate = z.infer<typeof DashboardSettingsUpdateSchema>;

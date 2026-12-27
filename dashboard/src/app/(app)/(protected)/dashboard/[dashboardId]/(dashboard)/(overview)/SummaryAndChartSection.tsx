@@ -4,14 +4,14 @@ import { QuerySection } from '@/components/QuerySection';
 import { ChartSkeleton } from '@/components/skeleton';
 import { formatDuration } from '@/utils/dateFormatters';
 import { SummaryCardData } from '@/components/dashboard/SummaryCardsSection';
-import OverviewChartSection from './OverviewChartSection';
+import OverviewChartSection, { type ActiveMetric } from './OverviewChartSection';
 import { useLocale, useTranslations } from 'next-intl';
-import { formatNumber, formatPercentage } from '@/utils/formatters';
-import { useBAQueryParams } from '@/trpc/hooks';
+import { formatMoney, formatNumber, formatPercentage } from '@/utils/formatters';
+import { useBAQueryParams, useRevenueQueryOptions } from '@/trpc/hooks';
 import { trpc } from '@/trpc/client';
 import InlineMetricsHeaderSkeleton from '@/components/skeleton/InlineMetricsHeaderSkeleton';
-
-type ActiveMetric = 'visitors' | 'sessions' | 'pageviews' | 'bounceRate' | 'avgDuration' | 'pagesPerSession';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
 
 const METRIC_KEYS = [
   'uniqueVisitors',
@@ -25,6 +25,8 @@ const METRIC_KEYS = [
 export default function SummaryAndChartSection() {
   const { input, options } = useBAQueryParams();
   const query = trpc.overview.summaryAndChart.useQuery(input, options);
+  const { showsRevenue } = useDashboardAuth();
+  const { data: revenue } = trpc.revenue.summary.useQuery(input, useRevenueQueryOptions());
   const [activeMetric, setActiveMetric] = useState<ActiveMetric>('visitors');
   const locale = useLocale();
   const t = useTranslations('dashboard.metrics');
@@ -37,7 +39,13 @@ export default function SummaryAndChartSection() {
     <QuerySection
       query={query}
       fallback={
-        <ChartSkeleton title={<InlineMetricsHeaderSkeleton titles={METRIC_KEYS.map((key) => t(key))} />} />
+        <ChartSkeleton
+          title={
+            <InlineMetricsHeaderSkeleton
+              titles={[...METRIC_KEYS, ...(showsRevenue ? (['revenue'] as const) : [])].map((key) => t(key))}
+            />
+          }
+        />
       }
     >
       {(summaryData) => {
@@ -104,6 +112,23 @@ export default function SummaryAndChartSection() {
           },
         ];
 
+        if (showsRevenue) {
+          cards.push({
+            title: t('revenue'),
+            value: revenue ? (
+              formatMoney(revenue.revenue, revenue.currency, locale)
+            ) : (
+              <Skeleton className='h-8 w-16' />
+            ),
+            rawChartData: revenue?.sparkline,
+            valueField: 'revenue',
+            comparePercentage: revenue?.change,
+            chartColor: 'var(--chart-1)',
+            isActive: activeMetric === 'revenue',
+            onClick: () => handleMetricChange('revenue'),
+          });
+        }
+
         return (
           <div className='space-y-6'>
             <OverviewChartSection
@@ -111,6 +136,7 @@ export default function SummaryAndChartSection() {
               visitorsData={summaryData.visitorsAreaChart}
               pageviewsData={summaryData.pageviewsAreaChart}
               sessionMetricsData={summaryData.sessionMetrics}
+              revenue={revenue}
               cards={cards}
             />
           </div>

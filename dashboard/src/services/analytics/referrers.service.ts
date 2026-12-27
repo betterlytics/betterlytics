@@ -38,8 +38,9 @@ export async function getReferrerTrafficTrendBySourceDataForSite(
 export async function getReferrerTableDataForSite(
   siteQuery: BASiteQuery,
   limit = 100,
+  urls?: string[],
 ): Promise<ReferrerTableRow[]> {
-  const result = await getReferrerTableData(siteQuery, limit);
+  const result = await getReferrerTableData(siteQuery, limit, urls);
   return result.map((row) => ReferrerTableRowSchema.parse(row));
 }
 

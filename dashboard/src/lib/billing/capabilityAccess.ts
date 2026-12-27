@@ -55,6 +55,15 @@ export async function canDashboardReceiveReports(dashboardId: string): Promise<b
   }
 }
 
+export async function canDashboardUseRevenue(dashboardId: string): Promise<boolean> {
+  try {
+    const capabilities = await getDashboardCapabilities(dashboardId);
+    return capabilities.revenue.revenueEnabled;
+  } catch {
+    return false;
+  }
+}
+
 export async function canUseStatusPageCustomDomain(dashboardId: string): Promise<boolean> {
   try {
     const capabilities = await getDashboardCapabilities(dashboardId);

@@ -20,13 +20,17 @@ vi.mock('next/navigation', () => ({
 }));
 
 import { getCachedSession, getCachedAuthorizedContext, resolveDashboardAuthResult } from '@/auth/api-auth';
-import { updateDashboardSettings } from '@/services/dashboard/dashboardSettings.service';
-import { updateDashboardSettingsAction } from '@/app/actions/dashboard/dashboardSettings.action';
+import { DEFAULT_DASHBOARD_SETTINGS } from '@/entities/dashboard/dashboardSettings.entities';
+import { getDashboardSettings, updateDashboardSettings } from '@/services/dashboard/dashboardSettings.service';
+import {
+  getDashboardSettingsAction,
+  updateDashboardSettingsAction,
+} from '@/app/actions/dashboard/dashboardSettings.action';
 
 const update = vi.mocked(updateDashboardSettings);
 
-function asMember(role: DashboardRole) {
-  const context = { dashboardId: 'dash-1', siteId: 'site-1', userId: 'user-1', role, isDemo: false };
+function asMember(role: DashboardRole, isDemo = false) {
+  const context = { dashboardId: 'dash-1', siteId: 'site-1', userId: 'user-1', role, isDemo };
   vi.mocked(getCachedSession).mockResolvedValue({
     user: { id: 'user-1' },
     session: { token: 'session-token', expiresAt: new Date('2030-01-01') },
@@ -39,6 +43,36 @@ function asMember(role: DashboardRole) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+describe('reading the settings', () => {
+  const settings = {
+    ...DEFAULT_DASHBOARD_SETTINGS,
+    weeklyReportRecipients: ['ann@example.com'],
+    monthlyReportRecipients: ['ben@example.com'],
+    revenueVisibleToMembers: true,
+    revenueCurrency: 'EUR',
+  } as Awaited<ReturnType<typeof getDashboardSettings>>;
+
+  beforeEach(() => {
+    vi.mocked(getDashboardSettings).mockResolvedValue(settings);
+  });
+
+  it('gives members all of them', async () => {
+    asMember('viewer');
+    expect(await getDashboardSettingsAction('dash-1')).toEqual(settings);
+  });
+
+  it('keeps email addresses and everything about revenue off public pages', async () => {
+    asMember('viewer', true);
+    expect(await getDashboardSettingsAction('dash-1')).toEqual({
+      ...settings,
+      weeklyReportRecipients: [],
+      monthlyReportRecipients: [],
+      revenueVisibleToMembers: false,
+      revenueCurrency: null,
+    });
+  });
 });
 
 describe('AI access switch', () => {

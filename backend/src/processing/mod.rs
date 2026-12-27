@@ -20,6 +20,7 @@ use crate::ua_parser;
 use crate::outbound_link::process_outbound_link;
 use crate::analytics::detect_device_type_from_resolution_with_fallback;
 use crate::error_fingerprint::generate_error_fingerprint;
+use crate::visit_ref::parse_visit_ref;
 
 // Keyed on the full tuple, not a hash: the verdict gates an enforcing 403, so a
 // hash collision must not transfer one visitor's verdict to another
@@ -426,6 +427,11 @@ impl EventProcessor {
             processed.page_duration_seconds = processed.event.raw.page_duration_seconds.unwrap_or(0);
             processed.scroll_depth_percentage = processed.event.raw.scroll_depth_percentage;
             processed.scroll_depth_pixels = processed.event.raw.scroll_depth_pixels;
+        } else if event_name == "visit_ref" {
+            processed.event_type = "visit_ref".to_string();
+            if let Some(visit_ref) = parse_visit_ref(&processed.event.raw.properties) {
+                processed.custom_event_json = serde_json::json!({ "ref": visit_ref }).to_string();
+            }
         } else {
             processed.event_type = event_name;
         }

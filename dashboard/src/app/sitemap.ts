@@ -51,6 +51,7 @@ const STATIC_PAGES: PageCfg[] = [
   { path: '/docs/dashboard/referrers', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/dashboard/geography', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/dashboard/campaigns', changeFrequency: 'monthly', priority: 0.8, localized: false },
+  { path: '/docs/dashboard/revenue', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/dashboard/user-journey', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/dashboard/devices', changeFrequency: 'monthly', priority: 0.8, localized: false },
   { path: '/docs/dashboard/events', changeFrequency: 'monthly', priority: 0.8, localized: false },
