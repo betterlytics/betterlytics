@@ -15,11 +15,15 @@ import { SessionListPanel, type ListPanelItem } from './SessionListPanel';
 import { capitalizeFirstLetter } from '@/utils/formatters';
 import { InfoBadge } from './components/InfoBadge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  getPinnedSession,
+  type SelectionOrigin,
+} from '@/app/(app)/(protected)/dashboard/[dashboardId]/(dashboard)/replay/utils/session-selection';
 
 type SessionReplayListProps = {
   sessions: SessionReplay[];
-  selectedSessionId?: string;
-  linkedSession?: SessionReplay | null;
+  selectedSession?: SessionReplay | null;
+  selectionOrigin?: SelectionOrigin;
   onSelect: (session: SessionReplay) => void;
   onLoadMore?: () => void;
   isFetchingMore?: boolean;
@@ -29,8 +33,8 @@ type SessionReplayListProps = {
 
 export function SessionReplayList({
   sessions,
-  selectedSessionId,
-  linkedSession,
+  selectedSession,
+  selectionOrigin = 'newest',
   onSelect,
   onLoadMore,
   isFetchingMore,
@@ -62,11 +66,8 @@ export function SessionReplayList({
     }
   };
 
-  // A linked session outside the visible list is pinned on top
-  const pinnedSession =
-    linkedSession && !filteredSessions.some((s) => s.session_id === linkedSession.session_id)
-      ? linkedSession
-      : null;
+  const selectedSessionId = selectedSession?.session_id;
+  const pinnedSession = getPinnedSession(selectedSession, selectionOrigin, filteredSessions);
   const listedSessions = pinnedSession ? [pinnedSession, ...filteredSessions] : filteredSessions;
 
   const items: ListPanelItem[] = listedSessions.map((session) => {
@@ -108,19 +109,11 @@ export function SessionReplayList({
                 <span className='shrink-0'>
                   {capitalizeFirstLetter(formatRelativeTimeFromNow(startedAt, locale))}
                 </span>
-                {session === pinnedSession && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span
-                        className='text-primary inline-flex min-w-0 items-center gap-0.5 font-medium'
-                        aria-label={t('linkedSession')}
-                      >
-                        <Link2 className='h-3 w-3 shrink-0' aria-hidden='true' />
-                        <span className='truncate'>{t('linked')}</span>
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent side='bottom'>{t('linkedSession')}</TooltipContent>
-                  </Tooltip>
+                {session === pinnedSession && selectionOrigin === 'linked' && (
+                  <span className='text-primary inline-flex min-w-0 items-center gap-0.5 font-medium'>
+                    <Link2 className='h-3 w-3 shrink-0' aria-hidden='true' />
+                    <span className='truncate'>{t('linked')}</span>
+                  </span>
                 )}
               </span>
               <span className='inline-flex shrink-0 items-center gap-1 font-medium'>

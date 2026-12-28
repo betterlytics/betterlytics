@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { BAFilterSearchParams, URL_SEARCH_PARAMS } from '@/utils/filterSearchParams';
-import { useBARouter } from '@/hooks/use-ba-router';
+import { setSearchParam } from '@/utils/searchParams';
 import { useQueryFiltersContext } from '@/contexts/QueryFiltersContextProvider';
 import { useTimeRangeContext } from '@/contexts/TimeRangeContextProvider';
 import { useUserJourneyFilter } from '@/contexts/UserJourneyFilterContextProvider';
@@ -164,26 +164,20 @@ export function useSyncURLFilters() {
 }
 
 export function useUrlSearchParam(paramKey: string) {
-  const router = useBARouter();
   const searchParams = useSearchParams();
 
   const value = useMemo(() => searchParams?.get(paramKey) ?? undefined, [searchParams, paramKey]);
 
   const setValue = useCallback(
     (next: string | undefined) => {
-      const currentParams = new URLSearchParams(searchParams?.toString());
-      const nextParams = new URLSearchParams(searchParams?.toString());
-      if (next === undefined || next === null || next === '') {
-        nextParams.delete(paramKey);
-      } else {
-        nextParams.set(paramKey, next);
-      }
-      if (nextParams.toString() === currentParams.toString()) {
+      const nextSearch = setSearchParam(window.location.search, paramKey, next);
+      if (nextSearch === null) {
         return;
       }
-      router.push(`?${nextParams.toString()}`, { scroll: false });
+      // pushState reaches useSearchParams without a server round trip that a later navigation could discard
+      window.history.pushState(null, '', nextSearch);
     },
-    [router, searchParams, paramKey],
+    [paramKey],
   );
 
   const res = useMemo(() => [value, setValue] as const, [value, setValue]);

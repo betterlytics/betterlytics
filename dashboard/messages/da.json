@@ -4176,8 +4176,7 @@
         },
         "sessionErrorsTooltip": "Denne session opfangede {count} klientsidefejl",
         "sessionRageClicksTooltip": "{count, plural, one {Denne session har {count} raseriklik} other {Denne session har {count} raseriklik}}",
-        "linked": "Linket",
-        "linkedSession": "Linket session"
+        "linked": "Linket"
       },
       "playerTopbar": {
         "startLabel": "Start:",
@@ -4211,7 +4210,7 @@
         "recordingDisabled": "Optagelse er deaktiveret på denne side",
         "notFound": {
           "title": "Optagelsen er ikke længere tilgængelig",
-          "description": "Denne sessionsoptagelse findes ikke eller er udløbet. Optagelser gemmes i 2 måneder."
+          "description": "Denne sessionsoptagelse findes ikke eller er udløbet."
         }
       }
     },

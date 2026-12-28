@@ -1,15 +1,21 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { startTransition, useMemo, useOptimistic, useState } from 'react';
 import { useBAQueryParams } from '@/trpc/hooks';
 import { trpc } from '@/trpc/client';
 import type { SessionReplay } from '@/entities/analytics/sessionReplays.entities';
 import { useUrlSearchParam } from '@/hooks/use-sync-url-filters';
+import {
+  getLinkedSessionId,
+  isSessionAlreadySelected,
+  resolveSessionSelection,
+  type SelectionOrigin,
+} from '@/app/(app)/(protected)/dashboard/[dashboardId]/(dashboard)/replay/utils/session-selection';
 
 export type UseSessionManagerReturn = {
   sessions: SessionReplay[];
   selectedSession: SessionReplay | null;
-  linkedSession: SessionReplay | null;
+  selectionOrigin: SelectionOrigin;
   isLinkedSessionNotFound: boolean;
   isLoading: boolean;
   error: string | null;
@@ -22,8 +28,10 @@ export type UseSessionManagerReturn = {
 const PAGE_SIZE = 20;
 
 export function useSessionManager(): UseSessionManagerReturn {
-  const [picked, setPicked] = useState<{ session: SessionReplay; awaitingUrl: boolean } | null>(null);
+  const [pickedSessions, setPickedSessions] = useState<ReadonlyMap<string, SessionReplay>>(() => new Map());
   const [sessionIdParam, setSessionIdParam] = useUrlSearchParam('sessionId');
+  // A pick shows at once; the URL behind it reaches sessionIdParam a render later
+  const [shownSessionId, showSessionId] = useOptimistic(sessionIdParam);
   const { input, options } = useBAQueryParams();
 
   const sessionQuery = trpc.sessionReplays.list.useInfiniteQuery(
@@ -38,53 +46,44 @@ export function useSessionManager(): UseSessionManagerReturn {
 
   const sessions = useMemo(() => sessionQuery.data?.pages.flatMap((page) => page) ?? [], [sessionQuery.data]);
 
-  // A pick shows at once, before the URL catches up
-  const pickedSession =
-    picked && (picked.awaitingUrl || sessionIdParam === picked.session.session_id) ? picked.session : null;
-
-  useEffect(() => {
-    if (picked?.awaitingUrl && sessionIdParam === picked.session.session_id) {
-      setPicked({ session: picked.session, awaitingUrl: false });
-    }
-  }, [picked, sessionIdParam]);
-
   // A session id in the URL that the user didn't pick from the list came from a link; an empty one is malformed
-  const linkedSessionId = !pickedSession && sessionIdParam !== undefined ? sessionIdParam : undefined;
-  const hasLinkedSession = linkedSessionId !== undefined;
+  const linkedSessionId = getLinkedSessionId(shownSessionId, pickedSessions);
 
   const linkedSessionQuery = trpc.sessionReplays.byId.useQuery(
     { dashboardId: input.dashboardId, sessionId: linkedSessionId ?? '' },
-    { enabled: hasLinkedSession },
+    { enabled: linkedSessionId !== undefined },
   );
 
-  const listedLinkedSession = hasLinkedSession
-    ? sessions.find((s) => s.session_id === linkedSessionId)
-    : undefined;
-  const linkedSession = hasLinkedSession ? (listedLinkedSession ?? linkedSessionQuery.data ?? null) : null;
-  const isLinkedSessionNotFound =
-    hasLinkedSession && !listedLinkedSession && linkedSessionQuery.isSuccess && !linkedSessionQuery.data;
-
-  const selectedSession = useMemo(() => {
-    if (pickedSession) return sessions.find((s) => s.session_id === pickedSession.session_id) ?? pickedSession;
-    if (hasLinkedSession) return linkedSession;
-    return sessions[0] ?? null;
-  }, [pickedSession, hasLinkedSession, linkedSession, sessions]);
+  const { selectedSession, origin, isNotFound } = useMemo(
+    () =>
+      resolveSessionSelection({
+        sessions,
+        sessionIdParam: shownSessionId,
+        pickedSessions,
+        fetchedLinked: linkedSessionQuery.data,
+      }),
+    [sessions, shownSessionId, pickedSessions, linkedSessionQuery.data],
+  );
 
   const selectSession = (session: SessionReplay) => {
-    if (selectedSession?.session_id === session.session_id) {
+    const urlSessionId = new URLSearchParams(window.location.search).get('sessionId');
+    if (isSessionAlreadySelected(session.session_id, urlSessionId, selectedSession)) {
       return;
     }
-    setPicked({ session, awaitingUrl: true });
-    setSessionIdParam(session.session_id);
+    setPickedSessions((previous) => new Map(previous).set(session.session_id, session));
+    startTransition(() => {
+      showSessionId(session.session_id);
+      setSessionIdParam(session.session_id);
+    });
   };
 
-  const linkedSessionError = hasLinkedSession && !listedLinkedSession ? linkedSessionQuery.error : null;
+  const linkedSessionError = origin === 'linked' && !selectedSession ? linkedSessionQuery.error : null;
 
   return {
     sessions,
     selectedSession,
-    linkedSession,
-    isLinkedSessionNotFound,
+    selectionOrigin: origin,
+    isLinkedSessionNotFound: isNotFound,
     isLoading: sessionQuery.isLoading,
     error: (sessionQuery.error ?? linkedSessionError)?.message ?? null,
     selectSession,

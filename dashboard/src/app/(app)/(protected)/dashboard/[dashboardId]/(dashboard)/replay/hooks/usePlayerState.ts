@@ -97,6 +97,7 @@ export function usePlayerState(dashboardId: string): UsePlayerStateReturn {
     currentSessionIdRef.current = null;
     eventsRef.current = [];
     inactivitiesRef.current = [];
+    setError(null);
   }, [segmentLoader, timeline.reset]);
 
   return {

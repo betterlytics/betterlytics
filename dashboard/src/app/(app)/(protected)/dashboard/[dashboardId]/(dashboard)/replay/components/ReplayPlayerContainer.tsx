@@ -66,12 +66,13 @@ export function ReplayPlayerContainer({
 
   const onPlayerClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+      if (isSessionNotFound) return;
       event.preventDefault();
       const willPlay = !isPlaying;
       overlayRef.current?.show(willPlay ? 'play' : 'pause');
       playPause();
     },
-    [playPause, isPlaying],
+    [playPause, isPlaying, isSessionNotFound],
   );
 
   return (
@@ -84,10 +85,7 @@ export function ReplayPlayerContainer({
         <ReplayPlayer ref={playerState.playerRef} playerState={playerState} isPlaying={isPlaying} />
         <PausePlayIndicatorOverlay ref={overlayRef} />
         {isSessionNotFound && (
-          <div
-            className='bg-background absolute inset-0 flex items-center justify-center p-6'
-            onClick={(event) => event.stopPropagation()}
-          >
+          <div className='bg-background absolute inset-0 flex items-center justify-center p-6'>
             <div className='flex max-w-sm flex-col items-center text-center'>
               <VideoOff className='text-muted-foreground/70 mb-3 h-8 w-8' aria-hidden='true' />
               <p className='text-sm font-medium'>{t('title')}</p>

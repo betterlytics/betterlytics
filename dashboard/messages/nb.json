@@ -4176,8 +4176,7 @@
         },
         "sessionErrorsTooltip": "Denne økten fanget {count} klientsidefeil",
         "sessionRageClicksTooltip": "{count, plural, one {Denne økten har {count} raseriklikk} other {Denne økten har {count} raseriklikk}}",
-        "linked": "Lenket",
-        "linkedSession": "Lenket sesjon"
+        "linked": "Lenket"
       },
       "playerTopbar": {
         "startLabel": "Starttid:",
@@ -4211,7 +4210,7 @@
         "recordingDisabled": "Opptak er deaktivert på denne siden",
         "notFound": {
           "title": "Opptaket er ikke lenger tilgjengelig",
-          "description": "Dette sesjonsopptaket finnes ikke eller har utløpt. Opptak lagres i 2 måneder."
+          "description": "Dette sesjonsopptaket finnes ikke eller har utløpt."
         }
       }
     },

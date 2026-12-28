@@ -13,8 +13,8 @@ export function ReplaySessionPanel({ sessionManager, onSelectSession }: ReplaySe
     <div className='min-h-0'>
       <SessionReplayList
         sessions={sessionManager.sessions}
-        selectedSessionId={sessionManager.selectedSession?.session_id}
-        linkedSession={sessionManager.linkedSession}
+        selectedSession={sessionManager.selectedSession}
+        selectionOrigin={sessionManager.selectionOrigin}
         onSelect={onSelectSession}
         onLoadMore={sessionManager.fetchNextPage}
         isFetchingMore={sessionManager.isFetchingNextPage}
