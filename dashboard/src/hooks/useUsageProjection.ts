@@ -11,8 +11,8 @@ export function useUsageProjection(usage?: UsageData): UsageProjection | null {
   return useMemo(() => {
     if (!usage || usage.current <= 0) return null;
 
-    const totalTime = Math.max(HOUR_MS, usage.billingPeriod.end.getTime() - usage.billingPeriod.start.getTime());
-    const elapsedTime = Math.max(HOUR_MS, new Date().getTime() - usage.billingPeriod.start.getTime());
+    const totalTime = Math.max(HOUR_MS, usage.usagePeriod.end.getTime() - usage.usagePeriod.start.getTime());
+    const elapsedTime = Math.max(HOUR_MS, new Date().getTime() - usage.usagePeriod.start.getTime());
 
     const rawProjected = usage.current * (totalTime / elapsedTime);
 

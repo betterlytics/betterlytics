@@ -1,10 +1,10 @@
 import Stripe from 'stripe';
 import { PLANS } from '../src/lib/billing/catalog/plans';
-import type { PlanDefinition } from '../src/lib/billing/catalog/types';
+import { BILLING_INTERVALS, type BillingInterval, type PlanDefinition } from '../src/lib/billing/catalog/types';
 
 /*
  * Syncs Stripe with the plan catalog, one product per plan and event volume.
- *   --phase=prices  before the deploy: adds the catalog's prices
+ *   --phase=prices  before the deploy: adds the catalog's prices, monthly and yearly
  *   --phase=launch  after the deploy, since archived prices can't be bought: renames the retired
  *                   products, makes the new prices their default and archives the retired prices
  * Dry run unless --apply; a live key also needs --live.
@@ -16,7 +16,9 @@ type Phase = 'prices' | 'launch';
 type Offer = {
   plan: PlanDefinition;
   events: number;
+  interval: BillingInterval;
   lookupKey: string;
+  monthlyLookupKey: string;
   usd: number;
   eur: number;
   retiredLookupKey?: string;
@@ -32,24 +34,29 @@ function parseArgs(argv: string[]): { phase: Phase; apply: boolean; live: boolea
 
 function catalogOffers(): Offer[] {
   return Object.values(PLANS).flatMap((plan) =>
-    plan.bands.flatMap((band) => {
-      const lookupKey = band.lookupKeys.month;
-      const amounts = band.prices.month;
-      if (!lookupKey || !amounts || amounts.USD === 0) return [];
-      const retired = plan.legacyPrices.find(
-        (price) => price.interval === 'month' && price.events === band.events,
-      );
-      return [
-        {
-          plan,
-          events: band.events,
-          lookupKey,
-          usd: amounts.USD,
-          eur: amounts.EUR,
-          retiredLookupKey: retired?.lookupKey,
-        },
-      ];
-    }),
+    plan.bands.flatMap((band) =>
+      BILLING_INTERVALS.flatMap((interval) => {
+        const lookupKey = band.lookupKeys[interval];
+        const amounts = band.prices[interval];
+        const monthlyLookupKey = band.lookupKeys.month;
+        if (!lookupKey || !amounts || !monthlyLookupKey || amounts.USD === 0) return [];
+        const retired = plan.legacyPrices.find(
+          (price) => price.interval === 'month' && price.events === band.events,
+        );
+        return [
+          {
+            plan,
+            events: band.events,
+            interval,
+            lookupKey,
+            monthlyLookupKey,
+            usd: amounts.USD,
+            eur: amounts.EUR,
+            retiredLookupKey: retired?.lookupKey,
+          },
+        ];
+      }),
+    ),
   );
 }
 
@@ -90,8 +97,10 @@ function newProductId(offer: Offer): string {
   return `${offer.plan.id}_${offer.events}_events`;
 }
 
-/** Reuses the retired price's product, so existing customers' invoices carry on under it. */
+/** All of a band's prices share one product, the retired price's if any, so invoices carry on under it. */
 async function productFor(stripe: Stripe, offer: Offer): Promise<Stripe.Product | null> {
+  const monthly = await priceByLookupKey(stripe, offer.monthlyLookupKey);
+  if (monthly) return productOf(monthly);
   if (offer.retiredLookupKey) {
     const retired = await priceByLookupKey(stripe, offer.retiredLookupKey);
     if (retired) return productOf(retired);
@@ -119,7 +128,9 @@ function priceIssues(price: Stripe.Price, offer: Offer): string[] {
   }
   const eur = price.currency_options?.eur?.unit_amount;
   if (eur !== offer.eur) issues.push(`EUR is ${money(eur, 'eur')}, catalog ${money(offer.eur, 'eur')}`);
-  if (price.recurring?.interval !== 'month' || price.recurring.interval_count !== 1) issues.push('not monthly');
+  if (price.recurring?.interval !== offer.interval || price.recurring.interval_count !== 1) {
+    issues.push(`not ${offer.interval}ly`);
+  }
   return issues;
 }
 
@@ -138,7 +149,7 @@ async function addPrices(stripe: Stripe, offers: Offer[], apply: boolean): Promi
 
     let product = await productFor(stripe, offer);
     console.log(
-      `create   ${offer.lookupKey} ${money(offer.usd, 'usd')} / ${money(offer.eur, 'eur')} a month on ` +
+      `create   ${offer.lookupKey} ${money(offer.usd, 'usd')} / ${money(offer.eur, 'eur')} a ${offer.interval} on ` +
         (product ? `"${product.name}"` : `new product "${productName(offer)}"`),
     );
     if (!apply) continue;
@@ -154,9 +165,9 @@ async function addPrices(stripe: Stripe, offers: Offer[], apply: boolean): Promi
       currency: 'usd',
       unit_amount: offer.usd,
       currency_options: { eur: { unit_amount: offer.eur } },
-      recurring: { interval: 'month' },
+      recurring: { interval: offer.interval },
       lookup_key: offer.lookupKey,
-      metadata: { plan: offer.plan.id, events: String(offer.events) },
+      metadata: { plan: offer.plan.id, events: String(offer.events), interval: offer.interval },
     });
   }
   return problems;
@@ -235,7 +246,14 @@ async function main() {
 
   const offers = catalogOffers();
   const problems =
-    phase === 'prices' ? await addPrices(stripe, offers, apply) : await launch(stripe, offers, apply);
+    phase === 'prices'
+      ? await addPrices(stripe, offers, apply)
+      : // the launch makes each product's new price its default, which must stay the monthly one
+        await launch(
+          stripe,
+          offers.filter((offer) => offer.interval === 'month'),
+          apply,
+        );
   await reportPortal(stripe).catch((error: unknown) =>
     console.log(`portal not checked: ${error instanceof Error ? error.message : error}`),
   );

@@ -11,7 +11,7 @@ tower = "0.5.2"
 tower-http = { version = "0.6.2", features = ["trace", "fs", "cors", "limit"] }
 
 # Configuration
-dotenv = "0.15.0"
+dotenvy = "0.15.7"
 
 # Error handling
 thiserror = "2.0.12"
@@ -46,7 +46,7 @@ bytes = "1.10.1"
 x509-parser = "0.16.0"
 tokio-rustls = { version = "0.26.4", default-features = false, features = ["ring", "tls12", "logging"] }
 rustls = { version = "0.23.32", default-features = false, features = ["ring", "tls12", "std", "logging"] }
-rustls-native-certs = "0.7"
+rustls-native-certs = "0.8"
 
 # Regex
 regex = "1.10"
@@ -76,8 +76,8 @@ aws-smithy-http-client = { version = "1", features = ["rustls-ring"] }
 futures = "0.3"
 ipnet = "2.9"
 tokio-postgres = { version = "0.7", features = ["with-chrono-0_4", "with-serde_json-1"] }
-bb8 = "0.7"
-bb8-postgres = "0.7"
+bb8 = "0.9"
+bb8-postgres = "0.9"
 async-trait = "0.1"
 arc-swap = "1.7"
 dashmap = "5.5"

@@ -81,7 +81,7 @@ jobs:
           workspaces: backend
 
       - name: Cargo check
-        run: cd backend && cargo check
+        run: cd backend && cargo check --locked
 
       - name: Cargo clippy # (|| true because clippy will block merges currently because we have a lot of warning, we should fix them and then remove || true)
         run: cd backend && cargo clippy || true

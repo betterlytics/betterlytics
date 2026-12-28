@@ -296,7 +296,13 @@ async fn store_segment(
     }
 
     let gzip = p.encoding.as_deref() == Some("gzip");
-    let payload = replay_ctx.store.prepare(replay_bytes, gzip).await.map_err(store_error)?;
+    let wire_bytes = replay_bytes.len();
+    let payload = replay_ctx.store.prepare(replay_bytes, gzip).await.map_err(|e| {
+        if matches!(e, StoreError::TooLarge) {
+            warn!(site_id = %p.site_id, wire_bytes, "rejected replay segment: decompressed payload too large");
+        }
+        store_error(e)
+    })?;
     let stored_len = payload.stored_size();
     let invalid_timestamp = || {
         warn!(site_id = %p.site_id, "rejected replay segment with invalid time span");
@@ -391,7 +397,7 @@ async fn store_segment(
 
 fn store_error(e: StoreError) -> Rejection {
     match e {
-        StoreError::InvalidPayload(_) => Rejection::invalid(e.to_string()),
+        StoreError::InvalidPayload(_) | StoreError::TooLarge => Rejection::invalid(e.to_string()),
         StoreError::Storage(_) => {
             error!("Failed to store replay segment: {}", e);
             Rejection::new(UploadOutcome::StorageError, StatusCode::INTERNAL_SERVER_ERROR, "internal error")
@@ -476,6 +482,11 @@ mod tests {
     fn store_errors_map_to_upload_outcomes() {
         let invalid = store_error(StoreError::InvalidPayload("bad".to_string()));
         assert_eq!((invalid.outcome, invalid.status), (UploadOutcome::Invalid, StatusCode::BAD_REQUEST));
+        let too_large = store_error(StoreError::TooLarge);
+        assert_eq!(
+            (too_large.outcome, too_large.status, too_large.message.as_str()),
+            (UploadOutcome::Invalid, StatusCode::BAD_REQUEST, "invalid payload: decompressed payload too large")
+        );
         let storage = store_error(StoreError::Storage(anyhow::anyhow!("bucket down")));
         assert_eq!((storage.outcome, storage.status), (UploadOutcome::StorageError, StatusCode::INTERNAL_SERVER_ERROR));
     }

@@ -18,6 +18,7 @@ import {
   type UsageBreakdown,
 } from '@/entities/billing/billing.entities';
 import { UserException } from '@/lib/exceptions';
+import { daysUntil, usageWindow } from '@/lib/billing/usage-window';
 
 export async function getUserBillingStats(userId: string): Promise<UserBillingData> {
   try {
@@ -28,7 +29,8 @@ export async function getUserBillingStats(userId: string): Promise<UserBillingDa
 
     const siteIds = await getOwnedSiteIds(userId, true);
 
-    const currentUsage = await getUserEventCountForPeriod(siteIds, toDateString(subscription.currentPeriodStart));
+    const window = usageWindow(subscription);
+    const currentUsage = await getUserEventCountForPeriod(siteIds, toDateString(window.start));
 
     const usage: UsageData = {
       current: currentUsage,
@@ -36,11 +38,8 @@ export async function getUserBillingStats(userId: string): Promise<UserBillingDa
       remaining: Math.max(0, subscription.eventLimit - currentUsage),
       isOverLimit: currentUsage > subscription.eventLimit,
       usagePercentage: (currentUsage / subscription.eventLimit) * 100,
-      daysUntilReset: getDaysUntilReset(subscription.currentPeriodEnd),
-      billingPeriod: {
-        start: subscription.currentPeriodStart,
-        end: subscription.currentPeriodEnd,
-      },
+      daysUntilReset: daysUntil(window.end),
+      usagePeriod: window,
     };
 
     const isExistingPaidSubscriber = subscription.paymentSubscriptionId !== null;
@@ -68,7 +67,7 @@ export async function getUserUsageBreakdownStats(userId: string): Promise<UsageB
 
     const rows = await getUsageBreakdownForPeriod(
       sites.map((site) => site.siteId),
-      toDateString(subscription.currentPeriodStart),
+      toDateString(usageWindow(subscription).start),
     );
 
     const total = rows.reduce((sum, row) => sum + row.total, 0);
@@ -111,10 +110,4 @@ export async function getDashboardOwnerBillingStats(dashboardId: string): Promis
   }
 
   return getUserBillingStats(owner.userId);
-}
-
-function getDaysUntilReset(endDate: Date): number {
-  const now = new Date();
-  const diffTime = endDate.getTime() - now.getTime();
-  return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 }

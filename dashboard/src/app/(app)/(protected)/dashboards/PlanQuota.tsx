@@ -2,6 +2,7 @@ import { getUserBillingData } from '@/actions/billing.action';
 import { ManageBillingButton } from './ManageBillingButton';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getPlan } from '@/lib/billing/catalog';
+import { daysUntil } from '@/lib/billing/usage-window';
 import { formatNumber, formatPercentage } from '@/utils/formatters';
 import { Calendar } from 'lucide-react';
 
@@ -53,7 +54,7 @@ export default async function PlanQuota({
         <Calendar size={12} className='text-muted-foreground' />
         <span>
           {isCanceled
-            ? t('currentPlan.expiresInDays', { days: billing.data.usage.daysUntilReset })
+            ? t('currentPlan.expiresInDays', { days: daysUntil(billing.data.subscription.currentPeriodEnd) })
             : t('currentPlan.resetsInDays', { days: billing.data.usage.daysUntilReset })}
         </span>
       </div>

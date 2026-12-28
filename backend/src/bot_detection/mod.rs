@@ -151,10 +151,10 @@ const UA_MAX_LENGTH: usize = 500;
 /// Chromium sends low-entropy client hints on every request since major 89
 const CLIENT_HINTS_MIN_CHROMIUM_MAJOR: u32 = 89;
 /// A desktop Chromium UA below this major that sends no client hints is rejected:
-/// four weeks of production shadow data (~8k sessions, 96 sites) showed no trusted
-/// input event in that band, while real hint-less users only appeared on 130+.
-/// Real desktop Chrome that old still exists (~4% of desktop sessions) but sends
-/// the header, so it is unaffected; the rule only fires when the header is missing too.
+/// four weeks of production shadow data showed no trusted input event in that band,
+/// while real hint-less users only appeared on 130+.
+/// Real desktop Chrome that old still exists but sends the header, so it is
+/// unaffected; the rule only fires when the header is missing too.
 const CLIENT_HINTS_ENFORCE_BELOW_MAJOR: u32 = 130;
 /// Default window sizes of headless Chromium and automation tooling; no desktop display
 /// ships them. A desktop Chromium reporting one without client hints is rejected on any
@@ -162,10 +162,10 @@ const CLIENT_HINTS_ENFORCE_BELOW_MAJOR: u32 = 130;
 /// (see HOSTING_HEADLESS_RESOLUTIONS).
 const HEADLESS_RESOLUTIONS: &[&str] = &["800x600", "1280x1200"];
 /// Headless sizes rejected from a hosting network even when client hints are present,
-/// since crawlers can spoof hints consistent with the UA. Production bot_events from
-/// 2026-08-09 to 2026-11-18 showed hinted desktop Chromium at 1280x1200 on hosting networks
-/// only from crawlers (~77k events, no engagement). 800x600 is left out: its hosting-network
-/// traffic spans unrelated networks that have not been reviewed.
+/// since crawlers can spoof hints consistent with the UA. In production bot_events,
+/// hinted desktop Chromium at 1280x1200 on hosting networks came only from crawlers,
+/// none with engagement. 800x600 is left out: its hosting-network traffic spans
+/// unrelated networks that have not been reviewed.
 const HOSTING_HEADLESS_RESOLUTIONS: &[&str] = &["1280x1200"];
 /// Desktop Chromium auto-updates; majors older than this are suspect. Starts very
 /// generous (~3 years behind); tighten from shadow data.

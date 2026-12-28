@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { Camera, Check, Lock, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { trpc } from '@/trpc/client';
 import { useDashboardId } from '@/hooks/use-dashboard-id';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
 import { useCapabilities } from '@/contexts/CapabilitiesProvider';
 import { Button } from '@/components/ui/button';
@@ -59,20 +60,39 @@ export function useHeatmapPageLimit(path: string): HeatmapPageLimit {
   };
 }
 
+// Phones and tablets open the capture window as a tab at their own width. Their touch input sets
+// them apart from a computer whose window is as narrow as a phone.
+const CAPTURE_WINDOW_QUERY = '(hover: hover) and (pointer: fine)';
+
+function subscribeToCaptureWindowQuery(onChange: () => void) {
+  const query = window.matchMedia(CAPTURE_WINDOW_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+export function useCanOpenCaptureWindow() {
+  return useSyncExternalStore(
+    subscribeToCaptureWindowQuery,
+    () => window.matchMedia(CAPTURE_WINDOW_QUERY).matches,
+    () => true,
+  );
+}
+
 type CaptureButtonProps = {
   onClick: () => void;
   limit: HeatmapPageLimit;
 };
 
-/** Shown to editors and above */
+/** Shown to editors and above, where the capture window can open */
 export function CaptureButton({ onClick, limit }: CaptureButtonProps) {
   const t = useTranslations('components.heatmaps');
   const { hasPermission } = useDashboardAuth();
-  if (!hasPermission('canCaptureHeatmaps') || limit.pending) return null;
+  const canOpenWindow = useCanOpenCaptureWindow();
+  if (!hasPermission('canCaptureHeatmaps') || !canOpenWindow || limit.pending) return null;
 
   if (limit.atLimit) {
     return (
-      <span className='text-muted-foreground flex items-center gap-1.5 px-2 text-xs tabular-nums'>
+      <span className='text-muted-foreground flex items-center gap-1.5 px-2 text-xs tabular-nums max-md:ml-auto'>
         <Lock className='size-3' />
         {t('limit.used', { used: limit.used, count: limit.maxPages })}
       </span>
@@ -80,7 +100,12 @@ export function CaptureButton({ onClick, limit }: CaptureButtonProps) {
   }
 
   return (
-    <Button size='sm' variant='ghost' className='h-7 cursor-pointer gap-1.5 px-2 text-xs' onClick={onClick}>
+    <Button
+      size='sm'
+      variant='ghost'
+      className='h-7 cursor-pointer gap-1.5 px-2 text-xs max-md:ml-auto'
+      onClick={onClick}
+    >
       <Camera className='size-3.5' />
       {t('capture.captureButton')}
       {limit.isNewPage && (
@@ -106,6 +131,7 @@ export function CaptureHistoryMenu({ captures, shownCaptureId, onSelect, trigger
   const { hasPermission } = useDashboardAuth();
   const utils = trpc.useUtils();
   const details = useCaptureDetails();
+  const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const canDelete = hasPermission('canCaptureHeatmaps');
@@ -132,7 +158,7 @@ export function CaptureHistoryMenu({ captures, shownCaptureId, onSelect, trigger
     <>
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-        <DropdownMenuContent align='end' className='w-72'>
+        <DropdownMenuContent align={isMobile ? 'start' : 'end'} className='w-72'>
           {captures.map((capture) => {
             const { dateTime } = details(capture);
             const shown = capture.id === shownCaptureId;
@@ -160,7 +186,7 @@ export function CaptureHistoryMenu({ captures, shownCaptureId, onSelect, trigger
                   <button
                     type='button'
                     aria-label={t('deleteCapture')}
-                    className='text-muted-foreground hover:text-destructive -mr-1 shrink-0 cursor-pointer self-center rounded-sm p-1 opacity-0 transition-opacity group-hover:opacity-100 group-data-[highlighted]:opacity-100'
+                    className='text-muted-foreground hover:text-destructive -mr-1 shrink-0 cursor-pointer self-center rounded-sm p-1 transition-opacity group-hover:opacity-100 group-data-[highlighted]:opacity-100 [@media(hover:hover)]:opacity-0'
                     onClick={(event) => {
                       event.stopPropagation();
                       confirmDelete(capture.id);

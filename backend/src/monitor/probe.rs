@@ -436,10 +436,16 @@ fn get_tls_connector() -> Result<Arc<TlsConnector>, ProbeError> {
     match TLS_CONNECTOR.get_or_init(|| {
         ensure_crypto_provider();
 
+        let native = load_native_certs();
+        if native.certs.is_empty() && let Some(e) = native.errors.first() {
+            return Err(ProbeError::new(ReasonCode::TlsParseError, format!("load roots: {e}")));
+        }
+        for e in &native.errors {
+            warn!(error = %e, "skipped native root certificates that failed to load");
+        }
+
         let mut roots = RootCertStore::empty();
-        for cert in load_native_certs().map_err(|e| {
-            ProbeError::new(ReasonCode::TlsParseError, format!("load roots: {e}"))
-        })? {
+        for cert in native.certs {
             roots
                 .add(cert)
                 .map_err(|e| ProbeError::new(ReasonCode::TlsParseError, format!("add root: {e}")))?;

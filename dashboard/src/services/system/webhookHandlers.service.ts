@@ -1,16 +1,17 @@
 import 'server-only';
 
 import Stripe from 'stripe';
-import { type Currency } from '@/entities/billing/billing.entities';
+import { type Currency, type Subscription } from '@/entities/billing/billing.entities';
 import { stripe } from '@/lib/billing/stripe';
 import { DISCOUNT_EXPAND, percentDiscountOf } from '@/lib/billing/discount';
 import {
   freePlan,
   freeSubscriptionDefaults,
   planForLookupKey,
+  type LookupKeyMatch,
   type PlanDefinition,
-  type PlanId,
 } from '@/lib/billing/catalog';
+import { usageWindow } from '@/lib/billing/usage-window';
 import { addDays } from 'date-fns';
 import { env } from '@/lib/env';
 import { enqueueEmail } from '@/services/email/email.service';
@@ -33,10 +34,7 @@ import { NonRetryableWebhookError } from '@/lib/exceptions';
 
 const RETENTION_GRACE_DAYS = 30;
 
-function resolvePlanForWebhook(lookupKey: string | null | undefined): {
-  plan: PlanDefinition;
-  eventLimit: number;
-} {
+function resolvePlanForWebhook(lookupKey: string | null | undefined): LookupKeyMatch {
   if (!lookupKey) {
     throw new NonRetryableWebhookError('Subscription price has no lookup key');
   }
@@ -44,7 +42,7 @@ function resolvePlanForWebhook(lookupKey: string | null | undefined): {
   if (!match) {
     throw new NonRetryableWebhookError(`Unknown price lookup key: ${lookupKey}`);
   }
-  return { plan: match.plan, eventLimit: match.events };
+  return match;
 }
 
 export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, eventId: string) {
@@ -77,14 +75,15 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, 
 
     const resolved = resolvePlanForWebhook(subscriptionItem.price.lookup_key);
     const paymentCurrency = session.currency || subscriptionItem.price.currency;
-    const pricePerMonth = await getPriceAmountByCurrency(subscriptionItem.price.id, paymentCurrency);
+    const price = await getPriceAmountByCurrency(subscriptionItem.price.id, paymentCurrency);
 
     await upsertUserSubscription({
       userId,
       planId: resolved.plan.id,
       status: stripeSubscription.status,
-      eventLimit: resolved.eventLimit,
-      pricePerMonth,
+      eventLimit: resolved.events,
+      price,
+      billingInterval: resolved.interval,
       currency: paymentCurrency.toUpperCase() as Currency,
       currencyLocked: true,
       cancelAtPeriodEnd: false,
@@ -245,22 +244,18 @@ async function sendSubscriptionPaymentCancelledNotification(userId: string, even
 // Reset a user to the free plan. Pass `link` to retain the Stripe association so a
 // revivable subscription restores automatically on the next event
 async function revokePaidEntitlement(
-  localSubscription: {
-    userId: string;
-    currency: Currency;
-    planId: PlanId;
-    currentPeriodStart: Date;
-    currentPeriodEnd: Date;
-  },
+  localSubscription: Subscription,
   link: { customerId: string; subscriptionId: string; priceId: string } | null,
   eventId: string,
 ): Promise<void> {
+  // Free counts monthly, so a revoked yearly row keeps only its running window
+  const window = usageWindow(localSubscription);
   await upsertUserSubscription({
     ...freeSubscriptionDefaults(),
     userId: localSubscription.userId,
     currency: localSubscription.currency,
-    currentPeriodStart: localSubscription.currentPeriodStart,
-    currentPeriodEnd: localSubscription.currentPeriodEnd,
+    currentPeriodStart: window.start,
+    currentPeriodEnd: window.end,
     paymentCustomerId: link?.customerId,
     paymentSubscriptionId: link ? link.subscriptionId : null,
     paymentPriceId: link ? link.priceId : null,
@@ -323,7 +318,7 @@ export async function syncSubscriptionFromStripe(
 
   const resolved = resolvePlanForWebhook(subscriptionItem.price.lookup_key);
 
-  const pricePerMonth = await getPriceAmountByCurrency(
+  const price = await getPriceAmountByCurrency(
     subscriptionItem.price.id,
     fresh.currency.toUpperCase() as Currency,
   );
@@ -334,8 +329,9 @@ export async function syncSubscriptionFromStripe(
     userId: localSubscription.userId,
     planId: resolved.plan.id,
     status: fresh.status,
-    eventLimit: resolved.eventLimit,
-    pricePerMonth,
+    eventLimit: resolved.events,
+    price,
+    billingInterval: resolved.interval,
     currency: fresh.currency.toUpperCase() as Currency,
     currencyLocked: true,
     cancelAtPeriodEnd: isCancelling,

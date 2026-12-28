@@ -72,6 +72,7 @@ export function HeatmapPanel({
       onSelect={onSelectCapture}
       trigger={
         <FrameMenuButton
+          className='max-md:shrink-0'
           icon={<History className='size-3.5' />}
           label={t('capture.history', { count: captures.length })}
         />
