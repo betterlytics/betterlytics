@@ -25,3 +25,17 @@ export function setSearchParam(currentSearch: string, key: string, value: string
   if (nextParams.toString() === currentParams.toString()) return null;
   return `?${nextParams.toString()}`;
 }
+
+/* The address with only the named search params left on it. */
+export function keepSearchParams(href: string, keys: readonly string[]): string {
+  const url = new URL(href);
+  const kept = new URLSearchParams();
+  keys.forEach((key) => {
+    const value = url.searchParams.get(key);
+    if (value !== null) {
+      kept.set(key, value);
+    }
+  });
+  url.search = kept.toString();
+  return url.toString();
+}

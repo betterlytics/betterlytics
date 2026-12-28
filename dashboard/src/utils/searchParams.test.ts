@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { preserveSearchParams, setSearchParam } from '@/utils/searchParams';
+import { keepSearchParams, preserveSearchParams, setSearchParam } from '@/utils/searchParams';
 
 describe('preserveSearchParams', () => {
   it('carries the current params over to a link without its own', () => {
@@ -57,5 +57,28 @@ describe('setSearchParam', () => {
   it('is null when the query already holds the value', () => {
     expect(setSearchParam('?sessionId=5', 'sessionId', '5')).toBeNull();
     expect(setSearchParam('', 'sessionId', undefined)).toBeNull();
+  });
+});
+
+describe('keepSearchParams', () => {
+  it('drops every param but the named ones', () => {
+    expect(
+      keepSearchParams(
+        'https://app.test/dashboard/d1/errors/detail/f1?interval=7d&queryFilters=%5B%5D&occurrence=3',
+        ['occurrence'],
+      ),
+    ).toBe('https://app.test/dashboard/d1/errors/detail/f1?occurrence=3');
+  });
+
+  it('is the bare address when none of the named params are set', () => {
+    expect(keepSearchParams('https://app.test/dashboard/d1/errors/detail/f1?interval=7d', ['occurrence'])).toBe(
+      'https://app.test/dashboard/d1/errors/detail/f1',
+    );
+  });
+
+  it('leaves an address without params untouched', () => {
+    expect(keepSearchParams('https://app.test/dashboard/d1/errors/detail/f1', ['occurrence'])).toBe(
+      'https://app.test/dashboard/d1/errors/detail/f1',
+    );
   });
 });
