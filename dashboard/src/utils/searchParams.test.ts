@@ -70,6 +70,15 @@ describe('keepSearchParams', () => {
     ).toBe('https://app.test/dashboard/d1/errors/detail/f1?occurrence=3');
   });
 
+  it('keeps several named params, in the order they are named', () => {
+    expect(
+      keepSearchParams('https://app.test/errors/detail/f1?occurrence=3&queryFilters=%5B%5D&interval=7d', [
+        'interval',
+        'occurrence',
+      ]),
+    ).toBe('https://app.test/errors/detail/f1?interval=7d&occurrence=3');
+  });
+
   it('is the bare address when none of the named params are set', () => {
     expect(keepSearchParams('https://app.test/dashboard/d1/errors/detail/f1?interval=7d', ['occurrence'])).toBe(
       'https://app.test/dashboard/d1/errors/detail/f1',

@@ -13,7 +13,10 @@ import { PermissionGate } from '@/components/tooltip/PermissionGate';
 import { FilterPreservingLink } from '@/components/ui/FilterPreservingLink';
 import { useCopy } from '@/hooks/use-copy';
 import { keepSearchParams } from '@/utils/searchParams';
+import { TIME_RANGE_SEARCH_PARAMS } from '@/utils/filterSearchParams';
 import { useTranslations } from 'next-intl';
+
+const SHARED_SEARCH_PARAMS = [...TIME_RANGE_SEARCH_PARAMS, 'occurrence'];
 
 type ErrorDetailHeaderProps = {
   dashboardId: string;
@@ -73,7 +76,7 @@ export function ErrorDetailHeader({ dashboardId, errorGroup }: ErrorDetailHeader
               variant='outline'
               size='sm'
               className='cursor-pointer'
-              onClick={() => copy(keepSearchParams(window.location.href, ['occurrence']))}
+              onClick={() => copy(keepSearchParams(window.location.href, SHARED_SEARCH_PARAMS))}
             >
               {copied ? <Check className='text-emerald-600' /> : <Share2 />}
               {copied ? t('copied') : t('share')}
