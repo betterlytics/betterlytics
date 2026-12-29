@@ -25,7 +25,23 @@ const ROW = {
   createdAt: new Date('2026-11-01'),
   lastUsedAt: null,
   expiresAt: null,
-  creator: { name: 'Ada', email: 'ada@example.com', deletedAt: null },
+  creator: {
+    name: 'Ada',
+    email: 'ada@example.com',
+    deletedAt: null,
+    disabledAt: null,
+    dashboardAccess: [{ dashboardId: 'dash-1' }],
+  },
+};
+
+const CREATOR_SELECT = {
+  select: {
+    name: true,
+    email: true,
+    deletedAt: true,
+    disabledAt: true,
+    dashboardAccess: { where: { dashboardId: 'dash-1', deletedAt: null }, select: { dashboardId: true }, take: 1 },
+  },
 };
 
 beforeEach(() => {
@@ -51,8 +67,20 @@ describe('createDashboardApiKey', () => {
           expiresAt: null,
           tokenHash: 'hash-1',
         },
+        select: expect.objectContaining({ creator: CREATOR_SELECT }),
       }),
     );
+  });
+
+  it('returns the new key with its creator, who still has access', async () => {
+    prismaMock.dashboardApiKey.create.mockResolvedValue(ROW);
+
+    const key = await createDashboardApiKey(
+      { dashboardId: 'dash-1', name: 'Reports', lastFour: 'a1b2', createdBy: 'user-1', expiresAt: null },
+      'hash-1',
+    );
+
+    expect(key.creator).toEqual({ name: 'Ada', email: 'ada@example.com', deletedAt: null, hasAccess: true });
   });
 
   it('refuses a name over 100 characters', async () => {
@@ -75,24 +103,48 @@ describe('findDashboardApiKeys', () => {
     expect(prismaMock.dashboardApiKey.findMany).toHaveBeenCalledWith({
       where: { dashboardId: 'dash-1', revokedAt: null },
       orderBy: { createdAt: 'desc' },
-      select: expect.objectContaining({
-        creator: { select: { name: true, email: true, deletedAt: true } },
-      }),
+      select: expect.objectContaining({ creator: CREATOR_SELECT }),
     });
   });
 
   it("returns a deleted creator's deletion time and a missing creator as null", async () => {
     const deletedAt = new Date('2026-11-10');
     prismaMock.dashboardApiKey.findMany.mockResolvedValue([
-      { ...ROW, creator: { name: null, email: 'deleted_user-1@deleted.invalid', deletedAt } },
+      {
+        ...ROW,
+        creator: {
+          ...ROW.creator,
+          name: null,
+          email: 'deleted_user-1@deleted.invalid',
+          deletedAt,
+          dashboardAccess: [],
+        },
+      },
       { ...ROW, id: 'key-2', creator: null },
     ]);
 
     const keys = await findDashboardApiKeys('dash-1');
 
-    expect(keys[0]!.creator).toEqual({ name: null, email: 'deleted_user-1@deleted.invalid', deletedAt });
+    expect(keys[0]!.creator).toEqual({
+      name: null,
+      email: 'deleted_user-1@deleted.invalid',
+      deletedAt,
+      hasAccess: false,
+    });
     expect(keys[1]!.creator).toBeNull();
     expect(keys[0]).not.toHaveProperty('tokenHash');
+  });
+
+  it.each([
+    ['a member with an enabled account', {}, true],
+    ['a creator who is no longer a member', { dashboardAccess: [] }, false],
+    ['a disabled member', { disabledAt: new Date('2026-12-01') }, false],
+  ])('says whether %s still has access, and sends no more than that', async (_, change, hasAccess) => {
+    prismaMock.dashboardApiKey.findMany.mockResolvedValue([{ ...ROW, creator: { ...ROW.creator, ...change } }]);
+
+    const [key] = await findDashboardApiKeys('dash-1');
+
+    expect(key!.creator).toEqual({ name: 'Ada', email: 'ada@example.com', deletedAt: null, hasAccess });
   });
 });
 

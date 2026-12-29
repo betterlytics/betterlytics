@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import prisma from '@/lib/postgres';
 import {
   CreateDashboardApiKeyData,
@@ -8,15 +9,41 @@ import {
   DashboardApiKeySchema,
 } from '@/entities/dashboard/dashboardApiKey.entities';
 
-const KEY_SELECT = {
-  id: true,
-  name: true,
-  lastFour: true,
-  createdAt: true,
-  lastUsedAt: true,
-  expiresAt: true,
-  creator: { select: { name: true, email: true, deletedAt: true } },
-} as const;
+function keySelect(dashboardId: string) {
+  return {
+    id: true,
+    name: true,
+    lastFour: true,
+    createdAt: true,
+    lastUsedAt: true,
+    expiresAt: true,
+    creator: {
+      select: {
+        name: true,
+        email: true,
+        deletedAt: true,
+        disabledAt: true,
+        dashboardAccess: { where: { dashboardId, deletedAt: null }, select: { dashboardId: true }, take: 1 },
+      },
+    },
+  } satisfies Prisma.DashboardApiKeySelect;
+}
+
+type KeyRow = Prisma.DashboardApiKeyGetPayload<{ select: ReturnType<typeof keySelect> }>;
+
+// The creator's access follows the rule for connected agents (findDashboardMcpConnections): an account that isn't
+// deleted or disabled, with a live membership of this dashboard
+function toDashboardApiKey({ creator, ...key }: KeyRow): DashboardApiKey {
+  return DashboardApiKeySchema.parse({
+    ...key,
+    creator: creator && {
+      name: creator.name,
+      email: creator.email,
+      deletedAt: creator.deletedAt,
+      hasAccess: creator.deletedAt === null && creator.disabledAt === null && creator.dashboardAccess.length > 0,
+    },
+  });
+}
 
 export async function createDashboardApiKey(
   data: CreateDashboardApiKeyData,
@@ -26,10 +53,10 @@ export async function createDashboardApiKey(
 
   const row = await prisma.dashboardApiKey.create({
     data: { ...validatedData, tokenHash },
-    select: KEY_SELECT,
+    select: keySelect(validatedData.dashboardId),
   });
 
-  return DashboardApiKeySchema.parse(row);
+  return toDashboardApiKey(row);
 }
 
 /** The dashboard's unrevoked keys, newest first, whatever their creator's membership or account state. */
@@ -37,10 +64,10 @@ export async function findDashboardApiKeys(dashboardId: string): Promise<Dashboa
   const rows = await prisma.dashboardApiKey.findMany({
     where: { dashboardId, revokedAt: null },
     orderBy: { createdAt: 'desc' },
-    select: KEY_SELECT,
+    select: keySelect(dashboardId),
   });
 
-  return rows.map((row) => DashboardApiKeySchema.parse(row));
+  return rows.map(toDashboardApiKey);
 }
 
 /** Returns how many keys were revoked: 0 when the dashboard has no such live key. */

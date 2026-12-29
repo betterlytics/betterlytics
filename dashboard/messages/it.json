@@ -2978,6 +2978,7 @@
         "empty": "Ancora nessuna chiave.",
         "noAccess": "Solo proprietari e amministratori possono vedere e gestire le chiavi.",
         "creator": "Di {name}",
+        "creatorNoAccess": "<creator>Di {name}</creator>, non ha più accesso",
         "deletedUser": "Utente eliminato",
         "created": "Creata il {date}",
         "lastUsed": "Ultimo utilizzo {date}",

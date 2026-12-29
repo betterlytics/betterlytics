@@ -51,8 +51,9 @@ export function ApiKeyList({ dashboardId, keys }: ApiKeyListProps) {
     <>
       <div className='divide-border divide-y rounded-md border'>
         {keys.map((key) => {
-          const creator =
-            !key.creator || key.creator.deletedAt ? t('deletedUser') : key.creator.name || key.creator.email;
+          const { creator } = key;
+          const creatorName = !creator || creator.deletedAt ? t('deletedUser') : creator.name || creator.email;
+          const lostAccess = creator !== null && creator.deletedAt === null && !creator.hasAccess;
           return (
             <div key={key.id} className='flex items-center gap-3 px-4 py-3'>
               <div className='min-w-0 flex-1'>
@@ -62,7 +63,17 @@ export function ApiKeyList({ dashboardId, keys }: ApiKeyListProps) {
                   </p>
                   <code className='text-muted-foreground shrink-0 font-mono text-xs'>bla_…{key.lastFour}</code>
                 </div>
-                <p className='text-muted-foreground truncate text-xs'>{t('creator', { name: creator })}</p>
+                {lostAccess ? (
+                  // Only the name part shortens, so a long name or email can't cut off the mark
+                  <p className='text-muted-foreground flex text-xs whitespace-nowrap'>
+                    {t.rich('creatorNoAccess', {
+                      name: creatorName,
+                      creator: (chunks) => <span className='truncate'>{chunks}</span>,
+                    })}
+                  </p>
+                ) : (
+                  <p className='text-muted-foreground truncate text-xs'>{t('creator', { name: creatorName })}</p>
+                )}
                 <ApiKeyDates apiKey={key} />
               </div>
               <DropdownMenu>

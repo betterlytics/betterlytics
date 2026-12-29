@@ -2978,6 +2978,7 @@
         "empty": "Ingen nøkler ennå.",
         "noAccess": "Bare eiere og administratorer kan se og administrere nøkler.",
         "creator": "Av {name}",
+        "creatorNoAccess": "<creator>Av {name}</creator>, har ikke lenger tilgang",
         "deletedUser": "Slettet bruker",
         "created": "Opprettet {date}",
         "lastUsed": "Sist brukt {date}",

@@ -2978,6 +2978,7 @@
         "empty": "Ingen nøgler endnu.",
         "noAccess": "Kun ejere og administratorer kan se og administrere nøgler.",
         "creator": "Af {name}",
+        "creatorNoAccess": "<creator>Af {name}</creator>, har ikke længere adgang",
         "deletedUser": "Slettet bruger",
         "created": "Oprettet {date}",
         "lastUsed": "Sidst brugt {date}",

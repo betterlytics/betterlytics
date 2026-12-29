@@ -26,7 +26,7 @@ const CREATED = {
   createdAt: new Date('2026-11-01'),
   lastUsedAt: null,
   expiresAt: null,
-  creator: { name: 'Ada', email: 'ada@example.com', deletedAt: null },
+  creator: { name: 'Ada', email: 'ada@example.com', deletedAt: null, hasAccess: true },
 };
 
 beforeEach(() => {

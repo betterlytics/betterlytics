@@ -2978,6 +2978,7 @@
         "empty": "No keys yet.",
         "noAccess": "Only owners and admins can see and manage keys.",
         "creator": "By {name}",
+        "creatorNoAccess": "<creator>By {name}</creator>, no longer has access",
         "deletedUser": "Deleted user",
         "created": "Created {date}",
         "lastUsed": "Last used {date}",

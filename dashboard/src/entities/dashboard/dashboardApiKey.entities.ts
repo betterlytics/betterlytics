@@ -16,6 +16,8 @@ export const DashboardApiKeySchema = z.object({
       name: z.string().nullable(),
       email: z.string(),
       deletedAt: z.date().nullable(),
+      /** Whether the creator can still open the dashboard: an enabled account that is still a member, in any role. */
+      hasAccess: z.boolean(),
     })
     .nullable(),
 });
