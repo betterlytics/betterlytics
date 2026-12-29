@@ -70,6 +70,7 @@ describe('query repository', () => {
           max_memory_usage: '1000000000',
           max_bytes_before_external_group_by: '500000000',
           max_bytes_before_external_sort: '500000000',
+          max_bytes_ratio_before_external_sort: 0,
         },
       }),
     );
@@ -103,7 +104,7 @@ describe('query repository', () => {
   it.each([
     [
       'the server running out of memory',
-      '(total) memory limit exceeded: would use 14.80 GiB (attempt to allocate chunk of 4.00 MiB bytes), current RSS: 14.61 GiB, maximum: 14.40 GiB.',
+      '(total) memory limit exceeded: would use 7.40 GiB (attempt to allocate chunk of 4.00 MiB bytes), current RSS: 7.31 GiB, maximum: 7.20 GiB.',
     ],
     [
       'a user limit',

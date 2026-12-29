@@ -25,9 +25,11 @@ const QUERY_LIMITS = {
   max_execution_time: QUERY_TIME_LIMIT_SECONDS,
   max_memory_usage: String(QUERY_MEMORY_LIMIT_BYTES),
   // Without these a query never spills to disk: ClickHouse's own threshold is a share of the server's free memory,
-  // not of the query's limit, so the query would fail at the limit instead.
+  // not of the query's limit, so the query would fail at the limit instead. A sort spills only once it passes that
+  // share as well, so the share for sorts is 0.
   max_bytes_before_external_group_by: String(QUERY_MEMORY_LIMIT_BYTES / 2),
   max_bytes_before_external_sort: String(QUERY_MEMORY_LIMIT_BYTES / 2),
+  max_bytes_ratio_before_external_sort: 0,
 };
 
 // Stats API and MCP queries at once, per dashboard (by its site id) and in all. 6 leaves 4 of the ClickHouse
