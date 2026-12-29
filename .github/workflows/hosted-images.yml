@@ -5,7 +5,8 @@ on:
     branches: [main]
   release:
     types: [released]
-  # By hand on main: rebuilds every image, for changes git does not see, such as a base image update
+  # By hand on main: rebuilds every image, for changes git does not see, such as a base image update.
+  # By hand on another branch: builds it for a hotfix, and shows the tag to deploy.
   workflow_dispatch:
 
 permissions: {}
@@ -31,6 +32,7 @@ jobs:
     outputs:
       build: ${{ steps.plan.outputs.build }}
       reuse: ${{ steps.plan.outputs.reuse }}
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -88,56 +90,55 @@ jobs:
             done
           }
 
-          case $GITHUB_EVENT_NAME in
-            release)
-              for image in "${images[@]}"; do
-                found=$(digest "$image" "$COMMIT_TAG")
-                if [ -n "$found" ]; then
-                  echo "$image: $COMMIT_TAG exists"
-                else
-                  echo "$image: $COMMIT_TAG missing"
-                  build+=("$image")
-                fi
-              done
-              ;;
-            workflow_dispatch)
-              if [ "$GITHUB_REF" != refs/heads/main ]; then
-                echo "::error::Run this workflow on main, where it rebuilds every image"
-                exit 1
+          if [ "$GITHUB_EVENT_NAME $GITHUB_REF" = 'workflow_dispatch refs/heads/main' ]; then
+            build=("${images[@]}")
+          else
+            # An image whose inputs match an earlier commit's reuses that commit's image, once
+            # that commit's runs have finished. Commits without one, such as a failed run, are passed over.
+            for image in "${images[@]}"; do
+              found=$(digest "$image" "$COMMIT_TAG")
+              if [ -n "$found" ]; then
+                echo "$image: $COMMIT_TAG exists"
+                continue
               fi
-              build=("${images[@]}")
-              ;;
-            push)
-              # An image whose inputs match an earlier main commit's reuses that commit's image, once
-              # that commit's runs have finished. Commits without one, such as a failed run, are passed over.
-              for image in "${images[@]}"; do
-                inputs "$image"
-                found=
-                for commit in $(git rev-list --first-parent --max-count=20 HEAD^); do
-                  changed=$(git diff --name-only --no-renames "$commit" HEAD -- "${paths[@]}")
-                  if [ -n "$changed" ]; then
-                    echo "$image: $(wc -l <<< "$changed") files changed since $commit"
-                    break
-                  fi
-                  if ! settle "$commit"; then
-                    echo "$image: can't confirm the run of $commit finished, building"
-                    break
-                  fi
-                  found=$(digest "$image" "sha-$commit")
-                  if [ -n "$found" ]; then
-                    echo "$image: unchanged since $commit, reusing $found"
-                    reuse+=("$(jq -cn --arg image "$image" --arg digest "$found" --arg commit "$commit" '$ARGS.named')")
-                    break
-                  fi
-                  echo "$image: no image for $commit, looking further back"
-                done
-                [ -n "$found" ] || build+=("$image")
+              inputs "$image"
+              for commit in $(git rev-list --first-parent --max-count=20 HEAD^); do
+                changed=$(git diff --name-only --no-renames "$commit" HEAD -- "${paths[@]}")
+                if [ -n "$changed" ]; then
+                  echo "$image: $(wc -l <<< "$changed") files changed since $commit"
+                  break
+                fi
+                if ! settle "$commit"; then
+                  echo "$image: can't confirm the run of $commit finished, building"
+                  break
+                fi
+                found=$(digest "$image" "sha-$commit")
+                if [ -n "$found" ]; then
+                  echo "$image: unchanged since $commit, reusing $found"
+                  reuse+=("$(jq -cn --arg image "$image" --arg digest "$found" --arg commit "$commit" '$ARGS.named')")
+                  break
+                fi
+                echo "$image: no image for $commit, looking further back"
               done
-              ;;
-          esac
+              [ -n "$found" ] || build+=("$image")
+            done
+          fi
 
           echo "build=$(jq -cn '$ARGS.positional' --args "${build[@]}")" >> "$GITHUB_OUTPUT"
           echo "reuse=$(printf '%s\n' "${reuse[@]}" | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+      # The git tag v1.7.0 gives v1.7.0. A branch gives v1.7.0-2-g1a2b3c4: 2 commits after v1.7.0, at commit 1a2b3c4
+      - name: Naming the version
+        id: version
+        if: github.ref != 'refs/heads/main'
+        run: |
+          if [[ $GITHUB_REF =~ ^refs/tags/v[0-9.]+$ ]]; then
+            version=$GITHUB_REF_NAME
+          else
+            version=$(git describe --tags --long --match 'v[0-9]*' --exclude '*-*')
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Tag to deploy once this run is green: \`$version\`" >> "$GITHUB_STEP_SUMMARY"
 
   build:
     needs: plan
@@ -268,12 +269,13 @@ jobs:
         run: gh workflow run deploy-staging.yml --repo "$GITHUB_REPOSITORY_OWNER/production-setup" --ref main -f tag="$COMMIT_TAG"
 
   tag:
-    needs: [plan, build]
+    needs: [plan, build, reuse]
     if: >-
-      always()
-      && github.event_name == 'release'
+      !cancelled()
+      && needs.plan.outputs.version != ''
       && needs.plan.result == 'success'
       && (needs.build.result == 'success' || needs.build.result == 'skipped')
+      && (needs.reuse.result == 'success' || needs.reuse.result == 'skipped')
     strategy:
       matrix:
         image: [dashboard, backend, docs, initializer]
@@ -282,7 +284,7 @@ jobs:
       packages: write
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/prod-betterlytics-${{ matrix.image }}
-      VERSION: ${{ github.event.release.tag_name }}
+      VERSION: ${{ needs.plan.outputs.version }}
     steps:
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
@@ -291,12 +293,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Tagging ${{ matrix.image }} with ${{ github.event.release.tag_name }}
+      - name: Tagging ${{ matrix.image }} with ${{ needs.plan.outputs.version }}
         run: |
-          docker buildx imagetools create --prefer-index=false \
-            -t "$IMAGE:$VERSION" \
-            -t "$IMAGE:latest" \
-            "$IMAGE:$COMMIT_TAG"
+          tags=(-t "$IMAGE:$VERSION")
+          if [ "$GITHUB_EVENT_NAME" = release ]; then tags+=(-t "$IMAGE:latest"); fi
+          docker buildx imagetools create --prefer-index=false "${tags[@]}" "$IMAGE:$COMMIT_TAG"
 
       - name: Checking digests match
         run: |
