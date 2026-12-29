@@ -49,7 +49,7 @@ const SESSION_METRIC_SQL: Partial<Record<MetricKey, SessionMetricSqlDefinition>>
     expression: safeSql`${NullableSessionMetricSql.bounceRate} AS bounce_rate`,
   },
   avg_session_duration: {
-    columns: ['session_start', 'session_end', 'pageview_count'],
+    columns: ['session_start', 'session_end'],
     expression: safeSql`${NullableSessionMetricSql.avgVisitDuration} AS avg_session_duration`,
   },
   pages_per_session: {

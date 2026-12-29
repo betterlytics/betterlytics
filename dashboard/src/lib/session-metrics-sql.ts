@@ -6,18 +6,19 @@ const pageviews = safeSql`sum(pageview_count)`;
 const totalDuration = safeSql`sum(dateDiff('second', session_start, session_end))`;
 
 const bounceRate = safeSql`100 * (${sessions} - ${sessionsWithMultiplePageViews}) / ${sessions}`;
-const avgVisitDuration = safeSql`if(${sessionsWithMultiplePageViews} > 0, ${totalDuration} / ${sessionsWithMultiplePageViews}, 0)`;
+const avgVisitDuration = safeSql`${totalDuration} / ${sessions}`;
 const pagesPerSession = safeSql`${pageviews} / ${sessions}`;
 
 /**
  * Session metric formulas over analytics.sessions rows, unrounded. A bounce is a session with at most one pageview,
- * and average visit duration divides by the sessions with more than one pageview. Without sessions they read 0, as
- * the Overview shows them.
+ * and average visit duration divides the time of all sessions by all sessions, bounces included. Without sessions
+ * they read 0, as the Overview shows them.
  */
 export const SessionMetricSql = {
   sessions,
+  pageviews,
   bounceRate: safeSql`if(${sessions} > 0, ${bounceRate}, 0)`,
-  avgVisitDuration,
+  avgVisitDuration: safeSql`if(${sessions} > 0, ${avgVisitDuration}, 0)`,
   pagesPerSession: safeSql`if(${sessions} > 0, ${pagesPerSession}, 0)`,
 } as const;
 

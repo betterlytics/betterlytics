@@ -35,14 +35,17 @@ const MAX_DRIFT = 0.25;
  * look-alikes, or sits far from where they were made are left out: at their page position they
  * would land on whatever this layout has there. Clicks on the page itself have no element and are
  * drawn at their page position, unless they were on a fixed part, whose page position includes
- * the scroll.
+ * the scroll. Every element is found before any is located, so `beforeLocating` can switch from
+ * the layout clicks are compared with to the one heat is drawn on.
  */
 export function placeClicks<Host>(
   anchors: HeatmapClickAnchor[],
   find: (selector: string) => Candidate<Host>[],
   pageHeight: number,
+  beforeLocating?: () => void,
 ): PlacedClicks<Host> {
   const found = new Map<string, Candidate<Host>[]>();
+  const picked: { anchor: HeatmapClickAnchor; candidate: Candidate<Host> }[] = [];
   const located = new Map<Candidate<Host>, LocatedElement<Host>>();
   const layers: PlacedClicks<Host> = new Map();
 
@@ -63,7 +66,11 @@ export function placeClicks<Host>(
       found.set(anchor.selector, candidates);
     }
     const candidate = pick(candidates, anchor, pageHeight);
-    if (!candidate) continue;
+    if (candidate) picked.push({ anchor, candidate });
+  }
+
+  beforeLocating?.();
+  for (const { anchor, candidate } of picked) {
     let box = located.get(candidate);
     if (!box) {
       box = candidate.locate();
@@ -132,11 +139,10 @@ export function findInDocument(doc: Document): (selector: string) => Candidate<H
     for (const element of Array.from(matches)) {
       const rect = element.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) continue;
-      const box = onPage(rect, view);
       const scroller = view ? scrollingArea(element, view) : null;
       candidates.push({
-        area: scroller ? onPage(scroller.getBoundingClientRect(), view) : box,
-        locate: () => locate(element, view, box),
+        area: onPage(scroller ? scroller.getBoundingClientRect() : rect, view),
+        locate: () => locate(element, view),
       });
     }
     return candidates;
@@ -152,9 +158,9 @@ function onPage(rect: ElementBox, view: Window | null): ElementBox {
   };
 }
 
-function locate(element: Element, view: Window | null, page: ElementBox): LocatedElement<HTMLElement> {
+function locate(element: Element, view: Window | null): LocatedElement<HTMLElement> {
   const host = view ? hostOf(element, view) : null;
-  if (!host) return { host: null, ...page };
+  if (!host) return { host: null, ...onPage(element.getBoundingClientRect(), view) };
   if (view?.getComputedStyle(host).position === 'static') {
     host.style.setProperty('position', 'relative', 'important');
     host.style.setProperty('inset', 'auto', 'important');

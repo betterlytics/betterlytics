@@ -195,7 +195,10 @@ describe('getSchemaDescription', () => {
       scope: 'session',
       unit: expect.stringContaining('percent'),
     });
-    expect(metrics.find((m) => m.key === 'avg_session_duration')?.unit).toContain('seconds');
+    expect(metrics.find((m) => m.key === 'avg_session_duration')).toMatchObject({
+      unit: expect.stringContaining('seconds'),
+      description: expect.stringContaining('bounces included'),
+    });
     expect(dimensions.find((d) => d.key === 'utm_source')?.scope).toBe('session');
     expect(dimensions.find((d) => d.key === 'page')?.scope).toBe('event');
   });

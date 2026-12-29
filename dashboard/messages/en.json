@@ -4104,6 +4104,7 @@
         "noPages": "No pages visited in this period",
         "widenRange": "Try a wider date range.",
         "noCaptureEditor": "Capture this page to see its heatmap",
+        "noCaptureEditorMobile": "Capture this page on a computer to see its heatmap",
         "noCaptureViewer": "An editor can capture this page to show its heatmap"
       },
       "loadError": {
@@ -4887,6 +4888,7 @@
   },
   "validation": {
     "termsOfServiceRequired": "You must accept the terms of service to continue.",
+    "onboardingAlreadyComplete": "Onboarding is already complete.",
     "urlMustBeOnDomain": "URL must be on {domain} or a subdomain",
     "monitorAlreadyExists": "A monitor for this URL already exists",
     "statusPageSlugTaken": "This URL slug is already in use",

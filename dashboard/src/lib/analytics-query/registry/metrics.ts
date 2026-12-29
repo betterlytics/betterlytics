@@ -71,7 +71,7 @@ export const METRICS = [
     scope: 'session',
     unit: 'seconds',
     description:
-      'Average session length, first to last event: the total time of the sessions divided by the sessions with more than one pageview. `0` when every session bounced, and `null` without sessions.',
+      'Average session length, first to last event: the total time of the sessions divided by the number of sessions, bounces included, or `null` without sessions. A session with a single event counts as 0 seconds.',
   },
   {
     key: 'pages_per_session',

@@ -130,7 +130,7 @@ describe('buildAnalyticsQuery', () => {
       'if(count() > 0, 100 * (count() - countIf(pageview_count > 1)) / count(), NULL) AS bounce_rate',
     );
     expect(result.taggedSql).toContain(
-      "if(count() > 0, if(countIf(pageview_count > 1) > 0, sum(dateDiff('second', session_start, session_end)) / countIf(pageview_count > 1), 0), NULL) AS avg_session_duration",
+      "if(count() > 0, sum(dateDiff('second', session_start, session_end)) / count(), NULL) AS avg_session_duration",
     );
     expect(result.taggedSql).toContain(
       'if(count() > 0, sum(pageview_count) / count(), NULL) AS pages_per_session',

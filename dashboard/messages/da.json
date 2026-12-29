@@ -4104,6 +4104,7 @@
         "noPages": "Ingen besøgte sider i denne periode",
         "widenRange": "Prøv en længere periode.",
         "noCaptureEditor": "Optag siden for at se dens heatmap",
+        "noCaptureEditorMobile": "Optag siden på en computer for at se dens heatmap",
         "noCaptureViewer": "En redaktør kan optage siden for at vise dens heatmap"
       },
       "loadError": {
@@ -4887,6 +4888,7 @@
   },
   "validation": {
     "termsOfServiceRequired": "Du skal acceptere servicevilkårene for at fortsætte.",
+    "onboardingAlreadyComplete": "Onboarding er allerede gennemført.",
     "urlMustBeOnDomain": "URL skal være på {domain} eller et underdomæne",
     "monitorAlreadyExists": "En monitor for denne URL eksisterer allerede",
     "statusPageSlugTaken": "Denne URL-slug er allerede i brug",

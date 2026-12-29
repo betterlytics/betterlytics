@@ -8,7 +8,7 @@ import { UpgradeButton } from '@/components/billing/UpgradeButton';
 import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
 import { useUpgrade } from '@/contexts/CapabilitiesProvider';
 import { isUnlimitedCount } from '@/lib/billing/capabilities';
-import type { HeatmapPageLimit } from './CaptureActions';
+import { useCanOpenCaptureWindow, type HeatmapPageLimit } from './CaptureActions';
 import { FrameMessage, FrameSpinner } from './HeatmapFrame';
 
 /** For sites that have never sent a heatmap click */
@@ -54,8 +54,10 @@ export function HeatmapLoadError({ onRetry, retrying }: { onRetry: () => void; r
 export function NoCaptureMessage({ onCapture, limit }: { onCapture: () => void; limit: HeatmapPageLimit }) {
   const t = useTranslations('components.heatmaps');
   const { hasPermission } = useDashboardAuth();
+  const canOpenWindow = useCanOpenCaptureWindow();
   const { plan } = useUpgrade((caps) => caps.heatmaps.maxPages > limit.maxPages);
   const canCapture = hasPermission('canCaptureHeatmaps');
+  const editorTitle = canOpenWindow ? t('empty.noCaptureEditor') : t('empty.noCaptureEditorMobile');
 
   if (canCapture && limit.pending) return <FrameSpinner />;
 
@@ -82,9 +84,9 @@ export function NoCaptureMessage({ onCapture, limit }: { onCapture: () => void; 
   return (
     <FrameMessage
       icon={<Camera className='h-5 w-5' />}
-      title={canCapture ? t('empty.noCaptureEditor') : t('empty.noCaptureViewer')}
+      title={canCapture ? editorTitle : t('empty.noCaptureViewer')}
     >
-      {canCapture && (
+      {canCapture && canOpenWindow && (
         <Button size='sm' className='cursor-pointer' onClick={onCapture}>
           {t('capture.captureButton')}
         </Button>

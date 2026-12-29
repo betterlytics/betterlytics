@@ -85,7 +85,13 @@ export function VoltGlow({ className }: { className?: string }) {
     const canvas = ref.current;
     const card = canvas?.parentElement;
     const bloom = card?.querySelector<HTMLElement>('[data-bloom]');
-    const gl = canvas?.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+    // software WebGL smears in Chrome; the CSS glow stands in
+    const gl = canvas?.getContext('webgl', {
+      antialias: false,
+      alpha: false,
+      powerPreference: 'low-power',
+      failIfMajorPerformanceCaveat: true,
+    });
     if (!canvas || !card || !bloom || !gl) return;
 
     const prog = gl.createProgram()!;
