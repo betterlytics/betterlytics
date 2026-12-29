@@ -28,7 +28,7 @@ vi.mock('@/services/analytics/query.service', () => ({ queryAnalytics: mocks.que
 
 import { GET, POST, DELETE } from '@/app/api/v1/query/route';
 import { hashToken } from '@/lib/access-tokens';
-import { QueryTimeoutError } from '@/lib/exceptions';
+import { QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
 import { checkMcpRateLimit } from '@/mcp/rate-limit';
 
 const LIMIT = 60;
@@ -435,6 +435,20 @@ describe('POST /api/v1/query failures', () => {
       error:
         "The query took longer than 10 seconds and was stopped. Don't retry it automatically. Shorten the range or use fewer filters first.",
       code: 'query_timeout',
+    });
+  });
+
+  it('answers a query that found no free slot with 429 and a Retry-After of 5 seconds', async () => {
+    keyFor();
+    mocks.queryAnalytics.mockRejectedValueOnce(new TooManyQueriesError());
+
+    const response = await post(QUERY);
+
+    expect(response.status).toBe(429);
+    expect(response.headers.get('Retry-After')).toBe('5');
+    expect(await response.json()).toEqual({
+      error: 'Too many queries are running at once. Try again in a few seconds.',
+      code: 'rate_limited',
     });
   });
 

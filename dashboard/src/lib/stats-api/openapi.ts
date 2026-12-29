@@ -7,6 +7,7 @@ import {
 } from '@/entities/analytics/statsApi.entities';
 import { QueryResultSchema, queryRangeIssues } from '@/entities/analytics/query.entities';
 import { STATS_API_DOCS_URL } from '@/constants/statsApi';
+import { TooManyQueriesError } from '@/lib/exceptions';
 import {
   STATS_API_ERROR_CODES,
   STATS_API_ERRORS,
@@ -112,6 +113,11 @@ function rangeExample(summary: string, query: RangeExampleQuery) {
   return { summary: `invalid_query: ${summary}`, value: errorBody('invalid_query', undefined, issues) };
 }
 
+const TOO_MANY_QUERIES_EXAMPLE = {
+  summary: 'rate_limited: too many queries at once',
+  value: errorBody('rate_limited', new TooManyQueriesError().message),
+};
+
 const RANGE_EXAMPLES = {
   invalid_query_granularity: rangeExample("a granularity the range doesn't take", {
     timeRange: '7d',
@@ -138,6 +144,7 @@ function errorResponses() {
       const examples = [
         ...codes.map((code) => [code, { summary: code, value: EXAMPLES[code] ?? errorBody(code) }]),
         ...(codes.includes('invalid_query') ? Object.entries(RANGE_EXAMPLES) : []),
+        ...(codes.includes('rate_limited') ? [['rate_limited_too_many_queries', TOO_MANY_QUERIES_EXAMPLE]] : []),
       ];
       const response = {
         description: statusDescription(codes),

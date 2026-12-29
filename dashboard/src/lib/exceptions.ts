@@ -36,6 +36,17 @@ export class QueryTimeoutError extends Error {
   }
 }
 
+/** No query slot came free in time. The message is safe to show to API and MCP callers. */
+export class TooManyQueriesError extends Error {
+  constructor() {
+    super('Too many queries are running at once. Try again in a few seconds.');
+    this.name = 'TooManyQueriesError';
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, TooManyQueriesError);
+    }
+  }
+}
+
 /**
  * UserException is a special exception type that indicates an error message
  * that is safe to show to the end user. All other exceptions should be

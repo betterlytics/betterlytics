@@ -1,11 +1,14 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ClickHouseError } from '@clickhouse/client';
 
 const query = vi.hoisted(() => vi.fn());
+const refusedTotal = vi.hoisted(() => ({ inc: vi.fn() }));
 
 vi.mock('@/lib/clickhouse', () => ({
   clickhouse: { query },
 }));
+
+vi.mock('@/lib/analytics-query/metrics', () => ({ analyticsQueriesRefusedTotal: refusedTotal }));
 
 vi.mock('@/lib/env', () => ({
   env: {
@@ -16,7 +19,7 @@ vi.mock('@/lib/env', () => ({
 }));
 
 import { runAnalyticsQuery } from './query.repository';
-import { QueryTimeoutError } from '@/lib/exceptions';
+import { QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
 import { planQuery } from '@/lib/analytics-query/planner';
 import type { AnalyticsQueryInput } from '@/entities/analytics/query.entities';
 
@@ -31,6 +34,21 @@ function returns(rows: Record<string, unknown>[]) {
 function fails(error: Error) {
   query.mockReturnValue({ toPromise: () => Promise.reject(error) });
 }
+
+/** Every query runs until the test ends it, in the order the queries reached ClickHouse. */
+function hangs() {
+  const running: { end: () => void }[] = [];
+  query.mockImplementation(() => ({
+    toPromise: () => new Promise((resolve) => running.push({ end: () => resolve([]) })),
+  }));
+  return running;
+}
+
+const TIMEOUT = new ClickHouseError({
+  message: 'Timeout exceeded: elapsed 10.0 seconds',
+  code: '159',
+  type: 'TIMEOUT_EXCEEDED',
+});
 
 describe('query repository', () => {
   beforeEach(() => {
@@ -51,13 +69,7 @@ describe('query repository', () => {
   });
 
   it('turns a ClickHouse timeout into a QueryTimeoutError', async () => {
-    fails(
-      new ClickHouseError({
-        message: 'Timeout exceeded: elapsed 10.0 seconds',
-        code: '159',
-        type: 'TIMEOUT_EXCEEDED',
-      }),
-    );
+    fails(TIMEOUT);
 
     await expect(runAnalyticsQuery(EVENTS, 'site-1')).rejects.toThrow(QueryTimeoutError);
     await expect(runAnalyticsQuery(EVENTS, 'site-1')).rejects.toThrow(
@@ -198,5 +210,82 @@ describe('query repository', () => {
         expect(results).toEqual([{ date: '2026-11-16', visitors: 2 }]);
       }
     });
+  });
+});
+
+// The slots are per process, so every test ends the queries it started.
+describe('query slots', () => {
+  const settle = () => vi.advanceTimersByTimeAsync(0);
+  const sites = (prefix: string, count: number) => Array.from({ length: count }, (_, i) => `${prefix}-${i}`);
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    query.mockReset();
+    refusedTotal.inc.mockReset();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('runs 3 queries of a dashboard at once, and starts the next when one ends', async () => {
+    const running = hangs();
+    const queries = Array.from({ length: 4 }, () => runAnalyticsQuery(EVENTS, 'one-dashboard'));
+
+    await settle();
+    expect(running).toHaveLength(3);
+    running[0]!.end();
+    await settle();
+    expect(running).toHaveLength(4);
+    running.slice(1).forEach((run) => run.end());
+    await Promise.all(queries);
+  });
+
+  it('runs 6 queries at once over all dashboards, and starts the next when one ends', async () => {
+    const running = hangs();
+    const queries = sites('many', 7).map((site) => runAnalyticsQuery(EVENTS, site));
+
+    await settle();
+    expect(running).toHaveLength(6);
+    running[0]!.end();
+    await settle();
+    expect(running).toHaveLength(7);
+    running.slice(1).forEach((run) => run.end());
+    await Promise.all(queries);
+  });
+
+  it.each([
+    ['its dashboard', ['full', 'full', 'full'], 'full', 'dashboard'],
+    ['the total', sites('busy', 6), 'waiting', 'total'],
+  ])('refuses a query after 15 s while %s is full, and never runs it', async (_label, held, site, reason) => {
+    const running = hangs();
+    const queries = held.map((heldSite) => runAnalyticsQuery(EVENTS, heldSite));
+    const refused = expect(runAnalyticsQuery(EVENTS, site)).rejects.toThrow(TooManyQueriesError);
+
+    await vi.advanceTimersByTimeAsync(14_999);
+    expect(refusedTotal.inc).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await refused;
+    expect(refusedTotal.inc).toHaveBeenCalledWith({ reason });
+
+    running.forEach((run) => run.end());
+    await Promise.all(queries);
+    await settle();
+    expect(query).toHaveBeenCalledTimes(held.length);
+  });
+
+  it.each([
+    ['an error', new Error('socket hang up')],
+    ['the time limit', TIMEOUT],
+  ])('frees the slot of a query that ended in %s', async (_label, error) => {
+    fails(error);
+    for (let i = 0; i < 3; i++) await expect(runAnalyticsQuery(EVENTS, 'failing')).rejects.toThrow();
+
+    const running = hangs();
+    const queries = Array.from({ length: 3 }, () => runAnalyticsQuery(EVENTS, 'failing'));
+    await settle();
+    expect(running).toHaveLength(3);
+    running.forEach((run) => run.end());
+    await Promise.all(queries);
   });
 });

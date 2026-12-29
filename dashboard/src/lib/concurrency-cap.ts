@@ -25,3 +25,49 @@ export function createConcurrencyCap(perKey: number, total: number): (key: strin
     return { release };
   };
 }
+
+/**
+ * Like createConcurrencyCap, but a caller over a limit waits up to maxWaitMs for a slot and is refused only then.
+ * A freed slot goes to the first caller in line whose key has room, so a key at its limit holds up no other key.
+ */
+export function createWaitingConcurrencyCap(
+  perKey: number,
+  total: number,
+  maxWaitMs: number,
+): (key: string) => Promise<SlotResult> {
+  type Waiter = { key: string; leave: (slot: SlotResult) => void };
+  const acquireNow = createConcurrencyCap(perKey, total);
+  const waiting: Waiter[] = [];
+
+  function tryAcquire(key: string): SlotResult {
+    const slot = acquireNow(key);
+    if ('refused' in slot) return slot;
+    return {
+      release: () => {
+        slot.release();
+        for (const waiter of [...waiting]) {
+          const next = tryAcquire(waiter.key);
+          if ('release' in next) waiter.leave(next);
+        }
+      },
+    };
+  }
+
+  return function acquire(key: string): Promise<SlotResult> {
+    const slot = tryAcquire(key);
+    if ('release' in slot) return Promise.resolve(slot);
+    return new Promise((resolve) => {
+      const waiter: Waiter = {
+        key,
+        leave: (result) => {
+          clearTimeout(timer);
+          waiting.splice(waiting.indexOf(waiter), 1);
+          resolve(result);
+        },
+      };
+      // At the deadline the caller learns which limit is still full
+      const timer = setTimeout(() => waiter.leave(tryAcquire(key)), maxWaitMs);
+      waiting.push(waiter);
+    });
+  };
+}

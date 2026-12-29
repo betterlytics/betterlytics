@@ -192,7 +192,7 @@ Errors are JSON with an `error` message for people and a `code` for programs. Ch
 | `401` | `invalid_api_key` | The key is unknown, revoked or belongs to a deleted dashboard, or isn't a dashboard API key. |
 | `401` | `api_key_expired` | The key has expired. Create a new one. |
 | `405` | `method_not_allowed` | The request isn't a `POST`. |
-| `429` | `rate_limited` | The dashboard is over its [rate limit](#limits) of 60 requests per minute. Wait the number of seconds in the `Retry-After` header. |
+| `429` | `rate_limited` | The dashboard is over its [rate limit](#limits) of 60 requests per minute, or too many queries are running at once. Wait the number of seconds in the `Retry-After` header. |
 | `500` | `internal_error` | The request failed on our side. Try again later. |
 | `504` | `query_timeout` | The query took longer than 10 seconds and was stopped. Don't retry it automatically. Shorten the range or use fewer filters first. |
 
@@ -219,9 +219,11 @@ Each problem in `issues` has a code too: `unknown_field` for a field the API doe
 
 ## Limits
 
-Each dashboard can make 60 requests per minute. All keys of a dashboard share that allowance, so more keys don't add capacity, and it is counted apart from the MCP server's, so a script can't use up an agent's requests. Every request with a valid key counts, including an invalid query that gets a `400`. Requests with an invalid key don't count, and neither do requests refused with `429`. A request over the limit gets `429` with a `Retry-After` header in seconds.
+Each dashboard can make 60 requests per minute. All keys of a dashboard share that allowance, so more keys don't add capacity, and it is counted apart from the MCP server's, so a script can't use up an agent's requests. Every request with a valid key counts, including an invalid query that gets a `400`. Requests with an invalid key don't count, and neither do requests over the limit. A request over the limit gets `429` with a `Retry-After` header in seconds.
 
 A query can have at most 10 dimensions and 20 filters, each filter at most 100 values, and each value at most 500 characters; more gets a `400` at the field. A query that runs longer than 10 seconds is stopped and gets `504`.
+
+A dashboard can run 3 queries at once. More wait up to 15 seconds for their turn, then get `429`. With the wait, a request can take about 25 seconds, so give your client a timeout of at least 30.
 
 ## Compatibility
 

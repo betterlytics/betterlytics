@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { QUERY_TIME_LIMIT_SECONDS } from '@/entities/analytics/query.entities';
-import { QueryTimeoutError } from '@/lib/exceptions';
+import { QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
 import { STATS_API_REQUESTS_PER_WINDOW } from '@/lib/stats-api/rate-limit';
 
 // Every error response of the stats API, so its codes, statuses and messages live in one place.
 
 const API_REALM = 'betterlytics-api';
+const TOO_MANY_QUERIES_RETRY_AFTER_SECONDS = 5;
 
 /**
  * Each error code with its status, its message and when it is sent. The route answers with these, and the OpenAPI
@@ -33,7 +34,7 @@ export const STATS_API_ERRORS = {
   rate_limited: {
     status: 429,
     message: 'Rate limit exceeded',
-    when: `The dashboard is over its rate limit of ${STATS_API_REQUESTS_PER_WINDOW} requests per minute. Wait the number of seconds in the \`Retry-After\` header.`,
+    when: `The dashboard is over its rate limit of ${STATS_API_REQUESTS_PER_WINDOW} requests per minute, or too many queries are running at once. Wait the number of seconds in the \`Retry-After\` header.`,
   },
   internal_error: {
     status: 500,
@@ -114,6 +115,11 @@ export const StatsApiError = {
   rateLimited: (retryAfterMs: number) =>
     errorResponse('rate_limited', {
       headers: { 'Retry-After': String(Math.max(1, Math.ceil(retryAfterMs / 1000))) },
+    }),
+  tooManyQueries: (error: TooManyQueriesError) =>
+    errorResponse('rate_limited', {
+      message: error.message,
+      headers: { 'Retry-After': String(TOO_MANY_QUERIES_RETRY_AFTER_SECONDS) },
     }),
   invalidJson: () => errorResponse('invalid_json'),
   invalidQuery: (error: z.ZodError) => errorResponse('invalid_query', { issues: toIssues(error) }),

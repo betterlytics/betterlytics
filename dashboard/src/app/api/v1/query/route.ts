@@ -6,7 +6,7 @@ import { queryAnalytics } from '@/services/analytics/query.service';
 import { checkStatsApiRateLimit } from '@/lib/stats-api/rate-limit';
 import { statsApiRateLimitHitsTotal } from '@/lib/stats-api/metrics';
 import { StatsApiError } from '@/lib/stats-api/errors';
-import { QueryTimeoutError } from '@/lib/exceptions';
+import { QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
 import { BEARER_CREDENTIALS } from '@/lib/access-tokens';
 
 export const runtime = 'nodejs';
@@ -51,6 +51,7 @@ export async function POST(req: NextRequest) {
   try {
     return Response.json(toStatsApiResponse(await queryAnalytics(parsed.data, siteId)));
   } catch (error) {
+    if (error instanceof TooManyQueriesError) return StatsApiError.tooManyQueries(error);
     if (error instanceof QueryTimeoutError) {
       console.warn('Stats API query timed out:', { dashboardId });
       return StatsApiError.queryTimeout(error);

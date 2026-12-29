@@ -1,6 +1,7 @@
 import { ClickHouseError } from '@clickhouse/client';
 import { clickhouse } from '@/lib/clickhouse';
-import { QueryTimeoutError } from '@/lib/exceptions';
+import { createWaitingConcurrencyCap } from '@/lib/concurrency-cap';
+import { QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
 import {
   QUERY_TIME_LIMIT_SECONDS,
   QueryResultSchema,
@@ -8,12 +9,29 @@ import {
   type QueryResult,
 } from '@/entities/analytics/query.entities';
 import type { QueryPlan } from '@/lib/analytics-query/planner';
+import { analyticsQueriesRefusedTotal } from '@/lib/analytics-query/metrics';
 import { buildAnalyticsQuery, type BuiltQuery } from '@/lib/analytics-query/query-builder/builder';
 import { formatBucketDate, formatLocalTime } from '@/lib/analytics-query/query-builder/buckets';
 
 const TIMEOUT_EXCEEDED = '159';
 
-async function runLimitedQuery({ taggedSql, taggedParams }: BuiltQuery): Promise<QueryResult> {
+// Stats API and MCP queries at once, per dashboard (by its site id) and in all. 6 leaves 4 of the ClickHouse
+// client's 10 connections for the dashboard's own queries, and 6 times a query's memory limit must fit in memory.
+const MAX_QUERIES_PER_DASHBOARD = 3;
+const MAX_QUERIES_IN_TOTAL = 6;
+const MAX_WAIT_FOR_SLOT_MS = 15_000;
+const acquireQuerySlot = createWaitingConcurrencyCap(
+  MAX_QUERIES_PER_DASHBOARD,
+  MAX_QUERIES_IN_TOTAL,
+  MAX_WAIT_FOR_SLOT_MS,
+);
+
+async function runLimitedQuery({ taggedSql, taggedParams }: BuiltQuery, siteId: string): Promise<QueryResult> {
+  const slot = await acquireQuerySlot(siteId);
+  if ('refused' in slot) {
+    analyticsQueriesRefusedTotal.inc({ reason: slot.refused === 'key' ? 'dashboard' : 'total' });
+    throw new TooManyQueriesError();
+  }
   try {
     const result = await clickhouse
       .query(taggedSql, {
@@ -27,6 +45,8 @@ async function runLimitedQuery({ taggedSql, taggedParams }: BuiltQuery): Promise
       throw new QueryTimeoutError(QUERY_TIME_LIMIT_SECONDS);
     }
     throw error;
+  } finally {
+    slot.release();
   }
 }
 
@@ -36,7 +56,7 @@ async function runLimitedQuery({ taggedSql, taggedParams }: BuiltQuery): Promise
  */
 export async function runAnalyticsQuery(plan: QueryPlan, siteId: string): Promise<QueryResponse> {
   const query = buildAnalyticsQuery(plan, siteId);
-  const rows = await runLimitedQuery(query);
+  const rows = await runLimitedQuery(query, siteId);
   const { granularity, range } = query;
   const { timezone } = plan;
   const results = rows

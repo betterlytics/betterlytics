@@ -64,7 +64,7 @@ vi.mock('@/mcp/tools/statusPages', async (importOriginal) => ({
 
 import { createMcpServer, dashboardToolNames } from '@/mcp/server';
 import { rateLimitKeys } from '@/mcp/rate-limit';
-import { QueryTimeoutError } from '@/lib/exceptions';
+import { QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
 
 const SHOP: McpDashboard = {
   dashboardId: 'dash-shop',
@@ -334,6 +334,18 @@ describe('createMcpServer', () => {
       "Error: The query took longer than 10 seconds and was stopped. Don't retry it automatically. Shorten the range or use fewer filters first.",
     );
   });
+
+  it.each(['query', 'query_sessions'])(
+    '%s answers a query that found no free slot with its plain message',
+    async (name) => {
+      execute.executeQuery.mockRejectedValueOnce(new TooManyQueriesError());
+      const client = await connect(single);
+
+      const result = await client.callTool({ name, arguments: { ...RANGE, metrics: ['visitors'] } });
+      expect(result.isError).toBe(true);
+      expect(text(result)).toBe('Error: Too many queries are running at once. Try again in a few seconds.');
+    },
+  );
 
   describe.each(DASHBOARD_TOOLS)('$name', ({ name, args, fn, ids }) => {
     const expectedIds = (dashboard: McpDashboard) => ids.map((key) => dashboard[key]);

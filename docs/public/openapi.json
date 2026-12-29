@@ -314,7 +314,7 @@
             }
           },
           "429": {
-            "description": "The dashboard is over its rate limit of 60 requests per minute. Wait the number of seconds in the `Retry-After` header.",
+            "description": "The dashboard is over its rate limit of 60 requests per minute, or too many queries are running at once. Wait the number of seconds in the `Retry-After` header.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before the next request.",
@@ -353,6 +353,13 @@
                     "summary": "rate_limited",
                     "value": {
                       "error": "Rate limit exceeded",
+                      "code": "rate_limited"
+                    }
+                  },
+                  "rate_limited_too_many_queries": {
+                    "summary": "rate_limited: too many queries at once",
+                    "value": {
+                      "error": "Too many queries are running at once. Try again in a few seconds.",
                       "code": "rate_limited"
                     }
                   }
