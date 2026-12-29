@@ -58,6 +58,17 @@ describe('createConcurrencyCap', () => {
     expect(acquire('a')).toHaveProperty('release');
     expect(acquire('a')).toEqual({ refused: 'key' });
   });
+
+  it('counts the slots each key holds', () => {
+    const acquire = createConcurrencyCap(3, 10);
+    const release = releaseOf(acquire('a'));
+    acquire('a');
+    acquire('b');
+
+    expect([acquire.held('a'), acquire.held('b'), acquire.held('c')]).toEqual([2, 1, 0]);
+    release();
+    expect(acquire.held('a')).toBe(1);
+  });
 });
 
 describe('createWaitingConcurrencyCap', () => {
@@ -92,7 +103,21 @@ describe('createWaitingConcurrencyCap', () => {
     expect(waiter.slot).toHaveProperty('release');
   });
 
-  it('gives freed slots to the callers in the order they came', async () => {
+  it('gives a freed slot to the key that holds the fewest, ahead of keys that came first', async () => {
+    const acquire = createWaitingConcurrencyCap(3, 6, 1_000);
+    const releaseA = releaseOf(await acquire('a'));
+    for (const key of ['a', 'a', 'b', 'b', 'b']) await acquire(key);
+    const [moreA, moreB] = [watch(acquire('a')), watch(acquire('b'))];
+    const c = watch(acquire('c'));
+
+    releaseA();
+    await settle();
+    expect(c.slot).toHaveProperty('release');
+    expect(moreA.slot).toBeUndefined();
+    expect(moreB.slot).toBeUndefined();
+  });
+
+  it('gives freed slots to keys that hold as many in the order their callers came', async () => {
     const acquire = createWaitingConcurrencyCap(5, 1, 1_000);
     const first = releaseOf(await acquire('a'));
     const [b, c, d] = ['b', 'c', 'd'].map((key) => watch(acquire(key)));

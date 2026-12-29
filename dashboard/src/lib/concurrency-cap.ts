@@ -2,12 +2,13 @@
 // lib/rate-limit.ts. release() is idempotent so a pipeline callback can call it freely.
 export type SlotRelease = () => void;
 export type SlotResult = { release: SlotRelease } | { refused: 'key' | 'total' };
+export type ConcurrencyCap = ((key: string) => SlotResult) & { held: (key: string) => number };
 
-export function createConcurrencyCap(perKey: number, total: number): (key: string) => SlotResult {
+export function createConcurrencyCap(perKey: number, total: number): ConcurrencyCap {
   const perKeyCounts = new Map<string, number>();
   let running = 0;
 
-  return function acquire(key: string): SlotResult {
+  function acquire(key: string): SlotResult {
     const current = perKeyCounts.get(key) ?? 0;
     if (current >= perKey) return { refused: 'key' };
     if (running >= total) return { refused: 'total' };
@@ -23,12 +24,15 @@ export function createConcurrencyCap(perKey: number, total: number): (key: strin
       else perKeyCounts.set(key, remaining);
     };
     return { release };
-  };
+  }
+
+  return Object.assign(acquire, { held: (key: string) => perKeyCounts.get(key) ?? 0 });
 }
 
 /**
  * Like createConcurrencyCap, but a caller over a limit waits up to maxWaitMs for a slot and is refused only then.
- * A freed slot goes to the first caller in line whose key has room, so a key at its limit holds up no other key.
+ * A freed slot goes to the waiting caller whose key holds the fewest slots, and among equals to the one that waited
+ * longest, so keys that keep their limit full can't lock out another key.
  */
 export function createWaitingConcurrencyCap(
   perKey: number,
@@ -45,7 +49,9 @@ export function createWaitingConcurrencyCap(
     return {
       release: () => {
         slot.release();
-        for (const waiter of [...waiting]) {
+        // A stable sort keeps the order of arrival among keys that hold as many slots
+        const fewestHeldFirst = [...waiting].sort((a, b) => acquireNow.held(a.key) - acquireNow.held(b.key));
+        for (const waiter of fewestHeldFirst) {
           const next = tryAcquire(waiter.key);
           if ('release' in next) waiter.leave(next);
         }
