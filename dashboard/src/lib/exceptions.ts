@@ -36,6 +36,19 @@ export class QueryTimeoutError extends Error {
   }
 }
 
+/** ClickHouse stopped a query at its memory limit. The message is safe to show to API and MCP callers. */
+export class QueryMemoryLimitError extends Error {
+  constructor(gigabytes: number) {
+    super(
+      `The query needed more than ${gigabytes} GB of memory and was stopped. Shorten the range, or use fewer dimensions or metrics.`,
+    );
+    this.name = 'QueryMemoryLimitError';
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, QueryMemoryLimitError);
+    }
+  }
+}
+
 /** No query slot came free in time. The message is safe to show to API and MCP callers. */
 export class TooManyQueriesError extends Error {
   constructor() {

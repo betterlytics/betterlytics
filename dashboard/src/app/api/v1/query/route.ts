@@ -6,7 +6,7 @@ import { queryAnalytics } from '@/services/analytics/query.service';
 import { checkStatsApiRateLimit } from '@/lib/stats-api/rate-limit';
 import { statsApiRateLimitHitsTotal } from '@/lib/stats-api/metrics';
 import { StatsApiError } from '@/lib/stats-api/errors';
-import { QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
+import { QueryMemoryLimitError, QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
 import { BEARER_CREDENTIALS } from '@/lib/access-tokens';
 
 export const runtime = 'nodejs';
@@ -55,6 +55,10 @@ export async function POST(req: NextRequest) {
     if (error instanceof QueryTimeoutError) {
       console.warn('Stats API query timed out:', { dashboardId });
       return StatsApiError.queryTimeout(error);
+    }
+    if (error instanceof QueryMemoryLimitError) {
+      console.warn('Stats API query hit the memory limit:', { dashboardId });
+      return StatsApiError.queryMemoryLimit(error);
     }
     console.error('Stats API query failed:', { dashboardId, error });
     return StatsApiError.internalError();

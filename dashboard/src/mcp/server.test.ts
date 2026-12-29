@@ -64,7 +64,7 @@ vi.mock('@/mcp/tools/statusPages', async (importOriginal) => ({
 
 import { createMcpServer, dashboardToolNames } from '@/mcp/server';
 import { rateLimitKeys } from '@/mcp/rate-limit';
-import { QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
+import { QueryMemoryLimitError, QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
 
 const SHOP: McpDashboard = {
   dashboardId: 'dash-shop',
@@ -334,6 +334,20 @@ describe('createMcpServer', () => {
       "Error: The query took longer than 10 seconds and was stopped. Don't retry it automatically. Shorten the range or use fewer filters first.",
     );
   });
+
+  it.each(['query', 'query_sessions'])(
+    '%s answers a query stopped at the memory limit with its plain message',
+    async (name) => {
+      execute.executeQuery.mockRejectedValueOnce(new QueryMemoryLimitError(1));
+      const client = await connect(single);
+
+      const result = await client.callTool({ name, arguments: { ...RANGE, metrics: ['visitors'] } });
+      expect(result.isError).toBe(true);
+      expect(text(result)).toBe(
+        'Error: The query needed more than 1 GB of memory and was stopped. Shorten the range, or use fewer dimensions or metrics.',
+      );
+    },
+  );
 
   it.each(['query', 'query_sessions'])(
     '%s answers a query that found no free slot with its plain message',

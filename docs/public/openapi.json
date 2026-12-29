@@ -95,7 +95,7 @@
             }
           },
           "400": {
-            "description": "`invalid_json`: the body isn't valid JSON. `invalid_query`: the query is invalid. `issues` lists each problem with its field.",
+            "description": "`invalid_json`: the body isn't valid JSON. `invalid_query`: the query is invalid. `issues` lists each problem with its field. `query_memory_limit`: the query needed more than 1 GB of memory and was stopped. Shorten the range, or use fewer dimensions or metrics.",
             "content": {
               "application/json": {
                 "schema": {
@@ -110,7 +110,8 @@
                       "description": "Extensible enum: the API can add values. What went wrong, as a code that stays the same.",
                       "examples": [
                         "invalid_json",
-                        "invalid_query"
+                        "invalid_query",
+                        "query_memory_limit"
                       ]
                     },
                     "issues": {
@@ -152,6 +153,13 @@
                           "message": "bounce_rate can't be broken down by page: bounce_rate describes whole sessions, and page belongs to each event. Use entry_page to break sessions down by the page they started on."
                         }
                       ]
+                    }
+                  },
+                  "query_memory_limit": {
+                    "summary": "query_memory_limit",
+                    "value": {
+                      "error": "The query needed more than 1 GB of memory and was stopped. Shorten the range, or use fewer dimensions or metrics.",
+                      "code": "query_memory_limit"
                     }
                   },
                   "invalid_query_granularity": {

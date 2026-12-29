@@ -43,6 +43,13 @@ export const QUERY_MAX_FILTER_VALUE_LENGTH = 500;
  */
 export const QUERY_TIME_LIMIT_SECONDS = 10;
 
+/**
+ * ClickHouse stops a query that needs more memory than this, in GB of 1,000,000,000 bytes. Six queries run at once,
+ * and 6 GB fits the memory prod has free at its peak. A year by page and day fits up to about 500,000 billed events
+ * a month.
+ */
+export const QUERY_MEMORY_LIMIT_GB = 1;
+
 /** `is` matches any of the values and `is_not` none of them, case-insensitively, with `*` as a wildcard. */
 export const QUERY_FILTER_OPERATORS = ['is', 'is_not'] as const;
 export type QueryFilterOperator = (typeof QUERY_FILTER_OPERATORS)[number];

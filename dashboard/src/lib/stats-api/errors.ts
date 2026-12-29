@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { QUERY_TIME_LIMIT_SECONDS } from '@/entities/analytics/query.entities';
-import { QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
+import { QUERY_MEMORY_LIMIT_GB, QUERY_TIME_LIMIT_SECONDS } from '@/entities/analytics/query.entities';
+import { QueryMemoryLimitError, QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
 import { STATS_API_REQUESTS_PER_WINDOW } from '@/lib/stats-api/rate-limit';
 
 // Every error response of the stats API, so its codes, statuses and messages live in one place.
@@ -18,6 +18,12 @@ export const STATS_API_ERRORS = {
     status: 400,
     message: 'Invalid query',
     when: 'The query is invalid. `issues` lists each problem with its field.',
+  },
+  // A 400, not a 5xx: the same query would most likely fail again
+  query_memory_limit: {
+    status: 400,
+    message: new QueryMemoryLimitError(QUERY_MEMORY_LIMIT_GB).message,
+    when: new QueryMemoryLimitError(QUERY_MEMORY_LIMIT_GB).message,
   },
   missing_api_key: {
     status: 401,
@@ -124,6 +130,8 @@ export const StatsApiError = {
   invalidJson: () => errorResponse('invalid_json'),
   invalidQuery: (error: z.ZodError) => errorResponse('invalid_query', { issues: toIssues(error) }),
   queryTimeout: (error: QueryTimeoutError) => errorResponse('query_timeout', { message: error.message }),
+  queryMemoryLimit: (error: QueryMemoryLimitError) =>
+    errorResponse('query_memory_limit', { message: error.message }),
   internalError: () => errorResponse('internal_error'),
   methodNotAllowed: () => errorResponse('method_not_allowed', { headers: { Allow: 'POST' } }),
 };

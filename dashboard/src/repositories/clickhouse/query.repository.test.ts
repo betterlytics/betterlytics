@@ -19,7 +19,7 @@ vi.mock('@/lib/env', () => ({
 }));
 
 import { runAnalyticsQuery } from './query.repository';
-import { QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
+import { QueryMemoryLimitError, QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
 import { planQuery } from '@/lib/analytics-query/planner';
 import type { AnalyticsQueryInput } from '@/entities/analytics/query.entities';
 
@@ -59,12 +59,19 @@ describe('query repository', () => {
   it.each([
     ['an events query', EVENTS],
     ['a sessions query', SESSIONS],
-  ])('stops %s after 10 seconds in ClickHouse', async (_label, plan) => {
+  ])('stops %s after 10 seconds or at 1 GB in ClickHouse, spilling to disk from 500 MB', async (_label, plan) => {
     await runAnalyticsQuery(plan, 'site-1');
 
     expect(query).toHaveBeenCalledWith(
       expect.any(String),
-      expect.objectContaining({ clickhouseSettings: { max_execution_time: 10 } }),
+      expect.objectContaining({
+        clickhouseSettings: {
+          max_execution_time: 10,
+          max_memory_usage: '1000000000',
+          max_bytes_before_external_group_by: '500000000',
+          max_bytes_before_external_sort: '500000000',
+        },
+      }),
     );
   });
 
@@ -77,11 +84,43 @@ describe('query repository', () => {
     );
   });
 
+  it('turns a query over its own memory limit into a QueryMemoryLimitError', async () => {
+    fails(
+      new ClickHouseError({
+        message:
+          'Query memory limit exceeded: would use 953.95 MiB (attempt to allocate chunk of 4.00 MiB bytes), maximum: 953.67 MiB.: While executing AggregatingTransform. ',
+        code: '241',
+        type: 'MEMORY_LIMIT_EXCEEDED',
+      }),
+    );
+
+    await expect(runAnalyticsQuery(EVENTS, 'site-1')).rejects.toThrow(QueryMemoryLimitError);
+    await expect(runAnalyticsQuery(EVENTS, 'site-1')).rejects.toThrow(
+      'The query needed more than 1 GB of memory and was stopped. Shorten the range, or use fewer dimensions or metrics.',
+    );
+  });
+
+  it.each([
+    [
+      'the server running out of memory',
+      '(total) memory limit exceeded: would use 14.80 GiB (attempt to allocate chunk of 4.00 MiB bytes), current RSS: 14.61 GiB, maximum: 14.40 GiB.',
+    ],
+    [
+      'a user limit',
+      'User memory limit exceeded: would use 9.31 GiB (attempt to allocate chunk of 4.00 MiB bytes), maximum: 9.31 GiB.',
+    ],
+  ])('passes a memory error from %s on unchanged', async (_label, message) => {
+    const error = new ClickHouseError({ message, code: '241', type: 'MEMORY_LIMIT_EXCEEDED' });
+    fails(error);
+
+    await expect(runAnalyticsQuery(SESSIONS, 'site-1')).rejects.toBe(error);
+  });
+
   it('passes other ClickHouse errors on unchanged', async () => {
     const error = new ClickHouseError({
-      message: 'Memory limit exceeded',
-      code: '241',
-      type: 'MEMORY_LIMIT_EXCEEDED',
+      message: 'Too many simultaneous queries. Maximum: 100',
+      code: '202',
+      type: 'TOO_MANY_SIMULTANEOUS_QUERIES',
     });
     fails(error);
 

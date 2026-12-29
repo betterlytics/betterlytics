@@ -28,7 +28,7 @@ vi.mock('@/services/analytics/query.service', () => ({ queryAnalytics: mocks.que
 
 import { GET, POST, DELETE } from '@/app/api/v1/query/route';
 import { hashToken } from '@/lib/access-tokens';
-import { QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
+import { QueryMemoryLimitError, QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
 import { checkMcpRateLimit } from '@/mcp/rate-limit';
 
 const LIMIT = 60;
@@ -435,6 +435,21 @@ describe('POST /api/v1/query failures', () => {
       error:
         "The query took longer than 10 seconds and was stopped. Don't retry it automatically. Shorten the range or use fewer filters first.",
       code: 'query_timeout',
+    });
+  });
+
+  it('answers a query stopped at the memory limit with 400 and a plain message', async () => {
+    keyFor();
+    mocks.queryAnalytics.mockRejectedValueOnce(new QueryMemoryLimitError(1));
+    vi.spyOn(console, 'warn').mockImplementationOnce(() => {});
+
+    const response = await post(QUERY);
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      error:
+        'The query needed more than 1 GB of memory and was stopped. Shorten the range, or use fewer dimensions or metrics.',
+      code: 'query_memory_limit',
     });
   });
 

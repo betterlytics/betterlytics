@@ -1,8 +1,9 @@
 import { ClickHouseError } from '@clickhouse/client';
 import { clickhouse } from '@/lib/clickhouse';
 import { createWaitingConcurrencyCap } from '@/lib/concurrency-cap';
-import { QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
+import { QueryMemoryLimitError, QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
 import {
+  QUERY_MEMORY_LIMIT_GB,
   QUERY_TIME_LIMIT_SECONDS,
   QueryResultSchema,
   type QueryResponse,
@@ -14,6 +15,20 @@ import { buildAnalyticsQuery, type BuiltQuery } from '@/lib/analytics-query/quer
 import { formatBucketDate, formatLocalTime } from '@/lib/analytics-query/query-builder/buckets';
 
 const TIMEOUT_EXCEEDED = '159';
+const MEMORY_LIMIT_EXCEEDED = '241';
+// ClickHouse names the memory tracker in the message. A query over its own limit gets "Query"; the same code also
+// comes when the whole server runs out ("(total) memory limit exceeded"), which is no fault of the query.
+const QUERY_MEMORY_LIMIT_MESSAGE = 'Query memory limit exceeded';
+
+const QUERY_MEMORY_LIMIT_BYTES = QUERY_MEMORY_LIMIT_GB * 1_000_000_000;
+const QUERY_LIMITS = {
+  max_execution_time: QUERY_TIME_LIMIT_SECONDS,
+  max_memory_usage: String(QUERY_MEMORY_LIMIT_BYTES),
+  // Without these a query never spills to disk: ClickHouse's own threshold is a share of the server's free memory,
+  // not of the query's limit, so the query would fail at the limit instead.
+  max_bytes_before_external_group_by: String(QUERY_MEMORY_LIMIT_BYTES / 2),
+  max_bytes_before_external_sort: String(QUERY_MEMORY_LIMIT_BYTES / 2),
+};
 
 // Stats API and MCP queries at once, per dashboard (by its site id) and in all. 6 leaves 4 of the ClickHouse
 // client's 10 connections for the dashboard's own queries, and 6 times a query's memory limit must fit in memory.
@@ -34,15 +49,19 @@ async function runLimitedQuery({ taggedSql, taggedParams }: BuiltQuery, siteId: 
   }
   try {
     const result = await clickhouse
-      .query(taggedSql, {
-        params: taggedParams,
-        clickhouseSettings: { max_execution_time: QUERY_TIME_LIMIT_SECONDS },
-      })
+      .query(taggedSql, { params: taggedParams, clickhouseSettings: QUERY_LIMITS })
       .toPromise();
     return QueryResultSchema.parse(result);
   } catch (error) {
     if (error instanceof ClickHouseError && error.code === TIMEOUT_EXCEEDED) {
       throw new QueryTimeoutError(QUERY_TIME_LIMIT_SECONDS);
+    }
+    if (
+      error instanceof ClickHouseError &&
+      error.code === MEMORY_LIMIT_EXCEEDED &&
+      error.message.startsWith(QUERY_MEMORY_LIMIT_MESSAGE)
+    ) {
+      throw new QueryMemoryLimitError(QUERY_MEMORY_LIMIT_GB);
     }
     throw error;
   } finally {
