@@ -6,6 +6,7 @@ import {
   UserSettings,
   UserSettingsUpdateSchema,
 } from '@/entities/account/userSettings.entities';
+import type { TimeRangePresetValue } from '@/utils/timeRanges';
 import { withUserAuth, getCachedSession } from '@/auth/auth-actions';
 import * as UserSettingsService from '@/services/account/userSettings.service';
 import * as UserRepository from '@/repositories/postgres/user.repository';
@@ -40,6 +41,13 @@ export const updateUserLanguageAction = withUserAuth(
 export const updateUserTimezoneAction = withUserAuth(
   async (user: User, input: { timezone: string | null }): Promise<UserSettings> => {
     const payload = UserSettingsUpdateSchema.required().pick({ timezone: true }).parse(input);
+    return UserSettingsService.updateUserSettings(user.id, payload);
+  },
+);
+
+export const updateUserDefaultDateRangeAction = withUserAuth(
+  async (user: User, input: { defaultDateRange: TimeRangePresetValue | null }): Promise<UserSettings> => {
+    const payload = UserSettingsUpdateSchema.required().pick({ defaultDateRange: true }).parse(input);
     return UserSettingsService.updateUserSettings(user.id, payload);
   },
 );
