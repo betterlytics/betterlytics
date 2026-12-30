@@ -1,14 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import moment from 'moment-timezone';
-import { fetchMonitorDailyUptime, fetchMonitorMetrics } from '@/services/analytics/monitoring.service';
+import {
+  fetchMonitorDailyUptime,
+  fetchMonitorMetrics,
+  getMonitorDeletionImpact,
+} from '@/services/analytics/monitoring.service';
 import { getUptimeBuckets } from '@/repositories/clickhouse/monitoring.repository';
+import {
+  getMonitorCheckById,
+  getMonitorDeletionImpact as getMonitorDeletionImpactRepo,
+} from '@/repositories/postgres/monitoring.repository';
+import { isFeatureEnabled } from '@/lib/feature-flags';
 
 vi.mock('@/repositories/postgres/monitoring.repository', () => ({
   getMonitorCheckById: vi.fn(async () => ({
     id: 'monitor-1',
     createdAt: new Date('2026-01-01T00:00:00Z'),
   })),
+  getMonitorDeletionImpact: vi.fn(),
 }));
+vi.mock('@/lib/feature-flags', () => ({ isFeatureEnabled: vi.fn() }));
 vi.mock('@/repositories/clickhouse/monitoring.repository', () => ({
   getUptimeBuckets: vi.fn(async () => new Map()),
   getOpenIncidentsForMonitors: vi.fn(async () => new Map()),
@@ -125,5 +136,34 @@ describe('fetchMonitorMetrics 24h pills', () => {
     expect(localHours).not.toContain('03-08 02:00');
     expect(localHours[0]).toBe('03-07 05:00');
     expect(localHours.at(-1)).toBe('03-08 05:00');
+  });
+});
+
+describe('getMonitorDeletionImpact', () => {
+  const pages = [{ id: 'page-1', name: 'Acme Status', willBeEmpty: true }];
+  const impactRepo = vi.mocked(getMonitorDeletionImpactRepo);
+  const featureEnabled = vi.mocked(isFeatureEnabled);
+
+  beforeEach(() => {
+    impactRepo.mockResolvedValue(pages);
+    featureEnabled.mockReturnValue(true);
+  });
+
+  it('returns the affected status pages when public status pages are enabled', async () => {
+    expect(await getMonitorDeletionImpact('dashboard-1', 'monitor-1')).toEqual(pages);
+    expect(featureEnabled).toHaveBeenCalledWith('enablePublicStatusPages');
+  });
+
+  it('returns no pages when public status pages are disabled', async () => {
+    featureEnabled.mockReturnValue(false);
+
+    expect(await getMonitorDeletionImpact('dashboard-1', 'monitor-1')).toEqual([]);
+    expect(impactRepo).not.toHaveBeenCalled();
+  });
+
+  it('rejects an unknown monitor', async () => {
+    vi.mocked(getMonitorCheckById).mockResolvedValueOnce(null);
+
+    await expect(getMonitorDeletionImpact('dashboard-1', 'monitor-1')).rejects.toThrow('Monitor not found');
   });
 });
