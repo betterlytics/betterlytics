@@ -165,13 +165,26 @@ function parsedDimension(name: string): ParsedDimension {
   return parsed;
 }
 
+/**
+ * `*` next to other values already matches every value, so it stands alone: the SQL builders read only a lone `*` as
+ * "has a value", and any other pattern list with one would also match rows without a value.
+ */
+function plannedValues(values: string[]): string[] {
+  return values.some((value) => /^\*+$/.test(value)) ? ['*'] : values;
+}
+
 function toPlannedFilter(filter: NonNullable<AnalyticsQueryInput['filters']>[number]): PlannedFilter {
   const parsed = parsedDimension(filter.dimension);
   const column: PlannedFilter['column'] =
     parsed.kind === 'fixed'
       ? parsed.definition.filterColumn
       : (`${PROPERTY_SOURCES[parsed.source].prefix}${parsed.key}` as FilterColumn);
-  return { scope: dimensionScope(parsed), column, operator: OPERATORS[filter.operator], values: filter.values };
+  return {
+    scope: dimensionScope(parsed),
+    column,
+    operator: OPERATORS[filter.operator],
+    values: plannedValues(filter.values),
+  };
 }
 
 /** Which table answers each metric, as one part per table (and per bucket rule in an events time series). */

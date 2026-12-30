@@ -134,6 +134,17 @@ describe('planQuery', () => {
     ]);
   });
 
+  it.each([[['*', 'EUR']], [['EUR', '**']]])(
+    'reads %j as a lone *, so rows without a value stay out',
+    (values) => {
+      const plan = planQuery(
+        input({ filters: [{ dimension: 'event_property.currency', operator: 'is', values }] }),
+      );
+
+      expect(plan.filters[0].values).toEqual(['*']);
+    },
+  );
+
   it('drops duplicate metrics and dimensions and names each dimension by its position', () => {
     const plan = planQuery(input({ metrics: ['visitors', 'visitors'], dimensions: ['os', 'browser', 'os'] }));
 

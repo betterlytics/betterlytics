@@ -290,6 +290,36 @@ describe('StatsApiQuerySchema', () => {
     expect(mcpIssues({ ...QUERY, filters })).toEqual([{ path, message }]);
   });
 
+  it('caps the characters of all filter values together', () => {
+    const filters = (length: number) => [
+      { dimension: 'page', operator: 'is', values: Array.from({ length: 19 }, () => 'x'.repeat(500)) },
+      { dimension: 'hostname', operator: 'is', values: ['x'.repeat(length)] },
+    ];
+
+    expect(StatsApiQuerySchema.safeParse({ ...QUERY, filters: filters(500) }).success).toBe(true);
+    expect(
+      StatsApiQuerySchema.safeParse({ ...QUERY, filters: [...filters(500), ...filters(1).slice(1)] }).error
+        ?.issues,
+    ).toEqual([
+      expect.objectContaining({
+        path: ['filters'],
+        message:
+          'The filter values of a query can have at most 10,000 characters together, and these have 10,001. Use fewer values, or a * wildcard.',
+      }),
+    ]);
+  });
+
+  it('caps metrics at 10', () => {
+    const result = StatsApiQuerySchema.safeParse({
+      ...QUERY,
+      metrics: Array.from({ length: 11 }, () => 'visitors'),
+    });
+
+    expect(result.error?.issues).toEqual([
+      expect.objectContaining({ path: ['metrics'], message: 'A query can have at most 10 metrics' }),
+    ]);
+  });
+
   it('caps dimensions at 10', () => {
     const dimensions = Array.from({ length: 11 }, (_, i) => `global_property.key${i}`);
 

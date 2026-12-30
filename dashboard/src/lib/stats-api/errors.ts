@@ -62,6 +62,9 @@ export const STATS_API_ERROR_CODES = Object.keys(STATS_API_ERRORS) as StatsApiEr
 export const STATS_API_ISSUE_CODES = ['unknown_field', 'invalid_value', 'incompatible_fields'] as const;
 export type StatsApiIssueCode = (typeof STATS_API_ISSUE_CODES)[number];
 
+/** A 400 lists at most this many problems, so a long list of bad values can't grow into a far larger response. */
+export const STATS_API_MAX_ISSUES = 100;
+
 export type StatsApiIssue = { code: StatsApiIssueCode; path: string; message: string };
 
 export type StatsApiErrorBody = { error: string; code: StatsApiErrorCode; issues?: StatsApiIssue[] };
@@ -99,7 +102,7 @@ function issueCode(issue: z.core.$ZodIssue): StatsApiIssueCode {
 }
 
 function toIssues(error: z.ZodError): StatsApiIssue[] {
-  return error.issues.flatMap((issue) => {
+  const issues = error.issues.flatMap((issue): StatsApiIssue[] => {
     // one entry per unknown field, at its own path
     if (issue.code === 'unrecognized_keys') {
       return issue.keys.map((key) => ({
@@ -110,6 +113,7 @@ function toIssues(error: z.ZodError): StatsApiIssue[] {
     }
     return [{ code: issueCode(issue), path: issue.path.join('.'), message: issue.message }];
   });
+  return issues.slice(0, STATS_API_MAX_ISSUES);
 }
 
 export const StatsApiError = {

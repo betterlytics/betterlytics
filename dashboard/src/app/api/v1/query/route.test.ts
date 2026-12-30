@@ -298,6 +298,18 @@ describe('POST /api/v1/query validation', () => {
     );
   });
 
+  it('lists at most 100 problems, so a long bad list gets a short answer', async () => {
+    keyFor();
+
+    const response = await post({
+      ...QUERY,
+      ...Object.fromEntries(Array.from({ length: 5_000 }, (_, i) => [`extra_${i}`, 1])),
+    });
+
+    expect(response.status).toBe(400);
+    expect((await response.json()).issues).toHaveLength(100);
+  });
+
   it('names both fields of a breakdown that only one table can answer', async () => {
     expect(
       (await rejected({ ...QUERY, metrics: ['pageviews', 'bounce_rate'], dimensions: ['entry_page'] })).issues,

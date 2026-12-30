@@ -145,7 +145,7 @@ Each filter is an object with a `dimension`, an `operator` (`"is"` or `"is_not"`
 ]
 ```
 
-A `*` in a value matches any run of characters: `"/blog/*"` matches every page under `/blog/`, and `"*google*"` every value that contains "google". Every other character matches literally, `%` and `_` included. A filter whose only value is `"*"` matches rows where the dimension has a value, and with `is_not` the rows where it has none. These are the [wildcard rules of the dashboard's filters](/dashboard/filtering#filter-operators-and-matching).
+A `*` in a value matches any run of characters: `"/blog/*"` matches every page under `/blog/`, and `"*google*"` every value that contains "google". Every other character matches literally, `%` and `_` included. A filter with the value `"*"` matches rows where the dimension has a value, and with `is_not` the rows where it has none. These are the [wildcard rules of the dashboard's filters](/dashboard/filtering#filter-operators-and-matching).
 
 Any filter works with any metric. A session filter on event metrics keeps the events of the matching sessions. An event filter on session metrics keeps a session when any of its events in the range matches, and `is_not` drops the whole session when any of its events matches. Session metrics still cover the whole session. These need a closer look:
 
@@ -197,7 +197,7 @@ Errors are JSON with an `error` message for people and a `code` for programs. Ch
 | `500` | `internal_error` | The request failed on our side. Try again later. |
 | `504` | `query_timeout` | The query took longer than 10 seconds and was stopped. Don't retry it automatically. Shorten the range or use fewer filters first. |
 
-Each problem in `issues` has a code too: `unknown_field` for a field the API doesn't take, `incompatible_fields` for fields that are valid alone but can't be combined in one query, such as a session metric by `page`, and `invalid_value` for anything else.
+`issues` lists at most 100 problems. Each has a code too: `unknown_field` for a field the API doesn't take, `incompatible_fields` for fields that are valid alone but can't be combined in one query, such as a session metric by `page`, and `invalid_value` for anything else.
 
 ```json
 {
@@ -222,7 +222,7 @@ Each problem in `issues` has a code too: `unknown_field` for a field the API doe
 
 Each dashboard can make 60 requests per minute. All keys of a dashboard share that allowance, so more keys don't add capacity, and it is counted apart from the MCP server's, so a script can't use up an agent's requests. Every request with a valid key counts, including an invalid query that gets a `400`. Requests with an invalid key don't count, and neither do requests over the limit. A request over the limit gets `429` with a `Retry-After` header in seconds.
 
-A query can have at most 10 dimensions and 20 filters, each filter at most 100 values, and each value at most 500 characters; more gets a `400` at the field. A query that runs longer than 10 seconds is stopped and gets `504`. A query that needs more than 1 GB of memory is stopped and gets `400`.
+A query can have at most 10 metrics, 10 dimensions and 20 filters, each filter at most 100 values, and each value at most 500 characters. All filter values of a query together can have at most 10,000 characters. More gets a `400` at the field. A query that runs longer than 10 seconds is stopped and gets `504`. A query that needs more than 1 GB of memory is stopped and gets `400`.
 
 A dashboard can run 3 queries at once, MCP queries included. More wait up to 15 seconds for their turn, then get `429`. With the wait, a request can take about 25 seconds, so give your client a timeout of at least 30.
 

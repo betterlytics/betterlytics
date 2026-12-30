@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { FILTER_OPERATORS } from '@/entities/analytics/filter.entities';
 import { isValidDayKey, normalizeTimezone } from '@/utils/timezone';
-import type { MetricKey } from '@/lib/analytics-query/registry/metrics';
+import { METRIC_KEYS, type MetricKey } from '@/lib/analytics-query/registry/metrics';
 import type { DimensionName } from '@/lib/analytics-query/registry/dimensions';
 import type { QueryTimeRange } from '@/lib/analytics-query/registry/timeRanges';
 
@@ -32,10 +32,13 @@ export const QUERY_DEFAULT_LIMIT = 100;
  */
 export const QUERY_TIME_SERIES_DEFAULT_LIMIT = 1_000;
 
+export const QUERY_MAX_METRICS = METRIC_KEYS.length;
 export const QUERY_MAX_DIMENSIONS = 10;
 export const QUERY_MAX_FILTERS = 20;
 export const QUERY_MAX_FILTER_VALUES = 100;
 export const QUERY_MAX_FILTER_VALUE_LENGTH = 500;
+/** All values of a query together. ClickHouse refuses a parameter over 128 KiB, and escaping can take 12 bytes a character. */
+export const QUERY_MAX_FILTER_CHARACTERS = 10_000;
 
 /**
  * ClickHouse stops a query after this long. The slowest dashboard query in 30 days of prod's query log took
@@ -71,9 +74,9 @@ export function queryFieldDescriptions({ timeRange, startDate, endDate, hasMore 
     endDate: `End date in \`YYYY-MM-DD\` format (inclusive). Required when \`${timeRange}\` is \`"custom"\`, and refused with a preset.`,
     timezone:
       'IANA time zone identifier, e.g. `"Europe/Berlin"`, `"America/New_York"` or `"UTC"`. Unknown time zones are rejected.',
-    metrics: 'Metrics to query, e.g. `["visitors", "pageviews"]`.',
+    metrics: `Metrics to query, e.g. \`["visitors", "pageviews"]\`. At most ${QUERY_MAX_METRICS}.`,
     dimensions: `Dimensions to group by, e.g. \`["device_type"]\`. At most ${QUERY_MAX_DIMENSIONS}.`,
-    filters: `Filters to apply. Every filter must match. At most ${QUERY_MAX_FILTERS}.`,
+    filters: `Filters to apply. Every filter must match. At most ${QUERY_MAX_FILTERS}, with ${QUERY_MAX_FILTER_CHARACTERS.toLocaleString('en-US')} characters of values in all.`,
     // The sentence on limits names only minute and hour: the reference drops a sentence that lists every allowed value
     granularity: `Bucket size of a time series. \`minute\` works with ${granularityRanges('minute', code)}, and \`hour\` with ${granularityRanges('hour', code)}. Every other size works with any range. Omit it for totals.`,
     orderBy:
@@ -110,7 +113,7 @@ export const QueryLimitSchema = z.number().int().min(1).max(QUERY_MAX_LIMIT).opt
 export const QueryOffsetSchema = z.number().int().min(0).optional();
 
 export function queryMetricsSchema<Metric extends z.ZodType>(metric: Metric) {
-  return z.array(metric).min(1);
+  return z.array(metric).min(1).max(QUERY_MAX_METRICS, `A query can have at most ${QUERY_MAX_METRICS} metrics`);
 }
 
 export function queryDimensionsSchema<Dimension extends z.ZodType>(dimension: Dimension) {
@@ -270,12 +273,29 @@ function queryOrderIssues(
   return issues;
 }
 
-/** Why the range, the granularity and the sort can't run together, at the field each problem is about. */
+function filterSizeIssues({ filters = [] }: AnalyticsQueryInput): QueryFieldIssue[] {
+  const characters = filters.reduce((sum, { values }) => sum + values.join('').length, 0);
+  if (characters <= QUERY_MAX_FILTER_CHARACTERS) return [];
+  const [max, sent] = [QUERY_MAX_FILTER_CHARACTERS, characters].map((count) => count.toLocaleString('en-US'));
+  return [
+    {
+      path: 'filters',
+      message: `The filter values of a query can have at most ${max} characters together, and these have ${sent}. Use fewer values, or a * wildcard.`,
+    },
+  ];
+}
+
+/** Why the range, the granularity, the sort and the filters can't run, at the field each problem is about. */
 export function queryFieldIssues(query: AnalyticsQueryInput, names: QueryFieldNames): QueryFieldIssue[] {
   const dateIssues = Object.values(dateRangeRules(names))
     .filter(({ check }) => !check(query))
     .map(({ error }) => ({ path: names.startDate, message: error }));
-  return [...dateIssues, ...queryOrderIssues(query, names), ...queryRangeIssues(query, names)];
+  return [
+    ...dateIssues,
+    ...queryOrderIssues(query, names),
+    ...queryRangeIssues(query, names),
+    ...filterSizeIssues(query),
+  ];
 }
 
 export function timezoneTransform(tz: string, ctx: z.RefinementCtx) {
