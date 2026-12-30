@@ -37,6 +37,14 @@ export const DASHBOARD_SWITCH_SEARCH_PARAMS = [
 // The range a dashboard opens on when neither the URL nor the user's preference picks one
 export const DEFAULT_INTERVAL: TimeRangePresetValue = '24h';
 
+/* The range a dashboard opens on when the URL has none. Share links ignore the viewer's own default. */
+export function resolveDefaultInterval(
+  isDemo: boolean,
+  userDefault: TimeRangePresetValue | null | undefined,
+): TimeRangePresetValue {
+  return isDemo ? DEFAULT_INTERVAL : (userDefault ?? DEFAULT_INTERVAL);
+}
+
 function getDefaultFilters(): FilterQueryParams {
   const granularity = 'hour';
 
@@ -292,9 +300,25 @@ function parseFromSearchParams(
   return decode(params, timezone, defaultInterval);
 }
 
+/* The query string for these filters on top of the current address, or null when its filter params already match. */
+function resolveUrlUpdate(currentSearch: string, encodedFilters: string[][]) {
+  const current = new URLSearchParams(currentSearch);
+  const encoded = new Map(encodedFilters.map(([key, value]) => [key, value]));
+
+  if (URL_SEARCH_PARAMS.every((key) => current.get(key) === (encoded.get(key) ?? null))) return null;
+
+  const next = new URLSearchParams(current);
+  URL_SEARCH_PARAMS.forEach((key) => next.delete(key));
+  encodedFilters.forEach(([key, value]) => next.set(key, value));
+
+  // Filling in the range on an address that had none is not a navigation, so it adds no history entry
+  return { search: next.toString(), addsHistoryEntry: Boolean(current.get('interval')) };
+}
+
 export const BAFilterSearchParams = {
   getDefaultFilters,
   encode,
   decode,
   parseFromSearchParams,
+  resolveUrlUpdate,
 };

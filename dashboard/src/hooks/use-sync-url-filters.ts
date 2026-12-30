@@ -132,19 +132,16 @@ export function useSyncURLFilters(defaultInterval: TimeRangePresetValue) {
         return true;
       });
 
-      const currentParamsString = searchParams?.toString() ?? '';
-      const nextParams = new URLSearchParams(currentParamsString);
-      URL_SEARCH_PARAMS.forEach((key) => nextParams.delete(key));
-      encodedFilters.forEach(([key, value]) => nextParams.set(key, value));
+      if (!BAFilterSearchParams.resolveUrlUpdate(searchParams?.toString() ?? '', encodedFilters)) return;
 
-      if (nextParams.toString() === currentParamsString) return;
+      // Built from the address at write time, so a param another component changed meanwhile is kept as it is
+      const updateRouteTimeout = setTimeout(() => {
+        const update = BAFilterSearchParams.resolveUrlUpdate(window.location.search, encodedFilters);
+        if (!update) return;
 
-      // Filling in the range on a URL that had none is not a navigation, so it adds no history entry
-      const updateHistory = searchParams?.get('interval') ? window.history.pushState : window.history.replaceState;
-      const updateRouteTimeout = setTimeout(
-        () => updateHistory.call(window.history, null, '', `?${nextParams.toString()}`),
-        10,
-      );
+        const updateHistory = update.addsHistoryEntry ? window.history.pushState : window.history.replaceState;
+        updateHistory.call(window.history, null, '', `?${update.search}`);
+      }, 10);
       return () => clearTimeout(updateRouteTimeout);
     } catch (error) {
       console.error('Failed to add filters:', error);

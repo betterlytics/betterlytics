@@ -14,7 +14,7 @@ import { getDashboardSettingsAction } from '@/app/actions/dashboard/dashboardSet
 import { type DashboardSettings } from '@/entities/dashboard/dashboardSettings.entities';
 import { useSavedFilters } from '@/hooks/use-saved-filters';
 import { CapabilitiesProvider } from '@/contexts/CapabilitiesProvider';
-import { BAFilterSearchParams, DEFAULT_INTERVAL } from '@/utils/filterSearchParams';
+import { BAFilterSearchParams, resolveDefaultInterval } from '@/utils/filterSearchParams';
 import { useResolvedTimezone } from '@/hooks/use-resolved-timezone';
 import { useDashboardAuth } from '@/contexts/DashboardAuthProvider';
 import { useOptionalUserSettings } from '@/contexts/UserSettingsProvider';
@@ -33,9 +33,7 @@ export function DashboardProvider({ children, initialSettings }: DashboardProvid
   const { isDemo } = useDashboardAuth();
   const userSettings = useOptionalUserSettings();
   // Share links always open on the global default; a changed preference applies to the next dashboard opened
-  const [defaultInterval] = useState<TimeRangePresetValue>(() =>
-    isDemo ? DEFAULT_INTERVAL : (userSettings?.defaultDateRange ?? DEFAULT_INTERVAL),
-  );
+  const [defaultInterval] = useState(() => resolveDefaultInterval(isDemo, userSettings?.defaultDateRange));
   const initialFilters = useMemo(
     () => BAFilterSearchParams.parseFromSearchParams(searchParams, timeZone, defaultInterval),
     [],

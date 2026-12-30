@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BAFilterSearchParams } from './filterSearchParams';
+import { BAFilterSearchParams, DEFAULT_INTERVAL, resolveDefaultInterval } from '@/utils/filterSearchParams';
 import { type QueryFilter } from '@/entities/analytics/filter.entities';
 
 const TZ = 'Etc/UTC';
@@ -162,5 +162,69 @@ describe('BAFilterSearchParams default interval', () => {
     const encoded = Object.fromEntries(BAFilterSearchParams.encode(BAFilterSearchParams.getDefaultFilters(), TZ));
 
     expect(encoded.interval).toBe(BAFilterSearchParams.getDefaultFilters().interval);
+  });
+});
+
+describe('BAFilterSearchParams.resolveUrlUpdate', () => {
+  const encoded = [
+    ['interval', '7d'],
+    ['granularity', 'day'],
+  ];
+
+  it('fills in an address without a range without adding a history entry', () => {
+    expect(BAFilterSearchParams.resolveUrlUpdate('', encoded)).toEqual({
+      search: 'interval=7d&granularity=day',
+      addsHistoryEntry: false,
+    });
+  });
+
+  it('writes a changed range as a new history entry', () => {
+    expect(BAFilterSearchParams.resolveUrlUpdate('?interval=24h', encoded)).toEqual({
+      search: 'interval=7d&granularity=day',
+      addsHistoryEntry: true,
+    });
+  });
+
+  it('keeps the params it does not own and drops filter params that are no longer set', () => {
+    expect(BAFilterSearchParams.resolveUrlUpdate('?tab=errors&interval=24h&offset=-1', encoded)).toEqual({
+      search: 'tab=errors&interval=7d&granularity=day',
+      addsHistoryEntry: true,
+    });
+  });
+
+  it('treats an empty range as no range', () => {
+    expect(BAFilterSearchParams.resolveUrlUpdate('?interval=', encoded)).toEqual({
+      search: 'interval=7d&granularity=day',
+      addsHistoryEntry: false,
+    });
+  });
+
+  it('has nothing to write when another param sits after the filter params', () => {
+    expect(
+      BAFilterSearchParams.resolveUrlUpdate('?interval=7d&granularity=day&path=%2Fpricing', encoded),
+    ).toBeNull();
+    expect(
+      BAFilterSearchParams.resolveUrlUpdate('?granularity=day&sessionId=abc&interval=7d', encoded),
+    ).toBeNull();
+  });
+
+  it('has nothing to write when the address already matches', () => {
+    expect(BAFilterSearchParams.resolveUrlUpdate('?interval=7d&granularity=day', encoded)).toBeNull();
+    expect(BAFilterSearchParams.resolveUrlUpdate('?tab=errors&interval=7d&granularity=day', encoded)).toBeNull();
+  });
+});
+
+describe('resolveDefaultInterval', () => {
+  it('opens share links on the global default whatever the viewer prefers', () => {
+    expect(resolveDefaultInterval(true, '90d')).toBe(DEFAULT_INTERVAL);
+  });
+
+  it("opens member dashboards on the viewer's own default", () => {
+    expect(resolveDefaultInterval(false, '90d')).toBe('90d');
+  });
+
+  it('falls back to the global default for a viewer without one', () => {
+    expect(resolveDefaultInterval(false, null)).toBe(DEFAULT_INTERVAL);
+    expect(resolveDefaultInterval(false, undefined)).toBe(DEFAULT_INTERVAL);
   });
 });

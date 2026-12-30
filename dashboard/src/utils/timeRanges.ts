@@ -19,10 +19,6 @@ export const TIME_RANGE_VALUES = [
 export type TimeRangeValue = (typeof TIME_RANGE_VALUES)[number];
 export type TimeRangePresetValue = Exclude<TimeRangeValue, 'custom'>;
 
-export const TIME_RANGE_PRESET_VALUES = TIME_RANGE_VALUES.filter(
-  (value): value is TimeRangePresetValue => value !== 'custom',
-);
-
 // The order and grouping the range picker shows its presets in
 export const TIME_RANGE_PRESET_GROUPS: TimeRangePresetValue[][] = [
   ['realtime', '1h', '24h', 'today', 'yesterday'],
