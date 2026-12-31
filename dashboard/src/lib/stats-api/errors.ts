@@ -36,6 +36,11 @@ export const STATS_API_ERRORS = {
     when: "The key is unknown, revoked or belongs to a deleted dashboard, or isn't a dashboard API key.",
   },
   api_key_expired: { status: 401, message: 'API key has expired', when: 'The key has expired. Create a new one.' },
+  plan_required: {
+    status: 403,
+    message: "The stats API isn't included in this dashboard's plan",
+    when: "The dashboard's plan doesn't include the Stats API. Its keys work again once the owner upgrades.",
+  },
   method_not_allowed: { status: 405, message: 'Method not allowed', when: "The request isn't a `POST`." },
   rate_limited: {
     status: 429,
@@ -122,6 +127,7 @@ export const StatsApiError = {
   notDashboardApiKey: () => unauthorized('invalid_api_key', 'Only dashboard API keys work with the stats API'),
   invalidApiKey: () => unauthorized('invalid_api_key'),
   apiKeyExpired: () => unauthorized('api_key_expired'),
+  planRequired: () => errorResponse('plan_required'),
   rateLimited: (retryAfterMs: number) =>
     errorResponse('rate_limited', {
       headers: { 'Retry-After': String(Math.max(1, Math.ceil(retryAfterMs / 1000))) },

@@ -10,6 +10,10 @@ import { Link } from "nextra-theme-docs";
 
 Read a dashboard's analytics over HTTP: one endpoint, `POST /api/v1/query`, and a dashboard API key.
 
+<Callout type="info">
+The Stats API is available on the **Plus**, **Business** and **Enterprise** plans on Betterlytics Cloud. The plan of the dashboard's owner counts. Self-hosted instances have no plan gate.
+</Callout>
+
 ## Quick start
 
 1. Create a key under **Dashboard > Settings > API**. It is shown once.
@@ -72,6 +76,8 @@ Only dashboard API keys (`bla_...`) work here. Personal access tokens and agents
 <Callout type="warning">
 A key can read all of the dashboard's analytics. Use it from a server, a script or a scheduled job, and keep it out of browser code, public repositories and URLs. The endpoint doesn't allow cross-origin browser requests.
 </Callout>
+
+On a move to the Free plan, keys stay listed and can be revoked, but requests with them get `403` until the owner upgrades again.
 
 **Revoke** stops a key on its next request; a key's expiration can't be changed, so create a new key to extend access.
 
@@ -192,6 +198,7 @@ Errors are JSON with an `error` message for people and a `code` for programs. Ch
 | `401` | `missing_api_key` | There is no `Authorization` header, or it isn't `Bearer` and a key. |
 | `401` | `invalid_api_key` | The key is unknown, revoked or belongs to a deleted dashboard, or isn't a dashboard API key. |
 | `401` | `api_key_expired` | The key has expired. Create a new one. |
+| `403` | `plan_required` | The dashboard's plan doesn't include the Stats API. Its keys work again once the owner upgrades. |
 | `405` | `method_not_allowed` | The request isn't a `POST`. |
 | `429` | `rate_limited` | The dashboard is over its [rate limit](#limits) of 60 requests per minute, or too many queries are running at once. Wait the number of seconds in the `Retry-After` header. |
 | `500` | `internal_error` | The request failed on our side. Try again later. |

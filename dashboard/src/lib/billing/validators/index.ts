@@ -4,3 +4,4 @@ export { monitoringValidator } from './monitoring.validators';
 export { dashboardValidator } from './dashboard.validators';
 export { statusPageValidator } from './statusPages.validators';
 export { heatmapValidator } from './heatmaps.validators';
+export { statsApiValidator } from './statsApi.validators';

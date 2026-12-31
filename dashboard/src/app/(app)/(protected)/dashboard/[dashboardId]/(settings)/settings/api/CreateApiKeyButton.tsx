@@ -10,9 +10,11 @@ import { CreateApiKeyDialog } from './CreateApiKeyDialog';
 interface CreateApiKeyButtonProps {
   dashboardId: string;
   endpointUrl: string;
+  /** The dashboard's plan has no stats API. */
+  locked: boolean;
 }
 
-export function CreateApiKeyButton({ dashboardId, endpointUrl }: CreateApiKeyButtonProps) {
+export function CreateApiKeyButton({ dashboardId, endpointUrl, locked }: CreateApiKeyButtonProps) {
   const t = useTranslations('dashboard.settings.apiKeys');
   const [isCreating, setIsCreating] = useState(false);
 
@@ -23,7 +25,7 @@ export function CreateApiKeyButton({ dashboardId, endpointUrl }: CreateApiKeyBut
           <Button
             size='sm'
             className='shrink-0 cursor-pointer'
-            disabled={disabled}
+            disabled={disabled || locked}
             onClick={() => setIsCreating(true)}
           >
             <Plus className='size-4' />

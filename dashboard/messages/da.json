@@ -2753,6 +2753,7 @@
       "everythingIn": "Alt i {name}, plus:",
       "statusPagesCount": "{count, plural, one {# offentlig statusside} other {# offentlige statussider}}",
       "statusPageCustomDomain": "Statusside på dit eget domæne",
+      "statsApi": "Stats-API",
       "prioritySupport": "Prioriteret support",
       "moreThanEventsPerMonth": "Mere end {events} events/måned",
       "samlSso": "SAML SSO og SCIM",
@@ -2863,6 +2864,9 @@
       },
       "mcpServer": {
         "name": "MCP-server til AI-assistenter"
+      },
+      "statsApi": {
+        "name": "Stats-API"
       },
       "uptimeMonitoring": {
         "name": "Oppetidsovervågning",
@@ -2977,6 +2981,7 @@
         "create": "Opret nøgle",
         "empty": "Ingen nøgler endnu.",
         "noAccess": "Kun ejere og administratorer kan se og administrere nøgler.",
+        "paused": "Forespørgsler med disse nøgler afvises, indtil du opgraderer til {plan}.",
         "creator": "Af {name}",
         "creatorNoAccess": "<creator>Af {name}</creator>, har ikke længere adgang",
         "deletedUser": "Slettet bruger",
@@ -4915,6 +4920,7 @@
       "heatmapPageLimit": "Du har nået din grænse for heatmap-sider. Opgrader til {plan} for at optage flere sider.",
       "statusPageCustomDomain": "Eget domæne kræver {plan}-planen",
       "statusPageBranding": "Fjernelse af Betterlytics-branding kræver {plan}-planen",
+      "statsApi": "Stats-API kræver {plan}-planen",
       "limitReached": "Du har nået grænsen for din plan. Kontakt os, hvis du har brug for mere."
     },
     "account": {

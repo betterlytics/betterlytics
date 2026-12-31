@@ -58,7 +58,7 @@ describe('stats API OpenAPI document', () => {
       QueryResponse.properties.meta.properties.granularity.anyOf[0],
     ];
 
-    expect(enums).toHaveLength(8);
+    expect(enums).toHaveLength(9);
     for (const schema of enums) {
       expect(schema).toMatchObject({
         description: expect.stringMatching(/^Extensible enum:/),

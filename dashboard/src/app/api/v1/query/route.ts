@@ -7,6 +7,7 @@ import { checkStatsApiRateLimit } from '@/lib/stats-api/rate-limit';
 import { statsApiRateLimitHitsTotal } from '@/lib/stats-api/metrics';
 import { StatsApiError } from '@/lib/stats-api/errors';
 import { QueryMemoryLimitError, QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
+import { getDashboardCapabilities } from '@/lib/billing/capabilityAccess';
 import { BEARER_CREDENTIALS } from '@/lib/access-tokens';
 
 export const runtime = 'nodejs';
@@ -37,6 +38,14 @@ export async function POST(req: NextRequest) {
     statsApiRateLimitHitsTotal.inc();
     return StatsApiError.rateLimited(retryAfterMs);
   }
+
+  // A failed lookup is our error, not a missing plan
+  const capabilities = await getDashboardCapabilities(dashboardId).catch((error: unknown) => {
+    console.error('Stats API plan lookup failed:', { dashboardId, error });
+    return null;
+  });
+  if (!capabilities) return StatsApiError.internalError();
+  if (!capabilities.statsApi.statsApiEnabled) return StatsApiError.planRequired();
 
   let body: unknown;
   try {

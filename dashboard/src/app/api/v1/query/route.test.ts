@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   findDashboardApiKeyByHash: vi.fn(),
   touchDashboardApiKeyLastUsed: vi.fn(async () => {}),
   queryAnalytics: vi.fn(async () => RESPONSE),
+  getDashboardCapabilities: vi.fn(),
 }));
 
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn(async () => (key: string) => key) }));
@@ -26,9 +27,12 @@ vi.mock('@/repositories/postgres/dashboardApiKey.repository', () => ({
 }));
 vi.mock('@/services/analytics/query.service', () => ({ queryAnalytics: mocks.queryAnalytics }));
 
+vi.mock('@/lib/billing/capabilityAccess', () => ({ getDashboardCapabilities: mocks.getDashboardCapabilities }));
+
 import { GET, POST, DELETE } from '@/app/api/v1/query/route';
 import { hashToken } from '@/lib/access-tokens';
 import { QueryMemoryLimitError, QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
+import { getPlan } from '@/lib/billing/catalog';
 import { checkMcpRateLimit } from '@/mcp/rate-limit';
 
 const LIMIT = 60;
@@ -61,6 +65,7 @@ function post(body: unknown, authorization: string | null = 'Bearer bla_test', r
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.getDashboardCapabilities.mockResolvedValue(getPlan('plus').capabilities);
 });
 
 describe('POST /api/v1/query', () => {
@@ -209,6 +214,44 @@ describe('POST /api/v1/query authentication', () => {
 
     keyFor();
     expect((await post(QUERY)).status).toBe(200);
+  });
+});
+
+describe('POST /api/v1/query plan', () => {
+  it.each(['free', 'growth'] as const)('refuses the dashboard of an owner on %s with 403', async (planId) => {
+    const key = keyFor();
+    mocks.getDashboardCapabilities.mockResolvedValue(getPlan(planId).capabilities);
+
+    const response = await post(QUERY);
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({
+      error: "The stats API isn't included in this dashboard's plan",
+      code: 'plan_required',
+    });
+    expect(mocks.getDashboardCapabilities).toHaveBeenCalledWith(key.dashboardId);
+    expect(mocks.queryAnalytics).not.toHaveBeenCalled();
+  });
+
+  it.each(['plus', 'business', 'enterprise'] as const)(
+    'answers the dashboard of an owner on %s',
+    async (planId) => {
+      keyFor();
+      mocks.getDashboardCapabilities.mockResolvedValue(getPlan(planId).capabilities);
+
+      expect((await post(QUERY)).status).toBe(200);
+    },
+  );
+
+  it('answers a failed plan lookup with 500, not as a missing plan', async () => {
+    keyFor();
+    mocks.getDashboardCapabilities.mockRejectedValue(new Error('db down'));
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+
+    const response = await post(QUERY);
+
+    expect(response.status).toBe(500);
+    expect(mocks.queryAnalytics).not.toHaveBeenCalled();
   });
 });
 

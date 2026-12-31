@@ -2753,6 +2753,7 @@
       "everythingIn": "Alt i {name}, pluss:",
       "statusPagesCount": "{count, plural, one {# offentlig statusside} other {# offentlige statussider}}",
       "statusPageCustomDomain": "Statusside på ditt eget domene",
+      "statsApi": "Stats-API",
       "prioritySupport": "Prioritert support",
       "moreThanEventsPerMonth": "Mer enn {events} hendelser/måned",
       "samlSso": "SAML SSO og SCIM",
@@ -2863,6 +2864,9 @@
       },
       "mcpServer": {
         "name": "MCP-server for AI-assistenter"
+      },
+      "statsApi": {
+        "name": "Stats-API"
       },
       "uptimeMonitoring": {
         "name": "Nedetidsovervåking",
@@ -2977,6 +2981,7 @@
         "create": "Opprett nøkkel",
         "empty": "Ingen nøkler ennå.",
         "noAccess": "Bare eiere og administratorer kan se og administrere nøkler.",
+        "paused": "Forespørsler med disse nøklene avvises til du oppgraderer til {plan}.",
         "creator": "Av {name}",
         "creatorNoAccess": "<creator>Av {name}</creator>, har ikke lenger tilgang",
         "deletedUser": "Slettet bruker",
@@ -4915,6 +4920,7 @@
       "heatmapPageLimit": "Du har nådd grensen for sider med varmekart. Oppgrader til {plan} for å ta opp flere sider.",
       "statusPageCustomDomain": "Eget domene krever {plan}-planen",
       "statusPageBranding": "Å fjerne Betterlytics-merking krever {plan}-planen",
+      "statsApi": "Stats-API krever {plan}-planen",
       "limitReached": "Du har nådd grensen for planen din. Kontakt oss hvis du trenger mer."
     },
     "account": {

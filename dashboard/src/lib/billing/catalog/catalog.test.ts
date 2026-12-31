@@ -144,6 +144,7 @@ describe('plans on sale', () => {
       statusPages: { maxStatusPages: 1, customDomain: false, removeBranding: false },
       sessionReplay: { maxReplaysPerMonth: 500 },
       heatmaps: { maxPages: 3 },
+      statsApi: { statsApiEnabled: false },
     });
     expect(getPlan('plus').capabilities).toEqual({
       dashboards: { maxDashboards: 5, maxMembers: 3 },
@@ -153,6 +154,7 @@ describe('plans on sale', () => {
       statusPages: { maxStatusPages: 1, customDomain: true, removeBranding: false },
       sessionReplay: { maxReplaysPerMonth: 5_000 },
       heatmaps: { maxPages: 25 },
+      statsApi: { statsApiEnabled: true },
     });
     expect(getPlan('business').capabilities).toEqual({
       dashboards: { maxDashboards: 25, maxMembers: 25 },
@@ -162,6 +164,7 @@ describe('plans on sale', () => {
       statusPages: { maxStatusPages: 3, customDomain: true, removeBranding: true },
       sessionReplay: { maxReplaysPerMonth: 25_000 },
       heatmaps: { maxPages: 100 },
+      statsApi: { statsApiEnabled: true },
     });
     expect(getPlan('enterprise').capabilities).toEqual({
       dashboards: { maxDashboards: UNLIMITED_COUNT, maxMembers: UNLIMITED_COUNT },
@@ -171,6 +174,7 @@ describe('plans on sale', () => {
       statusPages: { maxStatusPages: UNLIMITED_COUNT, customDomain: true, removeBranding: true },
       sessionReplay: { maxReplaysPerMonth: UNLIMITED_COUNT },
       heatmaps: { maxPages: UNLIMITED_COUNT },
+      statsApi: { statsApiEnabled: true },
     });
     expect(getPlan('free').service).toEqual({
       prioritySupport: false,
@@ -226,6 +230,7 @@ describe('pre-launch subscriptions', () => {
       statusPages: { maxStatusPages: 1, customDomain: false, removeBranding: false },
       sessionReplay: { maxReplaysPerMonth: 500 },
       heatmaps: { maxPages: 3 },
+      statsApi: { statsApiEnabled: false },
     });
   });
 });

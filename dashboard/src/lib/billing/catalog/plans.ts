@@ -62,6 +62,7 @@ const free: PlanDefinition = {
     statusPages: { maxStatusPages: 1, customDomain: false, removeBranding: false },
     sessionReplay: { maxReplaysPerMonth: 500 },
     heatmaps: { maxPages: 3 },
+    statsApi: { statsApiEnabled: false },
   },
   service: { prioritySupport: false, dedicatedSupport: false, slaGuarantee: false },
   highlights: [
@@ -111,6 +112,7 @@ const plus: PlanDefinition = {
     statusPages: { maxStatusPages: 1, customDomain: true, removeBranding: false },
     sessionReplay: { maxReplaysPerMonth: 5_000 },
     heatmaps: { maxPages: 25 },
+    statsApi: { statsApiEnabled: true },
   },
   service: { prioritySupport: false, dedicatedSupport: false, slaGuarantee: false },
   highlights: [
@@ -124,6 +126,7 @@ const plus: PlanDefinition = {
     feature('advancedChecks'),
     feature('emailReports'),
     feature('statusPageCustomDomain'),
+    feature('statsApi'),
   ],
 };
 
@@ -151,6 +154,7 @@ const business: PlanDefinition = {
     statusPages: { maxStatusPages: 3, customDomain: true, removeBranding: true },
     sessionReplay: { maxReplaysPerMonth: 25_000 },
     heatmaps: { maxPages: 100 },
+    statsApi: { statsApiEnabled: true },
   },
   service: { prioritySupport: true, dedicatedSupport: false, slaGuarantee: false },
   highlights: [
@@ -190,6 +194,7 @@ const enterprise: PlanDefinition = {
     statusPages: { maxStatusPages: UNLIMITED_COUNT, customDomain: true, removeBranding: true },
     sessionReplay: { maxReplaysPerMonth: UNLIMITED_COUNT },
     heatmaps: { maxPages: UNLIMITED_COUNT },
+    statsApi: { statsApiEnabled: true },
   },
   service: { prioritySupport: true, dedicatedSupport: true, slaGuarantee: true },
   highlights: [

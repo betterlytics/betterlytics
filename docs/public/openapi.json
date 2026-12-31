@@ -275,6 +275,43 @@
               }
             }
           },
+          "403": {
+            "description": "The dashboard's plan doesn't include the Stats API. Its keys work again once the owner upgrades.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in words."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Extensible enum: the API can add values. What went wrong, as a code that stays the same.",
+                      "examples": [
+                        "plan_required"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": {}
+                },
+                "examples": {
+                  "plan_required": {
+                    "summary": "plan_required",
+                    "value": {
+                      "error": "The stats API isn't included in this dashboard's plan",
+                      "code": "plan_required"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "405": {
             "description": "The request isn't a `POST`.",
             "headers": {

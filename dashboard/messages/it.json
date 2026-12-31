@@ -2753,6 +2753,7 @@
       "everythingIn": "Tutte le funzionalità di {name}, più:",
       "statusPagesCount": "{count, plural, one {# pagina di stato pubblica} other {# pagine di stato pubbliche}}",
       "statusPageCustomDomain": "Pagina di stato sul tuo dominio",
+      "statsApi": "API delle statistiche",
       "prioritySupport": "Supporto prioritario",
       "moreThanEventsPerMonth": "Oltre {events} eventi/mese",
       "samlSso": "SAML SSO e SCIM",
@@ -2863,6 +2864,9 @@
       },
       "mcpServer": {
         "name": "Server MCP per assistenti AI"
+      },
+      "statsApi": {
+        "name": "API delle statistiche"
       },
       "uptimeMonitoring": {
         "name": "Monitoraggio uptime",
@@ -2977,6 +2981,7 @@
         "create": "Crea chiave",
         "empty": "Ancora nessuna chiave.",
         "noAccess": "Solo proprietari e amministratori possono vedere e gestire le chiavi.",
+        "paused": "Le richieste con queste chiavi vengono rifiutate finché non passi a {plan}.",
         "creator": "Di {name}",
         "creatorNoAccess": "<creator>Di {name}</creator>, non ha più accesso",
         "deletedUser": "Utente eliminato",
@@ -4915,6 +4920,7 @@
       "heatmapPageLimit": "Hai raggiunto il limite di pagine con heatmap. Passa a {plan} per catturarne altre.",
       "statusPageCustomDomain": "I domini personalizzati richiedono il piano {plan}",
       "statusPageBranding": "La rimozione del branding Betterlytics richiede il piano {plan}",
+      "statsApi": "L'API delle statistiche richiede il piano {plan}",
       "limitReached": "Hai raggiunto il limite del tuo piano. Contattaci se ti serve di più."
     },
     "account": {

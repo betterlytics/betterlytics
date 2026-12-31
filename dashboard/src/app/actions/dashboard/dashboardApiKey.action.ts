@@ -10,6 +10,8 @@ import {
   McpTokenLifetimeSchema,
   McpTokenNameSchema,
 } from '@/entities/dashboard/mcpToken.entities';
+import { getDashboardCapabilities } from '@/lib/billing/capabilityAccess';
+import { statsApiValidator } from '@/lib/billing/validators';
 import { hasPermission } from '@/lib/permissions';
 import {
   createDashboardApiKey,
@@ -31,12 +33,11 @@ export const getDashboardApiKeysAction = withDashboardAuthContext(
 
 export const createDashboardApiKeyAction = withDashboardMutationAuthContext(
   async (ctx: AuthContext, name: string, lifetime: McpTokenLifetime) => {
-    const created = await createDashboardApiKey(
-      ctx.dashboardId,
-      ctx.userId,
-      McpTokenNameSchema.parse(name),
-      McpTokenLifetimeSchema.parse(lifetime),
-    );
+    const validName = McpTokenNameSchema.parse(name);
+    const validLifetime = McpTokenLifetimeSchema.parse(lifetime);
+    const caps = await getDashboardCapabilities(ctx.dashboardId);
+    await (await statsApiValidator(caps.statsApi)).access().validate();
+    const created = await createDashboardApiKey(ctx.dashboardId, ctx.userId, validName, validLifetime);
     revalidatePath(`/dashboard/${ctx.dashboardId}/settings/api`);
     return created;
   },

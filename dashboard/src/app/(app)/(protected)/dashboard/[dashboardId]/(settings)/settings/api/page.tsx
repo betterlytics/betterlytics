@@ -3,8 +3,7 @@ import { env } from '@/lib/env';
 import { getDashboardApiKeysAction } from '@/app/actions/dashboard/dashboardApiKey.action';
 import SettingsPageHeader from '@/components/settings/SettingsPageHeader';
 import SettingsSection from '@/components/settings/SettingsSection';
-import { ApiKeyList } from './ApiKeyList';
-import { CreateApiKeyButton } from './CreateApiKeyButton';
+import { ApiKeysSection } from './ApiKeysSection';
 import { StatsApiEndpoint } from './StatsApiEndpoint';
 
 interface ApiPageProps {
@@ -27,17 +26,7 @@ export default async function ApiSettingsPage({ params }: ApiPageProps) {
         <SettingsSection title={t('endpoint.title')} description={t('endpoint.description')}>
           <StatsApiEndpoint endpointUrl={endpointUrl} />
         </SettingsSection>
-        <SettingsSection
-          title={t('title')}
-          description={t('description')}
-          headerExtra={<CreateApiKeyButton dashboardId={dashboardId} endpointUrl={endpointUrl} />}
-        >
-          {view.canManage ? (
-            <ApiKeyList dashboardId={dashboardId} keys={view.keys} />
-          ) : (
-            <p className='text-muted-foreground px-1 py-2 text-sm'>{t('noAccess')}</p>
-          )}
-        </SettingsSection>
+        <ApiKeysSection dashboardId={dashboardId} endpointUrl={endpointUrl} view={view} />
       </div>
     </div>
   );

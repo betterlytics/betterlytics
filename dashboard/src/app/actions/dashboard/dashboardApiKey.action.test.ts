@@ -15,6 +15,20 @@ vi.mock('@/services/dashboard/dashboardApiKey.service', () => ({
   revokeDashboardApiKey: vi.fn(),
 }));
 
+vi.mock('@/lib/billing/capabilityAccess', async () => {
+  const { UserException } = await import('@/lib/exceptions');
+  return {
+    getDashboardCapabilities: vi.fn(),
+    requireCapability: (allowed: boolean, message: string) => {
+      if (!allowed) throw new UserException(message);
+    },
+  };
+});
+
+vi.mock('next-intl/server', () => ({
+  getTranslations: vi.fn(async () => (key: string, values?: { plan: string }) => `${key} ${values?.plan}`),
+}));
+
 vi.mock('next/cache', () => ({
   revalidatePath: vi.fn(),
 }));
@@ -25,6 +39,8 @@ vi.mock('next/navigation', () => ({
 }));
 
 import { revalidatePath } from 'next/cache';
+import { getDashboardCapabilities } from '@/lib/billing/capabilityAccess';
+import { getPlan } from '@/lib/billing/catalog';
 import { getCachedSession, getCachedAuthorizedContext, resolveDashboardAuthResult } from '@/auth/api-auth';
 import {
   createDashboardApiKey,
@@ -37,6 +53,7 @@ import {
   revokeDashboardApiKeyAction,
 } from '@/app/actions/dashboard/dashboardApiKey.action';
 
+const capabilities = vi.mocked(getDashboardCapabilities);
 const session = vi.mocked(getCachedSession);
 const authorizedContext = vi.mocked(getCachedAuthorizedContext);
 const dashboardAuthResult = vi.mocked(resolveDashboardAuthResult);
@@ -56,6 +73,7 @@ function asMember(role: DashboardRole) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  capabilities.mockResolvedValue(getPlan('plus').capabilities);
   listKeys.mockResolvedValue([]);
   revokeKey.mockResolvedValue(undefined);
 });
@@ -91,6 +109,20 @@ describe('dashboard API key actions', () => {
 
     expect(createKey).toHaveBeenCalledWith('dash-1', 'user-1', 'Reports', '30d');
     expect(revalidatePath).toHaveBeenCalledWith('/dashboard/dash-1/settings/api');
+  });
+
+  it('refuses a key on the Free plan, but still lists and revokes keys', async () => {
+    asMember('owner');
+    capabilities.mockResolvedValue(getPlan('free').capabilities);
+
+    await expect(createDashboardApiKeyAction('dash-1', 'Reports', '90d')).rejects.toThrow(
+      'capabilities.statsApi Plus',
+    );
+    expect(createKey).not.toHaveBeenCalled();
+
+    expect(await getDashboardApiKeysAction('dash-1')).toEqual({ canManage: true, keys: [] });
+    await revokeDashboardApiKeyAction('dash-1', 'key-1');
+    expect(revokeKey).toHaveBeenCalledWith('dash-1', 'key-1');
   });
 
   it('refuses an empty name and an unknown expiry', async () => {
