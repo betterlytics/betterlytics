@@ -159,7 +159,7 @@ Owners and admins also see every member's agents and tokens that can read the da
 - No agent or token can read a dashboard while its AI access is off
 - If you leave a dashboard, your agents and tokens lose it on their next request. If your account is deleted or disabled, they stop working
 - Changing or resetting your password disconnects the agents you connected by signing in. Personal access tokens keep working until you delete them or they expire
-- Requests are rate-limited to 60 per minute per site
+- Requests are rate-limited to 60 per minute and 600 per hour per site, counted apart from the [Stats API](/stats-api#limits)
 - A dashboard can run 3 queries at once, [Stats API](/stats-api) queries included. More wait up to 15 seconds for their turn, then get an error
 
 ---
