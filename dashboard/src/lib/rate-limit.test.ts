@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createSlidingWindowLimiter } from '@/lib/rate-limit';
+import { createMultiWindowLimiter, createSlidingWindowLimiter } from '@/lib/rate-limit';
 
 const WINDOW_MS = 60_000;
 
@@ -10,6 +10,43 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe('createMultiWindowLimiter', () => {
+  const MINUTE = 60_000;
+  const limiter = () =>
+    createMultiWindowLimiter([
+      { windowMs: MINUTE, maxRequests: 2 },
+      { windowMs: 60 * MINUTE, maxRequests: 3 },
+    ]);
+
+  it('refuses when any window is full, until every full window has room', () => {
+    const check = limiter();
+    expect([check('a'), check('a')].every((r) => r.allowed)).toBe(true);
+    expect(check('a')).toEqual({ allowed: false, retryAfterMs: MINUTE });
+
+    vi.advanceTimersByTime(MINUTE);
+    expect(check('a').allowed).toBe(true);
+    expect(check('a')).toEqual({ allowed: false, retryAfterMs: 59 * MINUTE });
+
+    vi.advanceTimersByTime(59 * MINUTE);
+    expect(check('a').allowed).toBe(true);
+  });
+
+  it('counts a refused request in no window', () => {
+    const check = limiter();
+    for (let i = 0; i < 10; i++) check('a');
+
+    vi.advanceTimersByTime(MINUTE);
+    expect(check('a').allowed).toBe(true);
+  });
+
+  it('keeps keys apart', () => {
+    const check = limiter();
+    for (let i = 0; i < 3; i++) check('a');
+
+    expect(check('b').allowed).toBe(true);
+  });
 });
 
 describe('createSlidingWindowLimiter', () => {

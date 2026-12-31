@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { QUERY_MEMORY_LIMIT_GB, QUERY_TIME_LIMIT_SECONDS } from '@/entities/analytics/query.entities';
 import { QueryMemoryLimitError, QueryTimeoutError, TooManyQueriesError } from '@/lib/exceptions';
-import { STATS_API_REQUESTS_PER_WINDOW } from '@/lib/stats-api/rate-limit';
+import { STATS_API_REQUESTS_PER_HOUR, STATS_API_REQUESTS_PER_MINUTE } from '@/lib/stats-api/rate-limit';
 
 // Every error response of the stats API, so its codes, statuses and messages live in one place.
 
@@ -45,7 +45,7 @@ export const STATS_API_ERRORS = {
   rate_limited: {
     status: 429,
     message: 'Rate limit exceeded',
-    when: `The dashboard is over its rate limit of ${STATS_API_REQUESTS_PER_WINDOW} requests per minute, or too many queries are running at once. Wait the number of seconds in the \`Retry-After\` header.`,
+    when: `The dashboard is over its rate limit of ${STATS_API_REQUESTS_PER_MINUTE} requests per minute or ${STATS_API_REQUESTS_PER_HOUR} per hour, or too many queries are running at once. Wait the number of seconds in the \`Retry-After\` header.`,
   },
   internal_error: {
     status: 500,

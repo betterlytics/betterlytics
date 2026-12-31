@@ -278,6 +278,26 @@ describe('POST /api/v1/query rate limit', () => {
     expect(checkMcpRateLimit([key.dashboardId]).allowed).toBe(true);
   });
 
+  it('answers the 601st request in an hour with 429, and says when the hour has room', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-31T12:00:00Z') });
+    try {
+      keyFor();
+      for (let minute = 0; minute < 10; minute++) {
+        await exhaust();
+        vi.advanceTimersByTime(60_000);
+      }
+
+      const limited = await post(QUERY);
+      expect(limited.status).toBe(429);
+      expect(limited.headers.get('Retry-After')).toBe(String(50 * 60));
+
+      vi.advanceTimersByTime(50 * 60_000);
+      expect((await post(QUERY)).status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('shares one allowance between the keys of a dashboard', async () => {
     const key = keyFor();
     await exhaust();
