@@ -18,6 +18,8 @@ export function useFilterBandDisclosure(bandRef: RefObject<HTMLElement | null>) 
     const band = bandRef.current;
     const pill = band?.querySelector<HTMLElement>('[data-filter-pill]');
     if (state === 'collapsed' || !band || !pill) return;
+    // A band taller than the screen scrolls inside, and closes from row one
+    if (state === 'collapsing') pill.parentElement?.scrollTo(0, 0);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (state === 'collapsing') setState('collapsed');
       return;

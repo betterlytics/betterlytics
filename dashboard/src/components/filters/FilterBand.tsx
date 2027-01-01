@@ -74,8 +74,8 @@ export function FilterBand({
         'pointer-events-none absolute top-0 right-0 flex h-8.5',
         !fades && 'invisible',
         // Within the peek it dims with the peek instead
-        peekLeft === null && 'transition-opacity duration-200 motion-reduce:transition-none',
-        peekLeft === null && expanded && 'opacity-0',
+        peekLeft === null && 'transition-[opacity,visibility] duration-200 motion-reduce:transition-none',
+        peekLeft === null && expanded && 'invisible opacity-0',
       )}
     >
       <span
@@ -86,7 +86,8 @@ export function FilterBand({
       />
       <span
         className={cn(
-          'bg-primary flex items-center px-1.25 text-xs font-medium whitespace-nowrap tabular-nums max-sm:hidden',
+          // Takes the tap itself until it has faded out: the remove button of a pill that fills the row sits under it
+          'bg-primary pointer-events-auto flex items-center px-1.25 text-xs font-medium whitespace-nowrap tabular-nums max-sm:hidden',
           BAND_SURFACE,
         )}
       >
@@ -116,7 +117,7 @@ export function FilterBand({
         ref={rowRef}
         className={cn(
           'relative flex min-w-0 flex-1 flex-wrap gap-1 [&>[data-filter-pill]]:max-w-[min(20rem,100%)]',
-          !open && 'h-8.5 overflow-clip',
+          open ? 'max-h-[calc(100dvh-var(--topbar-height)-1.5rem)] overflow-y-auto' : 'h-8.5 overflow-clip',
         )}
       >
         {pills}
