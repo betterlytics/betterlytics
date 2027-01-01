@@ -15,26 +15,9 @@ export async function generateMetadata(props: {
       ? getAssetPath(`/${params.mdxPath.join("/")}`)
       : getAssetPath("/");
 
-  const category =
-    Array.isArray(params.mdxPath) && params.mdxPath.length > 0
-      ? params.mdxPath[0]
-          .split("-")
-          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-          .join(" ")
-      : null;
-
-  const ogImageParams = new URLSearchParams();
-  if (metadata?.title) {
-    ogImageParams.set("title", metadata.title);
-  }
-  if (category) {
-    ogImageParams.set("category", category);
-  }
-  if (metadata?.description) {
-    ogImageParams.set("description", metadata.description);
-  }
-
-  const ogImageUrl = getAssetPath(`/api/og?${ogImageParams.toString()}`);
+  const ogImageUrl = getAssetPath(
+    ["/api/og", ...(params.mdxPath ?? [])].join("/")
+  );
 
   return {
     ...metadata,

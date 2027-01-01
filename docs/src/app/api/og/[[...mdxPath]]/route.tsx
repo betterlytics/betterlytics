@@ -1,7 +1,12 @@
 import { ImageResponse } from "next/og";
-import { NextRequest } from "next/server";
+import { generateStaticParamsFor, importPage } from "nextra/pages";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+
+// Rendering takes over a second of CPU and blocks the docs server, so every image is built ahead of time.
+export const dynamic = "force-static";
+export const dynamicParams = false;
+export const generateStaticParams = generateStaticParamsFor("mdxPath");
 
 const BRAND_BLUE = "#2283D5";
 
@@ -16,12 +21,25 @@ async function loadFont() {
   return cachedFont;
 }
 
-export async function GET(request: NextRequest): Promise<ImageResponse> {
-  const { searchParams } = new URL(request.url);
+function getCategory(mdxPath: string[] | undefined) {
+  if (!mdxPath?.[0]) return null;
 
-  const title = searchParams.get("title") || "Betterlytics Docs";
-  const category = searchParams.get("category") || null;
-  const description = searchParams.get("description") || null;
+  return mdxPath[0]
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+export async function GET(
+  _request: Request,
+  props: { params: Promise<{ mdxPath?: string[] }> }
+): Promise<ImageResponse> {
+  const { mdxPath } = await props.params;
+  const { metadata } = await importPage(mdxPath);
+
+  const title = metadata?.title || "Betterlytics Docs";
+  const category = getCategory(mdxPath);
+  const description = metadata?.description || null;
 
   const interBold = await loadFont();
 
@@ -194,6 +212,8 @@ export async function GET(request: NextRequest): Promise<ImageResponse> {
     {
       width: 1200,
       height: 630,
+      // The default is immutable for a year, but the URL stays the same when a page's title changes.
+      headers: { "Cache-Control": "public, max-age=86400" },
       fonts: [
         {
           name: "Inter",
