@@ -50,6 +50,8 @@ COPY --from=builder /app/dashboard/public ./dashboard/public
 
 COPY --from=builder --chown=nextjs:nodejs /app/dashboard/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/dashboard/.next/static ./dashboard/.next/static
+# The links worker.js needs to find Prisma and bcrypt; Turbopack's output only has them under hashed names
+COPY --from=builder --chown=nextjs:nodejs /app/dashboard/node_modules ./dashboard/node_modules
 
 WORKDIR /app/dashboard
 
