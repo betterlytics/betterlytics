@@ -1,0 +1,39 @@
+@reference '../../landing.css';
+
+@layer components {
+  .echo {
+    --step: 4px;
+    display: grid;
+    color: var(--color-on-volt);
+    font-size: clamp(9.75rem, 19.25vw, 13.625rem);
+    font-weight: 600;
+    line-height: 1;
+    user-select: none;
+    transition: translate 0.5s var(--ease-out-expo);
+
+    @variant max-lg {
+      --step: 3px;
+    }
+    @variant max-sm {
+      font-size: min(36vw, 11rem);
+    }
+
+    span {
+      grid-area: 1 / 1;
+    }
+
+    span:not(:last-child) {
+      -webkit-text-stroke: 1px currentColor;
+      -webkit-text-fill-color: transparent;
+      translate: calc(-1 * var(--step) * var(--depth)) calc(var(--step) * var(--depth));
+      opacity: calc(1 - 0.11 * var(--depth));
+    }
+
+    span:last-child {
+      background: linear-gradient(175deg, white 30%, #c9dbff 90%);
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 0 #92b6ff);
+    }
+  }
+}

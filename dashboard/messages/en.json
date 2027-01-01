@@ -7,8 +7,8 @@
       }
     },
     "notFound": {
-      "title": "404 - Page Not Found",
-      "description": "This page seems to have wandered off into the analytics dimension. Don't worry though, we've got you covered!",
+      "title": "Page not found",
+      "description": "The link may be outdated, or the page may have moved.",
       "goHome": "Back to home"
     },
     "about": {
