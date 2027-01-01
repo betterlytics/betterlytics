@@ -76,6 +76,7 @@ node_modules
 .claude/
 .codex/
 CLAUDE.local.md
+AGENTS.md
 
 # bl-wt parallel worktree manager
 .bl-worktrees.json
