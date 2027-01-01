@@ -76,8 +76,9 @@ export default function CreateMcpTokenDialog({
   };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !isPending && onClose()}>
-      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-lg'>
+    // The token is shown only once, so Esc, a click outside or the X can't close it; only Done does
+    <Dialog open onOpenChange={(open) => !open && !isPending && !plainToken && onClose()}>
+      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-lg' hideCloseButton={plainToken !== null}>
         {plainToken ? (
           <>
             <DialogHeader>

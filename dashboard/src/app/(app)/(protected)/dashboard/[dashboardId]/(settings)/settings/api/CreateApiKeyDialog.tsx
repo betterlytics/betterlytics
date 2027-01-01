@@ -50,7 +50,7 @@ export function CreateApiKeyDialog({ dashboardId, endpointUrl, onClose }: Create
       try {
         const created = await createDashboardApiKeyAction(dashboardId, name.trim(), lifetime);
         setPlainKey(created.plainKey);
-        toast.success(tToast('created', { name: created.name }));
+        toast.success(tToast('created'));
       } catch (error) {
         toast.error(error instanceof Error ? error.message : tToast('createError'));
       }
@@ -58,8 +58,9 @@ export function CreateApiKeyDialog({ dashboardId, endpointUrl, onClose }: Create
   };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !isPending && onClose()}>
-      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-lg'>
+    // The key is shown only once, so Esc, a click outside or the X can't close it; only Done does
+    <Dialog open onOpenChange={(open) => !open && !isPending && !plainKey && onClose()}>
+      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-lg' hideCloseButton={plainKey !== null}>
         {plainKey ? (
           <>
             <DialogHeader>
