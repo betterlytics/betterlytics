@@ -1,4 +1,3 @@
-import { Inter, Inter_Tight } from 'next/font/google';
 import './globals.css';
 import BaseProviders from '@/app/BaseProviders';
 import { StructuredData } from '@/components/StructuredData';
@@ -11,19 +10,16 @@ import { env } from '@/lib/env';
 import { headers } from 'next/headers';
 import { getSessionCookie } from 'better-auth/cookies';
 
-const robotoSans = Inter({
-  variable: '--font-roboto-sans',
-  subsets: ['latin'],
-  weight: '400',
-});
-
-const robotoMono = Inter_Tight({
-  variable: '--font-roboto-mono',
-  subsets: ['latin'],
-});
-
 /** `lang` overrides the visitor's locale for pages that render in a fixed language. */
-export async function AppDocument({ children, lang }: { children: React.ReactNode; lang?: string }) {
+export async function AppDocument({
+  children,
+  fontClassName,
+  lang,
+}: {
+  children: React.ReactNode;
+  fontClassName: string;
+  lang?: string;
+}) {
   const isCloud = isFeatureEnabled('isCloud');
   const [locale, seoConfig, sessionToken] = await Promise.all([
     lang ?? getLocale(),
@@ -38,7 +34,7 @@ export async function AppDocument({ children, lang }: { children: React.ReactNod
         <AppTrackingScript globalProperties={{ surface: 'app', logged_in: Boolean(sessionToken), locale }} />
         {seoConfig && <StructuredData config={seoConfig} />}
       </head>
-      <body className={`${robotoSans.variable} ${robotoMono.variable} antialiased`}>
+      <body className={`${fontClassName} antialiased`}>
         <NextTopLoader color='var(--primary)' height={3} showSpinner={false} shadow={false} />
         <BaseProviders>{children}</BaseProviders>
       </body>
