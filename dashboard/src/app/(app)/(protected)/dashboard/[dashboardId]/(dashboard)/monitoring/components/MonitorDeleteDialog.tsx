@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { useClientFeatureFlags } from '@/hooks/use-client-feature-flags';
 import { trpc } from '@/trpc/client';
 
 type MonitorDeleteDialogProps = {
@@ -34,12 +35,22 @@ export function MonitorDeleteDialog({
   const tMisc = useTranslations('misc');
   const affectedPagesHeadingId = useId();
 
+  const statusPagesEnabled = useClientFeatureFlags().isFeatureFlagEnabled('enablePublicStatusPages');
+
   const impact = trpc.monitors.deletionImpact.useQuery(
     { dashboardId, monitorId },
-    { staleTime: 0, gcTime: 0, refetchOnMount: 'always', refetchOnWindowFocus: false, retry: false },
+    {
+      enabled: statusPagesEnabled,
+      staleTime: 0,
+      gcTime: 0,
+      refetchOnMount: 'always',
+      refetchOnWindowFocus: false,
+      retry: false,
+    },
   );
-  const checking = impact.isPending || impact.isFetching;
-  const canDelete = !checking && (impact.isSuccess || impact.isError) && !isPending;
+  // A disabled query stays pending, so the flag has to gate the check as well
+  const checking = statusPagesEnabled && (impact.isPending || impact.isFetching);
+  const canDelete = !checking && !isPending;
 
   return (
     <AlertDialog
