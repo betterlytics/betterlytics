@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { ReadonlyURLSearchParams } from 'next/navigation';
 import { BAFilterSearchParams, DEFAULT_INTERVAL, resolveDefaultInterval } from '@/utils/filterSearchParams';
 import { type QueryFilter } from '@/entities/analytics/filter.entities';
 
@@ -295,6 +296,27 @@ describe('BAFilterSearchParams.decode with a range that cannot be used', () => {
     expect(shifted.offset).toBe(0);
     expect(shifted.startDate).toEqual(plain.startDate);
     expect(shifted.endDate).toEqual(plain.endDate);
+  });
+});
+
+describe('BAFilterSearchParams.parseFromSearchParams', () => {
+  function parseSearch(search: string) {
+    return BAFilterSearchParams.parseFromSearchParams(new ReadonlyURLSearchParams(search), TZ, '28d');
+  }
+
+  it.each(['interval=30d', 'interval=7d+', 'granularity='])('opens ?%s on the default range', (search) => {
+    expect(parseSearch(search).interval).toBe('28d');
+  });
+
+  it.each(['granularity', 'compare'])('keeps the range when %s has an empty value', (param) => {
+    expect(parseSearch(`interval=7d&${param}=`).interval).toBe('7d');
+  });
+
+  it('reads the rest of the address when the range is unknown', () => {
+    const result = parseSearch('interval=30d&compare=off&utm_source=mail');
+
+    expect(result.interval).toBe('28d');
+    expect(result.compare).toBe('off');
   });
 });
 
