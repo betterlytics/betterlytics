@@ -1,6 +1,5 @@
 import { NextIntlClientProvider } from 'next-intl';
 import { AppDocument } from '@/app/AppDocument';
-import { appFontClassName } from '@/app/appFonts';
 import { BASE_METADATA } from '@/app/baseMetadata';
 import Providers from '@/app/Providers';
 import { Toaster } from '@/components/ui/sonner';
@@ -19,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AppDocument fontClassName={appFontClassName}>
+    <AppDocument>
       <NextIntlClientProvider>
         <ThemeColorUpdater />
         <PromoProvider live={livePromo(isFeatureEnabled('isCloud')) !== null}>
