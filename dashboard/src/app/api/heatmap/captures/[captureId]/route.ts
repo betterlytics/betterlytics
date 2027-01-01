@@ -43,7 +43,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       return new NextResponse(null, { status: 404 });
     }
 
-    // Gzip is the payload, not a Content-Encoding: Next 15.5.29+ drops a route's own
+    // Gzip is the payload, not a Content-Encoding: Next 16 drops a route's own
     // Content-Encoding, so the panel inflates the body. Snapshots from ClickHouse arrive as text
     // and are compressed here. No caching: a deleted capture must stop loading at once.
     const body =
