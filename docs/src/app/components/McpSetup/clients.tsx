@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   AntigravityLogo,
+  AutomatioLogo,
   ClaudeLogo,
   CodexLogo,
   CursorLogo,
@@ -492,6 +493,49 @@ export const CLIENTS: Client[] = [
           <code>bearer_token_env_var = &quot;BETTERLYTICS_MCP_TOKEN&quot;</code>{" "}
           instead. Codex then reads the token from your environment at
           connection time.
+        </p>
+      ),
+    },
+  },
+  {
+    id: "automatio",
+    name: "Automatio",
+    Logo: AutomatioLogo,
+    signIn: {
+      lead: (
+        <>
+          Open <strong>Integrations &gt; MCP</strong>, click{" "}
+          <strong>Add by URL</strong>, name it Betterlytics and paste this URL:
+        </>
+      ),
+      snippet: { lang: "text", code: (serverUrl) => serverUrl },
+      after: (
+        <>
+          Choose <strong>Sign in with the provider (OAuth)</strong>, then click{" "}
+          <strong>Save and continue</strong>.
+        </>
+      ),
+    },
+    token: {
+      snippetLead: (
+        <>
+          Open <strong>Integrations &gt; MCP</strong>, click{" "}
+          <strong>Add by URL</strong>, choose <strong>API key or token</strong>{" "}
+          and fill in:
+        </>
+      ),
+      variants: [
+        {
+          label: "Add by URL",
+          lang: "text",
+          code: ({ token, serverUrl }) =>
+            `Name: Betterlytics\nURL: ${serverUrl}\nToken: ${token}`,
+        },
+      ],
+      outro: (
+        <p>
+          Automatio runs in the cloud, so a self-hosted instance must be
+          reachable from the internet over HTTPS.
         </p>
       ),
     },

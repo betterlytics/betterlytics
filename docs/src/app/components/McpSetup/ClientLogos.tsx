@@ -3,6 +3,8 @@ type LogoProps = { className?: string };
 const CLAUDE_ORANGE = "#d97757";
 
 const GEMINI_GRADIENT_ID = "btl-mcp-antigravity-gradient";
+const AUTOMATIO_LEFT_ID = "btl-mcp-automatio-left";
+const AUTOMATIO_RIGHT_ID = "btl-mcp-automatio-right";
 const VS_CODE_MASK_ID = "btl-mcp-vscode-mask";
 const VS_CODE_SHAPE_ID = "btl-mcp-vscode-shape";
 const VS_CODE_SHEEN_ID = "btl-mcp-vscode-sheen";
@@ -100,6 +102,49 @@ export function AntigravityLogo({ className }: LogoProps) {
         </linearGradient>
       </defs>
       <path d={GEMINI_PATH} fill={`url(#${GEMINI_GRADIENT_ID})`} />
+    </svg>
+  );
+}
+
+export function AutomatioLogo({ className }: LogoProps) {
+  return (
+    <svg viewBox="60 52 396 396" aria-hidden="true" className={className}>
+      <defs>
+        <linearGradient
+          id={AUTOMATIO_LEFT_ID}
+          x1="270"
+          y1="105"
+          x2="120"
+          y2="395"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stopColor="#d3f3ff" />
+          <stop offset=".35" stopColor="#a9b8ff" />
+          <stop offset=".68" stopColor="#9a3dfb" />
+          <stop offset="1" stopColor="#8a00f5" />
+        </linearGradient>
+        <linearGradient
+          id={AUTOMATIO_RIGHT_ID}
+          x1="290"
+          y1="140"
+          x2="410"
+          y2="395"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stopColor="#5a0cf5" />
+          <stop offset=".38" stopColor="#f01fe6" />
+          <stop offset=".7" stopColor="#ff8cb4" />
+          <stop offset="1" stopColor="#ffc7a6" />
+        </linearGradient>
+      </defs>
+      <path
+        fill={`url(#${AUTOMATIO_RIGHT_ID})`}
+        d="M302 118 308 127 442 380c5 10-2 19-12 19h-58c-12 0-22-6-28-17l-84-160-8-6z"
+      />
+      <path
+        fill={`url(#${AUTOMATIO_LEFT_ID})`}
+        d="M243 100h30c15 0 28 9 35 27L172 382c-6 11-16 17-28 17H84c-10 0-16-9-11-19L207 122c7-14 20-22 36-22z"
+      />
     </svg>
   );
 }
