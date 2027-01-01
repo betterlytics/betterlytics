@@ -1,85 +1,5 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
-const v170ChangelogEntryEn: ChangelogEntryData = {
-  metadata: {
-    version: 'v1.7.0',
-    releasedAt: '2027-01-01',
-    title: 'Stats API & Updated MCP Queries',
-    summary:
-      'You can now read your analytics from your own scripts with the Stats API. The MCP query tools run on the same engine, so some MCP numbers change and a few queries now return an error.',
-  },
-  sections: [
-    {
-      id: 'v170-new-features',
-      title: 'New Features',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            "The Stats API lets your own scripts and tools read a dashboard's analytics. It's included in the Plus, Business and Enterprise plans.",
-            'Create and revoke API keys from the new API tab in your dashboard settings.',
-            'MCP queries can now group data by minute, week, month and year, and custom ranges can be up to 5 years long.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v170-mcp-changes',
-      title: 'Changes to MCP Queries',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'If you have saved prompts or reports that use MCP, check them: some of their numbers will change. The old field names still work, apart from the two listed below.',
-            'Filtering by channel, referrer or campaign now counts every pageview of the matching sessions, so pageviews can be much higher than before.',
-            'A breakdown by channel now counts each session under the channel that brought it, so clicks inside your site no longer count as their own channel.',
-            'Filtering out a page now leaves out every session that visited it when you count visitors. Filtering on a page in query_sessions now counts only the pageviews of that page.',
-            'The range 1y now covers the 365 full days before today.',
-            'Dates use the time zone you ask for instead of UTC, numbers are no longer rounded, and rates without data are empty instead of 0.',
-            'These queries now return an error that says what to change: pageviews by channel or entry page, scroll depth or time on page without a page, a time series sorted newest first, hourly data for more than 7 days, and dates sent together with a preset range.',
-            'The fields event_type and referrer_search_term have been removed.',
-            'MCP is now limited to 600 requests per hour for each dashboard.',
-          ],
-        },
-      ],
-    },
-  ],
-};
-
-const v170ChangelogModalEn: ChangelogEntryData = {
-  metadata: v170ChangelogEntryEn.metadata,
-  sections: [
-    {
-      id: 'v170-modal-new-features',
-      title: 'New Features',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            "The Stats API lets your own scripts and tools read a dashboard's analytics. It's included in the Plus, Business and Enterprise plans.",
-            'Create and revoke API keys from the new API tab in your dashboard settings.',
-            'MCP queries can now group data by minute, week, month and year, and custom ranges can be up to 5 years long.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v170-modal-mcp-changes',
-      title: 'Changes to MCP Queries',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Some MCP numbers change, so check your saved prompts and reports.',
-            'Filtering by channel, referrer or campaign now counts every pageview of the matching sessions.',
-            'Some queries, such as pageviews by channel, now return an error that says what to change. See the changelog for the full list.',
-          ],
-        },
-      ],
-    },
-  ],
-};
-
 const v161ChangelogEntryEn: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.1',
@@ -1254,10 +1174,9 @@ const v144ChangelogEntryEn: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalEn = v170ChangelogModalEn;
+export const latestChangelogModalEn = v161ChangelogModalEn;
 
 export const changelogEntriesEn: readonly ChangelogEntryData[] = [
-  v170ChangelogEntryEn,
   v161ChangelogEntryEn,
   v160ChangelogEntryEn,
   v154ChangelogEntryEn,

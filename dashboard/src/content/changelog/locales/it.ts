@@ -1,85 +1,5 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
-const v170ChangelogEntryIt: ChangelogEntryData = {
-  metadata: {
-    version: 'v1.7.0',
-    releasedAt: '2027-01-01',
-    title: 'API delle statistiche e query MCP aggiornate',
-    summary:
-      "Ora puoi leggere le tue statistiche dai tuoi script con l'API delle statistiche. Gli strumenti di query MCP usano lo stesso motore, quindi alcuni numeri MCP cambiano e alcune query ora restituiscono un errore.",
-  },
-  sections: [
-    {
-      id: 'v170-new-features',
-      title: 'Nuove funzionalità',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            "Con l'API delle statistiche i tuoi script e strumenti possono leggere le statistiche di una dashboard. È inclusa nei piani Plus, Business ed Enterprise.",
-            'Crea e revoca le chiavi API dalla nuova scheda API nelle impostazioni della dashboard.',
-            'Le query MCP ora possono raggruppare i dati per minuto, settimana, mese e anno, e gli intervalli personalizzati possono arrivare a 5 anni.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v170-mcp-changes',
-      title: 'Modifiche alle query MCP',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Se hai prompt o report salvati che usano MCP, controllali: alcuni numeri cambieranno. I vecchi nomi dei campi funzionano ancora, tranne i due indicati sotto.',
-            'Quando filtri per canale, referrer o campagna, ora vengono contate tutte le visualizzazioni di pagina delle sessioni corrispondenti, quindi il numero può essere molto più alto di prima.',
-            "Nella suddivisione per canale, ogni sessione ora è attribuita al canale che l'ha portata, quindi i clic all'interno del tuo sito non contano più come un canale a sé.",
-            "Quando escludi una pagina e conti i visitatori, ora vengono escluse tutte le sessioni che l'hanno visitata. Quando filtri per una pagina in query_sessions, ora vengono contate solo le visualizzazioni di quella pagina.",
-            "L'intervallo 1y ora copre i 365 giorni interi prima di oggi.",
-            'Le date usano il fuso orario richiesto invece di UTC, i numeri non vengono più arrotondati e i tassi senza dati sono vuoti invece di 0.',
-            'Queste query ora restituiscono un errore che spiega cosa cambiare: visualizzazioni di pagina per canale o pagina di ingresso, profondità di scorrimento o tempo sulla pagina senza una pagina, serie temporali dalla più recente, dati orari per più di 7 giorni e date inviate insieme a un intervallo predefinito.',
-            'I campi event_type e referrer_search_term sono stati rimossi.',
-            "MCP ora è limitato a 600 richieste all'ora per ogni dashboard.",
-          ],
-        },
-      ],
-    },
-  ],
-};
-
-const v170ChangelogModalIt: ChangelogEntryData = {
-  metadata: v170ChangelogEntryIt.metadata,
-  sections: [
-    {
-      id: 'v170-modal-new-features',
-      title: 'Nuove funzionalità',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            "Con l'API delle statistiche i tuoi script e strumenti possono leggere le statistiche di una dashboard. È inclusa nei piani Plus, Business ed Enterprise.",
-            'Crea e revoca le chiavi API dalla nuova scheda API nelle impostazioni della dashboard.',
-            'Le query MCP ora possono raggruppare i dati per minuto, settimana, mese e anno, e gli intervalli personalizzati possono arrivare a 5 anni.',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'v170-modal-mcp-changes',
-      title: 'Modifiche alle query MCP',
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'Alcuni numeri MCP cambiano, quindi controlla i prompt e i report salvati.',
-            'Quando filtri per canale, referrer o campagna, ora vengono contate tutte le visualizzazioni di pagina delle sessioni corrispondenti.',
-            "Alcune query, come le visualizzazioni di pagina per canale, ora restituiscono un errore che spiega cosa cambiare. Trovi l'elenco completo nel changelog.",
-          ],
-        },
-      ],
-    },
-  ],
-};
-
 const v161ChangelogEntryIt: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.1',
@@ -1266,10 +1186,9 @@ const v144ChangelogEntryIt: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalIt = v170ChangelogModalIt;
+export const latestChangelogModalIt = v161ChangelogModalIt;
 
 export const changelogEntriesIt: readonly ChangelogEntryData[] = [
-  v170ChangelogEntryIt,
   v161ChangelogEntryIt,
   v160ChangelogEntryIt,
   v154ChangelogEntryIt,
