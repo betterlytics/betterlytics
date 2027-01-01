@@ -2753,6 +2753,7 @@
       "everythingIn": "Alt i {name}, pluss:",
       "statusPagesCount": "{count, plural, one {# offentlig statusside} other {# offentlige statussider}}",
       "statusPageCustomDomain": "Statusside på ditt eget domene",
+      "statsApi": "Stats-API",
       "prioritySupport": "Prioritert support",
       "moreThanEventsPerMonth": "Mer enn {events} hendelser/måned",
       "samlSso": "SAML SSO og SCIM",
@@ -2864,6 +2865,9 @@
       "mcpServer": {
         "name": "MCP-server for AI-assistenter"
       },
+      "statsApi": {
+        "name": "Stats-API"
+      },
       "uptimeMonitoring": {
         "name": "Nedetidsovervåking",
         "values": {
@@ -2959,8 +2963,64 @@
         "members": "Medlemmer",
         "reports": "E-postrapporter",
         "mcp": "MCP",
+        "api": "API",
         "integrations": "Integrasjoner",
         "dangerZone": "Faresone"
+      },
+      "apiKeys": {
+        "title": "API-nøkler",
+        "description": "Skrivebeskyttede nøkler som dashbordet eier. De fortsetter å virke når medlemmer forlater det.",
+        "endpoint": {
+          "title": "Stats-API",
+          "description": "Hent dashbordets statistikk fra dine egne skript og verktøy.",
+          "label": "Endepunkt-URL",
+          "hint": "Send nøkkelen i Authorization-headeren i hver forespørsel. <link>Dokumentasjon for Stats-API</link>",
+          "copy": "Kopier endepunkt-URL",
+          "copied": "Endepunkt-URL kopiert",
+          "limits": "Grense: {perMinute} forespørsler i minuttet og {perHour} i timen, delt mellom alle nøklene til dashbordet."
+        },
+        "create": "Opprett nøkkel",
+        "empty": "Ingen nøkler ennå.",
+        "noAccess": "Bare eiere og administratorer kan se og administrere nøkler.",
+        "paused": "Forespørsler med disse nøklene avvises til du oppgraderer til {plan}.",
+        "creator": "Av {name}",
+        "creatorNoAccess": "<creator>Av {name}</creator>, har ikke lenger tilgang",
+        "deletedUser": "Slettet bruker",
+        "created": "Opprettet {date}",
+        "lastUsed": "Sist brukt {date}",
+        "neverUsed": "Aldri brukt",
+        "expires": "Utløper {date}",
+        "expired": "Utløpt {date}",
+        "neverExpires": "Utløper aldri",
+        "actions": "Handlinger for {name}",
+        "revoke": "Tilbakekall",
+        "revokeDialog": {
+          "title": "Tilbakekalle {name}?",
+          "description": "Alt som bruker denne nøkkelen, mister tilgang ved neste forespørsel. Dette kan ikke angres.",
+          "cancel": "Avbryt",
+          "confirm": "Tilbakekall"
+        },
+        "toast": {
+          "created": "API-nøkkelen er opprettet.",
+          "createError": "Kunne ikke opprette nøkkelen.",
+          "revoked": "{name} er tilbakekalt.",
+          "revokeError": "Kunne ikke tilbakekalle nøkkelen."
+        },
+        "createDialog": {
+          "title": "Opprett en API-nøkkel",
+          "description": "Nøkkelen kan lese dashbordets analyser, men ikke endre noe.",
+          "nameLabel": "Navn",
+          "namePlaceholder": "f.eks. Ukentlig rapportskript",
+          "expirationLabel": "Utløp",
+          "cancel": "Avbryt",
+          "create": "Opprett nøkkel",
+          "creating": "Oppretter...",
+          "createdTitle": "Kopier nøkkelen din",
+          "createdNotice": "Kopier denne nøkkelen nå. Du får ikke se den igjen.",
+          "copyKey": "Kopier nøkkel",
+          "keyCopied": "Nøkkel kopiert",
+          "done": "Ferdig"
+        }
       }
     },
     "metrics": {
@@ -4867,6 +4927,7 @@
       "heatmapPageLimit": "Du har nådd grensen for sider med varmekart. Oppgrader til {plan} for å ta opp flere sider.",
       "statusPageCustomDomain": "Eget domene krever {plan}-planen",
       "statusPageBranding": "Å fjerne Betterlytics-merking krever {plan}-planen",
+      "statsApi": "Stats-API krever {plan}-planen",
       "limitReached": "Du har nådd grensen for planen din. Kontakt oss hvis du trenger mer."
     },
     "account": {
@@ -4893,6 +4954,9 @@
     },
     "heatmapCaptures": {
       "storageNotConfigured": "Heatmap-opptak trenger lagring: serveren er satt til å lagre replays i S3, men S3 er ikke konfigurert. Konfigurer S3, eller sett REPLAY_STORAGE=clickhouse."
+    },
+    "dashboardApiKeys": {
+      "notFound": "Denne nøkkelen finnes ikke lenger."
     }
   },
   "banners": {

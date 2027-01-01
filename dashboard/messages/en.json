@@ -2753,6 +2753,7 @@
       "everythingIn": "Everything in {name}, plus:",
       "statusPagesCount": "{count, plural, one {# public status page} other {# public status pages}}",
       "statusPageCustomDomain": "Status page on your own domain",
+      "statsApi": "Stats API",
       "prioritySupport": "Priority support",
       "moreThanEventsPerMonth": "More than {events} events/month",
       "samlSso": "SAML SSO and SCIM",
@@ -2864,6 +2865,9 @@
       "mcpServer": {
         "name": "MCP server for AI assistants"
       },
+      "statsApi": {
+        "name": "Stats API"
+      },
       "uptimeMonitoring": {
         "name": "Uptime monitoring",
         "values": {
@@ -2959,8 +2963,64 @@
         "members": "Members",
         "reports": "Email Reports",
         "mcp": "MCP",
+        "api": "API",
         "integrations": "Integrations",
         "dangerZone": "Danger Zone"
+      },
+      "apiKeys": {
+        "title": "API keys",
+        "description": "Read-only keys owned by the dashboard. They keep working when members leave.",
+        "endpoint": {
+          "title": "Stats API",
+          "description": "Query this dashboard's analytics from your own scripts and tools.",
+          "label": "Endpoint URL",
+          "hint": "Send the key in the Authorization header of each request. <link>Stats API docs</link>",
+          "copy": "Copy endpoint URL",
+          "copied": "Endpoint URL copied",
+          "limits": "Limit: {perMinute} requests per minute and {perHour} per hour, shared by all keys of this dashboard."
+        },
+        "create": "Create key",
+        "empty": "No keys yet.",
+        "noAccess": "Only owners and admins can see and manage keys.",
+        "paused": "Requests with these keys are refused until you upgrade to {plan}.",
+        "creator": "By {name}",
+        "creatorNoAccess": "<creator>By {name}</creator>, no longer has access",
+        "deletedUser": "Deleted user",
+        "created": "Created {date}",
+        "lastUsed": "Last used {date}",
+        "neverUsed": "Never used",
+        "expires": "Expires {date}",
+        "expired": "Expired {date}",
+        "neverExpires": "Never expires",
+        "actions": "Actions for {name}",
+        "revoke": "Revoke",
+        "revokeDialog": {
+          "title": "Revoke {name}?",
+          "description": "Anything using this key loses access on its next request. This can't be undone.",
+          "cancel": "Cancel",
+          "confirm": "Revoke"
+        },
+        "toast": {
+          "created": "API key created.",
+          "createError": "Failed to create the key.",
+          "revoked": "Revoked {name}.",
+          "revokeError": "Failed to revoke the key."
+        },
+        "createDialog": {
+          "title": "Create an API key",
+          "description": "The key can read this dashboard's analytics but not change anything.",
+          "nameLabel": "Name",
+          "namePlaceholder": "e.g. Weekly report script",
+          "expirationLabel": "Expiration",
+          "cancel": "Cancel",
+          "create": "Create key",
+          "creating": "Creating...",
+          "createdTitle": "Copy your key",
+          "createdNotice": "Copy this key now. You won't be able to see it again.",
+          "copyKey": "Copy key",
+          "keyCopied": "Key copied",
+          "done": "Done"
+        }
       }
     },
     "metrics": {
@@ -4867,6 +4927,7 @@
       "heatmapPageLimit": "You have reached your heatmap page limit. Upgrade to {plan} to capture more pages.",
       "statusPageCustomDomain": "Custom domains require the {plan} plan",
       "statusPageBranding": "Removing Betterlytics branding requires the {plan} plan",
+      "statsApi": "The Stats API requires the {plan} plan",
       "limitReached": "You have reached the limit of your plan. Contact us if you need more."
     },
     "account": {
@@ -4893,6 +4954,9 @@
     },
     "heatmapCaptures": {
       "storageNotConfigured": "Heatmap captures need storage: this server is set to store replays in S3, but S3 is not configured. Configure S3 or set REPLAY_STORAGE=clickhouse."
+    },
+    "dashboardApiKeys": {
+      "notFound": "This key no longer exists."
     }
   },
   "banners": {

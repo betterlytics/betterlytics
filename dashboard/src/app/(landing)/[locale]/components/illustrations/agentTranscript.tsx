@@ -34,7 +34,7 @@ const SCRIPTS = {
     {
       kind: 'tool',
       name: 'betterlytics – query',
-      args: '(metrics: ["pageviews"], dimensions: ["url"], timeRange: "custom", startDate: "2026-07-01", endDate: "2026-08-31", granularity: "day")',
+      args: '(metrics: ["pageviews"], dimensions: ["page"], timeRange: "custom", startDate: "2026-07-01", endDate: "2026-08-31", granularity: "day")',
     },
     { kind: 'result', text: t('redesign.pages') },
     { kind: 'tool', name: 'betterlytics – list_errors', args: '(filters: [url in (6 paths)], timeRange: "90d")' },
@@ -54,7 +54,7 @@ const SCRIPTS = {
     {
       kind: 'tool',
       name: 'betterlytics – query',
-      args: '(metrics: ["custom_events"], filters: [custom_event_name = "purchase"], granularity: "hour", timeRange: "7d")',
+      args: '(metrics: ["custom_events"], filters: [event_name = "purchase"], granularity: "hour", timeRange: "7d")',
     },
     { kind: 'result', text: t('outage.purchases') },
     { kind: 'answer', text: t('outage.answer') },
@@ -66,13 +66,13 @@ const SCRIPTS = {
     {
       kind: 'tool',
       name: 'betterlytics – query',
-      args: '(metrics: ["visitors"], dimensions: ["referrer_source_name"], timeRange: "28d")',
+      args: '(metrics: ["visitors"], dimensions: ["referrer_domain"], timeRange: "28d")',
     },
     { kind: 'result', text: t('sources.visitors') },
     {
       kind: 'tool',
       name: 'betterlytics – query',
-      args: '(metrics: ["custom_events"], dimensions: ["referrer_source_name"], filters: [custom_event_name = "signup"], timeRange: "28d")',
+      args: '(metrics: ["visitors"], dimensions: ["referrer_domain"], filters: [event_name = "signup"], timeRange: "28d")',
     },
     { kind: 'result', text: t('sources.signups') },
     { kind: 'answer', text: t('sources.answer') },

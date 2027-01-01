@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { checkMcpRateLimit, rateLimitKeys } from '@/mcp/rate-limit';
+import { checkStatsApiRateLimit } from '@/lib/stats-api/rate-limit';
 import type { McpContext } from '@/mcp/context';
 
 const SHOP = { dashboardId: 'dash-shop', siteId: 'site-shop', domain: 'shop.example.com', role: 'owner' as const };
@@ -115,6 +116,24 @@ describe('checkMcpRateLimit', () => {
     expect(blocked.retryAfterMs).toBeGreaterThan(0);
 
     expect(checkMcpRateLimit(['site-limit-b']).allowed).toBe(true);
+  });
+
+  it('allows 600 requests per key an hour, apart from the stats API', () => {
+    vi.useFakeTimers({ now: new Date('2026-12-31T12:00:00Z') });
+    try {
+      for (let minute = 0; minute < 10; minute++) {
+        for (let i = 0; i < 60; i++) expect(checkMcpRateLimit(['site-hour']).allowed).toBe(true);
+        vi.advanceTimersByTime(60_000);
+      }
+
+      expect(checkMcpRateLimit(['site-hour'])).toEqual({ allowed: false, retryAfterMs: 50 * 60_000 });
+      expect(checkStatsApiRateLimit('site-hour').allowed).toBe(true);
+
+      vi.advanceTimersByTime(50 * 60_000);
+      expect(checkMcpRateLimit(['site-hour']).allowed).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('counts the messages before the first one over its limit and stops there', () => {

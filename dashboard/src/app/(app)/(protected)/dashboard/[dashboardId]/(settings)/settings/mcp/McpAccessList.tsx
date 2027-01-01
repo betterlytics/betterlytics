@@ -16,6 +16,7 @@ import {
   removeDashboardFromMcpTokenAction,
 } from '@/app/actions/dashboard/mcpToken.action';
 import { DestructiveActionDialog } from '@/components/dialogs';
+import { TokenExpiry } from '@/components/settings/TokenExpiry';
 import { useLocale, useTranslations } from 'next-intl';
 import type { DashboardMcpToken } from '@/entities/dashboard/mcpToken.entities';
 import type { DashboardMcpConnection } from '@/services/auth/mcpConnections.service';
@@ -46,6 +47,7 @@ interface McpAccessListProps {
 export function McpAccessList({ dashboardId, connections, tokens }: McpAccessListProps) {
   const t = useTranslations('mcp');
   const tAccess = useTranslations('components.userSettings.aiAccess');
+  const tExpiry = useTranslations('mcp.access');
   const locale = useLocale();
   const [isPending, startTransition] = useTransition();
   // kept after closing, so the dialog keeps its name while it fades out
@@ -136,7 +138,11 @@ export function McpAccessList({ dashboardId, connections, tokens }: McpAccessLis
                     : t('access.neverUsed')}
                 </span>
                 {item.expiresAt !== undefined && (
-                  <TokenExpiry expiresAt={item.expiresAt} formatDate={formatDate} />
+                  <TokenExpiry
+                    expiresAt={item.expiresAt}
+                    formattedDate={item.expiresAt ? formatDate(item.expiresAt) : ''}
+                    t={tExpiry}
+                  />
                 )}
               </p>
             </div>
@@ -184,13 +190,4 @@ export function McpAccessList({ dashboardId, connections, tokens }: McpAccessLis
       />
     </>
   );
-}
-
-function TokenExpiry({ expiresAt, formatDate }: { expiresAt: Date | null; formatDate: (date: Date) => string }) {
-  const t = useTranslations('mcp.access');
-  if (expiresAt === null) return <span>{t('neverExpires')}</span>;
-  if (expiresAt < new Date()) {
-    return <span className='text-destructive font-medium'>{t('expired', { date: formatDate(expiresAt) })}</span>;
-  }
-  return <span>{t('expires', { date: formatDate(expiresAt) })}</span>;
 }

@@ -23,6 +23,43 @@ export class NonRetryableWebhookError extends Error {
   }
 }
 
+/** ClickHouse stopped a query at its time limit. The message is safe to show to API and MCP callers. */
+export class QueryTimeoutError extends Error {
+  constructor(seconds: number) {
+    super(
+      `The query took longer than ${seconds} seconds and was stopped. Don't retry it automatically. Shorten the range or use fewer filters first.`,
+    );
+    this.name = 'QueryTimeoutError';
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, QueryTimeoutError);
+    }
+  }
+}
+
+/** ClickHouse stopped a query at its memory limit. The message is safe to show to API and MCP callers. */
+export class QueryMemoryLimitError extends Error {
+  constructor(gigabytes: number) {
+    super(
+      `The query needed more than ${gigabytes} GB of memory and was stopped. Shorten the range, or use fewer dimensions or metrics.`,
+    );
+    this.name = 'QueryMemoryLimitError';
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, QueryMemoryLimitError);
+    }
+  }
+}
+
+/** No query slot came free in time. The message is safe to show to API and MCP callers. */
+export class TooManyQueriesError extends Error {
+  constructor() {
+    super('Too many queries are running at once. Try again in a few seconds.');
+    this.name = 'TooManyQueriesError';
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, TooManyQueriesError);
+    }
+  }
+}
+
 /**
  * UserException is a special exception type that indicates an error message
  * that is safe to show to the end user. All other exceptions should be

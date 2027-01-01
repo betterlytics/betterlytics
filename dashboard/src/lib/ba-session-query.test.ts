@@ -19,6 +19,33 @@ function makeFilter(
   return { id, column, operator, values };
 }
 
+describe('getSessionTableSubQuery bridged columns', () => {
+  it('matches a session column on the session row by default', () => {
+    const { taggedSql } = buildSubQuery([makeFilter('domain', '=', ['app.example.com'])]);
+
+    expect(taggedSql).toContain('domain ILIKE pattern');
+    expect(taggedSql).not.toContain('session_id IN');
+  });
+
+  it.each([
+    ['=', 'session_id IN ( SELECT session_id FROM analytics.events'],
+    ['!=', 'session_id NOT IN ( SELECT session_id FROM analytics.events'],
+  ] as const)('matches a bridged column with %s against the events of each session', (operator, bridge) => {
+    const { taggedSql } = BASessionQuery.getSessionTableSubQuery(
+      ['visitor_id'],
+      [makeFilter('domain', operator, ['app.example.com'])],
+      SITE_ID,
+      START,
+      END,
+      true,
+      { bridgedColumns: ['domain'] },
+    );
+
+    expect(taggedSql).toContain(bridge);
+    expect(taggedSql.split('domain ILIKE pattern')).toHaveLength(2);
+  });
+});
+
 describe('getSessionTableSubQuery event-column filters', () => {
   it('bridges = filters through a session_id IN subquery on analytics.events', () => {
     const { taggedSql } = buildSubQuery([makeFilter('custom_event_name', '=', ['signup'])]);

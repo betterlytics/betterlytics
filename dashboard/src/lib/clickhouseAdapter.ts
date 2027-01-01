@@ -1,8 +1,10 @@
-import { createClient, type ClickHouseClient, type DataFormat } from '@clickhouse/client';
+import { createClient, type ClickHouseClient, type ClickHouseSettings, type DataFormat } from '@clickhouse/client';
 
 export interface AdapterQueryOptions {
   params?: Record<string, unknown>;
   format?: DataFormat;
+  /** Added to the client's own settings for this query only. */
+  clickhouseSettings?: ClickHouseSettings;
 }
 
 export interface QueryCursorLike {
@@ -65,6 +67,7 @@ export function createClickHouseAdapter(config: AdapterConfig): ClickHouseAdapte
             query: sql,
             query_params: params,
             format,
+            clickhouse_settings: reqParams?.clickhouseSettings,
           });
           return (await resultSet.json()) as unknown[];
         },

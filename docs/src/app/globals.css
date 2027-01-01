@@ -168,3 +168,36 @@
   margin-top: 0.625rem !important;
   margin-bottom: 0.625rem !important;
 }
+
+/* API reference: field names at body size in the code font, without the inline code box. A field's parts sit
+   closer together than the fields do. Only headings holding a field name, not the section or value group headings. */
+.api-fields :is(h3, h4):has(> code) {
+  font-size: 1rem;
+}
+
+.api-fields h3:has(> code) {
+  margin-top: 2.5rem;
+}
+
+/* As specific as Nextra's own inline code rule, plus the wrapper */
+.api-fields :is(h3, h4) > code.nextra-code:not([class*="twoslash-"]) {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.api-fields p:not(:first-child) {
+  margin-top: 0.75rem;
+}
+
+/* Group headings inside a value list: no larger than the field names, close to their values */
+.api-value-list h4 {
+  margin-top: 1.25rem;
+  margin-bottom: 0.25rem;
+  font-size: 1rem;
+}
+
+.api-value-list > h4:first-child {
+  margin-top: 0;
+}

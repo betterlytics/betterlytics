@@ -1,11 +1,15 @@
 import { CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { createSlidingWindowLimiter, type RateLimitResult } from '@/lib/rate-limit';
+import { createMultiWindowLimiter, type RateLimitResult } from '@/lib/rate-limit';
 import type { McpContext } from '@/mcp/context';
 
-const WINDOW_MS = 60_000;
-const MAX_REQUESTS = 60;
+const MAX_REQUESTS_PER_MINUTE = 60;
+/** Stops an agent that loops by accident. Apart from the stats API's own limits, so neither uses up the other's. */
+const MAX_REQUESTS_PER_HOUR = 600;
 
-const checkKey = createSlidingWindowLimiter(WINDOW_MS, MAX_REQUESTS);
+const checkKey = createMultiWindowLimiter([
+  { windowMs: 60_000, maxRequests: MAX_REQUESTS_PER_MINUTE },
+  { windowMs: 60 * 60_000, maxRequests: MAX_REQUESTS_PER_HOUR },
+]);
 
 export function checkMcpRateLimit(keys: readonly string[]): RateLimitResult {
   for (const key of keys) {
