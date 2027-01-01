@@ -2976,7 +2976,8 @@
           "label": "Endepunkt-URL",
           "hint": "Send nøkkelen i Authorization-headeren i hver forespørsel. <link>Dokumentasjon for Stats-API</link>",
           "copy": "Kopier endepunkt-URL",
-          "copied": "Endepunkt-URL kopiert"
+          "copied": "Endepunkt-URL kopiert",
+          "limits": "Grense: {perMinute} forespørsler i minuttet og {perHour} i timen, delt mellom alle nøklene til dashbordet."
         },
         "create": "Opprett nøkkel",
         "empty": "Ingen nøkler ennå.",
@@ -3000,7 +3001,7 @@
           "confirm": "Tilbakekall"
         },
         "toast": {
-          "created": "{name} er opprettet.",
+          "created": "API-nøkkelen er opprettet.",
           "createError": "Kunne ikke opprette nøkkelen.",
           "revoked": "{name} er tilbakekalt.",
           "revokeError": "Kunne ikke tilbakekalle nøkkelen."

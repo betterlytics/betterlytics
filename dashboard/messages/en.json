@@ -2976,7 +2976,8 @@
           "label": "Endpoint URL",
           "hint": "Send the key in the Authorization header of each request. <link>Stats API docs</link>",
           "copy": "Copy endpoint URL",
-          "copied": "Endpoint URL copied"
+          "copied": "Endpoint URL copied",
+          "limits": "Limit: {perMinute} requests per minute and {perHour} per hour, shared by all keys of this dashboard."
         },
         "create": "Create key",
         "empty": "No keys yet.",
@@ -3000,7 +3001,7 @@
           "confirm": "Revoke"
         },
         "toast": {
-          "created": "Created {name}.",
+          "created": "API key created.",
           "createError": "Failed to create the key.",
           "revoked": "Revoked {name}.",
           "revokeError": "Failed to revoke the key."

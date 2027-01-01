@@ -2976,7 +2976,8 @@
           "label": "Endpoint-URL",
           "hint": "Send nøglen i Authorization-headeren i hver forespørgsel. <link>Dokumentation for Stats-API</link>",
           "copy": "Kopier endpoint-URL",
-          "copied": "Endpoint-URL kopieret"
+          "copied": "Endpoint-URL kopieret",
+          "limits": "Grænse: {perMinute} forespørgsler i minuttet og {perHour} i timen, delt mellem alle dashboardets nøgler."
         },
         "create": "Opret nøgle",
         "empty": "Ingen nøgler endnu.",
@@ -3000,7 +3001,7 @@
           "confirm": "Tilbagekald"
         },
         "toast": {
-          "created": "{name} er oprettet.",
+          "created": "API-nøglen er oprettet.",
           "createError": "Nøglen kunne ikke oprettes.",
           "revoked": "{name} er tilbagekaldt.",
           "revokeError": "Nøglen kunne ikke tilbagekaldes."

@@ -2976,7 +2976,8 @@
           "label": "URL dell'endpoint",
           "hint": "Invia la chiave nell'header Authorization di ogni richiesta. <link>Documentazione dell'API</link>",
           "copy": "Copia URL dell'endpoint",
-          "copied": "URL dell'endpoint copiato"
+          "copied": "URL dell'endpoint copiato",
+          "limits": "Limite: {perMinute} richieste al minuto e {perHour} all'ora, condivise tra tutte le chiavi di questa dashboard."
         },
         "create": "Crea chiave",
         "empty": "Ancora nessuna chiave.",
@@ -3000,7 +3001,7 @@
           "confirm": "Revoca"
         },
         "toast": {
-          "created": "{name} creata.",
+          "created": "Chiave API creata.",
           "createError": "Impossibile creare la chiave.",
           "revoked": "{name} revocata.",
           "revokeError": "Impossibile revocare la chiave."
