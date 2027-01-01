@@ -48,6 +48,7 @@ import {
 } from '@/repositories/clickhouse/monitoring.repository';
 import { normalizeUptimeBuckets } from '@/presenters/toMonitorMetrics';
 import { formatDayKey } from '@/utils/timezone';
+import { isFeatureEnabled } from '@/lib/feature-flags';
 
 function toUptimeMonitorRef(check: Pick<MonitorCheck, 'id' | 'createdAt'>): UptimeMonitorRef {
   return { checkId: check.id, createdAt: check.createdAt };
@@ -87,6 +88,9 @@ export async function deleteMonitorCheck(dashboardId: string, monitorId: string)
 }
 
 export async function getMonitorDeletionImpact(dashboardId: string, monitorId: string) {
+  // An empty list rather than an error, which the delete dialog would show as a status page warning
+  if (!isFeatureEnabled('enablePublicStatusPages')) return [];
+
   const monitor = await getMonitorCheckById(dashboardId, monitorId);
   if (!monitor) throw new Error('Monitor not found');
   return getMonitorDeletionImpactRepo(dashboardId, monitorId);

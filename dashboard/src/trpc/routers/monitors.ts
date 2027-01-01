@@ -1,5 +1,6 @@
+import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { createRouter, dashboardProcedure } from '@/trpc/init';
+import { createRouter, dashboardProcedure, memberDashboardProcedure } from '@/trpc/init';
 import {
   getMonitorChecksWithStatus,
   getMonitorCheck,
@@ -63,9 +64,13 @@ export const monitorsRouter = createRouter({
       return toMonitorUptimePresentation(rows, input.timezone, input.days);
     }),
 
-  deletionImpact: dashboardProcedure
+  // Same access as deleting a monitor, which viewers and public views can't do
+  deletionImpact: memberDashboardProcedure
     .input(z.object({ monitorId: z.string() }))
     .query(async ({ ctx, input }) => {
+      if (ctx.authContext.role === 'viewer') {
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'You do not have permission to perform this action' });
+      }
       return await getMonitorDeletionImpact(ctx.authContext.dashboardId, input.monitorId);
     }),
 });
