@@ -1,5 +1,85 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v170ChangelogEntryNb: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.7.0',
+    releasedAt: '2027-01-01',
+    title: 'Stats-API og oppdaterte MCP-spørringer',
+    summary:
+      'Du kan nå hente statistikken din fra egne skript med Stats-API. MCP-verktøyene for spørringer bruker den samme motoren, så noen MCP-tall endrer seg, og enkelte spørringer gir nå en feil.',
+  },
+  sections: [
+    {
+      id: 'v170-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Med Stats-API kan dine egne skript og verktøy hente statistikken til et dashbord. Det er inkludert i Plus, Business og Enterprise.',
+            'Opprett og tilbakekall API-nøkler under den nye API-fanen i dashbordinnstillingene.',
+            'MCP-spørringer kan nå gruppere data per minutt, uke, måned og år, og egendefinerte perioder kan være opptil 5 år lange.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-mcp-changes',
+      title: 'Endringer i MCP-spørringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Har du lagrede prompter eller rapporter som bruker MCP, bør du sjekke dem: Noen av tallene endrer seg. De gamle feltnavnene virker fortsatt, bortsett fra de to som er nevnt nedenfor.',
+            'Når du filtrerer på kanal, henvisning eller kampanje, telles nå alle sidevisninger i øktene som matcher, så antallet sidevisninger kan være mye høyere enn før.',
+            'Når du deler opp etter kanal, telles hver økt nå under kanalen som førte til besøket, så klikk inne på nettstedet ditt ikke lenger teller som en egen kanal.',
+            'Når du filtrerer bort en side og teller besøkende, utelates nå alle økter som har besøkt siden. Når du filtrerer på en side i query_sessions, telles nå bare sidevisninger av den siden.',
+            'Perioden 1y dekker nå de 365 hele dagene før i dag.',
+            'Datoer bruker tidssonen du ber om, i stedet for UTC, tall avrundes ikke lenger, og rater uten data er tomme i stedet for 0.',
+            'Disse spørringene gir nå en feil som forteller hva du må endre: sidevisninger per kanal eller inngangsside, rulledybde eller tid på siden uten en side, tidsserier med de nyeste først, timedata for mer enn 7 dager og datoer sendt sammen med en fast periode.',
+            'Feltene event_type og referrer_search_term er fjernet.',
+            'MCP er nå begrenset til 600 forespørsler i timen for hvert dashbord.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v170ChangelogModalNb: ChangelogEntryData = {
+  metadata: v170ChangelogEntryNb.metadata,
+  sections: [
+    {
+      id: 'v170-modal-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Med Stats-API kan dine egne skript og verktøy hente statistikken til et dashbord. Det er inkludert i Plus, Business og Enterprise.',
+            'Opprett og tilbakekall API-nøkler under den nye API-fanen i dashbordinnstillingene.',
+            'MCP-spørringer kan nå gruppere data per minutt, uke, måned og år, og egendefinerte perioder kan være opptil 5 år lange.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v170-modal-mcp-changes',
+      title: 'Endringer i MCP-spørringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Noen MCP-tall endrer seg, så sjekk de lagrede promptene og rapportene dine.',
+            'Når du filtrerer på kanal, henvisning eller kampanje, telles nå alle sidevisninger i øktene som matcher.',
+            'Noen spørringer, for eksempel sidevisninger per kanal, gir nå en feil som forteller hva du må endre. Se hele listen i endringsloggen.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const v161ChangelogEntryNb: ChangelogEntryData = {
   metadata: {
     version: 'v1.6.1',
@@ -1184,9 +1264,10 @@ const v144ChangelogEntryNb: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalNb = v161ChangelogModalNb;
+export const latestChangelogModalNb = v170ChangelogModalNb;
 
 export const changelogEntriesNb: readonly ChangelogEntryData[] = [
+  v170ChangelogEntryNb,
   v161ChangelogEntryNb,
   v160ChangelogEntryNb,
   v154ChangelogEntryNb,
