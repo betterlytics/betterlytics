@@ -182,6 +182,18 @@ function decodeValue<Key extends keyof FilterQueryParams>(
   throw new Error(`Unknown filter key "${key}"`);
 }
 
+// Query filters are left to sanitizeQueryFilters, which drops a bad filter without the others
+function decodeCheckedValue(key: keyof FilterQueryParams, value: string, timezone: string) {
+  const decoded = decodeValue(key, value, timezone);
+  return key === 'queryFilters' ? decoded : FilterQueryParamsSchema.shape[key].parse(decoded);
+}
+
+// A custom range needs both of its dates, in order
+function hasUsableRange({ interval, startDate, endDate }: Partial<FilterQueryParams>) {
+  if (interval !== 'custom') return true;
+  return startDate !== undefined && endDate !== undefined && startDate.getTime() <= endDate.getTime();
+}
+
 function enforceGranularityAndDuration(
   timezone: string,
   {
@@ -228,46 +240,54 @@ function enforceGranularityAndDuration(
   } as const;
 }
 
-/* `defaultInterval` applies only when the URL has no range, so it behaves exactly like `?interval=<default>`. */
+/* `defaultInterval` applies only when the URL has no valid range, so it behaves exactly like `?interval=<default>`. */
 function decode(
   params: FilterQuerySearchParams,
   timezone: string,
   defaultInterval: TimeRangePresetValue = DEFAULT_INTERVAL,
 ): BAAnalyticsQuery {
   const defaultFilters = getDefaultFilters();
-  const paramsWithInterval = params.interval ? params : { ...params, interval: defaultInterval };
 
-  /* A param that fails to decode falls back to its default instead of discarding the rest. */
-  const decodedEntries = Object.entries(paramsWithInterval)
+  // A param that fails its own check is dropped, so the link reads as if it was never there
+  const decodedEntries = Object.entries(params)
     .filter(([key]) => key in defaultFilters)
     .flatMap(([key, value]) => {
       try {
-        return [[key, decodeValue(key as keyof FilterQueryParams, value, timezone)] as const];
+        return [[key, decodeCheckedValue(key as keyof FilterQueryParams, value, timezone)] as const];
       } catch {
         return [];
       }
     });
 
   const decoded = Object.fromEntries(decodedEntries) as Partial<FilterQueryParams>;
+  const interval = hasUsableRange(decoded) ? decoded.interval : undefined;
 
   const filters = {
     ...defaultFilters,
     ...decoded,
+    interval: interval ?? defaultInterval,
   };
   filters.queryFilters = sanitizeQueryFilters(filters.queryFilters);
 
-  const enforced = enforceGranularityAndDuration(timezone, {
-    interval: filters.interval,
-    compare: filters.compare,
-    startDate: filters.startDate,
-    endDate: filters.endDate,
-    granularity: filters.granularity,
-    compareStartDate: filters.compareStartDate,
-    compareEndDate: filters.compareEndDate,
-    offset: filters.offset,
-    compareAlignWeekdays: filters.compareAlignWeekdays,
-  });
+  const enforce = (offset: number | undefined) =>
+    enforceGranularityAndDuration(timezone, {
+      interval: filters.interval,
+      compare: filters.compare,
+      startDate: filters.startDate,
+      endDate: filters.endDate,
+      granularity: filters.granularity,
+      compareStartDate: filters.compareStartDate,
+      compareEndDate: filters.compareEndDate,
+      offset,
+      compareAlignWeekdays: filters.compareAlignWeekdays,
+    });
 
+  // An offset that leads past real dates is dropped and the range stays
+  const shifted = enforce(filters.offset);
+  const isShiftUsable = !Number.isNaN(shifted.startDate.getTime()) && !Number.isNaN(shifted.endDate.getTime());
+  const enforced = isShiftUsable ? shifted : enforce(0);
+
+  filters.offset = isShiftUsable ? filters.offset : 0;
   filters.startDate = enforced.startDate;
   filters.endDate = enforced.endDate;
   filters.granularity = enforced.granularity;
