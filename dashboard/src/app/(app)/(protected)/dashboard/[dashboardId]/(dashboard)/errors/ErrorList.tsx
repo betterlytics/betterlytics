@@ -42,7 +42,7 @@ import { useBAQueryParams } from '@/trpc/hooks';
 import { trpc } from '@/trpc/client';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useErrorGroupActions, type StatusFilter } from './use-error-group-actions';
-import { useDashboardNavigation } from '@/contexts/DashboardNavigationContext';
+import { useNavigateWithFilters } from '@/hooks/use-navigate-with-filters';
 import { formatElapsedTime } from '@/utils/dateFormatters';
 import type { TimeSeriesPoint } from '@/presenters/toTimeSeries';
 import { formatNumber } from '@/utils/formatters';
@@ -221,7 +221,7 @@ export function ErrorTable({ errorGroups, initialVolumeMap, dashboardId, loading
   const t = useTranslations('errors');
   const router = useRouter();
   const [isRefreshing, startRefreshTransition] = useTransition();
-  const { resolveHref } = useDashboardNavigation();
+  const { getHrefWithFilters } = useNavigateWithFilters();
   const [sorting, setSorting] = useState<SortingState>([{ id: 'count', desc: true }]);
   const [searchInput, setSearchInput] = useState('');
   const [globalFilter, setGlobalFilter] = useState('');
@@ -548,7 +548,7 @@ export function ErrorTable({ errorGroups, initialVolumeMap, dashboardId, loading
                   data-state={row.getIsSelected() ? 'selected' : undefined}
                   className='hover:bg-accent dark:hover:bg-primary/10 group cursor-pointer'
                   onClick={(e) => {
-                    const href = resolveHref(`/errors/detail/${row.original.error_fingerprint}`);
+                    const href = getHrefWithFilters(`/errors/detail/${row.original.error_fingerprint}`);
                     if (e.metaKey || e.ctrlKey) {
                       window.open(href, '_blank');
                     } else {

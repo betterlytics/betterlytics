@@ -1,20 +1,29 @@
 import { gzipSync } from 'node:zlib';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/repositories/clickhouse/index.repository', () => ({ getSessionReplays: vi.fn() }));
 vi.mock('@/repositories/clickhouse/sessionReplays.repository', () => ({
   getReplaySessionMeta: vi.fn(async () => ({ storage: 's3', endedAt: new Date('2026-12-09T14:45:01Z') })),
+  getSessionReplayById: vi.fn(async () => null),
 }));
 vi.mock('@/repositories/replaySegments.repository', () => ({ readerFor: vi.fn() }));
 vi.mock('@/lib/env', () => ({ replayStorage: 's3' }));
 
 import { readerFor } from '@/repositories/replaySegments.repository';
-import { openReplaySegmentStream } from '@/services/analytics/sessionReplays.service';
+import { getSessionReplayById } from '@/repositories/clickhouse/sessionReplays.repository';
+import { getSessionReplayForSite, openReplaySegmentStream } from '@/services/analytics/sessionReplays.service';
+import { DEMO_SESSION_REPLAYS } from '@/constants/demoSessionReplays';
 import type { AuthContext } from '@/entities/auth/authContext.entities';
 
 type StoredSegment = { body: string | ReadableStream; contentEncoding?: string } | null;
 
-const authContext = { siteId: 'site-1' } as AuthContext;
+const authContext: AuthContext = {
+  dashboardId: 'dashboard-1',
+  userId: 'user-1',
+  siteId: 'site-1',
+  role: 'viewer',
+  isDemo: false,
+};
 
 function serveSegments(segments: StoredSegment[]) {
   vi.mocked(readerFor).mockReturnValue({
@@ -63,5 +72,37 @@ describe('openReplaySegmentStream', () => {
     await expect(drain()).rejects.toThrow('size cap');
     expect(served).toBeGreaterThan(64 * 1024 * 1024 - 64 * 1024);
     expect(served).toBeLessThanOrEqual(64 * 1024 * 1024 + 4);
+  });
+});
+
+describe('getSessionReplayForSite', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('looks the session up within the dashboard site', async () => {
+    await getSessionReplayForSite(authContext, '16968594901253342157');
+
+    expect(getSessionReplayById).toHaveBeenCalledWith('site-1', '16968594901253342157');
+  });
+
+  it.each(['', 'abc', '12a', '-1', '1.5', ' 1', '18446744073709551616', '1'.repeat(21)])(
+    'treats the malformed id %j as not found without querying',
+    async (sessionId) => {
+      await expect(getSessionReplayForSite(authContext, sessionId)).resolves.toBeNull();
+      expect(getSessionReplayById).not.toHaveBeenCalled();
+    },
+  );
+
+  it('serves the demo dashboard from its fixtures', async () => {
+    const demo = { ...authContext, isDemo: true };
+    const fixtureId = DEMO_SESSION_REPLAYS[0].session_id;
+
+    await expect(getSessionReplayForSite(demo, fixtureId)).resolves.toMatchObject({
+      session_id: fixtureId,
+      site_id: 'site-1',
+    });
+    await expect(getSessionReplayForSite(demo, '1')).resolves.toBeNull();
+    expect(getSessionReplayById).not.toHaveBeenCalled();
   });
 });

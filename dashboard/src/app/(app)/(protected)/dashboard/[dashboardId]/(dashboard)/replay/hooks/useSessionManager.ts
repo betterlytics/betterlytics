@@ -1,14 +1,22 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { startTransition, useMemo, useOptimistic, useState } from 'react';
 import { useBAQueryParams } from '@/trpc/hooks';
 import { trpc } from '@/trpc/client';
 import type { SessionReplay } from '@/entities/analytics/sessionReplays.entities';
 import { useUrlSearchParam } from '@/hooks/use-sync-url-filters';
+import {
+  getLinkedSessionId,
+  isSessionAlreadySelected,
+  resolveSessionSelection,
+  type SelectionOrigin,
+} from '@/app/(app)/(protected)/dashboard/[dashboardId]/(dashboard)/replay/utils/session-selection';
 
 export type UseSessionManagerReturn = {
   sessions: SessionReplay[];
   selectedSession: SessionReplay | null;
+  selectionOrigin: SelectionOrigin;
+  isLinkedSessionNotFound: boolean;
   isLoading: boolean;
   error: string | null;
   selectSession: (session: SessionReplay) => void;
@@ -20,8 +28,10 @@ export type UseSessionManagerReturn = {
 const PAGE_SIZE = 20;
 
 export function useSessionManager(): UseSessionManagerReturn {
-  const [selectedSession, setSelectedSession] = useState<SessionReplay | null>(null);
+  const [pickedSessions, setPickedSessions] = useState<ReadonlyMap<string, SessionReplay>>(() => new Map());
   const [sessionIdParam, setSessionIdParam] = useUrlSearchParam('sessionId');
+  // A pick shows at once; the URL behind it reaches sessionIdParam a render later
+  const [shownSessionId, showSessionId] = useOptimistic(sessionIdParam);
   const { input, options } = useBAQueryParams();
 
   const sessionQuery = trpc.sessionReplays.list.useInfiniteQuery(
@@ -36,36 +46,46 @@ export function useSessionManager(): UseSessionManagerReturn {
 
   const sessions = useMemo(() => sessionQuery.data?.pages.flatMap((page) => page) ?? [], [sessionQuery.data]);
 
-  useEffect(() => {
-    if (sessions.length === 0) {
-      setSelectedSession(null);
-      return;
-    }
+  // A session id in the URL that the user didn't pick from the list came from a link; an empty one is malformed
+  const linkedSessionId = getLinkedSessionId(shownSessionId, pickedSessions);
 
-    const chosen =
-      (sessionIdParam ? sessions.find((s) => s.session_id === sessionIdParam) : undefined) ?? sessions[0];
+  const linkedSessionQuery = trpc.sessionReplays.byId.useQuery(
+    { dashboardId: input.dashboardId, sessionId: linkedSessionId ?? '' },
+    { enabled: linkedSessionId !== undefined },
+  );
 
-    setSelectedSession((prev) => {
-      if (prev?.session_id === chosen.session_id) {
-        return prev;
-      }
-      return chosen;
-    });
-  }, [sessionIdParam, sessions]);
+  const { selectedSession, origin, isNotFound } = useMemo(
+    () =>
+      resolveSessionSelection({
+        sessions,
+        sessionIdParam: shownSessionId,
+        pickedSessions,
+        fetchedLinked: linkedSessionQuery.data,
+      }),
+    [sessions, shownSessionId, pickedSessions, linkedSessionQuery.data],
+  );
 
   const selectSession = (session: SessionReplay) => {
-    if (selectedSession?.session_id === session.session_id) {
+    const urlSessionId = new URLSearchParams(window.location.search).get('sessionId');
+    if (isSessionAlreadySelected(session.session_id, urlSessionId, selectedSession)) {
       return;
     }
-    setSessionIdParam(session.session_id);
-    setSelectedSession(session);
+    setPickedSessions((previous) => new Map(previous).set(session.session_id, session));
+    startTransition(() => {
+      showSessionId(session.session_id);
+      setSessionIdParam(session.session_id);
+    });
   };
+
+  const linkedSessionError = origin === 'linked' && !selectedSession ? linkedSessionQuery.error : null;
 
   return {
     sessions,
     selectedSession,
+    selectionOrigin: origin,
+    isLinkedSessionNotFound: isNotFound,
     isLoading: sessionQuery.isLoading,
-    error: (sessionQuery.error as Error | null)?.message ?? null,
+    error: (sessionQuery.error ?? linkedSessionError)?.message ?? null,
     selectSession,
     fetchNextPage: () => {
       if (sessionQuery.hasNextPage && !sessionQuery.isFetchingNextPage) void sessionQuery.fetchNextPage();

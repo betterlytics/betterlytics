@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import Link from 'next/link';
 import { ChevronLeft, Check, Share2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,9 +10,13 @@ import { upsertErrorGroupAction } from '@/app/actions/analytics/errors.actions';
 import { STATUS_CONFIG } from '../../errors.constants';
 import { ErrorStatusActions } from '../../ErrorStatusActions';
 import { PermissionGate } from '@/components/tooltip/PermissionGate';
-import { useDashboardNavigation } from '@/contexts/DashboardNavigationContext';
+import { FilterPreservingLink } from '@/components/ui/FilterPreservingLink';
 import { useCopy } from '@/hooks/use-copy';
+import { keepSearchParams } from '@/utils/searchParams';
+import { TIME_RANGE_SEARCH_PARAMS } from '@/utils/filterSearchParams';
 import { useTranslations } from 'next-intl';
+
+const SHARED_SEARCH_PARAMS = [...TIME_RANGE_SEARCH_PARAMS, 'occurrence'];
 
 type ErrorDetailHeaderProps = {
   dashboardId: string;
@@ -26,7 +29,6 @@ export function ErrorDetailHeader({ dashboardId, errorGroup }: ErrorDetailHeader
   const [status, setStatus] = useState<ErrorGroupStatusValue>(errorGroup.status);
   const [isPending, startTransition] = useTransition();
   const { copied, copy } = useCopy();
-  const { resolveHref } = useDashboardNavigation();
 
   const cfg = STATUS_CONFIG[status];
 
@@ -39,13 +41,13 @@ export function ErrorDetailHeader({ dashboardId, errorGroup }: ErrorDetailHeader
 
   return (
     <div className='space-y-4'>
-      <Link
-        href={resolveHref('/errors')}
+      <FilterPreservingLink
+        href='/errors'
         className='text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm transition-colors'
       >
         <ChevronLeft className='h-4 w-4' />
         {t('backToErrors')}
-      </Link>
+      </FilterPreservingLink>
 
       <div className='space-y-1'>
         <div className='flex flex-wrap items-center gap-2.5'>
@@ -70,7 +72,12 @@ export function ErrorDetailHeader({ dashboardId, errorGroup }: ErrorDetailHeader
                 />
               )}
             </PermissionGate>
-            <Button variant='outline' size='sm' className='cursor-pointer' onClick={() => copy(window.location.href)}>
+            <Button
+              variant='outline'
+              size='sm'
+              className='cursor-pointer'
+              onClick={() => copy(keepSearchParams(window.location.href, SHARED_SEARCH_PARAMS))}
+            >
               {copied ? <Check className='text-emerald-600' /> : <Share2 />}
               {copied ? t('copied') : t('share')}
             </Button>
