@@ -16,6 +16,11 @@ vi.mock('@/repositories/postgres/mcpConsentRequest.repository', () => ({
   markMcpConsentRequestAnswered: vi.fn(),
 }));
 vi.mock('@/repositories/postgres/user.repository', () => ({}));
+// two permissions have tools; the others stay hidden
+vi.mock('@/mcp/auth/scopes', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/mcp/auth/scopes')>()),
+  OFFERED_WRITE_SCOPES: ['funnels:write', 'annotations:write'],
+}));
 
 import { verifyOAuthQueryParams } from '@better-auth/oauth-provider';
 import { auth } from '@/lib/better-auth';
@@ -41,20 +46,25 @@ import {
 const EXP = 1_900_000_000;
 const QUERY = `client_id=c&redirect_uri=${encodeURIComponent('http://127.0.0.1:4000/callback')}&exp=${EXP}&sig=abc`;
 const ALL = { allDashboards: true, dashboardIds: [] };
+const CLIENT = {
+  clientId: 'c',
+  name: 'Agent',
+  redirectUris: ['http://127.0.0.1:4000/callback'],
+  discovered: false,
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(verifyOAuthQueryParams).mockResolvedValue(true);
   vi.mocked(isMcpConsentRequestAnswered).mockResolvedValue(false);
-  vi.mocked(findOauthClient).mockResolvedValue({
-    clientId: 'c',
-    name: 'Agent',
-    icon: null,
-    redirectUris: ['http://127.0.0.1:4000/callback'],
-    discovered: false,
-    disabled: false,
+  vi.mocked(findOauthClient).mockResolvedValue({ ...CLIENT, icon: null, disabled: false });
+  vi.mocked(findMcpConsentGrant).mockResolvedValue({
+    consentId: 'consent-1',
+    client: CLIENT,
+    createdAt: null,
+    scopes: ['dashboards:read', 'offline_access'],
+    grant: null,
   });
-  vi.mocked(findMcpConsentGrant).mockResolvedValue({ consentId: 'consent-1', createdAt: null, grant: null });
   vi.mocked(auth.api.oauth2Consent).mockImplementation(
     async () => Response.json({ url: 'http://127.0.0.1:4000/callback?code=x' }) as never,
   );
@@ -81,7 +91,7 @@ describe('signedOAuthQuery', () => {
 
 describe('answered consent requests', () => {
   it('records a request once it is allowed or cancelled, until its signature expires', async () => {
-    await allowMcpConsent('user-1', QUERY, ALL, new Headers());
+    await allowMcpConsent('user-1', QUERY, ALL, [], new Headers());
     await denyMcpConsent(QUERY, new Headers());
 
     const [[allowedKey, expiresAt], [cancelledKey]] = vi.mocked(markMcpConsentRequestAnswered).mock.calls;
@@ -93,7 +103,7 @@ describe('answered consent requests', () => {
     vi.mocked(isMcpConsentRequestAnswered).mockResolvedValue(true);
 
     expect(await getMcpConsentRequest('user-1', QUERY)).toBeNull();
-    await expect(allowMcpConsent('user-1', QUERY, ALL, new Headers())).rejects.toMatchObject({
+    await expect(allowMcpConsent('user-1', QUERY, ALL, [], new Headers())).rejects.toMatchObject({
       code: 'MCP_CONSENT_REQUEST_INVALID',
     });
     await expect(denyMcpConsent(QUERY, new Headers())).rejects.toMatchObject({
@@ -105,7 +115,7 @@ describe('answered consent requests', () => {
   it('leaves a request open when the provider refuses it, so Allow can be tried again', async () => {
     vi.mocked(auth.api.oauth2Consent).mockImplementation(async () => new Response(null, { status: 500 }) as never);
 
-    await expect(allowMcpConsent('user-1', QUERY, ALL, new Headers())).rejects.toThrow();
+    await expect(allowMcpConsent('user-1', QUERY, ALL, [], new Headers())).rejects.toThrow();
     expect(markMcpConsentRequestAnswered).not.toHaveBeenCalled();
   });
 });
@@ -114,9 +124,15 @@ describe('tokens left from a revoked connection', () => {
   it('deletes them when connecting a client the user had no consent for, before the code leaves', async () => {
     vi.mocked(findMcpConsentGrant)
       .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ consentId: 'consent-2', createdAt: new Date(), grant: null });
+      .mockResolvedValueOnce({
+        consentId: 'consent-2',
+        client: CLIENT,
+        createdAt: new Date(),
+        scopes: ['dashboards:read', 'offline_access'],
+        grant: null,
+      });
 
-    expect(await allowMcpConsent('user-1', QUERY, ALL, new Headers())).toBe(
+    expect(await allowMcpConsent('user-1', QUERY, ALL, [], new Headers())).toBe(
       'http://127.0.0.1:4000/callback?code=x',
     );
 
@@ -130,9 +146,132 @@ describe('tokens left from a revoked connection', () => {
   });
 
   it('leaves the tokens of a client that is still connected, which another device may be using', async () => {
-    await allowMcpConsent('user-1', QUERY, ALL, new Headers());
+    await allowMcpConsent('user-1', QUERY, ALL, [], new Headers());
 
     expect(deleteOrphanedMcpTokens).not.toHaveBeenCalled();
+  });
+});
+
+describe('write permissions', () => {
+  // as the authorize hook signs it: every write scope, and the client's own request stashed
+  const WIDENED = encodeURIComponent(
+    'dashboards:read offline_access dashboards:create funnels:write annotations:write errors:write',
+  );
+  const asking = (scopes: string) => `${QUERY}&scope=${WIDENED}&requested_scope=${encodeURIComponent(scopes)}`;
+  const consentBody = () => vi.mocked(auth.api.oauth2Consent).mock.calls[0]![0]!.body;
+
+  it('offers the permissions a tool needs and ticks the ones the client asks for', async () => {
+    expect(
+      await getMcpConsentRequest('user-1', asking('dashboards:read funnels:write offline_access')),
+    ).toMatchObject({
+      offeredWriteScopes: ['funnels:write', 'annotations:write'],
+      tickedWriteScopes: ['funnels:write'],
+      requestedWriteScopes: ['funnels:write'],
+    });
+  });
+
+  it('ticks the permissions the connection already has, so a plain reconnect keeps them', async () => {
+    vi.mocked(findMcpConsentGrant).mockResolvedValue({
+      consentId: 'consent-1',
+      client: CLIENT,
+      createdAt: null,
+      scopes: ['dashboards:read', 'annotations:write', 'offline_access'],
+      grant: { ...ALL, excludedDashboardIds: [], writeScopes: ['annotations:write'] },
+    });
+
+    expect(await getMcpConsentRequest('user-1', asking('dashboards:read offline_access'))).toMatchObject({
+      tickedWriteScopes: ['annotations:write'],
+      requestedWriteScopes: [],
+    });
+  });
+
+  it("ticks no permission the consent holds but the grant lacks, which the connection can't use", async () => {
+    vi.mocked(findMcpConsentGrant).mockResolvedValue({
+      consentId: 'consent-1',
+      client: CLIENT,
+      createdAt: null,
+      scopes: ['dashboards:read', 'funnels:write', 'annotations:write', 'offline_access'],
+      grant: { ...ALL, excludedDashboardIds: [], writeScopes: ['annotations:write'] },
+    });
+
+    expect(await getMcpConsentRequest('user-1', asking('dashboards:read offline_access'))).toMatchObject({
+      tickedWriteScopes: ['annotations:write'],
+    });
+
+    vi.mocked(findMcpConsentGrant).mockResolvedValue({
+      consentId: 'consent-1',
+      client: CLIENT,
+      createdAt: null,
+      scopes: ['dashboards:read', 'funnels:write', 'annotations:write', 'offline_access'],
+      grant: null,
+    });
+    expect(await getMcpConsentRequest('user-1', asking('dashboards:read offline_access'))).toMatchObject({
+      tickedWriteScopes: [],
+    });
+  });
+
+  it('offers nothing outside the signed request', async () => {
+    const readOnly = `${QUERY}&scope=${encodeURIComponent('dashboards:read offline_access funnels:write')}`;
+
+    expect(await getMcpConsentRequest('user-1', readOnly)).toMatchObject({
+      offeredWriteScopes: ['funnels:write'],
+      tickedWriteScopes: [],
+      requestedWriteScopes: [],
+    });
+    expect(await getMcpConsentRequest('user-1', QUERY)).toMatchObject({
+      offeredWriteScopes: [],
+      tickedWriteScopes: [],
+    });
+  });
+
+  it('grants reading plus exactly the ticked permissions, and keeps those on the grant', async () => {
+    const query = asking('dashboards:read offline_access');
+    await allowMcpConsent('user-1', query, ALL, ['annotations:write', 'funnels:write'], new Headers());
+
+    expect(consentBody()).toEqual({
+      accept: true,
+      scope: 'dashboards:read offline_access funnels:write annotations:write',
+      oauth_query: query,
+    });
+    expect(replaceMcpGrant).toHaveBeenCalledWith('consent-1', expect.objectContaining(ALL), [
+      'funnels:write',
+      'annotations:write',
+    ]);
+  });
+
+  it('grants reading only when nothing is ticked, never the whole widened request', async () => {
+    await allowMcpConsent('user-1', asking('dashboards:read funnels:write'), ALL, [], new Headers());
+
+    expect(consentBody()).toMatchObject({ accept: true, scope: 'dashboards:read offline_access' });
+    expect(replaceMcpGrant).toHaveBeenCalledWith('consent-1', expect.objectContaining(ALL), []);
+  });
+
+  it("replaces the grant's permissions with the ones ticked on a step-up", async () => {
+    vi.mocked(findMcpConsentGrant).mockResolvedValue({
+      consentId: 'consent-1',
+      client: CLIENT,
+      createdAt: null,
+      scopes: ['dashboards:read', 'annotations:write', 'offline_access'],
+      grant: { ...ALL, excludedDashboardIds: [], writeScopes: ['annotations:write'] },
+    });
+
+    const stepUp = asking('dashboards:read funnels:write');
+    await allowMcpConsent('user-1', stepUp, ALL, ['funnels:write'], new Headers());
+
+    expect(replaceMcpGrant).toHaveBeenCalledWith('consent-1', expect.objectContaining(ALL), ['funnels:write']);
+  });
+
+  it('refuses a permission the page does not offer', async () => {
+    await expect(
+      allowMcpConsent('user-1', asking('dashboards:read'), ALL, ['errors:write'], new Headers()),
+    ).rejects.toMatchObject({ code: 'MCP_CONSENT_REQUEST_INVALID' });
+    expect(auth.api.oauth2Consent).not.toHaveBeenCalled();
+  });
+
+  it('cancels without a scope', async () => {
+    await denyMcpConsent(asking('dashboards:read'), new Headers());
+
+    expect(consentBody()).toEqual({ accept: false, oauth_query: asking('dashboards:read') });
   });
 });
 

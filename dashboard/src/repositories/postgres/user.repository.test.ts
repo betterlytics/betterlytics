@@ -58,6 +58,9 @@ const prismaMock = vi.hoisted(() => {
     mcpToken: {
       updateMany: vi.fn(),
     },
+    mcpAuditLog: {
+      deleteMany: vi.fn(),
+    },
     heatmapCaptureLink: {
       deleteMany: vi.fn(),
     },
@@ -256,6 +259,12 @@ describe('deleteUserAccount', () => {
       where: { createdBy: 'user-1', deletedAt: null },
       data: { deletedAt: expect.any(Date) },
     });
+  });
+
+  it('deletes their MCP activity', async () => {
+    await deleteUserAccount('user-1', deleteOwned);
+
+    expect(prismaMock.mcpAuditLog.deleteMany).toHaveBeenCalledWith({ where: { userId: 'user-1' } });
   });
 
   it('scrubs their email from audit log entries they appear in', async () => {

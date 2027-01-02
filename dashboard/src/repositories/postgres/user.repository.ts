@@ -374,6 +374,7 @@ async function anonymizeUserWith(tx: Prisma.TransactionClient, userId: string): 
     where: { createdBy: userId, deletedAt: null },
     data: { deletedAt: new Date() },
   });
+  await tx.mcpAuditLog.deleteMany({ where: { userId } });
   await tx.adminAuditLog.updateMany({ where: { targetType: 'user', targetId: userId }, data: { targetLabel: null } });
   await tx.adminAuditLog.updateMany({ where: { actorUserId: userId }, data: { actorLabel: null } });
 }

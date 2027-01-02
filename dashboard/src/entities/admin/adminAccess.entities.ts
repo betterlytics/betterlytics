@@ -11,6 +11,7 @@ export type AdminActor = {
 export const ADMIN_SECTIONS = {
   users: { label: 'Users', href: '/admin/users', editions: ['cloud', 'selfhost'] },
   'audit-log': { label: 'Audit log', href: '/admin/audit-log', editions: ['cloud', 'selfhost'] },
+  'mcp-activity': { label: 'MCP activity', href: '/admin/mcp-activity', editions: ['cloud', 'selfhost'] },
   'bug-reports': { label: 'Bug reports', href: '/admin/bug-reports', editions: ['cloud'] },
 } as const satisfies Record<string, { label: string; href: string; editions: readonly AdminEdition[] }>;
 

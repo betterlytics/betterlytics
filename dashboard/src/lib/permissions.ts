@@ -24,6 +24,20 @@ export function hasPermission(role: DashboardRole, permission: Permission): bool
   return getRolesForPermission(permission).includes(role);
 }
 
+/** Who may make a change to a dashboard: the roles listed, else the roles with the permission. */
+export type RoleRequirement = {
+  permission?: Permission;
+  allowedRoles?: readonly DashboardRole[];
+};
+
+/** Without a requirement, every role but viewer: the default for changing a dashboard. */
+export function isRoleAuthorized(role: DashboardRole, requirement?: RoleRequirement): boolean {
+  if (!requirement) return role !== 'viewer';
+  if (requirement.allowedRoles) return requirement.allowedRoles.includes(role);
+  if (requirement.permission) return hasPermission(role, requirement.permission);
+  return true;
+}
+
 export function getRoleLevel(role: DashboardRole): number {
   return ROLE_HIERARCHY.indexOf(role);
 }

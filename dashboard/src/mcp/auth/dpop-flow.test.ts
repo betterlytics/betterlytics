@@ -17,6 +17,10 @@ vi.mock('@/lib/env', () => ({
 }));
 vi.mock('@/lib/feature-flags', () => ({ isFeatureEnabled: () => true }));
 vi.mock('@/lib/postgres', () => ({ default: {} }));
+vi.mock('@/repositories/postgres/mcpGrant.repository', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/repositories/postgres/mcpGrant.repository')>()),
+  widenMcpClientScopes: async () => {},
+}));
 vi.mock('@/lib/better-auth-prisma', () => ({ authPrisma: {} }));
 vi.mock('better-auth/adapters/prisma', async () => {
   const { memoryAdapter } = await import('better-auth/adapters/memory');

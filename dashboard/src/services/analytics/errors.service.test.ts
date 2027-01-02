@@ -6,6 +6,7 @@ import {
   getErrorGroupForSite,
   getErrorGroupSidebarDataForSite,
   getErrorGroupsForSite,
+  getErrorGroupStatusesForSite,
   getErrorGroupTimestampsForSite,
   getErrorGroupVolumesForSite,
   getErrorOccurrenceForSite,
@@ -402,5 +403,17 @@ describe('demo errors linked to demo session replays', () => {
         recording.length,
       );
     }
+  });
+});
+
+describe('getErrorGroupStatusesForSite', () => {
+  it("reads each fingerprint's status on the dashboard, unresolved for one without a row", async () => {
+    vi.mocked(errorGroupRepository.getTrackedErrorGroups).mockResolvedValueOnce({ 'fp-ignored': 'ignored' });
+
+    expect(await getErrorGroupStatusesForSite('dash-1', ['fp-ignored', 'fp-new'])).toEqual({
+      'fp-ignored': 'ignored',
+      'fp-new': 'unresolved',
+    });
+    expect(errorGroupRepository.getTrackedErrorGroups).toHaveBeenCalledWith('dash-1', ['fp-ignored', 'fp-new']);
   });
 });

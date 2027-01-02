@@ -1,4 +1,10 @@
-import { ProxyTracerProvider, trace } from '@opentelemetry/api';
+import { isSpanContextValid, ProxyTracerProvider, trace } from '@opentelemetry/api';
+
+/** The trace of the span running now; none when monitoring is off, which leaves no span active. */
+export function currentTraceId(): string | null {
+  const span = trace.getActiveSpan()?.spanContext();
+  return span && isSpanContextValid(span) ? span.traceId : null;
+}
 
 export async function registerTracing(serviceName: string): Promise<void> {
   // @vercel/otel prefers OTEL_SERVICE_NAME over serviceName, so the worker would otherwise report as the dashboard

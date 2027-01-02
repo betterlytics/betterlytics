@@ -23,6 +23,7 @@ export async function createMcpToken(data: CreateMcpTokenData, tokenHash: string
       tokenHash,
       name: validatedData.name,
       createdBy: validatedData.createdBy,
+      scopes: [...new Set(validatedData.scopes)],
       expiresAt: validatedData.expiresAt,
       dashboards: {
         createMany: { data: [...new Set(validatedData.dashboardIds)].map((dashboardId) => ({ dashboardId })) },
@@ -39,7 +40,7 @@ export async function findPersonalMcpTokens(userId: string): Promise<PersonalMcp
   const rows = await prisma.mcpToken.findMany({
     where: { createdBy: userId, deletedAt: null },
     orderBy: { createdAt: 'desc' },
-    select: { ...TOKEN_FIELDS, dashboards: { select: { dashboardId: true } } },
+    select: { ...TOKEN_FIELDS, scopes: true, dashboards: { select: { dashboardId: true } } },
   });
 
   return rows.map(({ dashboards, ...row }) =>
@@ -73,7 +74,14 @@ export async function findMcpTokenByHash(tokenHash: string): Promise<McpTokenCre
       deletedAt: null,
       user: { deletedAt: null, disabledAt: null },
     },
-    select: { id: true, createdBy: true, expiresAt: true, dashboards: { select: { dashboardId: true } } },
+    select: {
+      id: true,
+      name: true,
+      createdBy: true,
+      expiresAt: true,
+      scopes: true,
+      dashboards: { select: { dashboardId: true } },
+    },
   });
 
   if (!row) return null;

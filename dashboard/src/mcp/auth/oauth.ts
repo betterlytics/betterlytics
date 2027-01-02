@@ -2,8 +2,6 @@ import { env } from '@/lib/env';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { isLoopbackHost } from '@/mcp/auth/redirect-uri';
 
-export const MCP_READ_SCOPE = 'dashboards:read';
-
 export const MCP_RESOURCE = `${env.PUBLIC_BASE_URL}/api/mcp`;
 // better-auth's issuer is its base URL, which includes the /api/auth base path
 export const MCP_OAUTH_ISSUER = `${env.AUTH_URL}/api/auth`;

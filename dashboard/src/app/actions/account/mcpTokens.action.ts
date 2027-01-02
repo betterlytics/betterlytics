@@ -11,6 +11,7 @@ import {
   McpTokenLifetimeSchema,
   McpTokenNameSchema,
 } from '@/entities/dashboard/mcpToken.entities';
+import { McpWriteScopesSchema, type McpWriteScope } from '@/mcp/auth/scopes';
 import {
   createPersonalMcpToken,
   listPersonalMcpTokens,
@@ -26,11 +27,18 @@ export const listPersonalMcpTokensAction = withUserAuth(async (user: User): Prom
 );
 
 export const createPersonalMcpTokenAction = withUserAuth(
-  async (user: User, name: string, dashboardIds: string[], lifetime: McpTokenLifetime) => {
+  async (
+    user: User,
+    name: string,
+    dashboardIds: string[],
+    scopes: McpWriteScope[],
+    lifetime: McpTokenLifetime,
+  ) => {
     const created = await createPersonalMcpToken(
       user.id,
       McpTokenNameSchema.parse(name),
       McpTokenDashboardIdsSchema.parse(dashboardIds),
+      McpWriteScopesSchema.parse(scopes),
       McpTokenLifetimeSchema.parse(lifetime),
     );
     revalidatePath(DASHBOARD_MCP_PAGE_ROUTE, 'page');

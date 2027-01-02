@@ -3,6 +3,10 @@ import { z } from 'zod';
 const ANNOTATION_LABEL_MAX_LENGTH = 48;
 const ANNOTATION_DESCRIPTION_MAX_LENGTH = 256;
 
+// What the annotation dialog and the MCP tool accept, below the stored limits above
+export const ANNOTATION_LABEL_INPUT_MAX_LENGTH = 20;
+export const ANNOTATION_DESCRIPTION_INPUT_MAX_LENGTH = 200;
+
 export const ANNOTATION_COLOR_TOKENS = [
   'slate',
   'primary',

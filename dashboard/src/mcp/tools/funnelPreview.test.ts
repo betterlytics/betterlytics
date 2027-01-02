@@ -95,4 +95,14 @@ describe('McpFunnelPreviewInputSchema', () => {
     });
     expect(result.success).toBe(false);
   });
+
+  it.each([[['']], [['', '/pricing']]])('rejects an empty filter value in %j, as create_funnel does', (values) => {
+    const result = McpFunnelPreviewInputSchema.safeParse({
+      timeRange: '7d',
+      timezone: 'UTC',
+      steps: [validSteps[0], { name: 'Pricing', filters: [{ column: 'url', operator: '=', values }] }],
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual(['Filter values cannot be empty']);
+  });
 });

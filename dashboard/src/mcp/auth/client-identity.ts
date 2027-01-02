@@ -49,3 +49,12 @@ const BADGE_LOOKALIKES =
 export function clientDisplayName(name: string | null, identityHost: string | null, redirectHost: string | null) {
   return name?.replace(BADGE_LOOKALIKES, '').replace(/\s+/g, ' ').trim() || identityHost || redirectHost;
 }
+
+export function clientName(client: Pick<OauthClientDetails, 'clientId' | 'name' | 'redirectUris' | 'discovered'>) {
+  const identityHost = clientIdentityHost(client);
+  const redirectHost = client.redirectUris.length > 0 ? urlHost(client.redirectUris[0]!) : null;
+  return {
+    host: identityHost ?? redirectHost,
+    name: clientDisplayName(client.name, identityHost, redirectHost) ?? client.clientId,
+  };
+}

@@ -21,21 +21,6 @@ export const McpGrantSelectionSchema = z
     message: 'Pick at least one dashboard',
   });
 
-export const McpConsentGrantSchema = z.object({
-  consentId: z.string(),
-  // reconnecting after a revoke creates a new consent, so tokens issued before this belong to the revoked one
-  createdAt: z.date().nullable(),
-  // null when the consent was stored without a grant, which reads no dashboards
-  grant: z
-    .object({
-      allDashboards: z.boolean(),
-      dashboardIds: z.array(z.string()),
-      // removed by an owner or admin from an All dashboards grant, which keeps covering the others
-      excludedDashboardIds: z.array(z.string()),
-    })
-    .nullable(),
-});
-
 export const OauthClientDetailsSchema = z.object({
   clientId: z.string(),
   name: z.string().nullable(),
@@ -44,6 +29,26 @@ export const OauthClientDetailsSchema = z.object({
   // registered from a Client ID Metadata Document, whose host vouches for it; otherwise through open DCR
   discovered: z.boolean(),
   disabled: z.boolean(),
+});
+
+export const McpConsentGrantSchema = z.object({
+  consentId: z.string(),
+  client: OauthClientDetailsSchema.pick({ clientId: true, name: true, redirectUris: true, discovered: true }),
+  // reconnecting after a revoke creates a new consent, so tokens issued before this belong to the revoked one
+  createdAt: z.date().nullable(),
+  // what the user approved last; access tokens issued before a reconnect may carry more
+  scopes: z.array(z.string()),
+  // null when the consent was stored without a grant, which reads no dashboards
+  grant: z
+    .object({
+      allDashboards: z.boolean(),
+      dashboardIds: z.array(z.string()),
+      // removed by an owner or admin from an All dashboards grant, which keeps covering the others
+      excludedDashboardIds: z.array(z.string()),
+      // ticked on our consent page; a write scope on the consent alone grants nothing
+      writeScopes: z.array(z.string()),
+    })
+    .nullable(),
 });
 
 // One per user and OAuth client: the latest consent, as findMcpConsentGrant reads it on every call

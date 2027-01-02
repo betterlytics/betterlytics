@@ -8,8 +8,7 @@ import { type AuthContext } from '@/entities/auth/authContext.entities';
 import { withServerAction } from '@/middlewares/serverActionHandler';
 import { trace, SpanStatusCode } from '@opentelemetry/api';
 import { UserException } from '@/lib/exceptions';
-import { Permission, hasPermission } from '@/lib/permissions';
-import { DashboardRole } from '@prisma/client';
+import { isRoleAuthorized, type RoleRequirement } from '@/lib/permissions';
 import {
   getCachedSession,
   getCachedAuthorizedContext,
@@ -103,30 +102,11 @@ export function withDashboardAuthContext<Args extends Array<unknown> = unknown[]
   };
 }
 
-export type MutationAuthOptions = {
-  permission?: Permission;
-  allowedRoles?: DashboardRole[];
-};
+export type MutationAuthOptions = RoleRequirement;
 
 function assertRoleAuthorized(context: AuthContext, options?: MutationAuthOptions): void {
-  if (!options) {
-    if (context.role === 'viewer') {
-      throw new UserException('You do not have permission to perform this action');
-    }
-    return;
-  }
-
-  if (options.allowedRoles) {
-    if (!options.allowedRoles.includes(context.role)) {
-      throw new UserException('You do not have permission to perform this action');
-    }
-    return;
-  }
-
-  if (options.permission) {
-    if (!hasPermission(context.role, options.permission)) {
-      throw new UserException('You do not have permission to perform this action');
-    }
+  if (!isRoleAuthorized(context.role, options)) {
+    throw new UserException('You do not have permission to perform this action');
   }
 }
 

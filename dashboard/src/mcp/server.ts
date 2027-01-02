@@ -27,8 +27,8 @@ import {
   executeListIncidentSuggestions,
   McpListIncidentSuggestionsInputBaseSchema,
 } from '@/mcp/tools/statusPages';
-import { mcpToolCallsTotal, mcpToolDurationSeconds } from '@/mcp/metrics';
 import { isFeatureEnabled } from '@/lib/feature-flags';
+import type { McpWriteScope } from '@/mcp/auth/scopes';
 import {
   DashboardIdInputSchema,
   listDashboards,
@@ -36,32 +36,11 @@ import {
   type McpContext,
   type McpDashboard,
 } from '@/mcp/context';
+import { runTool, type RecordToolCall } from '@/mcp/run-tool';
+import { WRITE_TOOLS } from '@/mcp/tools/write';
+import { registerWriteTool } from '@/mcp/tools/write/register';
 
-type ToolResult = {
-  content: { type: 'text'; text: string }[];
-  isError?: boolean;
-};
-
-function errorMessage(error: unknown): string {
-  if (error instanceof z.ZodError) return error.issues.map((issue) => issue.message).join('; ');
-  return error instanceof Error ? error.message : 'Unknown error';
-}
-
-async function runTool(toolName: string, fn: () => Promise<unknown> | unknown): Promise<ToolResult> {
-  const endTimer = mcpToolDurationSeconds.startTimer({ tool: toolName });
-  try {
-    const result = await fn();
-    endTimer({ status: 'ok' });
-    mcpToolCallsTotal.inc({ tool: toolName, status: 'ok' });
-    return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
-  } catch (error) {
-    endTimer({ status: 'error' });
-    mcpToolCallsTotal.inc({ tool: toolName, status: 'error' });
-    return { content: [{ type: 'text', text: `Error: ${errorMessage(error)}` }], isError: true };
-  }
-}
-
-// Every tool only reads the caller's own Betterlytics data.
+// The read tools only read the caller's own Betterlytics data. Each write tool declares its own annotations.
 const READ_ONLY: ToolAnnotations = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 
 type DashboardTool = {
@@ -101,7 +80,7 @@ const ANALYTICS_TOOLS: DashboardTool[] = [
     name: 'funnel_preview',
     title: 'Preview funnel',
     description:
-      'Run an ad-hoc funnel analysis. Define ordered steps (each a filter condition like url = "/pricing") to see how many visitors progress through each step. Use describe first to see available filter columns.',
+      'Run an ad-hoc funnel analysis. Define ordered steps, each with a name and filters like url = "/pricing", to see how many visitors progress through each step. Use describe first to see available filter columns. create_funnel saves a funnel with the same steps.',
     inputSchema: McpFunnelPreviewInputSchema,
     execute: (params, d) => executeFunnelPreview(params, d.siteId),
   },
@@ -193,10 +172,23 @@ function dashboardTools(available: ToolAvailability): DashboardTool[] {
 }
 
 export function dashboardToolNames(): ReadonlySet<string> {
-  return new Set(dashboardTools(toolAvailability()).map((tool) => tool.name));
+  return new Set([...dashboardTools(toolAvailability()), ...WRITE_TOOLS].map((tool) => tool.name));
 }
 
-export function createMcpServer(context: McpContext): McpServer {
+/** The scope each write tool needs, so the route can refuse a connection's call before the transport runs it. */
+export function writeToolScopes(): ReadonlyMap<string, McpWriteScope> {
+  return new Map(WRITE_TOOLS.map((tool) => [tool.name, tool.scope]));
+}
+
+export function toolAccess(): ReadonlyMap<string, 'read' | 'write'> {
+  const reads = ['describe', 'list_dashboards', ...dashboardTools(toolAvailability()).map((tool) => tool.name)];
+  return new Map([
+    ...reads.map((name) => [name, 'read'] as const),
+    ...WRITE_TOOLS.map((tool) => [tool.name, 'write'] as const),
+  ]);
+}
+
+export function createMcpServer(context: McpContext, record?: RecordToolCall): McpServer {
   const server = new McpServer({
     name: 'betterlytics',
     version: '0.1.0',
@@ -212,7 +204,12 @@ export function createMcpServer(context: McpContext): McpServer {
         'Returns available metrics, dimensions, filter columns, time ranges, and granularities. Call this first to understand what you can query.',
       annotations: READ_ONLY,
     },
-    () => runTool('describe', () => getSchemaDescription(available)),
+    (extra) =>
+      runTool(
+        { context, tool: 'describe', access: 'read', dashboardId: null, requestId: extra.requestId },
+        () => getSchemaDescription(available, WRITE_TOOLS),
+        record,
+      ),
   );
 
   server.registerTool(
@@ -220,10 +217,15 @@ export function createMcpServer(context: McpContext): McpServer {
     {
       title: 'List dashboards',
       description:
-        "List the dashboards this connection can read, newest membership first, with each dashboard's id, domain and your role on it. Pass an id as dashboardId to any other tool to read that dashboard.",
+        "List the dashboards this connection can use, newest membership first, with each dashboard's id, domain and your role on it. Pass an id as dashboardId to any other tool to work on that dashboard.",
       annotations: READ_ONLY,
     },
-    () => runTool('list_dashboards', () => listDashboards(context)),
+    (extra) =>
+      runTool(
+        { context, tool: 'list_dashboards', access: 'read', dashboardId: null, requestId: extra.requestId },
+        () => listDashboards(context),
+        record,
+      ),
   );
 
   for (const tool of dashboardTools(available)) {
@@ -235,9 +237,19 @@ export function createMcpServer(context: McpContext): McpServer {
         inputSchema: { ...tool.inputSchema.shape, dashboardId: DashboardIdInputSchema },
         annotations: READ_ONLY,
       },
-      ({ dashboardId, ...params }: { dashboardId?: string }) =>
-        runTool(tool.name, () => tool.execute(params, resolveDashboard(context, dashboardId))),
+      (args: { dashboardId?: string }, extra) => {
+        const { dashboardId, ...params } = args;
+        return runTool(
+          { context, tool: tool.name, access: 'read', dashboardId, args, requestId: extra.requestId },
+          () => tool.execute(params, resolveDashboard(context, dashboardId)),
+          record,
+        );
+      },
     );
+  }
+
+  for (const tool of WRITE_TOOLS) {
+    registerWriteTool(server, context, tool, record);
   }
 
   return server;

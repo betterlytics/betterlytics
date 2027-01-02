@@ -1,5 +1,6 @@
 import { safeSql, SQL } from '@/lib/safe-sql';
 import { BAQuery } from '@/lib/ba-query';
+import { UserException } from '@/lib/exceptions';
 import { getMetricByKey } from '@/mcp/registry/metrics';
 import { getDimensionByKey, validateDimensionColumn } from '@/mcp/registry/dimensions';
 import { resolveTimeRange } from '@/mcp/utils/resolveTimeRange';
@@ -17,13 +18,13 @@ export function buildQuery(input: McpQueryInput, siteId: string): BuildResult {
 
   const metricExpressions = input.metrics.map((key) => {
     const metric = getMetricByKey(key);
-    if (!metric) throw new Error(`Unknown metric: ${key}`);
+    if (!metric) throw new UserException(`Unknown metric: ${key}`);
     return safeSql`${metric.expression}`;
   });
 
   const dimensionColumns = (input.dimensions ?? []).map((key) => {
     const dim = getDimensionByKey(key);
-    if (!dim) throw new Error(`Unknown dimension: ${key}`);
+    if (!dim) throw new UserException(`Unknown dimension: ${key}`);
     const column = validateDimensionColumn(dim.column);
     return SQL.Unsafe(column);
   });

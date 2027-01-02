@@ -3,6 +3,8 @@ import 'server-only';
 import type { DashboardMembership, McpGrantSelection } from '@/entities/dashboard/mcpOAuth.entities';
 import { getTranslations } from 'next-intl/server';
 import { UserException } from '@/lib/exceptions';
+import { clientName, clientTrust } from '@/mcp/auth/client-identity';
+import { TOKEN_WRITE_SCOPES, writeScopesIn, type McpWriteScope } from '@/mcp/auth/scopes';
 import type { McpContext, McpDashboard } from '@/mcp/context';
 import { findUserMemberships } from '@/repositories/postgres/dashboard.repository';
 import { findMcpConsentGrant, touchMcpGrantLastUsed } from '@/repositories/postgres/mcpGrant.repository';
@@ -29,10 +31,24 @@ export function grantCovers(grant: Grant | null, dashboardId: string): boolean {
     : grant.dashboardIds.includes(dashboardId);
 }
 
+type ConsentScopes = { scopes: readonly string[]; grant: { writeScopes: readonly string[] } | null };
+
+/**
+ * The write scopes a connection may use, its access token aside: those on the consent that the grant also keeps, as
+ * the user ticked them on our consent page. The provider puts any scope a request carries on the consent, even one
+ * posted straight to it, so the consent alone grants none.
+ */
+export function grantedWriteScopes({ scopes, grant }: ConsentScopes): McpWriteScope[] {
+  if (!grant) return [];
+  return writeScopesIn(scopes).filter((scope) => grant.writeScopes.includes(scope));
+}
+
+type McpCredential = Omit<McpContext, 'dashboards' | 'aiAccessDisabledDashboardIds'>;
+
 /** What a call may read: the granted dashboards with AI access on. The others are named only to refuse them. */
-function mcpContext(credentialId: string, granted: DashboardMembership[]): McpContext {
+function mcpContext(credential: McpCredential, granted: DashboardMembership[]): McpContext {
   return {
-    credentialId,
+    ...credential,
     dashboards: granted
       .filter((dashboard) => dashboard.aiAccessEnabled)
       .map(({ dashboardId, siteId, domain, role }): McpDashboard => ({ dashboardId, siteId, domain, role })),
@@ -75,12 +91,13 @@ export function grantableDashboards(memberships: DashboardMembership[]): {
  * Checked on every MCP call, so a deleted or disabled user, a revoked consent or a left dashboard takes effect
  * before the access token expires. Null when the connection no longer authorizes anything.
  * `issuedAt` is the token's `iat` in seconds: access tokens aren't stored, so a token issued before a revoke would
- * otherwise work again once the client reconnects.
+ * otherwise work again once the client reconnects. `tokenScopes` are the token's `scope` claim.
  */
 export async function resolveOAuthMcpContext(
   userId: string,
   clientId: string,
   issuedAt: number,
+  tokenScopes: readonly string[],
 ): Promise<McpContext | null> {
   const [user, consent, memberships] = await Promise.all([
     findUserById(userId),
@@ -96,7 +113,18 @@ export async function resolveOAuthMcpContext(
     console.error('Failed to record MCP connection use:', { consentId: consent.consentId, error });
   });
 
-  return mcpContext(`oauth-consent:${consent.consentId}`, grantedDashboards(consent.grant, memberships));
+  return mcpContext(
+    {
+      userId,
+      credentialKind: 'oauth',
+      credentialId: `oauth-consent:${consent.consentId}`,
+      credentialName: clientName(consent.client).name,
+      clientTrust: clientTrust(consent.client),
+      // a refresh can't add scopes, but reconnecting can remove some, which older tokens still carry
+      writeScopes: grantedWriteScopes(consent).filter((scope) => tokenScopes.includes(scope)),
+    },
+    grantedDashboards(consent.grant, memberships),
+  );
 }
 
 /**
@@ -112,7 +140,15 @@ export async function resolveTokenMcpContext(token: McpTokenCredential): Promise
   const memberships = await findUserMemberships(token.createdBy);
 
   return mcpContext(
-    `mcp-token:${token.id}`,
+    {
+      userId: token.createdBy,
+      credentialKind: 'token',
+      credentialId: `mcp-token:${token.id}`,
+      credentialName: token.name,
+      clientTrust: null,
+      // never a scope only connections can hold, whatever the row says
+      writeScopes: TOKEN_WRITE_SCOPES.filter((scope) => token.scopes.includes(scope)),
+    },
     grantedDashboards({ allDashboards: false, dashboardIds: token.dashboardIds }, memberships),
   );
 }

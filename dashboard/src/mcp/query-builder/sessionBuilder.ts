@@ -1,5 +1,6 @@
 import { safeSql, SQL, type SQLTaggedExpression } from '@/lib/safe-sql';
 import { BASessionQuery, type SessionsTableSelectableColumn } from '@/lib/ba-session-query';
+import { UserException } from '@/lib/exceptions';
 import { resolveTimeRange } from '@/mcp/utils/resolveTimeRange';
 import { filterValueToLikePattern, matchAnyValueFilterSql } from '@/lib/filter-sql';
 import type { QueryFilter } from '@/entities/analytics/filter.entities';
@@ -47,13 +48,13 @@ export function buildSessionsQuery(input: McpQuerySessionsInput, siteId: string)
 
   const metrics = [...new Set(input.metrics)].map((key) => {
     const metric = getSessionMetricByKey(key);
-    if (!metric) throw new Error(`Unknown metric: ${key}`);
+    if (!metric) throw new UserException(`Unknown metric: ${key}`);
     return metric;
   });
 
   const dimensions = [...new Set(input.dimensions ?? [])].map((key) => {
     const dim = getSessionDimensionByKey(key);
-    if (!dim) throw new Error(`Unknown dimension: ${key}`);
+    if (!dim) throw new UserException(`Unknown dimension: ${key}`);
     const columnSql = identifierSql(dim.column);
     const selectSql = dim.column === dim.key ? columnSql : safeSql`${columnSql} AS ${identifierSql(dim.key)}`;
     return { column: dim.column, columnSql, selectSql };

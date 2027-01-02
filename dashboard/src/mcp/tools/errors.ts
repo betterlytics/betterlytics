@@ -7,6 +7,7 @@ import {
 } from '@/mcp/entities/mcp.entities';
 import { resolveTimeRange } from '@/mcp/utils/resolveTimeRange';
 import { buildSiteQuery } from '@/mcp/utils/buildSiteQuery';
+import { parseToolInput } from '@/mcp/utils/parseToolInput';
 import {
   getErrorGroupForSite,
   getErrorGroupsForSite,
@@ -68,7 +69,7 @@ async function lookupByFingerprint(ctx: ErrorsContext, fingerprint: string) {
 }
 
 export async function executeListErrors(rawInput: unknown, siteId: string, dashboardId: string) {
-  const input = McpListErrorsInputSchema.parse(rawInput);
+  const input = parseToolInput(McpListErrorsInputSchema, rawInput);
   const ctx: ErrorsContext = { siteId, dashboardId, isDemo: false };
 
   if (input.fingerprint) {
@@ -130,7 +131,7 @@ export const McpGetErrorInputBaseSchema = z.object({
 });
 
 export async function executeGetError(rawInput: unknown, siteId: string, dashboardId: string) {
-  const input = McpGetErrorInputBaseSchema.parse(rawInput);
+  const input = parseToolInput(McpGetErrorInputBaseSchema, rawInput);
   const ctx: ErrorsContext = { siteId, dashboardId, isDemo: false };
 
   const occurrence = await getErrorOccurrenceForSite(ctx, input.fingerprint, input.occurrenceOffset);

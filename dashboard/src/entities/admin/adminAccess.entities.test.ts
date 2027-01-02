@@ -30,9 +30,9 @@ describe('admin sections per edition', () => {
     expect(isAdminSectionAvailable('bug-reports', 'selfhost')).toBe(false);
   });
 
-  it('shows users and the audit log in both editions', () => {
-    expect(getAvailableAdminSections('selfhost')).toEqual(['users', 'audit-log']);
-    expect(getAvailableAdminSections('cloud')).toEqual(['users', 'audit-log', 'bug-reports']);
+  it('shows users, the audit log and MCP activity in both editions', () => {
+    expect(getAvailableAdminSections('selfhost')).toEqual(['users', 'audit-log', 'mcp-activity']);
+    expect(getAvailableAdminSections('cloud')).toEqual(['users', 'audit-log', 'mcp-activity', 'bug-reports']);
   });
 });
 
