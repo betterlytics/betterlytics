@@ -8,6 +8,7 @@ type DisabledTooltipProps = {
   message: React.ReactNode;
   children: (disabled: boolean) => React.ReactElement;
   wrapperClassName?: string;
+  contentClassName?: string;
 };
 
 /**
@@ -23,7 +24,13 @@ type DisabledTooltipProps = {
  *     </span>
  *   </PopoverTrigger>
  */
-export function DisabledTooltip({ disabled, message, children, wrapperClassName }: DisabledTooltipProps) {
+export function DisabledTooltip({
+  disabled,
+  message,
+  children,
+  wrapperClassName,
+  contentClassName,
+}: DisabledTooltipProps) {
   if (!disabled) return children(false);
 
   return (
@@ -31,7 +38,7 @@ export function DisabledTooltip({ disabled, message, children, wrapperClassName 
       <TooltipTrigger asChild>
         <span className={wrapperClassName}>{children(true)}</span>
       </TooltipTrigger>
-      <TooltipContent>{message}</TooltipContent>
+      <TooltipContent className={contentClassName}>{message}</TooltipContent>
     </Tooltip>
   );
 }

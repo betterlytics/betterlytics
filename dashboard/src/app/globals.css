@@ -49,6 +49,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --topbar-height: calc(var(--spacing) * 14);
+  --filter-band-gap: calc(var(--spacing) * 2);
   --default-ring-width: 3px;
 }
 
