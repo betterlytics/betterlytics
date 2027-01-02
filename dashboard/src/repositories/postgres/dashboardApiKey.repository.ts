@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import prisma from '@/lib/postgres';
+import { ROLE_PERMISSIONS } from '@/lib/permissions';
 import {
   CreateDashboardApiKeyData,
   CreateDashboardApiKeySchema,
@@ -7,6 +8,8 @@ import {
   DashboardApiKeyCredential,
   DashboardApiKeyCredentialSchema,
   DashboardApiKeySchema,
+  ExpiringDashboardApiKey,
+  ExpiringDashboardApiKeySchema,
 } from '@/entities/dashboard/dashboardApiKey.entities';
 
 function keySelect(dashboardId: string) {
@@ -93,6 +96,56 @@ export async function findDashboardApiKeyByHash(tokenHash: string): Promise<Dash
 
   const { dashboard, ...key } = row;
   return DashboardApiKeyCredentialSchema.parse({ ...key, siteId: dashboard.siteId });
+}
+
+/**
+ * Unrevoked keys that expire after `from` and by `until`, without those never used: nothing stops when they expire.
+ * The recipients are the members who can create a replacement, leaving out deleted and disabled accounts.
+ */
+export async function findDashboardApiKeysExpiringSoon(
+  from: Date,
+  until: Date,
+): Promise<ExpiringDashboardApiKey[]> {
+  const rows = await prisma.dashboardApiKey.findMany({
+    where: {
+      revokedAt: null,
+      lastUsedAt: { not: null },
+      expiresAt: { gt: from, lte: until },
+      dashboard: { deletedAt: null },
+    },
+    select: {
+      id: true,
+      name: true,
+      lastFour: true,
+      expiresAt: true,
+      dashboardId: true,
+      dashboard: {
+        select: {
+          domain: true,
+          userAccess: {
+            where: {
+              role: { in: ROLE_PERMISSIONS.canManageSettings },
+              deletedAt: null,
+              user: { deletedAt: null, disabledAt: null },
+            },
+            select: { user: { select: { id: true, email: true, name: true } } },
+          },
+        },
+      },
+    },
+  });
+
+  return rows.map(({ dashboard, ...key }) =>
+    ExpiringDashboardApiKeySchema.parse({
+      ...key,
+      domain: dashboard.domain,
+      recipients: dashboard.userAccess.map(({ user }) => ({
+        userId: user.id,
+        email: user.email,
+        name: user.name,
+      })),
+    }),
+  );
 }
 
 const LAST_USED_WRITE_INTERVAL_MS = 60_000;

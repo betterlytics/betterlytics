@@ -3,6 +3,7 @@ import {
   createDashboardApiKey,
   findDashboardApiKeyByHash,
   findDashboardApiKeys,
+  findDashboardApiKeysExpiringSoon,
   revokeDashboardApiKey,
   touchDashboardApiKeyLastUsed,
 } from '@/repositories/postgres/dashboardApiKey.repository';
@@ -201,5 +202,51 @@ describe('touchDashboardApiKeyLastUsed', () => {
       OR: [{ lastUsedAt: null }, { lastUsedAt: { lt: expect.any(Date) } }],
     });
     expect(data.lastUsedAt.getTime() - where.OR[1].lastUsedAt.lt.getTime()).toBe(60_000);
+  });
+});
+
+describe('findDashboardApiKeysExpiringSoon', () => {
+  const from = new Date('2027-06-08T10:00:00Z');
+  const until = new Date('2027-06-15T10:00:00Z');
+
+  it('reads used, unrevoked keys in the window and the active owners and admins of their dashboard', async () => {
+    prismaMock.dashboardApiKey.findMany.mockResolvedValue([
+      {
+        id: 'key-1',
+        name: 'Reports',
+        lastFour: 'a1b2',
+        expiresAt: until,
+        dashboardId: 'dash-1',
+        dashboard: {
+          domain: 'example.com',
+          userAccess: [{ user: { id: 'user-1', email: 'ada@example.com', name: null } }],
+        },
+      },
+    ]);
+
+    await expect(findDashboardApiKeysExpiringSoon(from, until)).resolves.toEqual([
+      {
+        id: 'key-1',
+        name: 'Reports',
+        lastFour: 'a1b2',
+        expiresAt: until,
+        dashboardId: 'dash-1',
+        domain: 'example.com',
+        recipients: [{ userId: 'user-1', email: 'ada@example.com', name: null }],
+      },
+    ]);
+
+    const query = prismaMock.dashboardApiKey.findMany.mock.calls[0][0];
+    expect(query.where).toEqual({
+      revokedAt: null,
+      lastUsedAt: { not: null },
+      expiresAt: { gt: from, lte: until },
+      dashboard: { deletedAt: null },
+    });
+    expect(query.select.dashboard.select.userAccess.where).toEqual({
+      role: { in: ['owner', 'admin'] },
+      deletedAt: null,
+      user: { deletedAt: null, disabledAt: null },
+    });
   });
 });

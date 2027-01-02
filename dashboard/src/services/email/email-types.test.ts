@@ -4,6 +4,7 @@ import { createEmailRecipientKey } from '@/services/email/recipient-key.service'
 import { resolveSender } from '@/services/email/transport';
 import { TwoFactorDisabledEmail } from '@/services/email/template/two-factor-disabled-mail';
 import { WeeklyReportEmail } from '@/services/email/template/weekly-report-mail';
+import { ApiKeyExpiringEmail } from '@/services/email/template/api-key-expiring-mail';
 import { SubscriptionRenewalReminderEmail } from '@/services/email/template/subscription-renewal-reminder-mail';
 
 const monitorBase = {
@@ -245,6 +246,19 @@ describe('subscription renewal reminder', () => {
     expect(email.subject).toBe('Your Betterlytics plan renews on June 15, 2027');
     expect(email.text).toContain('Plus');
     expect(email.text).toContain('$90.00');
+    expect(email.text).toContain('June 15, 2027');
+  });
+
+  it('names the expiring API key, its dashboard and its expiry date', async () => {
+    const email = await renderEmail({
+      type: 'api-key-expiring',
+      recipientKey: 'k',
+      campaignKey: 'c',
+      data: ApiKeyExpiringEmail.PreviewProps,
+    });
+    expect(email.subject).toBe('API key "Weekly report script" expires on June 15, 2027');
+    expect(email.text).toContain('a1b2');
+    expect(email.text).toContain('example.com');
     expect(email.text).toContain('June 15, 2027');
   });
 });
