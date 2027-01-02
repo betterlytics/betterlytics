@@ -5,6 +5,8 @@ on:
     branches: [main]
   release:
     types: [released]
+  # The button: builds the images of a hotfix branch or a git tag, and shows the tag to deploy
+  workflow_dispatch:
 
 permissions: {}
 
@@ -22,10 +24,17 @@ jobs:
     if: github.event_name == 'push' || !github.event.release.prerelease
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       packages: read
     outputs:
       images: ${{ steps.missing.outputs.images }}
+      version: ${{ steps.version.outputs.version }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -53,6 +62,19 @@ jobs:
             fi
           done
           echo "images=$(jq -cn '$ARGS.positional' --args "${missing[@]}")" >> "$GITHUB_OUTPUT"
+
+      # The git tag v1.7.0 gives v1.7.0. A branch gives v1.7.0-2-g1a2b3c4: 2 commits after v1.7.0, at commit 1a2b3c4
+      - name: Naming the version
+        id: version
+        if: github.event_name != 'push'
+        run: |
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then
+            version=$GITHUB_REF_NAME
+          else
+            version=$(git describe --tags --long --match 'v[0-9]*' --exclude '*-*')
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Tag to deploy once this run is green: \`$version\`" >> "$GITHUB_STEP_SUMMARY"
 
   build:
     needs: plan
@@ -148,7 +170,7 @@ jobs:
     needs: [plan, build]
     if: >-
       always()
-      && github.event_name == 'release'
+      && github.event_name != 'push'
       && needs.plan.result == 'success'
       && (needs.build.result == 'success' || needs.build.result == 'skipped')
     strategy:
@@ -159,7 +181,7 @@ jobs:
       packages: write
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/prod-betterlytics-${{ matrix.image }}
-      VERSION: ${{ github.event.release.tag_name }}
+      VERSION: ${{ needs.plan.outputs.version }}
     steps:
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
@@ -168,12 +190,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Tagging ${{ matrix.image }} with ${{ github.event.release.tag_name }}
+      - name: Tagging ${{ matrix.image }} with ${{ needs.plan.outputs.version }}
         run: |
-          docker buildx imagetools create --prefer-index=false \
-            -t "$IMAGE:$VERSION" \
-            -t "$IMAGE:latest" \
-            "$IMAGE:$COMMIT_TAG"
+          tags=(-t "$IMAGE:$VERSION")
+          if [ "$GITHUB_EVENT_NAME" = release ]; then tags+=(-t "$IMAGE:latest"); fi
+          docker buildx imagetools create --prefer-index=false "${tags[@]}" "$IMAGE:$COMMIT_TAG"
 
       - name: Checking digests match
         run: |
