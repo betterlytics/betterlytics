@@ -14,7 +14,7 @@ const OWN_HOSTS = ownHostsFrom(
   sharedEmailEnv.isCloud,
 );
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = normalizeHostname(request.headers.get('host') ?? '');
 
@@ -63,7 +63,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  runtime: 'nodejs',
   // Only Next's static assets skip the host check; every other path, dotted or not, is classified first.
   matcher: ['/((?!_next/static/).*)'],
 };
