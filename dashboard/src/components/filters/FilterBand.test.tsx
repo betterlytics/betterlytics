@@ -49,7 +49,9 @@ describe('the "+N more" label', () => {
     // Its width feeds back into the count, so a wording that changes with the count can loop the fold
     const { default: messages } = await import(`../../../messages/${locale}.json`);
     const t = createTranslator({ locale, messages, namespace: 'components.filters' });
-    const wordings = [1, 2, 5, 11, 21, 100].map((count) => t('pillMoreValues', { count }).replace(/\d+/, '#'));
+    const wordings = [1, 2, 5, 11, 21, 100].map((count) =>
+      t.markup('pillMoreValues', { count, word: (chunks) => chunks }).replace(/\d+/, '#'),
+    );
     expect(new Set(wordings).size).toBe(1);
   });
 });

@@ -3840,7 +3840,7 @@
       "toastFilterRemoved": "Rimosso",
       "toastFiltersRemoved": "{count, plural, one {# filtro rimosso} other {# filtri rimossi}}",
       "removeFilter": "Rimuovi filtro",
-      "pillMoreValues": "+{count, number} più",
+      "pillMoreValues": "+{count, number}<word> più</word>",
       "notAvailableOnPage": "Non disponibile in questa pagina",
       "activeFilters": "Filtri attivi",
       "toggleFilters": "Mostra/nascondi filtri",

@@ -2,7 +2,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 
 type BandState = 'collapsed' | 'expanded' | 'collapsing';
 
-export function useFilterBandDisclosure(bandRef: RefObject<HTMLElement | null>) {
+export function useFilterBandDisclosure(
+  bandRef: RefObject<HTMLElement | null>,
+  rowRef: RefObject<HTMLElement | null>,
+) {
   const heightRef = useRef<number | null>(null);
   const [state, setState] = useState<BandState>('collapsed');
   const expanded = state === 'expanded';
@@ -19,7 +22,7 @@ export function useFilterBandDisclosure(bandRef: RefObject<HTMLElement | null>) 
     const pill = band?.querySelector<HTMLElement>('[data-filter-pill]');
     if (state === 'collapsed' || !band || !pill) return;
     // A band taller than the screen scrolls inside, and closes from row one
-    if (state === 'collapsing') pill.parentElement?.scrollTo(0, 0);
+    if (state === 'collapsing') rowRef.current?.scrollTo(0, 0);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (state === 'collapsing') setState('collapsed');
       return;
@@ -44,7 +47,7 @@ export function useFilterBandDisclosure(bandRef: RefObject<HTMLElement | null>) 
       animation.cancel();
       band.style.overflow = '';
     };
-  }, [bandRef, state]);
+  }, [bandRef, rowRef, state]);
 
   // Outside click or Escape collapses, except from the filter editor
   useEffect(() => {

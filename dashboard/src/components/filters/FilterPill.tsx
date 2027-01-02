@@ -39,7 +39,12 @@ export function FilterPill({ filter, variant, isNew, onRemove }: FilterPillProps
 
   const sections = (
     <span className='divide-input inline-flex min-w-0 items-stretch divide-x'>
-      <FilterPillSection className='max-w-48 shrink-0' data-pill-part='column' onClick={openPart('column')}>
+      <FilterPillSection
+        // 39 fits every built-in name but the longest Italian one; 22vw leaves room for a value in the band on phones
+        className={cn('max-w-39 shrink-0', band && 'max-sm:max-w-[22vw]')}
+        data-pill-part='column'
+        onClick={openPart('column')}
+      >
         <FilterColumnLabel column={filter.column} className='min-w-0 [&_svg]:size-3' />
       </FilterPillSection>
       <FilterPillSection

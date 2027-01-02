@@ -3840,7 +3840,7 @@
       "toastFilterRemoved": "Fjernet",
       "toastFiltersRemoved": "{count, plural, one {# filter fjernet} other {# filtre fjernet}}",
       "removeFilter": "Fjern filter",
-      "pillMoreValues": "+{count, number} til",
+      "pillMoreValues": "+{count, number}<word> til</word>",
       "notAvailableOnPage": "Ikke tilgjengelig på denne siden",
       "activeFilters": "Aktive filtre",
       "toggleFilters": "Vis/skjul filtre",

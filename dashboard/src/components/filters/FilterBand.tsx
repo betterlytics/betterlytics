@@ -44,7 +44,7 @@ export function FilterBand({
   const rowRef = useRef<HTMLDivElement>(null);
   const coverRef = useRef<HTMLSpanElement>(null);
   const count = pills.length;
-  const { expanded, open, toggle, reset } = useFilterBandDisclosure(bandRef);
+  const { expanded, open, toggle, reset } = useFilterBandDisclosure(bandRef, rowRef);
   const { hidden, peekLeft, fades } = useFilterBandOverflow({
     rowRef,
     coverRef,
@@ -71,11 +71,12 @@ export function FilterBand({
       ref={coverRef}
       aria-hidden
       className={cn(
-        'pointer-events-none absolute top-0 right-0 flex h-8.5',
+        // Takes taps itself, so none reach the remove button under the label; phones have no label
+        'absolute top-0 right-0 flex h-8.5 max-sm:pointer-events-none',
         !fades && 'invisible',
         // Within the peek it dims with the peek instead
-        peekLeft === null && 'transition-[opacity,visibility] duration-200 motion-reduce:transition-none',
-        peekLeft === null && expanded && 'invisible opacity-0',
+        peekLeft === null && 'transition-opacity duration-200 motion-reduce:transition-none',
+        peekLeft === null && expanded && 'pointer-events-none opacity-0',
       )}
     >
       <span
@@ -86,12 +87,11 @@ export function FilterBand({
       />
       <span
         className={cn(
-          // Takes the tap itself until it has faded out: the remove button of a pill that fills the row sits under it
-          'bg-primary pointer-events-auto flex items-center px-1.25 text-xs font-medium whitespace-nowrap tabular-nums max-sm:hidden',
+          'bg-primary flex items-center px-1.25 text-xs font-medium whitespace-nowrap tabular-nums max-sm:hidden',
           BAND_SURFACE,
         )}
       >
-        {t('pillMoreValues', { count: hidden })}
+        {t.rich('pillMoreValues', { count: hidden, word: (chunks) => chunks })}
       </span>
     </span>
   );
@@ -117,7 +117,10 @@ export function FilterBand({
         ref={rowRef}
         className={cn(
           'relative flex min-w-0 flex-1 flex-wrap gap-1 [&>[data-filter-pill]]:max-w-[min(20rem,100%)]',
-          open ? 'max-h-[calc(100dvh-var(--topbar-height)-1.5rem)] overflow-y-auto' : 'h-8.5 overflow-clip',
+          // Open, it can be as tall as the screen under the topbar, less the gap above and below and the band's padding
+          open
+            ? 'max-h-[calc(100dvh-var(--topbar-height)-var(--filter-band-gap)*2-var(--spacing)*2)] overflow-y-auto'
+            : 'h-8.5 overflow-clip',
         )}
       >
         {pills}

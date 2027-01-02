@@ -119,7 +119,10 @@ export function FilterPillTooltip({ filter, disabled, children }: FilterPillTool
             </ul>
             {filter.values.length > MAX_TOOLTIP_VALUES && (
               <span className='text-muted-foreground'>
-                {t('pillMoreValues', { count: filter.values.length - MAX_TOOLTIP_VALUES })}
+                {t.rich('pillMoreValues', {
+                  count: filter.values.length - MAX_TOOLTIP_VALUES,
+                  word: (chunks) => chunks,
+                })}
               </span>
             )}
           </div>

@@ -48,7 +48,7 @@ export const FilterPillValues = memo(function FilterPillValues({ filter, onOpen 
 
   return (
     <FilterPillSection
-      className='min-w-0'
+      className='min-w-0 overflow-clip'
       data-pill-part='values'
       onClick={() => onOpen({ filterId: filter.id, part: 'values' })}
     >
@@ -133,13 +133,17 @@ function PillMoreLabel({ values }: { values: string[] }) {
       ref={labelRef}
       aria-hidden
       className={cn(
-        'text-muted-foreground absolute inset-y-0 right-0 flex min-w-10 items-center justify-end bg-(--pill-bg) whitespace-nowrap tabular-nums',
+        'text-muted-foreground absolute inset-y-0 right-0 flex items-center justify-end bg-(--pill-bg) whitespace-nowrap tabular-nums sm:min-w-10',
         'before:absolute before:inset-y-0 before:right-full before:w-10',
         'before:bg-linear-to-r before:from-transparent before:to-(--pill-bg)',
         hidden === 0 && 'invisible',
       )}
     >
-      {hidden > 0 && t('pillMoreValues', { count: hidden })}
+      {hidden > 0 &&
+        t.rich('pillMoreValues', {
+          count: hidden,
+          word: (chunks) => <span className='whitespace-pre max-sm:hidden'>{chunks}</span>,
+        })}
     </span>
   );
 }
