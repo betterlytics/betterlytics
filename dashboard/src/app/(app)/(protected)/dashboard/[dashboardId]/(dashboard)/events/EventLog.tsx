@@ -241,7 +241,10 @@ export function EventLog({ pageSize = DEFAULT_PAGE_SIZE }: EventLogProps) {
 
   return (
     <Card className='border-border/50 relative overflow-hidden pb-0 shadow-sm'>
-      <div className='absolute top-0 left-0 h-1 w-full animate-pulse bg-linear-to-r from-green-500/20 via-green-400/40 to-green-500/20' />
+      <div
+        className='absolute top-0 left-0 h-1 w-full animate-pulse bg-linear-to-r from-green-500/20 via-green-400/40 to-green-500/20'
+        data-idle-hold=''
+      />
 
       <CardHeader>
         <CardTitle className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
