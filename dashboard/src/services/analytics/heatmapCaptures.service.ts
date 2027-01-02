@@ -3,6 +3,7 @@ import 'server-only';
 import { createHash, randomBytes } from 'crypto';
 import { getTranslations } from 'next-intl/server';
 import type { AuthContext } from '@/entities/auth/authContext.entities';
+import type { HeatmapPageRow } from '@/entities/analytics/clickHeatmap.entities';
 import {
   heatmapCaptureCutoff,
   type CreateHeatmapCaptureLinkInput,
@@ -11,6 +12,9 @@ import {
 } from '@/entities/analytics/heatmapCaptures.entities';
 import { env, replayStorage, s3Env } from '@/lib/env';
 import { UserException } from '@/lib/exceptions';
+import { isFeatureEnabled } from '@/lib/feature-flags';
+import { isSignedInPath } from '@/i18n/routing';
+import { pathnameOf } from '@/utils/heatmapPagePath';
 import { getDashboardCapabilities } from '@/lib/billing/capabilityAccess';
 import { heatmapValidator } from '@/lib/billing/validators';
 import {
@@ -24,12 +28,16 @@ import { captureSnapshotStoreFor } from '@/repositories/heatmapCaptureSnapshots.
 
 export class HeatmapCapturesForbiddenError extends Error {}
 
-// Public views (share links, the demo for non-members) never see captures: a snapshot is a
-// copy of a page as an editor saw it, possibly signed in.
 function assertMemberContext(ctx: AuthContext): void {
   if (ctx.isDemo) {
     throw new HeatmapCapturesForbiddenError('Heatmap captures are only available to dashboard members');
   }
+}
+
+// A capture is a copy of a page as an editor saw it, possibly signed in. Public views (the demo for
+// non-members) only get heatmaps on Cloud, where the demo is our own site, and never of its signed-in app.
+export function canViewHeatmapOfPage(ctx: AuthContext, path: string): boolean {
+  return !ctx.isDemo || (isFeatureEnabled('isCloud') && !isSignedInPath(path));
 }
 
 function hashCaptureToken(token: string): string {
@@ -70,18 +78,35 @@ export async function listCapturedPages(ctx: AuthContext): Promise<string[]> {
 }
 
 export async function listCaptures(ctx: AuthContext, filter: HeatmapCaptureFilter): Promise<HeatmapCapture[]> {
-  assertMemberContext(ctx);
-  return await findHeatmapCaptures(ctx.dashboardId, filter, heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS));
+  const captures = await findHeatmapCaptures(
+    ctx.dashboardId,
+    filter,
+    heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS),
+  );
+  if (!ctx.isDemo) return captures;
+  // Judged by where each was taken: the capture panel follows in-app navigation
+  return captures
+    .filter((capture) => canViewHeatmapOfPage(ctx, pathnameOf(capture.capturedFromUrl)))
+    .map((capture) => ({ ...capture, createdById: null }));
+}
+
+// Public views can't capture a page, so they only get the pages they can show a capture of
+export async function listViewableHeatmapPages(
+  ctx: AuthContext,
+  pages: HeatmapPageRow[],
+): Promise<HeatmapPageRow[]> {
+  if (!ctx.isDemo) return pages;
+  const captured = new Set((await listCaptures(ctx, {})).map((capture) => capture.path));
+  return pages.filter((page) => captured.has(page.url) && canViewHeatmapOfPage(ctx, page.url));
 }
 
 export async function openCaptureSnapshot(ctx: AuthContext, captureId: string) {
-  assertMemberContext(ctx);
   const location = await findHeatmapCaptureLocation(
     ctx.dashboardId,
     captureId,
     heatmapCaptureCutoff(env.REPLAY_RETENTION_DAYS),
   );
-  if (!location) return null;
+  if (!location || !canViewHeatmapOfPage(ctx, pathnameOf(location.capturedFromUrl))) return null;
   return await captureSnapshotStoreFor(location.storage).get(ctx.siteId, location.storageKey);
 }
 

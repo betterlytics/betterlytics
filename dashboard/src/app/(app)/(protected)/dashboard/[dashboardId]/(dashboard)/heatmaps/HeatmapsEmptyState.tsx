@@ -53,11 +53,12 @@ export function HeatmapLoadError({ onRetry, retrying }: { onRetry: () => void; r
 /** For a page and device without a background to draw the clicks on */
 export function NoCaptureMessage({ onCapture, limit }: { onCapture: () => void; limit: HeatmapPageLimit }) {
   const t = useTranslations('components.heatmaps');
-  const { hasPermission } = useDashboardAuth();
+  const { isDemo, hasPermission } = useDashboardAuth();
   const canOpenWindow = useCanOpenCaptureWindow();
   const { plan } = useUpgrade((caps) => caps.heatmaps.maxPages > limit.maxPages);
   const canCapture = hasPermission('canCaptureHeatmaps');
   const editorTitle = canOpenWindow ? t('empty.noCaptureEditor') : t('empty.noCaptureEditorMobile');
+  const viewerTitle = isDemo ? t('empty.noCaptureDemo') : t('empty.noCaptureViewer');
 
   if (canCapture && limit.pending) return <FrameSpinner />;
 
@@ -84,7 +85,7 @@ export function NoCaptureMessage({ onCapture, limit }: { onCapture: () => void; 
   return (
     <FrameMessage
       icon={<Camera className='h-5 w-5' />}
-      title={canCapture ? editorTitle : t('empty.noCaptureViewer')}
+      title={canCapture ? editorTitle : viewerTitle}
     >
       {canCapture && canOpenWindow && (
         <Button size='sm' className='cursor-pointer' onClick={onCapture}>
