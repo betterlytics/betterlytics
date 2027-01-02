@@ -81,6 +81,8 @@ On a move to the Free plan, keys stay listed and can be revoked, but requests wi
 
 **Revoke** stops a key on its next request; a key's expiration can't be changed, so create a new key to extend access.
 
+A week before a key expires, the dashboard's owner and admins get an email, so there is time to replace it. There is no email for a key that has never been used, or while the dashboard's plan doesn't include the API. A self-hosted instance sends it only with [email turned on](/installation/self-hosting).
+
 The endpoint runs the same query as the `query` tool of the [MCP Server](/dashboard/mcp), so the numbers match what an agent sees. The **Allow AI agent access** switch on the dashboard's [MCP page](/dashboard/mcp#dashboard-ai-access) only affects MCP. API keys keep working while it is off; revoke a key to stop it.
 
 ## Time ranges

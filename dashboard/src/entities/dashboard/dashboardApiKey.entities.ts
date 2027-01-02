@@ -38,6 +38,18 @@ export const DashboardApiKeyCredentialSchema = z.object({
   expiresAt: z.date().nullable(),
 });
 
+/** A key to remind about, with the members who can replace it. */
+export const ExpiringDashboardApiKeySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  lastFour: z.string(),
+  expiresAt: z.date(),
+  dashboardId: z.string(),
+  domain: z.string(),
+  recipients: z.array(z.object({ userId: z.string(), email: z.string(), name: z.string().nullable() })),
+});
+
 export type DashboardApiKey = z.infer<typeof DashboardApiKeySchema>;
 export type CreateDashboardApiKeyData = z.infer<typeof CreateDashboardApiKeySchema>;
 export type DashboardApiKeyCredential = z.infer<typeof DashboardApiKeyCredentialSchema>;
+export type ExpiringDashboardApiKey = z.infer<typeof ExpiringDashboardApiKeySchema>;

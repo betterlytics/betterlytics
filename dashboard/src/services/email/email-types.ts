@@ -18,6 +18,7 @@ import { createSubscriptionRenewalReminderEmailTemplate } from './template/subsc
 import { createSubscriptionPaymentCancelledEmailTemplate } from './template/subscription-payment-cancelled-mail';
 import { createInvitationAcceptedEmailTemplate } from './template/invitation-accepted-mail';
 import { createMemberRemovedEmailTemplate } from './template/member-removed-mail';
+import { createApiKeyExpiringEmailTemplate } from './template/api-key-expiring-mail';
 import { createMonitorDownEmailTemplate } from './template/monitor-down-mail';
 import { createMonitorRecoveryEmailTemplate } from './template/monitor-recovery-mail';
 import { createMonitorSslEmailTemplate } from './template/monitor-ssl-mail';
@@ -107,6 +108,11 @@ export const EMAIL_TYPES = {
   },
   'member-removed': {
     template: createMemberRemovedEmailTemplate,
+    saasOnly: false,
+    retry: DEFAULT_RETRY,
+  },
+  'api-key-expiring': {
+    template: createApiKeyExpiringEmailTemplate,
     saasOnly: false,
     retry: DEFAULT_RETRY,
   },

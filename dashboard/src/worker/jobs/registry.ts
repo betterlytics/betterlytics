@@ -2,6 +2,7 @@ import { emailReportsJob } from '@/worker/jobs/reports/email-reports.job';
 import { sendEmailJob } from '@/worker/jobs/email/send-email.job';
 import { usageThresholdScanJob } from '@/worker/jobs/billing/usage-threshold-scan.job';
 import { subscriptionEndingScanJob } from '@/worker/jobs/billing/subscription-ending-scan.job';
+import { apiKeyExpiryScanJob } from '@/worker/jobs/api-keys/api-key-expiry-scan.job';
 import { onboardingEmailsJob } from '@/worker/jobs/onboarding/onboarding-emails.job';
 import { retentionPurgeJob } from './data-retention/retention-purge.job';
 import { telemetryPingJob } from '@/worker/jobs/system/telemetry-ping.job';
@@ -11,6 +12,7 @@ export const JOB_REGISTRY = [
   sendEmailJob,
   usageThresholdScanJob,
   subscriptionEndingScanJob,
+  apiKeyExpiryScanJob,
   retentionPurgeJob,
   onboardingEmailsJob,
   telemetryPingJob,

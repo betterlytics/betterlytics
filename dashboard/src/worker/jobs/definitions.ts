@@ -54,6 +54,16 @@ export const subscriptionEndingScanJobDefinition = {
   saasOnly: true,
 } as const satisfies JobDefinition;
 
+export const apiKeyExpiryScanJobDefinition = {
+  name: 'api-key-expiry-scan',
+  schedule: '0 10 * * *',
+  retryLimit: 3,
+  retryBackoff: true,
+  expireInSeconds: 600,
+  policy: 'exclusive',
+  deadLetter: undefined,
+} as const satisfies JobDefinition;
+
 export const onboardingEmailsJobDefinition = {
   name: 'onboarding-emails',
   schedule: '0 * * * *',
@@ -82,6 +92,7 @@ export const JOB_DEFINITIONS = [
   usageThresholdScanJobDefinition,
   retentionPurgeJobDefinition,
   subscriptionEndingScanJobDefinition,
+  apiKeyExpiryScanJobDefinition,
   onboardingEmailsJobDefinition,
   telemetryPingJobDefinition,
 ] as const;
