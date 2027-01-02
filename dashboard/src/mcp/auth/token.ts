@@ -1,14 +1,9 @@
-import { findMcpTokenByHash, updateMcpTokenLastUsed } from '@/repositories/postgres/mcpToken.repository';
+import { findMcpTokenByHash } from '@/repositories/postgres/mcpToken.repository';
 import { hashToken as hashMcpToken } from '@/services/dashboard/mcpToken.service';
+import { resolveTokenMcpContext } from '@/services/auth/mcpAccess.service';
+import type { McpContext } from '@/mcp/context';
 
-type TokenInfo = {
-  siteId: string;
-  dashboardId: string;
-};
-
-type ValidateTokenResult =
-  | { valid: true; tokenInfo: TokenInfo }
-  | { valid: false; reason: string };
+type ValidateTokenResult = { valid: true; context: McpContext } | { valid: false; reason: string };
 
 export async function validateToken(token: string): Promise<ValidateTokenResult> {
   const tokenHash = hashMcpToken(token);
@@ -22,13 +17,5 @@ export async function validateToken(token: string): Promise<ValidateTokenResult>
     return { valid: false, reason: 'MCP token has expired' };
   }
 
-  await updateMcpTokenLastUsed(mcpToken.id);
-
-  return {
-    valid: true,
-    tokenInfo: {
-      siteId: mcpToken.dashboard.siteId,
-      dashboardId: mcpToken.dashboardId,
-    },
-  };
+  return { valid: true, context: await resolveTokenMcpContext(mcpToken) };
 }

@@ -49,6 +49,17 @@
   var replayScriptHash =
     typeof __BL_REPLAY_HASH__ === "string" ? __BL_REPLAY_HASH__ : "dev";
   var replayScriptUrl = `${scriptsBaseUrl}/replay.js?v=${replayScriptHash}`;
+  var heatmapScriptHash =
+    typeof __BL_HEATMAP_HASH__ === "string" ? __BL_HEATMAP_HASH__ : "dev";
+  var heatmapScriptUrl = `${scriptsBaseUrl}/heatmap.js?v=${heatmapScriptHash}`;
+  var captureScriptHash =
+    typeof __BL_CAPTURE_HASH__ === "string" ? __BL_CAPTURE_HASH__ : "dev";
+
+  // Read before isCaptureMode() takes a capture link out of the address
+  var pageHash = window.location.hash;
+  // A capture link from the dashboard: capture.js takes over and nothing is sent, whatever the
+  // replay, heatmap, sampling and consent settings say. The site's own calls keep working.
+  var capturing = isCaptureMode();
 
   // "off" | "domain" | "full" (defaults to "domain")
   var outboundLinks = script.getAttribute("data-outbound-links") ?? "domain";
@@ -71,6 +82,19 @@
 
   if (isNaN(replaySamplePct) || replaySamplePct < 0 || replaySamplePct > 100) {
     replaySamplePct = 0;
+  }
+
+  var enableHeatmaps = script.getAttribute("data-heatmaps") === "true";
+  var heatmapSamplePct = parseInt(
+    script.getAttribute("data-heatmap-sample") || "100",
+    10,
+  );
+  if (
+    isNaN(heatmapSamplePct) ||
+    heatmapSamplePct < 0 ||
+    heatmapSamplePct > 100
+  ) {
+    heatmapSamplePct = 0;
   }
 
   var initialGlobalProperties = null;
@@ -130,6 +154,7 @@
   }
 
   function sendEvent(eventName, overrides = {}) {
+    if (capturing) return;
     var url = normalize(window.location.href);
     var referrer = document.referrer || null;
     var userAgent = navigator.userAgent;
@@ -169,11 +194,17 @@
   var replayConsentCallbacks = [];
 
   window.betterlytics = {
-    event: (eventName, eventProps = {}) =>
-      sendEvent(eventName, {
-        is_custom_event: true,
-        properties: JSON.stringify(eventProps),
-      }),
+    event: (eventName, eventProps) => {
+      var props = eventProps == null ? {} : eventProps;
+      var json =
+        Object.prototype.toString.call(props) === "[object Object]" &&
+        JSON.stringify(props);
+      if (!json || json[0] !== "{") {
+        console.error("Betterlytics: event properties must be a plain object");
+        json = "{}";
+      }
+      sendEvent(eventName, { is_custom_event: true, properties: json });
+    },
     setGlobalProperties: function (props) {
       if (props == null || typeof props !== "object" || Array.isArray(props)) {
         return console.error(
@@ -203,11 +234,12 @@
         } else {
           localStorage.removeItem(CONSENT_KEY);
         }
-        for (var i = 0; i < replayConsentCallbacks.length; i++) {
-          replayConsentCallbacks[i](consented);
-        }
       } catch (e) {
         console.error("Failed to set replay consent:", e);
+      }
+      // Applies to this page load even when storage is unavailable
+      for (var i = 0; i < replayConsentCallbacks.length; i++) {
+        replayConsentCallbacks[i](!!consented);
       }
     },
   };
@@ -225,6 +257,46 @@
 
   for (var i = 0; i < queuedEvents.length; i++) {
     window.betterlytics.event.apply(this, queuedEvents[i]);
+  }
+
+  if (capturing) {
+    window.__betterlytics_capture__ = {
+      hash: pageHash,
+      siteId: siteId,
+      serverUrl: serverUrl,
+      scriptsBaseUrl: scriptsBaseUrl,
+      normalize: normalize,
+      documentHeight: getDocumentHeight,
+    };
+    loadScript(`${scriptsBaseUrl}/capture.js?v=${captureScriptHash}`).catch(
+      function () {},
+    );
+    return;
+  }
+
+  // Only the address is checked: a visitor's page load reads no browser storage, so a reload or
+  // another page load ends a capture and is tracked like any other.
+  // A link is only taken up outside frames, on pages tracked for the dashboard that made it, so
+  // nobody can have a visitor capture another site's page into their own dashboard. A token is
+  // "bhc_<site id>.<secret>"; the server's hash of it covers the site id, so it can't be swapped.
+  function isCaptureMode() {
+    if (pageHash.indexOf("#bl-capture=") !== 0) {
+      return false;
+    }
+    // The link holds a live token, so it leaves the address right away, taken up or not
+    try {
+      history.replaceState(
+        history.state,
+        "",
+        window.location.pathname + window.location.search,
+      );
+    } catch (e) {}
+    var token = new URLSearchParams(pageHash.slice(1)).get("bl-capture");
+    return (
+      window.top === window &&
+      !!token &&
+      token.indexOf("bhc_" + siteId + ".") === 0
+    );
   }
 
   function loadScript(src) {
@@ -400,6 +472,33 @@
   // Send initial page view
   sendEvent("pageview");
 
+  // Sampled per page view; heatmap.js is only downloaded once a page view is sampled
+  var heatmapPageview = function () {};
+  if (enableHeatmaps && !automation) {
+    var heatmapConfig = {
+      siteId: siteId,
+      serverUrl: serverUrl,
+      normalize: normalize,
+      documentHeight: getDocumentHeight,
+      sampled: false,
+    };
+    window.__betterlytics_heatmap_config__ = heatmapConfig;
+    var heatmapRequested = false;
+    heatmapPageview = function () {
+      var sampled = Math.random() * 100 < heatmapSamplePct;
+      if (window.__betterlytics_heatmap__) {
+        window.__betterlytics_heatmap__.pageview(sampled);
+        return;
+      }
+      heatmapConfig.sampled = sampled;
+      if (sampled && !heatmapRequested) {
+        heatmapRequested = true;
+        loadScript(heatmapScriptUrl).catch(function () {});
+      }
+    };
+    heatmapPageview();
+  }
+
   // Detect SPA navigation
   if (window.history.pushState) {
     var originalPushState = history.pushState;
@@ -411,6 +510,7 @@
         resetEngagement();
         monitorContentHeight();
         sendEvent("pageview");
+        heatmapPageview();
       }
     };
 
@@ -421,6 +521,7 @@
         resetEngagement();
         monitorContentHeight();
         sendEvent("pageview");
+        heatmapPageview();
       }
     });
   }
@@ -526,6 +627,31 @@
     });
 
     if (enableConsoleErrors) {
+      // Fallback for browsers without Error.isError: the tag check also covers Errors from other frames
+      function isError(a) {
+        if (Error.isError) return Error.isError(a);
+        return a instanceof Error || Object.prototype.toString.call(a) === "[object Error]";
+      }
+
+      function formatError(e) {
+        var name = e.name ? String(e.name) : "Error";
+        var message = e.message != null ? String(e.message) : "";
+        return message ? name + ": " + message : name;
+      }
+
+      // Errors serialize to {}, so write them as text; circular objects and BigInts throw, so fall back to String
+      function formatArg(a) {
+        if (isError(a)) return formatError(a);
+        if (a == null || typeof a !== "object") return String(a);
+        try {
+          return JSON.stringify(a, function (k, v) {
+            return isError(v) ? formatError(v) : v;
+          });
+        } catch (e) {
+          return String(a);
+        }
+      }
+
       var _origConsoleError = console.error;
       var _inConsoleCapture = false;
       console.error = function () {
@@ -535,26 +661,42 @@
         try {
           var args = Array.prototype.slice.call(arguments);
           var first = args[0];
-          if (first != null && typeof first === "object") {
+          if (isError(first)) {
+            var message = first.message != null ? String(first.message) : "";
+            if (args.length > 1) {
+              message =
+                (message ? message + " " : "") +
+                args.slice(1).map(formatArg).join(" ");
+            }
+            captureError(
+              { name: first.name, message: message, stack: first.stack },
+              "onconsole",
+            );
+          } else if (first != null && typeof first === "object") {
             if (!first.name) {
               first = Object.assign({ name: "ConsoleError" }, first);
             }
+            if (first.message == null) {
+              first = {
+                name: first.name,
+                message: formatArg(first),
+                stack: first.stack,
+              };
+            }
             captureError(first, "onconsole");
           } else {
+            var firstError = args.filter(isError)[0];
             captureError(
               {
                 name: "ConsoleError",
-                message: args
-                  .map(function (a) {
-                    return typeof a === "object"
-                      ? JSON.stringify(a)
-                      : String(a);
-                  })
-                  .join(" "),
+                message: args.map(formatArg).join(" "),
+                stack: firstError ? firstError.stack : undefined,
               },
               "onconsole",
             );
           }
+        } catch (e) {
+          // Capture must never throw into the page's console.error call
         } finally {
           _inConsoleCapture = false;
         }
@@ -568,14 +710,20 @@
       siteId: siteId,
       serverUrl: serverUrl,
       script: script,
+      hasConsent: checkReplayConsent,
     };
 
     var REPLAY_STORAGE_KEY = "betterlytics:replay_sample";
     var CONSENT_KEY = "betterlytics:replay_consent";
     var THIRTY_MIN_MS = 30 * 60 * 1000;
     var replayLoaded = false;
+    // The latest setReplayConsent call in this page load wins over data-consent-replay and storage
+    var pageReplayConsent = null;
 
     function checkReplayConsent() {
+      if (pageReplayConsent !== null) {
+        return pageReplayConsent;
+      }
       if (consentReplay) {
         return true;
       }
@@ -635,7 +783,8 @@
       }
     }
 
-    replayConsentCallbacks.push(function (consented) {
+    function applyReplayConsent(consented) {
+      pageReplayConsent = consented;
       if (consented && !replayLoaded) {
         var sampled = enableReplay && shouldSample();
         if (sampled || enableReplayOnError) {
@@ -643,8 +792,32 @@
           replayLoaded = true;
           loadScript(replayScriptUrl);
         }
-      } else if (!consented && replayLoaded) {
+      } else if (consented) {
+        window.__betterlytics_replay__?.resume?.();
+      } else if (replayLoaded) {
         window.__betterlytics_replay__?.stop();
+      }
+    }
+
+    // A withdrawal in another tab applies here too; a grant there only applies on the next load
+    var withdrawalChannel = null;
+    try {
+      withdrawalChannel = new BroadcastChannel(CONSENT_KEY);
+      withdrawalChannel.onmessage = function (e) {
+        if (e.data === "withdrawn") applyReplayConsent(false);
+      };
+    } catch (e) {}
+    // Older cached analytics.js in another tab only removes the stored consent
+    window.addEventListener("storage", function (e) {
+      if (e.key === CONSENT_KEY && e.newValue === null) applyReplayConsent(false);
+    });
+
+    replayConsentCallbacks.push(function (consented) {
+      applyReplayConsent(consented);
+      if (!consented && withdrawalChannel) {
+        try {
+          withdrawalChannel.postMessage("withdrawn");
+        } catch (e) {}
       }
     });
 

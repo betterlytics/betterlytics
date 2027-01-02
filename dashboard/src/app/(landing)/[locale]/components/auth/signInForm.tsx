@@ -5,7 +5,13 @@ import * as OTP from '@radix-ui/react-one-time-password-field';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useAuthErrorMessage } from '@/hooks/use-auth-error-message';
-import { inviteTokenFromCallback, signInPath, twoFactorAttemptEnded } from '@/lib/auth/auth-page-state';
+import { isWrongPasswordError } from '@/lib/auth/auth-error';
+import {
+  continuesAuthorization,
+  inviteTokenFromCallback,
+  signInPath,
+  twoFactorAttemptEnded,
+} from '@/lib/auth/auth-page-state';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/landing/lib/cn';
 import {
@@ -38,11 +44,20 @@ type SignInFormProps = {
   providers: Providers;
   forgotPassword: boolean;
   redirectTo: string;
+  /** Signing in for an MCP client: this page with its authorization request, which redirectTo resumes. */
+  connectPath?: string;
   initialError: string | null;
   notice: string | null;
 };
 
-export function SignInForm({ providers, forgotPassword, redirectTo, initialError, notice }: SignInFormProps) {
+export function SignInForm({
+  providers,
+  forgotPassword,
+  redirectTo,
+  connectPath,
+  initialError,
+  notice,
+}: SignInFormProps) {
   const t = useTranslations('public.auth.signin');
   const tFields = useTranslations('public.auth.fields');
   const authErrorMessage = useAuthErrorMessage();
@@ -90,8 +105,9 @@ export function SignInForm({ providers, forgotPassword, redirectTo, initialError
         const shared = authErrorMessage(signInError);
         if (shared) fail(shared);
         else if (signInError.status === 429) fail(tFields('errors.tooManyRequests'));
-        // only a 401 is a wrong password: an outage mustn't send someone off to reset a correct one
-        else if (signInError.status === 401) fail(t('errors.invalidCredentials'), 'both');
+        // only wrong credentials, never an outage: that mustn't send someone off to reset a correct password
+        else if (signInError.status === 401 || isWrongPasswordError(signInError))
+          fail(t('errors.invalidCredentials'), 'both');
         else fail(t('errors.generic'));
         return;
       }
@@ -100,6 +116,7 @@ export function SignInForm({ providers, forgotPassword, redirectTo, initialError
         setStep('twoFactor');
         return;
       }
+      if (continuesAuthorization(data)) return;
       // the app is another root layout, so this is a full load either way
       window.location.assign(redirectTo);
     } catch {
@@ -116,9 +133,10 @@ export function SignInForm({ providers, forgotPassword, redirectTo, initialError
       const { error: socialError } = await authClient.signIn.social({
         provider,
         callbackURL: redirectTo,
-        // a first-time account headed for an invitation goes to it, not to onboarding
-        newUserCallbackURL: inviteTokenFromCallback(redirectTo) ? redirectTo : '/onboarding?newUser=true',
-        errorCallbackURL: signInPath(redirectTo),
+        // a first-time account headed for an invitation or a connection goes to it, not to onboarding
+        newUserCallbackURL:
+          connectPath || inviteTokenFromCallback(redirectTo) ? redirectTo : '/onboarding?newUser=true',
+        errorCallbackURL: connectPath ?? signInPath(redirectTo),
       });
       if (socialError) {
         setPending(null);
@@ -254,7 +272,7 @@ function TwoFactorStep({
     setError(null);
     setPending(true);
     try {
-      const { error: verifyError } =
+      const { data, error: verifyError } =
         mode === 'backup'
           ? await authClient.twoFactor.verifyBackupCode({ code: value })
           : await authClient.twoFactor.verifyTotp({ code: value });
@@ -276,6 +294,7 @@ function TwoFactorStep({
         );
         return;
       }
+      if (continuesAuthorization(data)) return;
       window.location.assign(redirectTo);
     } catch {
       setPending(false);

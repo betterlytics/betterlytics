@@ -17,7 +17,7 @@ If in doubt, reach out on [Discord](https://discord.gg/vwqSvPn6sP). We're always
 ### Prerequisites
 
 - Docker (for databases)
-- Node.js 18+
+- Node.js 24+
 - Rust (latest stable)
 - pnpm
 

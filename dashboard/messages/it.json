@@ -38,7 +38,7 @@
         "privacyPerformance": {
           "title": "Privacy e prestazioni in perfetto equilibrio",
           "p1": "Siamo ossessionati tanto dalla privacy quanto dalle prestazioni perché la velocità del tuo sito web conta tanto quanto la privacy dei tuoi visitatori. Il nostro script di tracciamento pesa circa 3,5KB. Confrontalo con i 45KB+ di Google Analytics. Costruito con standard web moderni e ottimizzato per la velocità, Betterlytics non rallenterà il tuo sito.",
-          "p2": "Sotto il cofano, utilizziamo tecnologie all'avanguardia: Rust per l'elaborazione dati ad alte prestazioni, ClickHouse per query analitiche velocissime e Next.js 15 per un'esperienza dashboard moderna e reattiva. Ogni decisione tecnica priorizza sia la privacy dell'utente che le prestazioni del sistema."
+          "p2": "Sotto il cofano, utilizziamo tecnologie all'avanguardia: Rust per l'elaborazione dati ad alte prestazioni, ClickHouse per query analitiche velocissime e Next.js 16 per un'esperienza dashboard moderna e reattiva. Ogni decisione tecnica priorizza sia la privacy dell'utente che le prestazioni del sistema."
         },
         "builtForEveryone": {
           "title": "Costruito per tutti",
@@ -118,11 +118,11 @@
           },
           "freePlan": {
             "question": "Cosa include il piano gratuito?",
-            "answer": "Il piano Cloud gratuito include fino a 10.000 eventi tracciati, accesso completo alla dashboard e supporto della community. Perfetto per iniziare! Nessuna carta di credito richiesta, nessun vincolo. L'auto-hosting è gratuito senza limite di eventi."
+            "answer": "Il piano Free su Cloud copre {sites, plural, one {# sito} other {# siti}} e fino a {events, number} eventi tracciati al mese. Include analisi web, session replay, tracciamento errori e monitoraggio uptime, oltre al supporto della community. Perfetto per iniziare! Nessuna carta di credito richiesta, nessun vincolo. L'auto-hosting è gratuito senza limite di eventi."
           },
           "cloud": {
             "question": "Come funziona l'hosting cloud?",
-            "answer": "Il nostro hosting cloud fornisce un'istanza Betterlytics completamente gestita con aggiornamenti automatici, backup e SLA di uptime del 99.9%. Nessuna gestione server richiesta!"
+            "answer": "Il nostro hosting cloud fornisce un'istanza Betterlytics completamente gestita con aggiornamenti automatici e backup. Con il piano Enterprise è disponibile uno SLA sull'uptime. Nessuna gestione server richiesta!"
           },
           "support": {
             "question": "Offrite supporto per istanze auto-ospitate?",
@@ -210,7 +210,7 @@
         "li4": "Nessuna informazione viene condivisa con società pubblicitarie.",
         "li5": "Nessuna informazione viene estratta o utilizzata per dedurre tendenze personali o comportamentali.",
         "li6": "Nessuna informazione viene monetizzata.",
-        "finalRemarks1": "Tutti i dati analitici sono aggregati e anonimizzati per impedire l’identificazione dei singoli visitatori. Alcune funzionalità opzionali (come session replay, identificatori personalizzati o tracciamento degli eventi utente) possono consentire ai proprietari dei siti di raccogliere dati aggiuntivi, che potrebbero includere informazioni personali o pseudo-anonime a seconda della configurazione. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile dell’ottenimento del consenso e di garantire la conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
+        "finalRemarks1": "Tutti i dati analitici sono aggregati e anonimizzati per impedire l’identificazione dei singoli visitatori. Alcune funzionalità opzionali (come session replay, heatmap, identificatori personalizzati o tracciamento degli eventi utente) possono consentire ai proprietari dei siti di raccogliere dati aggiuntivi, che potrebbero includere informazioni personali o pseudo-anonime a seconda della configurazione. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile dell’ottenimento del consenso e di garantire la conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
         "finalRemarks2": "Sebbene Betterlytics sia progettato per raccogliere solo dati anonimizzati per impostazione predefinita, è possibile che dati personali vengano trasmessi accidentalmente dai proprietari dei siti — ad esempio, tramite percorsi URL, parametri di query o dati di eventi personalizzati. In tali casi, Betterlytics agisce come responsabile del trattamento dei dati ricevuti e li elabora esclusivamente secondo le nostre procedure standard. I proprietari dei siti rimangono i titolari del trattamento e sono responsabili della mascheratura o rimozione dei dati personali e di garantire la conformità alle leggi sulla privacy applicabili (come GDPR o CCPA). Incoraggiamo i proprietari dei siti a seguire le best practice per evitare l’invio accidentale di dati personali. Per ulteriori informazioni sulle responsabilità relative all’uso di Betterlytics e delle funzionalità opzionali, consulta i nostri Termini di Servizio.",
         "finalRemarks3": "Quando trattiamo dati dei visitatori del sito che includono informazioni personali o pseudo-anonime per conto dei nostri clienti, Betterlytics agisce come responsabile del trattamento ai sensi del GDPR, e il proprietario del sito agisce come titolare del trattamento, responsabile di determinare la base giuridica per il trattamento e di garantirne la conformità."
       },
@@ -345,7 +345,7 @@
         "title": "Uso Accettabile",
         "intro": "Betterlytics è progettato per analisi legittime dei siti web ed è costruito come progetto open source per la trasparenza. Accetti di non utilizzare il nostro servizio per:",
         "li1": "Tracciare i visitatori senza la loro conoscenza o in violazione delle leggi sulla privacy",
-        "li2": "Raccogliere o trattare informazioni personali identificabili (PII) a meno che tu non abbia una base giuridica per farlo ai sensi delle leggi sulla privacy applicabili (come un valido consenso dell’utente). Per impostazione predefinita, Betterlytics è progettato per evitare la raccolta di PII. Alcune funzionalità opzionali — come session replay, identificatori personalizzati o tracciamento di eventi utente — o l’inclusione accidentale di dati personali in URL, parametri di query o payload degli eventi, possono comportare la raccolta di informazioni personali o pseudo-anonime. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile della mascheratura, dell’ottenimento del consenso e della conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
+        "li2": "Raccogliere o trattare informazioni personali identificabili (PII) a meno che tu non abbia una base giuridica per farlo ai sensi delle leggi sulla privacy applicabili (come un valido consenso dell’utente). Per impostazione predefinita, Betterlytics è progettato per evitare la raccolta di PII. Alcune funzionalità opzionali — come session replay, heatmap, identificatori personalizzati o tracciamento di eventi utente — o l’inclusione accidentale di dati personali in URL, parametri di query o payload degli eventi, possono comportare la raccolta di informazioni personali o pseudo-anonime. In tali casi, il proprietario del sito — non Betterlytics — è il titolare del trattamento ed è responsabile della mascheratura, dell’ottenimento del consenso e della conformità alle leggi sulla privacy applicabili (come GDPR o CCPA).",
         "li3": "Generare traffico artificiale o bot per gonfiare le statistiche o abusare della nostra infrastruttura",
         "li4": "Tracciare siti web che non possiedi senza esplicita autorizzazione",
         "li5": "Abusare dell’infrastruttura del nostro servizio, bypassare i limiti di frequenza o inviare dati malformati che potrebbero danneggiare i nostri sistemi",
@@ -358,7 +358,7 @@
         "freeTierTitle": "Piano gratuito",
         "freeTierBody": "Offriamo un piano gratuito permanente con un limite mensile di eventi come specificato nella nostra pagina dei prezzi. Nessuna carta di credito è richiesta per il piano gratuito. Non vendiamo i tuoi dati — mai, indipendentemente dal piano utilizzato.",
         "billingTitle": "Fatturazione",
-        "billingBody": "Puoi utilizzare il nostro piano gratuito a tempo indeterminato entro i limiti mensili di eventi. Per un utilizzo superiore, devi effettuare l’upgrade a un piano a pagamento e pagare in anticipo. Se superi i limiti del piano senza effettuare l’upgrade, rischi di perdere i dati in eccesso. Se gli account a pagamento diventano insoluti, congeleremo l’account fino al pagamento.",
+        "billingBody": "Puoi utilizzare il nostro piano gratuito a tempo indeterminato entro i limiti mensili di eventi. Per un utilizzo superiore, devi effettuare l’upgrade a un piano a pagamento e pagare in anticipo. Se continui a superare i limiti del piano senza effettuare l’upgrade, potremmo bloccare il tuo account finché non effettui l’upgrade. I tuoi dati vengono conservati. Se gli account a pagamento diventano insoluti, congeleremo l’account fino al pagamento.",
         "limitsTitle": "Limiti di eventi",
         "limitsBody": "Ogni piano include un limite mensile di eventi (visualizzazioni di pagina, eventi personalizzati, ecc.). Gli eventi non utilizzati non vengono trasferiti al mese successivo. Non ti verranno mai addebitati costi extra per picchi occasionali di traffico. Se superi costantemente i limiti del tuo piano per due mesi consecutivi, ti contatteremo per discutere un upgrade.",
         "planChangesTitle": "Modifiche al piano",
@@ -394,7 +394,7 @@
         "yourRightsTitle": "I tuoi diritti sui dati",
         "yourRightsBody": "Tu possiedi il 100% dei tuoi dati analitici. Non rivendichiamo alcun diritto di proprietà intellettuale sui dati del tuo sito web e non li venderemo mai né li condivideremo con terze parti.",
         "anonymousDataTitle": "Analisi anonime",
-        "anonymousDataBody": "Per impostazione predefinita, i dati analitici raccolti tramite Betterlytics sono anonimizzati e progettati per prevenire l’identificazione dei singoli visitatori. Le informazioni personali non vengono raccolte o archiviate a meno che i clienti non abilitino funzionalità specifiche (ad es. session replay, identificatori personalizzati) che possono comportare dati pseudo-anonimi o personali. Quando gestiamo dati personali o pseudo-anonimi che fornisci (ad es. in funzionalità come session replay), agiamo come responsabile del trattamento. Tu sei il titolare del trattamento e devi garantire la conformità al GDPR, CCPA o ad altre leggi applicabili sui dati (ad es. ottenere il consenso, indicarlo nella tua informativa sulla privacy).",
+        "anonymousDataBody": "Per impostazione predefinita, i dati analitici raccolti tramite Betterlytics sono anonimizzati e progettati per prevenire l’identificazione dei singoli visitatori. Le informazioni personali non vengono raccolte o archiviate a meno che i clienti non abilitino funzionalità specifiche (ad es. session replay, heatmap, identificatori personalizzati) che possono comportare dati pseudo-anonimi o personali. Quando gestiamo dati personali o pseudo-anonimi che fornisci (ad es. in funzionalità come session replay o heatmap), agiamo come responsabile del trattamento. Tu sei il titolare del trattamento e devi garantire la conformità al GDPR, CCPA o ad altre leggi applicabili sui dati (ad es. ottenere il consenso, indicarlo nella tua informativa sulla privacy).",
         "dpaTitle": "Accordo sul Trattamento dei Dati (DPA)",
         "dpaBodyPrefix": "Per i clienti enterprise e la conformità al GDPR, il nostro completo Accordo sul Trattamento dei Dati (DPA) è disponibile su",
         "dpaBodySuffix": ". Il DPA fa parte di questi Termini di Servizio e disciplina il modo in cui trattiamo i dati per tuo conto.",
@@ -475,7 +475,7 @@
         "body": "Questo Accordo sul Trattamento dei Dati (“DPA”) fa parte dei Termini di Servizio di Betterlytics e disciplina il trattamento dei dati quando utilizzi il servizio cloud ospitato Betterlytics disponibile su betterlytics.io e sui nostri domini ufficiali. Questo DPA non si applica alle installazioni self-hosted del nostro software open source; se esegui il self-hosting di Betterlytics, sei responsabile dei tuoi accordi sul trattamento dei dati e della conformità alle leggi applicabili.",
         "appliesTo": "Questo DPA si applica al trattamento dei dati dei visitatori del sito web raccolti tramite gli script di analisi Betterlytics, includendo sia:",
         "li1": "Dati anonimi (analitiche predefinite e anonimizzate), e",
-        "li2": "Dati personali o pseudo-anonimi (funzionalità opzionali o qualsiasi inclusione accidentale di dati personali o pseudo-anonimi in URL, parametri di query o payload degli eventi), ad es. session replay, identificatori personalizzati o eventi personalizzati."
+        "li2": "Dati personali o pseudo-anonimi (funzionalità opzionali o qualsiasi inclusione accidentale di dati personali o pseudo-anonimi in URL, parametri di query o payload degli eventi), ad es. session replay, heatmap, identificatori personalizzati o eventi personalizzati."
       },
       "definitions": {
         "title": "Definizioni",
@@ -509,6 +509,7 @@
         "pdLi1": "Dati di session replay contenenti dettagli sulle interazioni dell’utente",
         "pdLi2": "Dati di eventi personalizzati contenenti identificatori utente o PII",
         "pdLi3": "Identificatori dei visitatori o identificatori personalizzati",
+        "pdHeatmapClicks": "Dati dei clic per le heatmap (posizione nella pagina, selettore dell’elemento e dispositivo), non collegati a un visitatore o a una sessione",
         "pdLi4": "Potenziali dati personali/pseudo-anonimi (tramite funzionalità opzionali o inclusioni accidentali nel tracciamento predefinito)"
       },
       "dataController": {
@@ -544,7 +545,7 @@
       "rights": {
         "title": "Diritti degli interessati",
         "li1": "Per i dati anonimi: I diritti degli interessati non si applicano, poiché gli individui non possono essere identificati.",
-        "li2": "Quando vengono raccolti dati personali o pseudo-anonimi — tramite funzionalità opzionali (ad es., session replay, identificatori personalizzati, eventi personalizzati) o inclusi accidentalmente nel tracciamento predefinito (URL, parametri di query o payload degli eventi) — Betterlytics assisterà il Titolare del trattamento nel soddisfare i diritti degli interessati previsti dal GDPR. Ciò include richieste di accesso, correzione, cancellazione, limitazione del trattamento o opposizione, ove applicabile."
+        "li2": "Quando vengono raccolti dati personali o pseudo-anonimi — tramite funzionalità opzionali (ad es., session replay, heatmap, identificatori personalizzati, eventi personalizzati) o inclusi accidentalmente nel tracciamento predefinito (URL, parametri di query o payload degli eventi) — Betterlytics assisterà il Titolare del trattamento nel soddisfare i diritti degli interessati previsti dal GDPR. Ciò include richieste di accesso, correzione, cancellazione, limitazione del trattamento o opposizione, ove applicabile."
       },
       "breach": {
         "title": "Notifica di violazione dei dati",
@@ -690,6 +691,8 @@
         },
         "title": "Bentornato",
         "lede": "Un solo account per analytics, session replay, errori e uptime.",
+        "connectTitle": "Accedi per connettere {client}",
+        "connectLede": "Poi scegli quali dashboard {client} può leggere.",
         "forgotPassword": "Password dimenticata?",
         "submit": "Accedi",
         "submitting": "Accesso in corso…",
@@ -722,6 +725,60 @@
           "back": "Indietro"
         }
       },
+      "consent": {
+        "title": "Connetti {client}",
+        "lede": "{client} vuole accedere al tuo account Betterlytics.",
+        "facts": {
+          "app": "App",
+          "identity": "Identità",
+          "returnsTo": "Ritorna a",
+          "verified": "Verificata",
+          "unverified": "Non verificata"
+        },
+        "warnings": {
+          "unverified": "{client} si è registrata da sola, quindi non possiamo confermare chi l'ha creata.",
+          "loopback": "Non l'hai avviato da {client}? Annulla."
+        },
+        "permissions": {
+          "title": "Cosa può fare {client}",
+          "read": "Leggere le statistiche",
+          "readDescription": "Traffico, eventi, funnel ed errori sulle dashboard che scegli.",
+          "roleNote": "Non può mai fare più di quanto consente il tuo ruolo."
+        },
+        "dashboards": {
+          "title": "Seleziona le dashboard",
+          "modeAll": "Tutte le dashboard",
+          "modeSelected": "Solo selezionate",
+          "allHint": "Include le dashboard che aggiungerai in seguito",
+          "search": "Cerca dashboard",
+          "selectAll": "Seleziona tutte",
+          "selected": "<b>{selected}</b> di {total} selezionate",
+          "pickOne": "Scegli almeno una dashboard",
+          "noMatch": "Nessuna dashboard corrisponde alla ricerca.",
+          "empty": "Non hai ancora nessuna dashboard. Connetti con Tutte le dashboard, incluse quelle future, oppure <link>aggiungi il tuo primo sito</link> prima di connetterti.",
+          "aiAccessOff": "Accesso AI disattivato da proprietari o amministratori",
+          "removedByAdmins": "Rimossa da proprietari o amministratori"
+        },
+        "roles": {
+          "owner": "Proprietario",
+          "admin": "Admin",
+          "editor": "Editor",
+          "viewer": "Visualizzatore"
+        },
+        "reconnect": {
+          "title": "{client} è già connesso",
+          "body": "Il tuo accesso attuale è selezionato qui sotto. Connettendo lo sostituisci."
+        },
+        "cancel": "Annulla",
+        "connect": "Connetti",
+        "connecting": "Connessione in corso…",
+        "signedInAs": "Accesso effettuato come",
+        "switchAccount": "Cambia account",
+        "saveError": "Non siamo riusciti a salvare le tue scelte. Riprova.",
+        "invalidTitle": "Questa richiesta di connessione non è più valida",
+        "invalidLede": "Avvia di nuovo la connessione dalla tua app.",
+        "goToDashboards": "Vai alle dashboard"
+      },
       "register": {
         "seo": {
           "title": "Crea il tuo account Betterlytics gratuito",
@@ -732,6 +789,7 @@
           "description": "Crea il tuo account su questa istanza di Betterlytics."
         },
         "title": "Crea il tuo account",
+        "connectTitle": "Crea un account per connettere {client}",
         "lede": "Gratis per iniziare, nessuna carta di credito richiesta.",
         "ledeSelfHosted": "Un solo account per analytics, session replay, errori e uptime.",
         "ledeFirstUser": "Questo è il primo account su questa istanza. Diventerà l'amministratore dell'istanza.",
@@ -836,7 +894,8 @@
         "originMismatch": "Questa pagina è aperta su {origin}, che non corrisponde all'indirizzo per cui è configurata questa istanza di Betterlytics, quindi la richiesta è stata bloccata. Apri Betterlytics al suo indirizzo configurato. Se gestisci questa istanza, assicurati che l'URL configurato (schema, host e porta) corrisponda all'indirizzo nel tuo browser.",
         "accountLocked": "Troppi codici errati. L'accesso con autenticazione a due fattori è bloccato per 15 minuti.",
         "accountDisabled": "Questo account è stato disattivato. Contatta il tuo amministratore.",
-        "rateLimited": "Troppi tentativi. Attendi un momento e riprova."
+        "rateLimited": "Troppi tentativi. Attendi un momento e riprova.",
+        "connectionRequestInvalid": "Questa richiesta di connessione non è più valida. Avvia di nuovo la connessione dalla tua app."
       }
     },
     "demo": {
@@ -905,6 +964,10 @@
           "title": "Fonti di Traffico",
           "description": "Scopri da dove provengono i visitatori, incluso organico, social, referral e campagne."
         },
+        "aiTraffic": {
+          "title": "Traffico AI",
+          "description": "Vedi le visite da ChatGPT, Claude, Gemini, Perplexity e altri assistenti AI come una fonte di traffico a sé."
+        },
         "location": {
           "title": "Localizzazione",
           "description": "Visualizza la distribuzione geografica dei visitatori per città, regione e paese."
@@ -919,7 +982,7 @@
         },
         "filtering": {
           "title": "Filtraggio",
-          "description": "Segmenta i dati per traffico, dispositivo, località e altri attributi rapidamente."
+          "description": "Segmenta qualsiasi report per fonte di traffico, dispositivo, località, proprietà degli eventi e altro ancora."
         },
         "realtimeData": {
           "title": "Dati in Tempo Reale",
@@ -927,7 +990,7 @@
         },
         "customEvents": {
           "title": "Eventi Personalizzati",
-          "description": "Traccia interazioni utente specifiche come click, invii form o download per misurare l'engagement."
+          "description": "Traccia interazioni come clic, invii di form o download, con proprietà che puoi usare per filtrare qualsiasi report."
         },
         "utmTracking": {
           "title": "Tracciamento UTM",
@@ -941,9 +1004,17 @@
           "title": "Proprietà Globali",
           "description": "Imposta proprietà persistenti una volta sola e allegale automaticamente a tutti gli eventi, come il piano utente, il ruolo o la versione dell'app."
         },
+        "botFiltering": {
+          "title": "Filtro Anti-Bot",
+          "description": "Crawler, scraper e referrer spam vengono filtrati prima di arrivare ai tuoi report. I bot che intercettiamo non contano mai negli eventi mensili."
+        },
         "sessionReplay": {
           "title": "Session Replay",
-          "description": "Riproduci le sessioni utente per vedere esattamente come i visitatori interagiscono con il tuo sito e scoprire problemi di usabilità."
+          "description": "Riproduci le visite reali per vedere come le persone usano il tuo sito e dove si bloccano. I rage click vengono segnalati, così trovi subito i visitatori frustrati."
+        },
+        "heatmaps": {
+          "title": "Heatmap",
+          "description": "Scopri dove cliccano i visitatori sulle tue pagine, con una heatmap separata per desktop, tablet e mobile. I clic non vengono mai collegati a un visitatore o a una sessione."
         },
         "errorTracking": {
           "title": "Monitoraggio errori",
@@ -1035,7 +1106,7 @@
         },
         "frameworkSdks": {
           "title": "SDK Framework",
-          "description": "Integra facilmente Betterlytics con framework come React, Angular, Next.js e altri."
+          "description": "Integra Betterlytics con React, Angular, Next.js e altri, oppure installa il plugin ufficiale per WordPress."
         },
         "selfHosting": {
           "title": "Self-Hosting",
@@ -1054,8 +1125,8 @@
           "description": "Motore analytics basato su ClickHouse con tempi di query sotto il secondo a qualsiasi scala."
         },
         "mcpServer": {
-          "title": "Server MCP",
-          "description": "Interroga i tuoi dati analytics da assistenti AI come Claude. Server MCP integrato per accesso in linguaggio naturale a metriche, funnel e percorsi utente."
+          "title": "MCP",
+          "description": "Chiedi a Claude, Cursor o a un altro assistente AI del tuo traffico, dei funnel, degli errori e dell'uptime. Ti colleghi con un semplice accesso e scegli quali dashboard può leggere."
         },
         "emailSupport": {
           "title": "Supporto Email",
@@ -1097,6 +1168,7 @@
       "termsOfService": "Termini di servizio",
       "dpa": "Accordo elaborazione dati",
       "documentation": "Documentazione",
+      "blog": "Blog",
       "changelog": "Changelog",
       "pricing": "Prezzi",
       "status": "Stato",
@@ -1121,13 +1193,7 @@
       "seo": {
         "title": "Prezzi Betterlytics: inizia gratis, paga per eventi",
         "description": "Ogni piano include analisi web, session replay, tracciamento errori e uptime. Inizia gratis e paga in base agli eventi mensili, o fai self-hosting gratis."
-      },
-      "titleEmphasis": "Prezzi semplici e",
-      "titleRest": "trasparenti",
-      "subtitle": "Inizia gratis, aggiorna quando ne hai bisogno. Nessun costo nascosto, nessuna sorpresa.",
-      "footer": "Inizia con il nostro piano gratuito - nessuna carta di credito richiesta.",
-      "comparisonTitle": "Confronta tutte le funzionalità",
-      "exploreFeaturesLink": "Esplora tutte le funzionalità in dettaglio"
+      }
     },
     "shareImage": {
       "alt": "“You shouldn’t need five tools to understand one website” sopra la dashboard di Betterlytics"
@@ -1203,7 +1269,7 @@
     },
     "mcp": {
       "title": "Collega il *tuo*\nagente",
-      "lede": "Il server MCP è già integrato. Fai domande in linguaggio naturale e ottieni risposte su tutti i tuoi dati.",
+      "lede": "MCP è già integrato. Fai domande in linguaggio naturale e ottieni risposte su tutti i tuoi dati.",
       "lead": "Fai domande, non query.",
       "body": "Il tuo agente legge lo schema e incrocia traffico, funnel, errori e uptime.",
       "worksWith": "Funziona con",
@@ -1249,25 +1315,42 @@
       "rangeLabel": "Volume mensile di eventi",
       "rangeValueText": "{events} eventi",
       "perMonth": "/mese",
-      "free": "Gratuito",
       "custom": "Personalizzato",
-      "growth": {
-        "name": "Growth",
-        "tagline": "Per progetti personali e piccoli siti.",
-        "ctaFree": "Inizia gratis",
-        "cta": "Inizia"
+      "badge": "Consigliato",
+      "ctaFree": "Inizia gratis",
+      "contactCta": "Contattaci",
+      "plans": {
+        "free": {
+          "tagline": "Per progetti personali e piccoli siti."
+        },
+        "plus": {
+          "tagline": "Per progetti personali molto visitati e piccole aziende."
+        },
+        "business": {
+          "tagline": "Per agenzie, freelance e team in crescita."
+        },
+        "enterprise": {
+          "tagline": "Per traffico elevato e organizzazioni con requisiti di sicurezza o conformità."
+        },
+        "growth": {
+          "tagline": "Per progetti personali e piccoli siti."
+        }
       },
-      "professional": {
-        "name": "Professional",
-        "tagline": "Per team che gestiscono più prodotti.",
-        "cta": "Inizia",
-        "badge": "Il più scelto"
-      },
-      "enterprise": {
-        "name": "Enterprise",
-        "tagline": "Per traffico elevato, con SLA e supporto dedicato.",
-        "cta": "Contattaci"
+      "cta": "Inizia",
+      "perYear": "/anno",
+      "billingInterval": {
+        "label": "Periodo di fatturazione",
+        "month": "Mensile",
+        "year": "Annuale",
+        "yearlySaving": "2 mesi gratis"
       }
+    },
+    "pricingPage": {
+      "compareTitle": "Confronta tutte le funzionalità",
+      "faqTitle": "Domande frequenti",
+      "note": "Inizi gratis, senza carta di credito.",
+      "included": "Incluso",
+      "notIncluded": "Non incluso"
     },
     "cta": {
       "title": "Aggiungi uno script e guarda arrivare il tuo primo visitatore",
@@ -1289,6 +1372,10 @@
       "product": {
         "features": "Funzionalità",
         "uptime": "Monitoraggio uptime",
+        "replay": "Session replay",
+        "errors": "Tracciamento errori",
+        "vitals": "Core Web Vitals",
+        "mcp": "MCP",
         "pricing": "Prezzi"
       },
       "company": {
@@ -1301,6 +1388,7 @@
       },
       "resources": {
         "docs": "Documentazione",
+        "blog": "Blog",
         "changelog": "Changelog",
         "status": "Stato dei servizi"
       },
@@ -1382,7 +1470,7 @@
         "operational": "Operativo"
       },
       "transcript": {
-        "alt": "Una sessione nel terminale: alla domanda su quali pagine abbiano perso traffico dopo il restyling di agosto, un agente consulta visualizzazioni ed errori tramite il server MCP di Betterlytics e scopre che /pricing ha perso il 34% ed è stata colpita da un TypeError finito in produzione lo stesso giorno.",
+        "alt": "Una sessione nel terminale: alla domanda su quali pagine abbiano perso traffico dopo il restyling di agosto, un agente consulta visualizzazioni ed errori tramite Betterlytics MCP e scopre che /pricing ha perso il 34% ed è stata colpita da un TypeError finito in produzione lo stesso giorno.",
         "redesign": {
           "question": "quali pagine hanno perso traffico dopo il restyling di agosto?",
           "say": "Confronto le visualizzazioni giornaliere di luglio e agosto, poi cerco errori nelle pagine in calo.",
@@ -1404,13 +1492,28 @@
           "signups": "Google 164 · ChatGPT 71 · Hacker News 9",
           "answer": "ChatGPT porta un nono dei visitatori di Google, ma il 3,4% di loro si registra contro lo 0,9%: un tasso quasi quattro volte più alto."
         },
-        "uptimeAlt": "Una sessione nel terminale: alla richiesta di indagare su un avviso di down del Checkout, un agente legge l’incidente aperto tramite il server MCP di Betterlytics, trova un commit rilasciato tre minuti prima del disservizio e propone di annullarlo. Poi calcola quanto è costato in vendite il down del checkout di ieri sera.",
+        "uptimeAlt": "Una sessione nel terminale: alla richiesta di indagare su un avviso di down del Checkout, un agente legge l’incidente aperto tramite Betterlytics MCP, trova un commit rilasciato tre minuti prima del disservizio e propone di annullarlo. Poi calcola quanto è costato in vendite il down del checkout di ieri sera.",
         "investigate": {
           "question": "il checkout risulta offline, puoi indagare?",
           "say": "Recupero l’incidente aperto da Betterlytics, poi controllo cosa è stato rilasciato poco prima che iniziasse.",
           "incident": "1 incidente in corso · Checkout · offline dalle 10:12",
           "commits": "a41f2c9 10:09 Move Stripe keys to env vars",
           "answer": "Il checkout restituisce 503 dalle 10:12, tre minuti dopo che a41f2c9 ha spostato le chiavi Stripe nelle variabili d’ambiente. Vuoi che lo annulli?"
+        },
+        "debugAlt": "Una sessione nel terminale: avvisato che scegliere un piano non ha alcun effetto, un agente elenca gli errori su /pricing tramite Betterlytics MCP, legge lo stack trace e la traccia della sessione del TypeError, apre pricing.js alla riga 142 e propone una correzione. Poi, alla domanda su quali errori correggere per primi, ordina gli errori della settimana per sessioni colpite e sceglie proprio quel TypeError.",
+        "debug": {
+          "question": "dicono che scegliere un piano non fa niente, puoi dare un’occhiata?",
+          "say": "Per prima cosa controllo gli errori su /pricing.",
+          "errors": "1206 TypeError in 318 sessioni",
+          "trace": "selectPlan (pricing.js:142) dopo plan_selected",
+          "code": "142  setPlan(selected.plan)",
+          "answer": "Se si clicca prima che i piani siano caricati, selected è ancora null. Vuoi che disattivi i pulsanti fino ad allora?"
+        },
+        "triage": {
+          "question": "quali errori dovrei sistemare per primi?",
+          "say": "Ordino gli errori di questa settimana.",
+          "groups": "TypeError 318 sessioni · ChunkLoadError 41 · RangeError 6",
+          "answer": "Inizia dal TypeError su 'plan'. Ha colpito 318 sessioni, più di sei volte gli altri due messi insieme."
         }
       }
     },
@@ -1437,6 +1540,10 @@
         "vitals": {
           "title": "Core Web Vitals",
           "body": "LCP, INP e CLS misurati nei browser reali dei tuoi visitatori."
+        },
+        "uptime": {
+          "title": "Monitoraggio uptime",
+          "body": "Controlli anche ogni 30 secondi, avvisi dove il tuo team già comunica e una pagina di stato."
         }
       }
     },
@@ -1448,16 +1555,16 @@
       "hero": {
         "eyebrow": "Monitoraggio uptime",
         "title": "Scopri quando il tuo sito va offline, e quanto ti è costato",
-        "lede": "Controlli anche ogni minuto, avvisi dove il tuo team già comunica, notifiche SSL e una pagina di stato pubblica. Nella dashboard che contiene già il tuo traffico.",
+        "lede": "Controlli anche ogni 30 secondi, avvisi dove il tuo team già comunica, notifiche SSL e una pagina di stato pubblica. Nella dashboard che contiene già il tuo traffico.",
         "primary": "Inizia a monitorare gratis",
         "secondary": "Leggi la documentazione",
         "proof": "La usiamo anche per la nostra pagina di stato"
       },
       "specs": {
         "interval": {
-          "unit": "min",
+          "unit": "sec",
           "label": "Intervallo di controllo",
-          "body": "Controlli anche ogni minuto, o anche solo una volta al giorno."
+          "body": "Controlli anche ogni 30 secondi, o anche solo una volta al giorno."
         },
         "ssl": {
           "unit": "giorni",
@@ -1636,7 +1743,7 @@
       },
       "agent": {
         "title": "Chiedi al tuo agente *perché* è andato offline",
-        "lede": "Monitor e incidenti sono nel server MCP integrato, così il tuo agente può analizzare un disservizio accanto al tuo codice, al traffico e agli errori.",
+        "lede": "Monitor e incidenti fanno parte dell’MCP integrato, così il tuo agente può analizzare un disservizio accanto al tuo codice, al traffico e agli errori.",
         "lead": "Dall’avviso alla causa con una sola domanda",
         "body": "Il tuo agente legge l’incidente aperto, controlla cosa è stato rilasciato poco prima e torna con la causa probabile e una correzione da approvare. Oppure confronta un disservizio con traffico e vendite per capire quanto è costato.",
         "cta": "Configura MCP"
@@ -1657,7 +1764,7 @@
           },
           "often": {
             "q": "Ogni quanto Betterlytics controlla il mio sito?",
-            "a": "Anche ogni minuto, o anche solo una volta al giorno. Scegli tu l’intervallo per ciascun monitor."
+            "a": "Anche ogni 30 secondi, o anche solo una volta al giorno. Scegli tu l’intervallo per ciascun monitor, e il piano stabilisce quello più breve."
           },
           "false": {
             "q": "Come evitate i falsi allarmi?",
@@ -1681,11 +1788,11 @@
           },
           "free": {
             "q": "Il monitoraggio uptime è gratuito?",
-            "a": "Il piano gratuito include un monitor per sito, controllato ogni cinque minuti, e una pagina di stato. Il piano Professional sblocca la configurazione avanzata: controlli ogni minuto, header personalizzati, codici di stato accettati e controlli per parola chiave, più monitor e pagine di stato, e il tuo dominio. In self-hosting non ci sono limiti."
+            "a": "Sì. Il piano Free include un monitor, controllato ogni cinque minuti, e una pagina di stato pubblica con il branding Betterlytics. I piani a pagamento aggiungono più monitor, controlli ogni minuto, controlli per parola chiave, header personalizzati e codici di stato accettati, e pagine di stato sul tuo dominio. Business aggiunge controlli ogni 30 secondi e rimuove il branding Betterlytics."
           },
           "internal": {
             "q": "Posso monitorare servizi interni?",
-            "a": "Su Betterlytics Cloud, i monitor raggiungono indirizzi pubblici sulle porte 80 e 443. In self-hosting possono raggiungere anche i servizi della tua rete privata, su qualsiasi porta."
+            "a": "I monitor raggiungono indirizzi pubblici sulle porte 80 e 443, quindi un servizio deve essere raggiungibile da internet."
           },
           "dedicated": {
             "q": "Quando conviene uno strumento di monitoraggio dedicato?",
@@ -1699,6 +1806,915 @@
         "primary": "Inizia a monitorare gratis",
         "secondary": "Leggi la documentazione sul monitoraggio"
       }
+    },
+    "replay": {
+      "seo": {
+        "title": "Session replay privacy-first, tutto mascherato | Betterlytics",
+        "description": "Guarda le registrazioni di visite reali, con testo e campi mascherati nel browser. Passa da un errore JavaScript al suo replay. Gratis in tutti i piani."
+      },
+      "hero": {
+        "eyebrow": "Session replay",
+        "title": "Scopri dove i visitatori si bloccano, e cosa li ha fermati",
+        "lede": "Rivedi le visite reali clic dopo clic, con i rage click segnalati e ogni parola e ogni campo mascherati prima che lascino il browser. Gratis in tutti i piani, nella stessa dashboard del tuo traffico e dei tuoi errori.",
+        "primary": "Inizia a registrare gratis",
+        "secondary": "Leggi la documentazione"
+      },
+      "cursor": {
+        "input": "Input registrato",
+        "drag": "Trascinamento registrato",
+        "click": "Clic registrato",
+        "rage": "Rage click registrato",
+        "selection": "Selezione registrata",
+        "pageview": "Visualizzazione registrata",
+        "paused": "Registrazione in pausa"
+      },
+      "specs": {
+        "errors": {
+          "unit": "clic",
+          "label": "Dall’errore al replay",
+          "body": "Gli errori nelle sessioni registrate rimandano al relativo replay, così passi dallo stack trace al replay con un clic."
+        },
+        "history": {
+          "unit": "giorni",
+          "label": "Storico dei replay",
+          "body": "Le registrazioni restano nella tua dashboard per 60 giorni."
+        },
+        "cookies": {
+          "unit": "cookie",
+          "label": "Niente cookie, niente IP",
+          "body": "I replay non usano cookie e non salvano alcun indirizzo IP insieme alla registrazione."
+        },
+        "thesis": {
+          "unit": "%",
+          "label": "Mascherato nel browser",
+          "body": "Ogni riga di testo e ogni campo si trasformano in asterischi prima che la registrazione lasci la pagina."
+        }
+      },
+      "story": {
+        "title": "Da un checkout fallito al *perché*",
+        "lede": "Cosa succede quando il pulsante Pay smette di funzionare alle 10:03.",
+        "stepsLabel": "Cronologia del replay",
+        "steps": {
+          "record": {
+            "time": "10:02",
+            "title": "La visita viene registrata",
+            "body": "La visita viene selezionata per la registrazione e salvata mentre il visitatore naviga."
+          },
+          "error": {
+            "time": "10:03",
+            "title": "Il pagamento va in errore",
+            "body": "Un errore JavaScript blocca l’acquisto. Il tracciamento errori lo cattura insieme alla pagina, al browser e al punto del codice in cui si è verificato."
+          },
+          "ready": {
+            "time": "10:05",
+            "title": "Arriva il replay",
+            "body": "Quando il visitatore se ne va, la sessione compare nel tuo elenco dei replay, con l’errore e un rage click già segnalati."
+          },
+          "jump": {
+            "time": "10:20",
+            "title": "Salti al momento esatto",
+            "body": "Dall’errore apri il replay e arrivi subito al momento in cui è successo."
+          },
+          "why": {
+            "time": "10:21",
+            "title": "E capisci perché",
+            "body": "Il visitatore ha continuato a cliccare su Pay con il CAP vuoto, e il replay lo segnala come rage click. Il testo è mascherato, ma vedi comunque quale campo è rimasto vuoto."
+          }
+        },
+        "scenes": {
+          "recording": "Registrazione",
+          "newError": "Nuovo errore",
+          "occurrences": "{count, plural, one {# sessione} other {# sessioni}}",
+          "sessions": "Sessioni",
+          "justNow": "Adesso",
+          "minutesAgo": "{count} min fa",
+          "timeline": "Cronologia",
+          "input": "Inserimento",
+          "click": "Clic",
+          "clientError": "Errore lato client",
+          "rageClick": "Rage click",
+          "emptyField": "CAP: vuoto",
+          "start": "Inizio:",
+          "skip": "Salta inattività"
+        }
+      },
+      "privacy": {
+        "title": "Mascherato *prima* di lasciare il browser",
+        "lede": "Vedi dove i visitatori hanno cliccato, scrollato e scritto. La loro privacy resta intatta: ciò che leggono e scrivono non lascia mai il loro dispositivo.",
+        "points": {
+          "text": "Ogni carattere di testo e ogni valore inserito diventa un asterisco, così il layout resta invariato",
+          "media": "Immagini e iframe vengono sostituiti da riquadri vuoti delle stesse dimensioni",
+          "consent": "Dove la legge lo richiede, la registrazione può attendere il consenso prima di partire",
+          "exclude": "Escludi intere pagine o sezioni del sito, o singoli elementi che contrassegni come privati",
+          "storage": "Nessun cookie e nessun indirizzo IP salvato con un replay"
+        },
+        "docs": "Come funziona il mascheramento",
+        "try": "Trascina per confrontare",
+        "visitor": "Cosa vede il visitatore",
+        "you": "Cosa vedi tu nel replay",
+        "slider": "Confronta la vista del visitatore con il replay mascherato",
+        "alt": "Il checkout di un negozio di caffè online mostrato due volte. Nella vista del visitatore nome, email e indirizzo sono leggibili; nel replay ogni parola è fatta di asterischi e la foto del prodotto è un riquadro vuoto."
+      },
+      "controls": {
+        "title": "Registra le sessioni che *vale la pena* guardare",
+        "lede": "Decidi quanto registrare e dove. Tutto il resto avviene senza intralciare i tuoi visitatori.",
+        "art": {
+          "sample": "Campione",
+          "recorded": "Registrato",
+          "error": "TypeError",
+          "leadUp": "1–2 min",
+          "off": "Disattivato",
+          "on": "Attivato",
+          "skipped": "Escluso",
+          "pageview": "Visualizzazione pagina"
+        },
+        "items": {
+          "sample": {
+            "title": "Scegli il campione",
+            "body": "Registra una piccola parte delle visite o tutte quante. Ogni visita viene registrata per intero oppure non viene registrata affatto."
+          },
+          "errors": {
+            "title": "Conserva i minuti prima di un errore",
+            "body": "Con la cattura degli errori attiva, anche le visite fuori dal campione conservano gli ultimi 1–2 minuti prima di un errore JavaScript."
+          },
+          "paths": {
+            "title": "Escludi alcune pagine",
+            "body": "Disattiva la registrazione per singole pagine o intere sezioni, come l’area admin o le pagine dell’account. Lì non viene registrato nulla e il player sfoca quella parte della visita."
+          },
+          "light": {
+            "title": "Non appesantisce il tuo sito",
+            "body": "Lo script di registrazione è un file separato che si carica solo quando serve e invia i dati in piccoli blocchi compressi in background, così le tue pagine restano veloci."
+          },
+          "spa": {
+            "title": "Pensato per le single-page app",
+            "body": "Nelle single-page app costruite con React, Vue o Next.js, i cambi di route compaiono nella cronologia come visualizzazioni di pagina, proprio come i caricamenti completi."
+          },
+          "bots": {
+            "title": "Solo persone",
+            "body": "I browser headless e i test runner come Playwright e Cypress non vengono mai registrati, così i tuoi replay mostrano solo persone reali."
+          }
+        }
+      },
+      "setup": {
+        "title": "Attivalo con *due* righe",
+        "lede": "Nessuno script nuovo e nessun fornitore in più. Il replay funziona con lo script Betterlytics che hai già.",
+        "snippetLabel": "Esempi di configurazione",
+        "consentTab": "Consenso",
+        "steps": {
+          "enable": {
+            "title": "Attivalo",
+            "body": "Aggiungi un attributo al tag script, oppure un’opzione nel pacchetto npm."
+          },
+          "consent": {
+            "title": "Gestisci il consenso",
+            "body": "Dove la legge richiede il consenso, come nell’UE, basta una riga per collegare la registrazione al tuo banner di consenso."
+          },
+          "tune": {
+            "title": "Personalizzalo",
+            "body": "Imposta il campione, escludi i percorsi privati e conserva i replay delle sessioni con un errore."
+          }
+        },
+        "cta": "Leggi la guida alla configurazione"
+      },
+      "related": {
+        "lede": "Il session replay è solo una parte di Betterlytics. Tutto ciò che trovi qui sotto condivide la dashboard, il login e la fattura."
+      },
+      "faq": {
+        "title": "Domande frequenti",
+        "items": {
+          "what": {
+            "q": "Cos’è il session replay?",
+            "a": "Il session replay, detto anche registrazione delle sessioni, salva come cambia una pagina e cosa fa il visitatore, poi ricostruisce la visita nella tua dashboard così puoi guardarla come un video. Non viene catturato alcun video e Betterlytics maschera il testo prima di inviare qualsiasi dato."
+          },
+          "free": {
+            "q": "Il session replay è gratuito?",
+            "a": "Sì. Il session replay è incluso in <link>tutti i piani</link>, compreso quello gratuito, e le registrazioni non vengono conteggiate negli eventi mensili."
+          },
+          "consent": {
+            "q": "Serve il consenso per il session replay?",
+            "a": "Dipende da dove si trovano i tuoi visitatori. Nell’UE, il GDPR e la direttiva ePrivacy possono richiedere il consenso prima di registrare una visita. I replay non partono finché il tuo sito non dà il via libera, che può arrivare dal banner di consenso che hai già, oppure da un’impostazione dello script se il consenso non ti serve."
+          },
+          "masked": {
+            "q": "Cosa viene mascherato?",
+            "a": "Tutto il testo della pagina e ogni valore inserito, comprese password, email e campi di ricerca, vengono sostituiti da asterischi nel browser del visitatore. Immagini e iframe vengono esclusi. Puoi bloccare altri elementi con la classe rr-block, oppure disattivare la registrazione per interi percorsi."
+          },
+          "slow": {
+            "q": "Il session replay rallenta il mio sito?",
+            "a": "Non in modo che i tuoi visitatori se ne accorgano. Lo script di registrazione si carica senza bloccare la pagina, e solo nelle visite registrate o quando la cattura degli errori è attiva. Campiona i movimenti del mouse e lo scroll invece di seguire ogni pixel, e invia dati compressi in piccoli blocchi in background."
+          },
+          "sample": {
+            "q": "Quante visite vengono registrate?",
+            "a": "Il 5% di default. Imposta data-replay-sample su un valore da 0 a 100. Le registrazioni più brevi di 15 secondi non vengono conservate e una registrazione si interrompe dopo 10 minuti di inattività o 20 minuti in totale."
+          },
+          "find": {
+            "q": "Come trovo la sessione che cerco?",
+            "a": "L’elenco dei replay mostra per ogni sessione la pagina iniziale, la durata, il paese, il browser, il dispositivo, il numero di errori e i rage click, e puoi nascondere le sessioni brevi. Da un errore, il pulsante Guarda replay apre l’ultima sessione in cui si è verificato."
+          },
+          "rage": {
+            "q": "Rileva i rage click?",
+            "a": "Sì. Quando un visitatore clicca più e più volte sullo stesso punto, Betterlytics lo segnala come rage click (un clic di frustrazione). Lo vedi nella cronologia del replay e, con il loro numero, nell’elenco dei replay, così trovi subito i visitatori frustrati."
+          },
+          "history": {
+            "q": "Per quanto tempo vengono conservati i replay?",
+            "a": "60 giorni. Dopodiché vengono eliminati definitivamente."
+          },
+          "mobile": {
+            "q": "Funziona nelle app mobile?",
+            "a": "Registra siti e web app, nei browser desktop e mobile. Le app native per iOS e Android non sono supportate. Sugli schermi touch vengono registrati tocchi e scroll, ma non c’è un cursore da seguire."
+          },
+          "dedicated": {
+            "q": "Quando conviene uno strumento di replay dedicato?",
+            "a": "Betterlytics mostra cosa hanno fatto i visitatori, con ogni parola mascherata. Se ti servono log della console e di rete, testo leggibile o la ricerca per utente ed evento, uno strumento dedicato fa più al caso tuo. Il nostro <link>confronto con PostHog</link> mostra le differenze funzionalità per funzionalità."
+          }
+        }
+      },
+      "cta": {
+        "title": "Guarda il tuo primo replay oggi stesso",
+        "lede": "Attivalo nello script che hai già e, dove serve, collegalo al tuo banner di consenso. Il session replay è gratis in tutti i piani.",
+        "primary": "Inizia a registrare gratis",
+        "secondary": "Leggi la documentazione sul replay"
+      }
+    },
+    "errors": {
+      "seo": {
+        "title": "Tracciamento errori JavaScript con sessioni | Betterlytics",
+        "description": "Error tracking JavaScript: errori non gestiti e promise rifiutate, raggruppati per stack trace, con pagine ed eventi prima e dopo. Gratis in tutti i piani."
+      },
+      "hero": {
+        "eyebrow": "Tracciamento errori",
+        "title": "Cattura gli errori in cui incappano i visitatori, e scopri cosa li ha provocati",
+        "lede": "Individua quali bug colpiscono più visitatori, in quale punto del codice si verificano e cosa ha fatto poi ogni visitatore. Gratis in tutti i piani, nella stessa dashboard del tuo traffico e dei tuoi replay.",
+        "primary": "Inizia a tracciare gli errori gratis",
+        "secondary": "Leggi la documentazione"
+      },
+      "specs": {
+        "leadUp": {
+          "unit": "min",
+          "label": "Replay pre-errore",
+          "body": "Conserva fino a due minuti prima di un errore come replay, anche per le visite che di solito non registri."
+        },
+        "extensions": {
+          "unit": "errori da estensioni",
+          "label": "Solo i tuoi bug",
+          "body": "Gli errori delle estensioni del browser dei visitatori vengono ignorati e i bot vengono scartati prima di salvare qualsiasi cosa."
+        },
+        "script": {
+          "unit": "script",
+          "label": "Un solo script per tutto",
+          "body": "Analytics, errori e session replay si caricano da un unico tag script. Usi già Betterlytics? Basta un attributo."
+        },
+        "thesis": {
+          "unit": "cookie",
+          "label": "Niente cookie, niente IP",
+          "body": "Gli errori vengono salvati senza cookie, indirizzi IP né query string, così la privacy dei tuoi visitatori resta intatta."
+        }
+      },
+      "report": {
+        "title": "Da “non funziona” alla *riga 142*",
+        "lede": "La maggior parte dei visitatori che incappano in un bug se ne va senza dirtelo. Betterlytics mostra la riga che ha generato l’errore, il browser in cui è successo e quanto spesso.",
+        "guess": "Indovinare dalle segnalazioni",
+        "fix": "Correggere con lo stack trace",
+        "alt": "A sinistra scorre un flusso continuo di segnalazioni vaghe sulla pagina dei prezzi: la stessa email sull’upgrade impossibile ricevuta tre volte, qualcuno che scrive che scegliere un piano non fa nulla, una chat con il supporto, uno screenshot sfocato, un’ipotesi sul browser, un post-it con scritto “da me funziona”, un ticket P1 secondo cui gli upgrade falliscono da lunedì e una casella del supporto con 14 messaggi non letti. A destra, lo stesso bug come un unico gruppo di errori: un TypeError lanciato in selectPlan alla riga 142 di pricing.js e chiamato da onClick in plan-card.js, su Chrome per macOS in Danimarca, su /pricing, 1206 volte.",
+        "notes": {
+          "upgrade": "L’upgrade non va??",
+          "pricing": "solo a me la pagina prezzi non fa niente?",
+          "dead": "Il tasto Scegli piano non va",
+          "screenshot": "screenshot.png",
+          "phone": "pure a me, ma dal telefono",
+          "sticky": "Da me funziona",
+          "again": "Re: Re: ancora non va",
+          "chrome": "Uso Chrome, credo?",
+          "ticket": "Upgrade falliti da lunedì",
+          "inbox": "Inbox supporto",
+          "unread": "{count} non letti"
+        },
+        "inApp": "nell’app",
+        "occurrences": "occorrenze"
+      },
+      "trail": {
+        "title": "Scopri cosa hanno fatto *prima e dopo*",
+        "lede": "Lo stack trace mostra dove si è rotto il codice. Il resto della visita mostra cosa ha scatenato l’errore e cosa ha fatto poi il visitatore.",
+        "alt": "Una traccia di sessione con otto eventi. Prima dell’errore il visitatore è arrivato sulla homepage, ha aperto /pricing e ha scelto un piano. Il TypeError è arrivato un secondo dopo, lanciato in selectPlan alla riga 142 di pricing.js su Chrome 129 per macOS, da desktop in Danimarca. Dopo l’errore ha ricaricato /pricing, ha scelto di nuovo un piano, si è imbattuto nello stesso errore e invece di fare l’upgrade è andato su /contact.",
+        "label": "Traccia sessione",
+        "count": "{count} eventi in questa sessione",
+        "before": {
+          "label": "Cosa l’ha preceduto",
+          "body": "È arrivato sulla homepage, ha aperto la pagina prezzi e ha scelto un piano."
+        },
+        "thrown": {
+          "label": "Dove si è rotto",
+          "body": "Lanciato in selectPlan alla riga 142 di pricing.js, con il browser, il sistema operativo e il paese in cui si è verificato.",
+          "stacktrace": "Stack trace",
+          "mechanism": "Non gestito",
+          "inApp": "nell’app",
+          "more": "Mostra altri {count} frame",
+          "desktop": "Desktop"
+        },
+        "after": {
+          "label": "Com’è finita la visita",
+          "body": "Ha ricaricato, ha ritrovato l’errore e invece di fare l’upgrade è andato su /contact."
+        }
+      },
+      "triage": {
+        "title": "Smaltisci la lista *insieme*",
+        "body": "Gli stati sono condivisi con il tuo team, così tutti lavorano sulla stessa lista e nessuno insegue un bug già risolto.",
+        "cta": "Leggi la guida alla dashboard",
+        "items": {
+          "status": {
+            "title": "Risolvi, ignora, segna come non risolto",
+            "body": "Segna come risolti gli errori già corretti e ignora quelli che non contano, così la lista mostra solo i bug ancora da sistemare."
+          },
+          "history": {
+            "title": "Scopri chi colpisce",
+            "body": "Capisci se un errore sta crescendo o calando, e quali browser e dispositivi colpisce di più."
+          },
+          "filter": {
+            "title": "Filtra come nelle tue analytics",
+            "body": "Filtra gli errori per pagina, browser, sistema operativo, paese e altro, come nelle tue analytics, per capire se un bug colpisce solo alcuni visitatori."
+          },
+          "occurrences": {
+            "title": "Scorri le occorrenze",
+            "body": "Sfoglia ogni occorrenza con la sua visita e il suo dispositivo, e individua il pattern, ad esempio un bug che compare solo su iOS."
+          }
+        },
+        "art": {
+          "selected": "<count></count> selezionati",
+          "resolve": "Risolvi",
+          "ignore": "Ignora",
+          "occurrenceOf": "Occorrenza <number></number> di {total}",
+          "mobile": "Mobile",
+          "history": "Cronologia",
+          "days": "{count} giorni",
+          "desktop": "Desktop",
+          "pageIs": "Pagina è <value>/pricing</value>",
+          "browserIs": "Browser è <value>Safari</value>",
+          "addFilter": "Aggiungi filtro"
+        }
+      },
+      "agent": {
+        "title": "Passa il bug *al tuo agente*",
+        "lede": "Il tuo agente di coding può consultare gli errori tramite l’MCP integrato e lavorare alla correzione direttamente accanto al tuo codice.",
+        "lead": "Dalla lamentela alla correzione con una sola domanda",
+        "body": "Riporta la lamentela di un utente a Claude Code, Cursor o a qualsiasi client MCP. L’agente trova l’errore corrispondente, legge lo stack trace e la traccia della sessione e apre il file indicato dallo stack.",
+        "cta": "Configura MCP"
+      },
+      "setup": {
+        "title": "Inizia a catturare errori con *un solo* attributo",
+        "lede": "Scegli cosa catturare e copia lo snippet. Gira nello stesso script delle tue analytics.",
+        "lead": "Scegli cosa catturare",
+        "always": "Sempre attivo",
+        "options": {
+          "errors": {
+            "title": "Errori non gestiti e promise rifiutate",
+            "body": "Tutto ciò che il tuo codice lancia senza catturarlo, e le promise rifiutate senza un handler."
+          },
+          "console": {
+            "title": "Chiamate a console.error",
+            "body": "Invia anche ciò che la tua app scrive nei log come errore. Lascialo disattivato se i tuoi log possono contenere dati personali."
+          },
+          "replay": {
+            "title": "Replay prima dell’errore",
+            "body": "Conserva come replay fino a due minuti prima di ogni errore."
+          }
+        },
+        "snippetLabel": "Configurazione del tracciamento errori",
+        "cta": "Leggi la guida alla configurazione"
+      },
+      "related": {
+        "lede": "Il tracciamento errori è solo una parte di Betterlytics. Tutto ciò che trovi qui sotto condivide lo script, il login e la fattura."
+      },
+      "faq": {
+        "title": "Domande frequenti",
+        "items": {
+          "what": {
+            "q": "Cos’è il tracciamento errori?",
+            "a": "Il tracciamento errori, detto anche monitoraggio degli errori o error tracking, registra gli errori JavaScript in cui si imbattono i tuoi visitatori e raggruppa le ripetizioni dello stesso bug, così vedi quali si verificano più spesso. Betterlytics li cattura con lo stesso script che traccia le tue visualizzazioni di pagina e, per ognuno, conserva la sessione in cui si è verificato."
+          },
+          "free": {
+            "q": "Il tracciamento errori è gratuito?",
+            "a": "Sì. È incluso in tutti i piani, compreso quello gratuito. Ogni errore conta come un evento nel tuo limite mensile, proprio come una visualizzazione di pagina."
+          },
+          "captured": {
+            "q": "Quali errori vengono catturati?",
+            "a": "Le eccezioni non gestite e le promise rifiutate non gestite, ognuna con il suo stack trace e la pagina in cui si è verificata. Puoi catturare anche le chiamate a console.error. Una richiesta fallita viene catturata solo se il tuo codice non ne gestisce l’errore. I caricamenti falliti di immagini e script sono esclusi, perché ad blocker e connessioni instabili ne riempirebbero la tua lista."
+          },
+          "server": {
+            "q": "Cattura anche gli errori lato server?",
+            "a": "No. Copre gli errori frontend, cioè il JavaScript che gira nei browser dei tuoi visitatori. Gli errori nel codice del server, nelle route API o nei job in background non vengono catturati."
+          },
+          "filtered": {
+            "q": "Gli errori di estensioni del browser e bot vengono filtrati?",
+            "a": "Sì. Lo script ignora gli errori il cui stack trace punta a un’estensione del browser, così l’ad blocker o il password manager di un visitatore non compare come un tuo bug. Gli errori di bot, browser headless e strumenti di test come Playwright vengono scartati prima di essere salvati, proprio come le loro visualizzazioni di pagina."
+          },
+          "frameworks": {
+            "q": "Funziona con React, Next.js e Vue?",
+            "a": "Sì. Lo script cattura gli errori su qualsiasi sito, con qualunque framework. Gli errori che un framework intercetta da solo, come in un error boundary di React o nell’error handler di Vue, di solito vengono registrati con console.error invece di essere lanciati, quindi attiva la cattura di console.error per vedere anche quelli."
+          },
+          "grouped": {
+            "q": "Come vengono raggruppati gli errori?",
+            "a": "Tutte le occorrenze dello stesso bug finiscono in un unico gruppo con un conteggio progressivo, così ogni bug compare una sola volta nella tua lista anziché ogni volta che un visitatore lo incontra. Gli errori dello stesso tipo generati nello stesso punto del codice contano come un unico bug, anche quando i messaggi sono diversi."
+          },
+          "sourcemaps": {
+            "q": "Supportate le source map?",
+            "a": "No. Gli stack trace mostrano il codice così come l’ha eseguito il browser, quindi i frame di un bundle minificato puntano al file minificato."
+          },
+          "privacy": {
+            "q": "Il tracciamento errori raccoglie dati personali?",
+            "a": "Come il resto di Betterlytics, non usa cookie. I messaggi vengono conservati così come li ha scritti il tuo codice, quindi tienili privi di dati personali e lascia disattivata la cattura della console se i tuoi log possono contenerne."
+          },
+          "quota": {
+            "q": "Un loop impazzito può esaurire i miei eventi?",
+            "a": "Ogni pagina invia al massimo 10 errori dello stesso tipo ogni 10 secondi, quindi anche un loop che lancia un errore a ogni frame resta contenuto. Ignorare un gruppo lo nasconde dall’elenco, ma le nuove occorrenze continuano a contare come eventi finché non risolvi la causa."
+          },
+          "replay": {
+            "q": "Come funziona con il session replay?",
+            "a": "Se una visita con un errore è stata registrata, l’errore rimanda al suo replay, con un indicatore rosso per ogni errore nella cronologia. Puoi inoltre conservare fino a due minuti prima di ogni errore come replay, anche per le visite che il session replay non registrerebbe."
+          }
+        }
+      },
+      "cta": {
+        "title": "Cattura il tuo primo errore oggi stesso",
+        "lede": "Aggiungi lo script di Betterlytics, o un attributo se lo hai già, e gli errori iniziano ad arrivare nella tua dashboard. Gratis in tutti i piani.",
+        "primary": "Inizia a tracciare gli errori gratis",
+        "secondary": "Leggi la documentazione sugli errori"
+      }
+    },
+    "vitals": {
+      "seo": {
+        "title": "Monitoraggio Core Web Vitals con utenti reali | Betterlytics",
+        "description": "Real user monitoring gratuito per i Core Web Vitals: LCP, INP, CLS, FCP e TTFB dai browser dei tuoi visitatori, per pagina, dispositivo, paese e browser."
+      },
+      "hero": {
+        "eyebrow": "Core Web Vitals",
+        "title": "Scopri quanto è veloce il tuo sito per i visitatori reali, e dove rallenta",
+        "lede": "Betterlytics misura LCP, INP, CLS, FCP e TTFB nei browser dei tuoi visitatori e ti mostra quali pagine, dispositivi e paesi sono lenti. È gratis in tutti i piani e si attiva con un solo attributo.",
+        "primary": "Inizia a misurare gratis",
+        "secondary": "Leggi la documentazione"
+      },
+      "specs": {
+        "metrics": {
+          "unit": "metriche",
+          "label": "Misurate come fa Google",
+          "body": "I tre Core Web Vitals, LCP, INP e CLS, più FCP e TTFB."
+        },
+        "traffic": {
+          "unit": "visita",
+          "label": "Nessun minimo di traffico",
+          "body": "Tutte le pagine compaiono dalla prima visita, anche quelle con poco traffico."
+        },
+        "weight": {
+          "unit": "KB",
+          "label": "Non appesantisce le pagine",
+          "body": "Lo script di misurazione, compresso con gzip. Si carica senza bloccare la pagina."
+        },
+        "thesis": {
+          "unit": "giorni di ritardo",
+          "label": "Correzioni visibili in giornata",
+          "body": "I report di Google coprono gli ultimi 28 giorni, quindi lì una correzione si vede solo dopo settimane. Betterlytics la mostra man mano che arrivano nuovi caricamenti di pagina."
+        }
+      },
+      "blindSpot": {
+        "title": "Dai tuoi server le pagine lente *sembrano a posto*",
+        "lede": "I controlli sul server sono tutti verdi, ma l’attesa avviene nei browser dei tuoi visitatori. Betterlytics la misura lì, a ogni caricamento di pagina.",
+        "feel": "Cosa provano i tuoi visitatori",
+        "measure": "Cosa misura Betterlytics",
+        "thoughts": {
+          "loading": "Ancora in caricamento…",
+          "photos": "Dove sono le foto?",
+          "pay": "Ho premuto Paga. Non è successo niente.",
+          "typing": "La ricerca va a scatti mentre scrivo.",
+          "jumped": "Si è spostato tutto e ho sbagliato tasto.",
+          "blank": "Ma questa pagina funziona?",
+          "menu": "Perché il menu non si apre?",
+          "elsewhere": "Lo cerco da un’altra parte.",
+          "moving": "La pagina continua a saltare.",
+          "come": "Dai, carica!"
+        },
+        "vitals": {
+          "LCP": "Contenuto chiave",
+          "INP": "Risposta ai tocchi",
+          "CLS": "Salti del layout",
+          "FCP": "Primo contenuto",
+          "TTFB": "Risposta del server"
+        },
+        "source": "<link>Google ha rilevato</link> che la probabilità di rimbalzo aumenta del 32% quando il tempo di caricamento passa da 1 a 3 secondi.",
+        "alt": "A sinistra scorrono pensieri che i tuoi visitatori hanno ma non inviano mai: una pagina ancora in caricamento, un tocco su Paga che non ha fatto nulla, un layout che si è spostato sotto il dito di qualcuno, uno schermo vuoto e un menu che non si apre. A destra, i cinque indicatori di Betterlytics per la pagina di checkout: il contenuto principale compare dopo 3,3 secondi, un valore discreto; i tocchi ricevono risposta dopo 520 millisecondi, un valore scarso; lo spostamento del layout è 0,05, un valore buono; il primo contenuto compare dopo 2 secondi, un valore discreto; e il server risponde in 640 millisecondi, un valore buono."
+      },
+      "field": {
+        "title": "Scopri chi aspetta *di più*",
+        "lede": "I visitatori caricano le tue pagine sui loro telefoni e sulle loro reti. Betterlytics suddivide i caricamenti per paese, pagina, dispositivo e browser.",
+        "levels": {
+          "good": "Buono",
+          "fair": "Discreto",
+          "poor": "Scarso"
+        },
+        "split": "Suddividi per",
+        "tabs": {
+          "countries": "Paesi",
+          "pages": "Pagine",
+          "devices": "Dispositivi",
+          "browsers": "Browser",
+          "os": "OS"
+        },
+        "columns": {
+          "countries": "Paese",
+          "pages": "Pagina",
+          "devices": "Dispositivo",
+          "browsers": "Browser",
+          "os": "Sistema operativo",
+          "lcp": "LCP"
+        },
+        "devices": {
+          "desktop": "Desktop",
+          "mobile": "Mobile",
+          "tablet": "Tablet"
+        },
+        "visitors": "Tutti i visitatori"
+      },
+      "anatomy": {
+        "title": "Cinque numeri da *un solo caricamento*",
+        "lede": "Ogni metrica misura un momento diverso, così distingui un server lento da un’immagine pesante o da un pulsante che risponde in ritardo. Scegline una per trovare il suo fotogramma.",
+        "alt": "Una sequenza di fotogrammi di una pagina che si carica su un telefono, un fotogramma ogni mezzo secondo per {end}. Il primo byte arriva dopo {ttfb}, ma lo schermo resta vuoto finché il titolo non compare dopo {fcp}. Seguono il resto del testo e il pulsante, con uno spazio riservato all’immagine, e l’immagine, l’elemento più grande, compare dopo {lcp}. Dopo {cls} un banner spinge giù tutto, uno spostamento del layout di {shift}. Il visitatore tocca il pulsante dopo {inp} e la pagina mostra la risposta {response} più tardi. Scegli una metrica per trovare il suo fotogramma.",
+        "callouts": {
+          "shift": "Salto",
+          "tap": "Tocco"
+        },
+        "metrics": {
+          "TTFB": {
+            "name": "Time to First Byte",
+            "body": "Quanto ci mette il server a iniziare a inviare la pagina."
+          },
+          "FCP": {
+            "name": "First Contentful Paint",
+            "body": "Quando compaiono il primo testo o la prima immagine."
+          },
+          "LCP": {
+            "name": "Largest Contentful Paint",
+            "body": "Quando compare l’immagine o il blocco di testo più grande. Di solito è il momento in cui la pagina sembra pronta."
+          },
+          "CLS": {
+            "name": "Cumulative Layout Shift",
+            "body": "Un punteggio che indica quanto salta il layout mentre la pagina si carica."
+          },
+          "INP": {
+            "name": "Interaction to Next Paint",
+            "body": "Quanto ci mette la pagina a rispondere sullo schermo quando qualcuno fa clic, tocca o digita. Contano le risposte più lente."
+          }
+        }
+      },
+      "priority": {
+        "title": "Scopri quale pagina *sistemare prima*",
+        "lede": "Le pagine sono ordinate per punteggio e traffico, così una pagina lenta che vedono in pochi non salta la fila.",
+        "axisX": "Quota di caricamenti di pagina",
+        "axisY": "Punteggio di prestazioni",
+        "highest": "Massima opportunità",
+        "list": "Da sistemare prima",
+        "share": "{share} dei caricamenti",
+        "score": "Punteggio",
+        "opportunity": "Opportunità",
+        "grades": {
+          "great": "Ottimo",
+          "okay": "Discreto",
+          "poor": "Scarso"
+        },
+        "recipe": {
+          "title": "Punteggio e opportunità",
+          "body": "I pesi qui sopra combinano le metriche in un punteggio da 0 a 100. L’opportunità indica quale correzione aiuta più visitatori."
+        },
+        "cta": "Come funzionano i punteggi"
+      },
+      "setup": {
+        "title": "Attivalo con *un solo* attributo",
+        "lede": "I Web Vitals sono già nello script di Betterlytics. Aggiungi un attributo al tag e i prossimi caricamenti di pagina inizieranno a inviare dati.",
+        "label": "Aggiungilo al tag script di Betterlytics",
+        "npm": "Usi il <link>pacchetto npm</link>? Passa <code>enableWebVitals: true</code> a <code>init()</code>.",
+        "copy": "Copia l’attributo",
+        "copied": "Copiato",
+        "cta": "Leggi la guida alla configurazione"
+      },
+      "related": {
+        "lede": "I Core Web Vitals sono solo una parte di Betterlytics. Tutto ciò che trovi qui sotto condivide la dashboard, il login e la fattura."
+      },
+      "faq": {
+        "title": "Domande frequenti",
+        "items": {
+          "what": {
+            "q": "Cosa sono i Core Web Vitals?",
+            "a": "I Core Web Vitals sono le metriche con cui Google descrive come si percepisce una pagina mentre si carica e si usa: Largest Contentful Paint per il caricamento, Interaction to Next Paint per la reattività e Cumulative Layout Shift per la stabilità visiva. Betterlytics registra anche First Contentful Paint e Time to First Byte, che aiutano a capire un LCP lento."
+          },
+          "ranking": {
+            "q": "Mi aiuta a posizionarmi meglio su Google?",
+            "a": "Può aiutarti, perché ti mostra cosa sistemare. Google usa i Core Web Vitals come uno dei suoi segnali di ranking, e Betterlytics li valuta allo stesso modo, al 75° percentile, così vedi quali pagine restano sotto la soglia. Sistemale e vedrai il cambiamento in Betterlytics in giornata, settimane prima che compaia nei dati di Google sugli ultimi 28 giorni."
+          },
+          "free": {
+            "q": "Il monitoraggio dei Core Web Vitals è gratuito?",
+            "a": "Sì. È incluso in tutti i piani, compreso quello gratuito. Ogni caricamento di pagina misurato invia tutte e cinque le metriche in un solo evento, che conta nel tuo limite mensile come una visualizzazione di pagina."
+          },
+          "lab": {
+            "q": "In cosa è diverso da Lighthouse o PageSpeed Insights?",
+            "a": "Lighthouse è un test di laboratorio: carica la tua pagina una volta, su un dispositivo e una rete simulati. Betterlytics è uno strumento di real user monitoring: misura cosa hanno trovato davvero i tuoi visitatori, sui loro dispositivi. PageSpeed Insights aggiunge i dati sul campo del Chrome UX Report, che conta solo Chrome su desktop e Android, copre gli ultimi 28 giorni e compare solo per pagine e siti con abbastanza traffico. Usa gli strumenti di laboratorio per il debug di una pagina e Betterlytics per vedere cosa hanno vissuto i tuoi visitatori."
+          },
+          "campaigns": {
+            "q": "Posso vedere i Web Vitals di una sola campagna o fonte di traffico?",
+            "a": "Sì. I Web Vitals funzionano con i filtri della tua dashboard, così puoi vedere quanto velocemente si caricano le pagine per i visitatori che arrivano da una campagna o da un sito di riferimento. È un modo rapido per controllare le pagine su cui portano i tuoi annunci."
+          },
+          "browsers": {
+            "q": "Quali browser inviano i Web Vitals?",
+            "a": "Tutti i browser moderni. Chrome, Edge, Opera, Samsung Internet e gli altri browser basati su Chromium inviano tutte e cinque le metriche. Le versioni recenti di Safari e Firefox, su desktop e mobile, le inviano tutte tranne CLS, che solo Chromium misura. Un browser che non può misurare una metrica la salta e invia comunque le altre."
+          },
+          "speed": {
+            "q": "La misurazione rallenta il mio sito?",
+            "a": "Non in modo che i tuoi visitatori se ne accorgano. Lo script di misurazione pesa 2,6 KB compresso con gzip e si carica senza bloccare la pagina. Tutti e cinque i valori partono in un’unica piccola richiesta quando il visitatore lascia la pagina o cambia scheda."
+          },
+          "spa": {
+            "q": "Funziona con le single-page app?",
+            "a": "In parte. In una single-page app, Betterlytics misura il primo caricamento e lo attribuisce alla pagina aperta quando il visitatore se ne va. I cambi di route successivi non vengono misurati come caricamenti di pagina a sé."
+          },
+          "attribution": {
+            "q": "Può dirmi quale elemento ha rallentato una pagina?",
+            "a": "No. Betterlytics mostra quanto è stata lenta ogni pagina e per chi, con i dati suddivisi per dispositivo, paese, browser e OS. Per scoprire quale elemento causa un LCP lento o quale script causa un INP lento, apri la pagina in Chrome DevTools o esegui Lighthouse."
+          },
+          "privacy": {
+            "q": "Usa cookie o raccoglie dati personali?",
+            "a": "No. Come il resto di Betterlytics, i Web Vitals non usano cookie. Ogni misurazione è fatta solo di cinque numeri più i dettagli che una visualizzazione di pagina ha già, come la pagina, il browser e il paese."
+          },
+          "dedicated": {
+            "q": "Quando conviene uno strumento dedicato alle prestazioni?",
+            "a": "Se ti serve sapere quale elemento rallenta una pagina, misurare i cambi di route lato client, ricevere avvisi, fare test di laboratorio o monitorare app mobile native, uno strumento dedicato fa più al caso tuo. Betterlytics è la scelta migliore quando vuoi la velocità accanto a traffico, errori e replay, con un solo script e una sola dashboard."
+          }
+        }
+      },
+      "cta": {
+        "title": "Misura il tuo primo caricamento reale oggi stesso",
+        "lede": "Aggiungi lo script di Betterlytics, o un attributo se lo hai già, e i caricamenti di pagina reali inizieranno ad arrivare nella tua dashboard. Gratis in tutti i piani.",
+        "primary": "Inizia a misurare gratis",
+        "secondary": "Leggi la documentazione sui Web Vitals"
+      }
+    },
+    "mcpServer": {
+      "seo": {
+        "title": "Server MCP di web analytics per agenti AI | Betterlytics",
+        "description": "Fai domande a Claude, Cursor, Codex o a un altro client MCP su traffico, funnel, errori e uptime, con risposte basate sui tuoi dati reali. Gratis in tutti i piani."
+      },
+      "hero": {
+        "eyebrow": "MCP",
+        "title": "Fai domande al tuo agente AI su traffico, errori e uptime",
+        "lede": "MCP è già integrato in Betterlytics. Fai domande a Claude, Cursor o Codex sul tuo sito e ricevi risposte basate sui tuoi numeri reali, nella chat, nell’editor o nel terminale che usi già. Gratis in tutti i piani.",
+        "primary": "Collega il tuo agente gratis",
+        "secondary": "Leggi la guida alla configurazione"
+      },
+      "window": {
+        "label": "Sessioni di esempio",
+        "note": "Esempi illustrativi con dati fittizi.",
+        "you": "Tu",
+        "chat": {
+          "tab": "Perché sono calate le registrazioni?",
+          "nav": {
+            "newChat": "New",
+            "search": "Search",
+            "projects": "Projects",
+            "artifacts": "Artifacts",
+            "scheduled": "Scheduled",
+            "customize": "Customize"
+          },
+          "recents": "Recents",
+          "chats": {
+            "drop": "Calo registrazioni del 5 nov",
+            "recap": "Traffico settimanale",
+            "pricing": "Errori nella pagina dei prezzi",
+            "friday": "Checklist per il Black Friday"
+          },
+          "viewAll": "View all",
+          "plan": "Pro",
+          "question": "Ieri pomeriggio le registrazioni sono calate. Cos’è successo?",
+          "tools": "Used 3 Betterlytics tools",
+          "lead": "Il servizio di checkout è andato offline per 19 minuti e le registrazioni sono calate di conseguenza.",
+          "chart": {
+            "signups": "Registrazioni all’ora",
+            "failed": "Non riuscite con il checkout offline",
+            "tipSignups": "{count} registrazioni",
+            "tipFailed": "{count} non riuscite",
+            "summary": "Grafico a barre delle registrazioni all’ora dalle 10:00 alle 18:00: da 431 a 524 ogni ora tranne alle 14:00, con 343 registrazioni e 164 non riuscite con il checkout offline."
+          },
+          "points": {
+            "a": "Il checkout è andato in timeout dalle 14:02 alle 14:21.",
+            "b": "Il modulo di registrazione invia i dati a checkout.acme.com, quindi 211 tentativi sono falliti con “Failed to fetch”, distribuiti su 164 visite.",
+            "c": "Alle 15:00 le registrazioni erano tornate alla normalità."
+          },
+          "close": "Con un retry sulla richiesta di registrazione, la maggior parte di quei tentativi sarebbe andata a buon fine. Vuoi che te ne prepari uno?",
+          "reply": "Reply…",
+          "connector": "Betterlytics",
+          "model": "Opus 5.5",
+          "effort": "Medium"
+        },
+        "cursor": {
+          "tab": "Correggi il bug su /pricing",
+          "review": "Ready for review",
+          "agents": {
+            "fix": {
+              "title": "Correggi selettore piani",
+              "sub": "Clic precoci ignorati"
+            },
+            "retry": {
+              "title": "Retry delle registrazioni",
+              "sub": "Retry con backoff"
+            },
+            "alerts": {
+              "title": "Avvisi di timeout checkout",
+              "sub": "Avvisi più chiari"
+            },
+            "recap": {
+              "title": "Traffico settimanale",
+              "sub": "Riepilogo pronto"
+            }
+          },
+          "question": "Dicono che scegliere un piano su /pricing non fa niente. Puoi sistemarlo?",
+          "thought": "Thought",
+          "called": "Called",
+          "read": "Read",
+          "answer": "Betterlytics mostra un TypeError su /pricing in 318 visite questa settimana. I clic che arrivano prima che i piani siano caricati trovano <c>selected</c> ancora a null, quindi la riga 142 lancia un’eccezione. Ho aggiunto un controllo, così un clic anticipato viene ignorato invece di rompere la pagina.",
+          "worked": "Worked for 38s",
+          "placeholder": "Add a follow-up…",
+          "mode": "Agent",
+          "undo": "Undo",
+          "keep": "Keep"
+        },
+        "codex": {
+          "tab": "Il deploy ha rotto qualcosa?",
+          "newChat": "New chat",
+          "projects": "Projects",
+          "recents": "Recents",
+          "showMore": "Show more",
+          "chats": {
+            "deploy": "Controlla il deploy delle 15:30",
+            "pricing": "Correggi crash selettore piani",
+            "retry": "Retry delle registrazioni",
+            "recap": "Traffico settimanale",
+            "checkout": "Avvisi di timeout checkout"
+          },
+          "question": "Il deploy delle 15:30 ha rotto qualcosa?",
+          "say": "Controllo uptime, errori e traffico dalle 15:30.",
+          "called": "Called",
+          "monitors": "4 monitor, tutti online",
+          "incidents": "0 incidenti oggi",
+          "errors": "2 gruppi di errori nell’ultima ora, entrambi già visti prima di oggi",
+          "traffic": "15:00 → 1.284 e 16:00 → 1.311 visualizzazioni (stesse ore di ieri: 1.240 e 1.296)",
+          "answer": "Non si è rotto niente. Tutti i monitor sono rimasti online, dopo le 15:30 non sono comparsi nuovi tipi di errore e il traffico è in linea con ieri.",
+          "worked": "Worked for 9s",
+          "placeholder": "Ask for follow-up changes",
+          "approve": "Approve for me",
+          "effort": "High"
+        }
+      },
+      "specs": {
+        "connection": {
+          "unit": "connessione",
+          "label": "Dai funnel agli stack trace",
+          "body": "Traffico, percorsi utente, funnel, errori, uptime e pagine di stato passano tutti dalla stessa connessione."
+        },
+        "free": {
+          "value": "Gratis",
+          "unit": "in tutti i piani",
+          "label": "Nessun extra da pagare",
+          "body": "È incluso anche nel piano gratuito, e ciò che il tuo agente consulta non pesa sul tuo limite mensile di eventi."
+        },
+        "thesis": {
+          "unit": "cookie",
+          "label": "Nessun dato personale da consegnare",
+          "body": "Betterlytics non salva cookie né indirizzi IP, quindi il tuo agente vede dati personali solo se è il tuo sito a inviarli."
+        }
+      },
+      "tools": {
+        "title": "Una sola domanda può coprire *tutto il tuo sito*",
+        "lede": "Il tuo agente può controllare traffico, errori, uptime e la tua pagina di stato prima di rispondere. Scegli una domanda di esempio per vedere quali strumenti usa.",
+        "agent": "Il tuo agente",
+        "agentBody": "Funziona con Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity e Codex",
+        "server": "Betterlytics MCP",
+        "copy": "Copia la domanda",
+        "copied": "Copiata",
+        "pick": "Domanda di esempio",
+        "featured": "In evidenza",
+        "groups": {
+          "analytics": "Web analytics",
+          "errors": "Tracciamento errori",
+          "uptime": "Monitoraggio uptime",
+          "status": "Pagine di stato"
+        },
+        "questions": {
+          "morning": "Fammi il punto del mattino su traffico, errori, uptime e pagina di stato.",
+          "launch": "Oggi siamo usciti su Product Hunt. Come sta andando?",
+          "signups": "Ieri pomeriggio le registrazioni sono calate. Cos’è successo?",
+          "pricing": "Dicono che scegliere un piano su /pricing non fa niente. Perché?",
+          "deploy": "Il deploy delle 15:30 ha rotto qualcosa?",
+          "outage": "Il checkout è offline. Ci sta facendo perdere registrazioni? E abbiamo pubblicato un incidente?"
+        },
+        "asks": {
+          "describe": "Cosa puoi consultare in Betterlytics?",
+          "list_dashboards": "Quali dei nostri siti riesci a vedere?",
+          "query": "Quali pagine hanno ricevuto più visitatori da Hacker News questa settimana?",
+          "query_sessions": "Quali landing page hanno la frequenza di rimbalzo più alta questo mese?",
+          "user_journeys": "Dove vanno i visitatori dopo la pagina dei prezzi?",
+          "funnel_preview": "Quante persone che iniziano a registrarsi arrivano davvero in fondo?",
+          "list_funnels": "Quale passaggio del nostro funnel di onboarding perde più persone?",
+          "list_global_properties": "La variante B della homepage porta più registrazioni?",
+          "list_errors": "Quali errori si verificano solo su Safari?",
+          "get_error": "Cosa ha fatto il visitatore subito prima dell’ultimo TypeError?",
+          "list_monitors": "È tutto online? E ci sono certificati SSL in scadenza?",
+          "list_monitor_incidents": "Quanto è durato ogni disservizio questa settimana, e perché?",
+          "list_status_pages": "Cosa dice adesso ai visitatori la nostra pagina di stato?",
+          "list_incident_suggestions": "Abbiamo dimenticato di pubblicare un incidente per un disservizio recente?"
+        }
+      },
+      "setup": {
+        "title": "Aggiungilo al client che usi *già*",
+        "lede": "Aggiungi l’URL del server al tuo client e accedi quando te lo chiede. In VS Code basta un clic.",
+        "label": "Il tuo client",
+        "other": "Funziona anche qualsiasi client MCP remoto, accedendo o con un token di accesso personale.",
+        "install": {
+          "vs-code": "Installa in VS Code",
+          "cursor": "Aggiungi a Cursor"
+        },
+        "installNote": {
+          "vs-code": "Oppure salta il file: VS Code aggiunge il server e ti chiede di accedere.",
+          "cursor": "Oppure salta il file: la guida alla configurazione lo aggiunge a Cursor con un clic."
+        },
+        "clients": {
+          "claude": "Apri Settings, vai su Connectors, aggiungi un custom connector con questo URL e fai clic su Connect.",
+          "claude-code": "Esegui questi comandi nel terminale. La seconda riga apre l’accesso.",
+          "cursor": "Aggiungi questo al tuo progetto, poi accedi dalle impostazioni MCP di Cursor.",
+          "vs-code": "Aggiungi questo al tuo progetto. VS Code ti chiede di accedere quando il server si avvia.",
+          "windsurf": "Aggiungi questo alla configurazione MCP di Windsurf. Apre l’accesso quando si connette.",
+          "antigravity": "Aggiungi questo alla configurazione MCP di Antigravity. Apre l’accesso quando si connette.",
+          "codex": "Aggiungi questo alla configurazione di Codex, poi esegui codex mcp login betterlytics."
+        },
+        "notes": {
+          "antigravity": "Per un solo workspace, aggiungilo invece a .agents/mcp_config.json."
+        },
+        "copy": "Copia",
+        "copied": "Copiato",
+        "guide": "Guida alla configurazione",
+        "cta": "Leggi la guida alla configurazione",
+        "trust": {
+          "read": {
+            "title": "Sola lettura",
+            "body": "Tutti i 14 strumenti sono in sola lettura. Il tuo agente non può modificare impostazioni, eliminare dati o pubblicare incidenti."
+          },
+          "scope": {
+            "title": "Decidi tu cosa vede",
+            "body": "Quando accedi, scegli le dashboard che il tuo agente può leggere."
+          },
+          "revoke": {
+            "title": "Revoca quando vuoi",
+            "body": "Revoca una connessione in Impostazioni dell’account > MCP e l’accesso termina subito."
+          }
+        }
+      },
+      "related": {
+        "lede": "MCP è solo una parte di Betterlytics. Tutto ciò che trovi qui sotto è nella stessa dashboard, con lo stesso login e la stessa fattura."
+      },
+      "faq": {
+        "title": "Domande frequenti",
+        "items": {
+          "what": {
+            "q": "Cos’è MCP?",
+            "a": "MCP, il Model Context Protocol, è uno standard aperto che permette agli agenti AI di usare strumenti di altre app. Con Betterlytics MCP, agenti come Claude, Cursor e Codex possono leggere traffico, errori, uptime e pagine di stato del tuo sito, così rispondono con i tuoi numeri reali."
+          },
+          "free": {
+            "q": "MCP ha un costo aggiuntivo?",
+            "a": "No. È incluso in tutti i piani, compreso quello gratuito, e ciò che il tuo agente consulta non pesa sul tuo limite mensile di eventi."
+          },
+          "clients": {
+            "q": "Quali client AI sono compatibili?",
+            "a": "La guida alla configurazione spiega i passaggi per Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Antigravity e Codex. Funziona anche qualsiasi altro client in grado di connettersi a un server MCP remoto, accedendo o con un token di accesso personale."
+          },
+          "scope": {
+            "q": "Cosa può vedere il mio agente?",
+            "a": "Quasi tutti i dati delle dashboard che scegli: traffico, sessioni, eventi, funnel, percorsi utente, proprietà globali, errori con stack trace e traccia della sessione, monitor, incidenti e pagine di stato."
+          },
+          "provider": {
+            "q": "I miei dati vengono inviati al provider AI?",
+            "a": "Ciò che il tuo agente legge entra nella conversazione, quindi viene gestito dal modello e dal client che usi, secondo le loro condizioni. Betterlytics non imposta cookie e non salva indirizzi IP, quindi le risposte possono ricondurre a una persona solo se è il tuo sito a inviare dati identificativi."
+          },
+          "sites": {
+            "q": "Posso collegare più di un sito?",
+            "a": "Sì. Quando accedi, scegli le dashboard che il tuo agente può leggere, o tutte. Puoi modificarle in seguito in Impostazioni dell’account > MCP."
+          },
+          "revoke": {
+            "q": "Come revoco l’accesso?",
+            "a": "Revoca la connessione o elimina il token in Impostazioni dell’account > MCP e il tuo agente perde subito l’accesso. I token di accesso personali possono anche scadere automaticamente dopo 30, 90 o 180 giorni."
+          },
+          "schema": {
+            "q": "Devo sapere come sono archiviati i dati?",
+            "a": "No. Il tuo agente verifica quali metriche, filtri e intervalli di tempo può usare, sceglie gli strumenti giusti e interroga i tuoi dati. A te basta chiedere con parole tue."
+          }
+        }
+      },
+      "cta": {
+        "title": "Fai la tua prima domanda oggi stesso",
+        "lede": "Registrati, aggiungi lo script al tuo sito e collega il tuo agente. Gratis in tutti i piani.",
+        "primary": "Collega il tuo agente gratis",
+        "secondary": "Leggi la guida alla configurazione"
+      }
     }
   },
   "pricingSlider": {
@@ -1709,39 +2725,44 @@
   "pricingCards": {
     "periodPerMonth": "/mese",
     "descriptions": {
-      "growth": "Perfetto per piccoli siti web e progetti personali",
-      "professional": "Funzionalità avanzate per aziende in crescita",
-      "enterprise": "Soluzione completa per grandi organizzazioni"
+      "free": "Per progetti personali e piccoli siti",
+      "plus": "Per progetti personali molto visitati e piccole aziende",
+      "business": "Per agenzie, freelance e team in crescita",
+      "enterprise": "Per traffico elevato e organizzazioni con requisiti di sicurezza o conformità",
+      "growth": "Per progetti personali e piccoli siti"
     },
     "features": {
-      "upToEventsPerMonth": "Fino a {events} eventi/mese",
-      "customEventVolume": "Volume eventi personalizzato",
-      "twoSites": "Fino a 2 siti",
-      "upTo50Sites": "Fino a 50 siti",
+      "eventsPerMonth": "{events} eventi/mese",
       "unlimitedSites": "Siti illimitati",
-      "threeTeamMembers": "Fino a 3 membri del team",
-      "upTo50TeamMembers": "Fino a 50 membri del team",
       "unlimitedTeamMembers": "Membri del team illimitati",
-      "retention1PlusYear": "Conservazione dati 1+ anno",
-      "retention3PlusYears": "Conservazione dati 3+ anni",
-      "retention5PlusYears": "Conservazione dati 5+ anni",
       "fullDashboard": "Dashboard di web analytics completa",
       "funnelsJourneys": "Funnel e percorsi utente",
-      "sessionReplay": "Session replay",
       "errorTracking": "Tracciamento errori",
-      "uptime1": "1 monitor uptime e pagina di stato pubblica",
-      "uptime50": "50 monitor uptime con controlli ogni minuto",
+      "advancedChecks": "Controlli uptime avanzati",
+      "replaysPerMonth": "{count, plural, one {# session replay/mese} other {# session replay/mese}}",
+      "heatmapPages": "{count, plural, one {Heatmap su # pagina per sito} other {Heatmap su # pagine per sito}}",
       "uptimeUnlimited": "Monitor uptime e pagine di stato illimitati",
-      "statusPagesPro": "Pagine di stato white-label sul tuo dominio",
+      "statusPagesPro": "Pagine di stato white-label",
       "emailReports": "Report email pianificati",
-      "dedicatedSupport": "Supporto dedicato",
-      "slaGuarantee": "Garanzia SLA",
-      "everythingInStarter": "Tutte le funzionalità di Growth, più:",
-      "everythingInProfessional": "Tutte le funzionalità di Professional, più:"
+      "slaGuarantee": "SLA di uptime con supporto prioritario",
+      "sitesCount": "{count, plural, one {# sito} other {# siti}}",
+      "teamMembersCount": "{count, plural, one {# membro del team} other {# membri del team per sito}}",
+      "retentionYears": "{count, plural, one {Conservazione dati # anno} other {Conservazione dati # anni}}",
+      "uptimeMonitors": "{count} monitor uptime, controlli {minutes, plural, one {ogni minuto} other {ogni # minuti}}",
+      "uptimeMonitorsSeconds": "{count} monitor uptime, controlli ogni {seconds} secondi",
+      "everythingIn": "Tutte le funzionalità di {name}, più:",
+      "statusPagesCount": "{count, plural, one {# pagina di stato pubblica} other {# pagine di stato pubbliche}}",
+      "statusPageCustomDomain": "Pagina di stato sul tuo dominio",
+      "prioritySupport": "Supporto prioritario",
+      "moreThanEventsPerMonth": "Oltre {events} eventi/mese",
+      "samlSso": "SAML SSO e SCIM",
+      "auditLog": "Registro di audit",
+      "dpaSecurityReviews": "DPA e revisioni di sicurezza",
+      "customRetention": "Conservazione dati personalizzata",
+      "customContracts": "Contratti annuali, fatturazione e condizioni personalizzate"
     },
     "cta": {
       "getStartedForFree": "Inizia gratis",
-      "contactSales": "Contatta vendite",
       "getStarted": "Inizia",
       "currentPlan": "Piano attuale",
       "changeToThisPlan": "Cambia a questo piano",
@@ -1752,16 +2773,21 @@
       "current": "Attuale"
     },
     "labels": {
-      "free": "Gratuito",
       "custom": "Personalizzato"
+    },
+    "periodPerYear": "/anno",
+    "billingInterval": {
+      "label": "Periodo di fatturazione",
+      "month": "Mensile",
+      "year": "Annuale",
+      "yearlySaving": "2 mesi gratis",
+      "lockedByDiscount": "Potrai passare tra fatturazione mensile e annuale quando il tuo sconto scade il {date}.",
+      "lockedByDiscountForever": "Con il tuo sconto non puoi passare tra fatturazione mensile e annuale. Contattaci se vuoi cambiare."
     }
   },
   "pricingComparison": {
     "headers": {
-      "features": "Funzionalità",
-      "growth": "Growth",
-      "professional": "Professional",
-      "enterprise": "Enterprise"
+      "features": "Funzionalità"
     },
     "categories": {
       "usageLimits": "Utilizzo e limiti",
@@ -1779,24 +2805,21 @@
       "sites": {
         "name": "Siti",
         "values": {
-          "upTo2": "Fino a 2",
-          "upTo50": "Fino a 50",
+          "count": "{count, number}",
           "unlimited": "Illimitati"
         }
       },
       "dataRetention": {
         "name": "Conservazione dati",
         "values": {
-          "1year": "1+ anno",
-          "3years": "3+ anni",
-          "5years": "5+ anni"
+          "yearsCount": "{count, plural, one {# anno} other {# anni}}",
+          "custom": "Personalizzata"
         }
       },
       "teamMembers": {
-        "name": "Membri del team",
+        "name": "Membri del team per sito",
         "values": {
-          "upTo3": "Fino a 3",
-          "upTo50": "Fino a 50",
+          "count": "{count, number}",
           "unlimited": "Illimitati"
         }
       },
@@ -1804,7 +2827,18 @@
         "name": "Tutte le funzionalità dashboard"
       },
       "sessionReplay": {
-        "name": "Replay sessioni"
+        "name": "Replay sessioni",
+        "values": {
+          "perMonth": "{count, number}/mese",
+          "custom": "Personalizzato"
+        }
+      },
+      "heatmaps": {
+        "name": "Pagine con heatmap per sito",
+        "values": {
+          "count": "{count, number}",
+          "unlimited": "Illimitate"
+        }
       },
       "funnels": {
         "name": "Funnel e conversioni"
@@ -1827,11 +2861,13 @@
       "emailReports": {
         "name": "Report email"
       },
+      "mcpServer": {
+        "name": "Server MCP per assistenti AI"
+      },
       "uptimeMonitoring": {
         "name": "Monitoraggio uptime",
         "values": {
-          "1": "1 monitor",
-          "50": "50 monitor",
+          "monitorsCount": "{count, plural, one {# monitor} other {# monitor}}",
           "unlimited": "Monitor illimitati"
         }
       },
@@ -1841,8 +2877,8 @@
       "checkInterval": {
         "name": "Intervallo minimo di controllo",
         "values": {
-          "5min": "5 min",
-          "1min": "1 min"
+          "minutesCount": "{count} min",
+          "secondsCount": "{count} sec"
         }
       },
       "customHttpMethods": {
@@ -1854,14 +2890,16 @@
       "customStatusCodes": {
         "name": "Codici di stato accettati personalizzati"
       },
+      "keywordChecks": {
+        "name": "Controlli per parola chiave"
+      },
       "notificationIntegrations": {
         "name": "Integrazioni di notifica (Slack, Discord, ecc.)"
       },
       "statusPages": {
         "name": "Pagine di stato pubbliche",
         "values": {
-          "1": "1 pagina di stato",
-          "3": "3 pagine di stato",
+          "statusPagesCount": "{count, plural, one {# pagina di stato} other {# pagine di stato}}",
           "unlimited": "Pagine di stato illimitate"
         }
       },
@@ -1883,27 +2921,6 @@
       "slaGuarantee": {
         "name": "Garanzia SLA"
       }
-    },
-    "coreFeatures": {
-      "title": "Incluso in tutti i piani",
-      "subtitle": "Ogni piano include la nostra suite completa di analytics",
-      "items": {
-        "realtimeAnalytics": "Analytics in tempo reale",
-        "sessionReplay": "Replay sessioni",
-        "geographicInsights": "Insights geografici",
-        "trafficSources": "Fonti di traffico",
-        "utmCampaigns": "Tracciamento campagne UTM",
-        "customEvents": "Eventi personalizzati",
-        "funnels": "Funnel e conversioni",
-        "userJourneys": "Percorsi utente",
-        "webVitals": "Web Vitals",
-        "botFiltering": "Filtraggio bot",
-        "outboundLinks": "Tracciamento link in uscita",
-        "advancedFiltering": "Filtri avanzati",
-        "cookieFree": "Senza cookie",
-        "gdprCcpa": "Pronto per GDPR e CCPA",
-        "errorTracking": "Monitoraggio errori lato client"
-      }
     }
   },
   "dashboard": {
@@ -1921,6 +2938,7 @@
       "activeUsers": "{count, plural, =0 {utenti attivi} one {utente attivo} other {utenti attivi}}",
       "webVitals": "Web Vitals",
       "sessionReplay": "Replay sessioni",
+      "heatmaps": "Heatmap",
       "monitoring": "Monitoraggio",
       "statusPages": "Pagine di stato",
       "categories": {
@@ -1929,7 +2947,8 @@
         "observability": "Osservabilità"
       },
       "collapseNav": "Comprimi navigazione",
-      "errorTracking": "Monitoraggio errori"
+      "errorTracking": "Monitoraggio errori",
+      "monitorsDown": "Monitor offline"
     },
     "settings": {
       "sidebar": {
@@ -1997,11 +3016,6 @@
     "createCard": {
       "title": "Crea dashboard",
       "description": "Aggiungi una nuova dashboard"
-    },
-    "upgradeCard": {
-      "title": "Ti servono più dashboard?",
-      "description": "Pro supporta fino a 50 siti",
-      "cta": "Passa a Pro"
     }
   },
   "monitoring": {
@@ -2066,9 +3080,7 @@
       "tls_hostname_mismatch": "Il certificato SSL non corrisponde al nome host",
       "tls_untrusted_ca": "Certificato SSL emesso da CA non attendibile",
       "tls_not_yet_valid": "Il certificato SSL non è ancora valido",
-      "tls_revoked": "Il certificato SSL è stato revocato",
       "tls_self_signed": "Il certificato SSL è autofirmato",
-      "tls_connection_failed": "Connessione SSL fallita",
       "http_4xx": "Il server ha restituito un errore client",
       "http_5xx": "Il server ha restituito un errore server",
       "http_other": "Codice di stato HTTP inatteso",
@@ -2184,7 +3196,13 @@
       "settings": "Impostazioni",
       "deleteConfirmTitle": "Eliminare il monitor?",
       "deleteConfirmDescription": "Questa azione eliminerà permanentemente il monitor e tutti i suoi dati.",
-      "deleteError": "Impossibile eliminare il monitor"
+      "deleteError": "Impossibile eliminare il monitor",
+      "deleteImpactLoading": "Verifica delle pagine di stato interessate...",
+      "deleteImpactError": "Non è stato possibile verificare quali pagine di stato usano questo monitor.",
+      "deleteImpactUnknownWarning": "Eliminando questo monitor verrà rimosso da tutte le pagine di stato che lo usano. Le pagine pubblicate potrebbero restare pubbliche senza componenti e normalmente mostrare “Stato non disponibile”. Gli incidenti aperti potrebbero comunque alzarne lo stato.",
+      "deleteImpactRetry": "Riprova",
+      "deleteImpactAffectedPages": "Questo monitor verrà rimosso da queste pagine di stato:",
+      "deleteImpactEmptyWarning": "Questa pagina pubblicata resterà pubblica senza componenti e normalmente mostrerà “Stato non disponibile”. Gli incidenti aperti potrebbero comunque alzarne lo stato."
     }
   },
   "monitoringDetailPage": {
@@ -2308,13 +3326,7 @@
       "discard": "Annulla modifiche"
     },
     "delete": {
-      "trigger": "Elimina monitor",
-      "title": "Eliminare questo monitor?",
-      "description": "Questa azione non può essere annullata. Tutti i dati di monitoraggio e la cronologia degli incidenti verranno eliminati definitivamente.",
-      "cancel": "Annulla",
-      "confirm": "Elimina monitor",
-      "deleting": "Eliminazione...",
-      "error": "Impossibile eliminare il monitor"
+      "trigger": "Elimina monitor"
     },
     "sections": {
       "timing": "Tempistiche",
@@ -2360,6 +3372,8 @@
       "title": "Avvisi",
       "enabled": "Attivo",
       "enableAlerts": "Attiva avvisi",
+      "emailRecipients": "Gli avvisi email vengono inviati a {recipients}",
+      "noEmailRecipient": "Nessun destinatario email",
       "description": "Ricevi notifiche quando il monitor va offline, torna online o quando i certificati SSL stanno per scadere.",
       "onDown": "Avviso quando offline",
       "onDownDescription": "Invia un avviso quando il monitor va offline",
@@ -2411,7 +3425,12 @@
     "pagination": {
       "pageOf": "Pagina {currentPage} di {totalPages}",
       "showing": "Mostrando {startItem}-{endItem} di {totalItems} elementi",
-      "perPage": "per pagina"
+      "perPage": "per pagina",
+      "navigation": "Paginazione",
+      "firstPage": "Prima pagina",
+      "previousPage": "Pagina precedente",
+      "nextPage": "Pagina successiva",
+      "lastPage": "Ultima pagina"
     },
     "annotations": {
       "dialogs": {
@@ -2484,8 +3503,7 @@
       "recommended": "consigliato"
     },
     "proFeature": {
-      "badge": "PRO",
-      "upgradeRequired": "Passa a Pro per sbloccare questa funzione"
+      "upgradeRequired": "Passa a {plan} per sbloccare questa funzione"
     },
     "billing": {
       "navigation": {
@@ -2506,15 +3524,15 @@
           },
           "exceedLimit": {
             "q": "Cosa succede se supero il limite di eventi?",
-            "a": "Continueremo a tracciare i tuoi eventi e riceverai un'email quando superi il limite. Se superi i limiti per più di 30 giorni, i dati in eccesso potrebbero essere eliminati."
+            "a": "Continuiamo a tracciare i tuoi eventi e ti inviamo un'email quando ti avvicini al limite o lo superi. Se il tuo account continua a superare il limite senza un upgrade, potremmo bloccarlo finché non esegui l'upgrade. I tuoi dati vengono comunque conservati."
           },
           "annualBilling": {
             "q": "Offrite la fatturazione annuale?",
-            "a": "Attualmente offriamo solo fatturazione mensile. La fatturazione annuale con sconti arriverà presto!"
+            "a": "Sì. La fatturazione annuale costa 10 volte il prezzo mensile, quindi hai 2 mesi gratis. Scegli Annuale sopra i piani quando passi a un piano a pagamento. Se paghi già mensilmente, per cambiare scegli la versione annuale del tuo piano nella selezione dei piani."
           },
           "freeOption": {
             "q": "Esiste un'opzione gratuita?",
-            "a": "Sì! Il nostro piano Growth include 10.000 eventi gratuiti al mese per sempre. Nessuna carta di credito richiesta per iniziare."
+            "a": "Sì! Il nostro piano Free include {events, number} eventi al mese, gratis per sempre. Nessuna carta di credito richiesta per iniziare."
           },
           "cancelAnytime": {
             "q": "Posso annullare in qualsiasi momento?",
@@ -2523,6 +3541,10 @@
           "paymentMethods": {
             "q": "Quali metodi di pagamento accettate?",
             "a": "Accettiamo tutte le principali carte di credito (Visa, MasterCard, American Express) e supportiamo pagamenti sicuri tramite il nostro processore di pagamenti."
+          },
+          "payInEuros": {
+            "q": "Posso pagare in euro?",
+            "a": "Sì. Ogni piano costa lo stesso importo in euro e in dollari, e scegli la valuta quando passi a un piano a pagamento."
           }
         }
       },
@@ -2549,8 +3571,8 @@
         "title": "Conferma cambio piano",
         "description": "Rivedi gli addebiti proporzionali prima di confermare.",
         "resumeNote": "Il tuo abbonamento è programmato per essere annullato: confermando questa modifica rimarrà attivo e la fatturazione riprenderà.",
-        "summaryCharge": "Passerai a {tier} ({events} eventi / mese) immediatamente. {amount} verranno addebitati ora per il resto del periodo, poi {nextAmount}/mese a partire dal {date}.",
-        "summaryCredit": "Passerai a {tier} ({events} eventi / mese). {amount} di credito per il tempo non utilizzato sarà applicato alla prossima fattura di {nextAmount}/mese il {date}.",
+        "summaryCharge": "Passerai a {tier} ({events} eventi / mese) immediatamente. {amount} verranno addebitati ora per il resto del periodo, poi {nextAmount}/{interval, select, year {anno} other {mese}} a partire dal {date}.",
+        "summaryCredit": "Passerai a {tier} ({events} eventi / mese). {amount} di credito per il tempo non utilizzato sarà applicato alla prossima fattura di {nextAmount}/{interval, select, year {anno} other {mese}} il {date}.",
         "loading": "Calcolo della proporzione in corso…",
         "error": "Impossibile calcolare la proporzione. Riprova.",
         "newPlanCharge": "Addebito proporzionale del nuovo piano",
@@ -2574,7 +3596,12 @@
           "cardDeclined": "Non è stato possibile addebitare il tuo metodo di pagamento. Aggiorna la tua carta e riprova.",
           "authenticationRetry": "Non è stato possibile verificare il pagamento. Riprova per completare l'aggiornamento.",
           "unexpected": "Qualcosa è andato storto. Riprova."
-        }
+        },
+        "discountUntil": "Il tuo sconto del {percent}% resta valido fino al {date}.",
+        "discountForever": "Il tuo sconto del {percent}% resta valido.",
+        "summaryIntervalCharge": "Passerai a {tier} ({events} eventi / mese) con fatturazione {interval, select, year {annuale} other {mensile}} immediatamente. {amount} verranno addebitati ora, poi {nextAmount}/{interval, select, year {anno} other {mese}} a partire dal {date}.",
+        "newPeriodCharge": "Nuovo periodo di fatturazione",
+        "discountApplied": "Sconto"
       },
       "creditBalance": {
         "label": "Credito sul conto",
@@ -2597,7 +3624,8 @@
         "cancel": "Annulla abbonamento",
         "pastDueBannerTitle": "Pagamento scaduto",
         "pastDueBannerBody": "Non è stato possibile elaborare il tuo ultimo pagamento. Aggiorna il metodo di pagamento per mantenere attivo il tuo abbonamento.",
-        "updatePayment": "Aggiorna metodo di pagamento"
+        "updatePayment": "Aggiorna metodo di pagamento",
+        "yearlyPrice": "Prezzo annuale"
       },
       "planStatus": {
         "active": "Attivo",
@@ -2605,10 +3633,10 @@
         "pastDue": "Scaduto",
         "inactive": "Inattivo"
       },
-      "planNames": {
-        "growth": "Piano Growth",
-        "professional": "Piano Pro",
-        "enterprise": "Enterprise"
+      "planLabel": "Piano {name}",
+      "discount": {
+        "until": "{percent}% di sconto fino al {date}",
+        "forever": "{percent}% di sconto"
       }
     },
     "timeRange": {
@@ -2671,11 +3699,6 @@
     },
     "campaign": {
       "title": "Campagne",
-      "pagination": {
-        "pageOf": "Pagina {currentPage} di {totalPages}",
-        "showing": "Mostrando {startItem}-{endItem} di {totalItems} campagne",
-        "perPage": "per pagina"
-      },
       "emptyState": {
         "title": "Nessuna campagna ancora registrata",
         "description": "Le campagne appariranno qui una volta che gli URL con tag utm_campaign saranno registrati. Inizia a taggare i tuoi link per visualizzare le metriche di performance.",
@@ -2786,7 +3809,7 @@
         "url": "URL",
         "domain": "Hostname",
         "device_type": "Tipo di dispositivo",
-        "country_code": "Prefisso internazionale",
+        "country_code": "Paese",
         "subdivision_code": "Regione",
         "city": "Città",
         "browser": "Browser",
@@ -2931,7 +3954,7 @@
       "table": {
         "path": "Percorso",
         "filterByPath": "Filtra per {path}",
-        "visitors": "Visitatori",
+        "sessions": "Sessioni",
         "pageviews": "Visualizzazioni",
         "sessionPageviews": "Visualizzazioni sessione",
         "bounceRate": "Frequenza di rimbalzo",
@@ -3008,6 +4031,75 @@
       },
       "pieChart": {
         "title": "Distribuzione link in uscita"
+      }
+    },
+    "heatmaps": {
+      "pagePicker": "Pagina",
+      "pageSearch": "Cerca pagine",
+      "pageSearchEmpty": "Nessuna pagina trovata.",
+      "pageNoData": "Nessun dato per questa pagina nel periodo selezionato",
+      "deviceNoData": "Questa pagina non ha dati dei visitatori da {device, select, desktop {desktop} tablet {tablet} other {mobile}} nel periodo selezionato",
+      "devices": {
+        "desktop": "Desktop",
+        "tablet": "Tablet",
+        "mobile": "Mobile"
+      },
+      "empty": {
+        "title": "Nessun clic per le heatmap",
+        "description": "Aggiungi <code>data-heatmaps=\"true\"</code> allo script di tracciamento per vedere dove cliccano i visitatori su ogni pagina, da desktop, tablet e mobile.",
+        "setUp": "Configura le heatmap",
+        "noPages": "Nessuna pagina visitata in questo periodo",
+        "widenRange": "Prova un intervallo di date più ampio.",
+        "noCaptureEditor": "Cattura questa pagina per vederne la heatmap",
+        "noCaptureEditorMobile": "Cattura questa pagina da un computer per vederne la heatmap",
+        "noCaptureViewer": "Un editor può catturare questa pagina per mostrarne la heatmap"
+      },
+      "loadError": {
+        "title": "Impossibile caricare la heatmap",
+        "retry": "Riprova"
+      },
+      "source": {
+        "capture": "Catturata il {date}",
+        "none": "Nessuna cattura di questa pagina"
+      },
+      "capture": {
+        "captureButton": "Cattura pagina",
+        "title": "Cattura il layout {device}",
+        "learnMore": "Scopri di più",
+        "pageLabel": "Pagina",
+        "pagePlaceholder": "https://...",
+        "offDomainWarning": "Questa pagina non è su {domain}. Apri solo siti di cui ti fidi.",
+        "hideText": "Attiva il mascheramento della privacy",
+        "errors": {
+          "empty": "Inserisci l'indirizzo della pagina da aprire.",
+          "invalidUrl": "Inserisci un indirizzo completo che inizia con https:// o http://.",
+          "wildcard": "Digita il valore di * nell'indirizzo.",
+          "originFailed": "Impossibile trovare l'indirizzo del sito. Inserisci l'indirizzo completo della pagina."
+        },
+        "open": "Apri pagina",
+        "openAgain": "Apri di nuovo",
+        "cancel": "Annulla",
+        "close": "Chiudi",
+        "waiting": "In attesa della cattura",
+        "waitingHint": "Premi Capture page nel pannello Betterlytics sulla pagina.",
+        "troubleshooting": "Non succede nulla?",
+        "captured": "Cattura salvata",
+        "popupBlocked": "Il browser ha bloccato la finestra di cattura. Consenti i pop-up per questo sito e riprova.",
+        "linkFailed": "Impossibile avviare la cattura. Riprova.",
+        "history": "{count, plural, one {# cattura} other {# catture}}",
+        "deleteCapture": "Elimina cattura",
+        "deleteTitle": "Eliminare questa cattura?",
+        "deleteDescription": "La cattura viene rimossa per tutti i membri di questa dashboard. L'operazione non può essere annullata.",
+        "delete": "Elimina",
+        "deleted": "Cattura eliminata",
+        "deleteFailed": "Impossibile eliminare la cattura."
+      },
+      "limit": {
+        "title": "{count, plural, one {Hai usato la tua # pagina con heatmap} other {Hai usato tutte le # pagine con heatmap}}",
+        "description": "Il tuo piano include le heatmap su {count, plural, one {# pagina} other {# pagine}} e {plan} ne include {planCount, number}. Puoi anche eliminare le catture di una pagina che non ti serve più.",
+        "descriptionUnlimited": "Il tuo piano include le heatmap su {count, plural, one {# pagina} other {# pagine}} e {plan} non ha limiti di pagine. Puoi anche eliminare le catture di una pagina che non ti serve più.",
+        "used": "{used, number} di {count, plural, one {# pagina usata} other {# pagine usate}}",
+        "upgrade": "Passa a {plan}"
       }
     },
     "webVitals": {
@@ -3200,6 +4292,7 @@
       "tabs": {
         "account": "Account",
         "preferences": "Preferenze",
+        "aiAccess": "MCP",
         "billing": "Fatturazione"
       },
       "dialog": {
@@ -3247,6 +4340,12 @@
           "noteIntro": "Nota: Gravatar è un servizio di terze parti: abilitarlo può condividere l'hash della tua email con i loro server.",
           "terms": "accetti i loro termini"
         },
+        "dashboards": {
+          "title": "Dashboard",
+          "defaultDateRange": "Intervallo di date predefinito",
+          "defaultDateRangeDescription": "Usato quando apri una dashboard",
+          "defaultDateRangeDefault": "Predefinito ({range})"
+        },
         "localization": {
           "title": "Localizzazione",
           "language": "Lingua",
@@ -3274,7 +4373,8 @@
           "endsOn": "L'abbonamento termina il {date}",
           "upgrade": "Aggiorna",
           "changePlan": "Cambia piano",
-          "pastDue": "Pagamento scaduto"
+          "pastDue": "Pagamento scaduto",
+          "pricePerYear": "{price} / anno"
         },
         "usage": {
           "title": "Utilizzo",
@@ -3373,6 +4473,7 @@
           "passwordPromptTitle": "Conferma la tua password",
           "passwordPromptDescription": "Inserisci la password del tuo account per continuare.",
           "passwordLabel": "Password",
+          "incorrectPassword": "Password errata",
           "backupCodesTitle": "Codici di backup",
           "backupCodesDescription": "Conserva questi codici monouso in un luogo sicuro: ti permettono di accedere se perdi la tua app di autenticazione.",
           "copyCodes": "Copia",
@@ -3400,6 +4501,128 @@
         },
         "toast": {
           "success": "Disconnesso da {count, plural, =0 {nessun altro dispositivo} =1 {1 altro dispositivo} other {# altri dispositivi}}."
+        }
+      },
+      "aiAccess": {
+        "title": "Agenti collegati",
+        "description": "Gli agenti collegati al tuo account e le dashboard che ognuno può leggere.",
+        "loadError": "Impossibile caricare gli agenti collegati.",
+        "empty": "Nessun agente collegato. <link>Leggi la guida alla configurazione</link>",
+        "columns": {
+          "agent": "Agente",
+          "dashboards": "Dashboard",
+          "lastUsed": "Ultimo utilizzo"
+        },
+        "actions": "Azioni per {name}",
+        "unverified": "Non verificato",
+        "scopes": {
+          "readAnalytics": "Leggere le statistiche"
+        },
+        "allDashboards": "Tutte le dashboard",
+        "allDashboardsExcept": "Tutte tranne {count, plural, one {# dashboard} other {# dashboard}}",
+        "removedDashboards": "Rimosse da proprietari o amministratori: {domains}",
+        "aiAccessOffDashboards": "Accesso AI disattivato: {domains}",
+        "details": {
+          "aiAccessOff": "Accesso AI disattivato",
+          "permissions": "Permessi",
+          "connected": "Collegato",
+          "created": "Creato",
+          "expires": "Scade",
+          "expired": "Scaduto",
+          "never": "Mai"
+        },
+        "noDashboards": "Nessuna dashboard",
+        "moreDashboards": "+{count} altre",
+        "connected": "Collegato il {date}",
+        "neverUsed": "Mai utilizzato",
+        "editDashboards": "Modifica dashboard",
+        "revoke": "Revoca",
+        "revokeDialog": {
+          "title": "Revocare l'accesso a {name}?",
+          "description": "{name} perde subito l'accesso e dovrà collegarsi di nuovo per leggere le tue statistiche.",
+          "cancel": "Annulla",
+          "confirm": "Revoca accesso"
+        },
+        "toast": {
+          "revoked": "Accesso revocato a {name}.",
+          "dashboardsUpdated": "Dashboard leggibili da {name} aggiornate."
+        },
+        "editDialog": {
+          "title": "Dashboard per {name}",
+          "description": "Vale dalla prossima richiesta, senza ricollegarsi.",
+          "modeAll": "Tutte le dashboard",
+          "modeSelected": "Solo selezionate",
+          "allHint": "Include le dashboard che aggiungerai in seguito",
+          "search": "Cerca dashboard",
+          "selectAll": "Seleziona tutte",
+          "selected": "{selected} di {total} selezionate",
+          "pickOne": "Scegli almeno una dashboard",
+          "noMatch": "Nessuna dashboard corrisponde alla ricerca.",
+          "empty": "Non hai ancora nessuna dashboard. <link>Aggiungi un sito</link>",
+          "cancel": "Annulla",
+          "save": "Salva",
+          "saving": "Salvataggio...",
+          "aiAccessOff": "Accesso AI disattivato da proprietari o amministratori",
+          "removedByAdmins": "Rimossa da proprietari o amministratori"
+        },
+        "tokens": {
+          "title": "Token di accesso personali",
+          "description": "I token agiscono come te sulle dashboard che scegli. Usali per script, CI e client che non possono effettuare l'accesso.",
+          "create": "Crea token",
+          "loadError": "Impossibile caricare i tuoi token.",
+          "empty": "Ancora nessun token. <link>Leggi la guida di configurazione</link>",
+          "columns": {
+            "token": "Token",
+            "dashboards": "Dashboard",
+            "lastUsed": "Ultimo utilizzo"
+          },
+          "actions": "Azioni per {name}",
+          "created": "Creato il {date}",
+          "neverUsed": "Mai utilizzato",
+          "expires": "Scade il {date}",
+          "expired": "Scaduto il {date}",
+          "neverExpires": "Non scade mai",
+          "editDashboards": "Modifica dashboard",
+          "editDescription": "Vale dalla prossima richiesta del token. Il token stesso non cambia.",
+          "delete": "Elimina",
+          "deleteDialog": {
+            "title": "Eliminare {name}?",
+            "description": "{name} smette subito di funzionare. Gli script e gli agenti che lo usano perdono l'accesso.",
+            "cancel": "Annulla",
+            "confirm": "Elimina token"
+          },
+          "toast": {
+            "created": "{name} creato.",
+            "deleted": "{name} eliminato."
+          },
+          "createDialog": {
+            "title": "Crea un token di accesso personale",
+            "description": "Scegli le dashboard che il token può leggere. Puoi modificarle in seguito.",
+            "nameLabel": "Nome",
+            "namePlaceholder": "es. Claude Desktop",
+            "dashboardsLabel": "Dashboard",
+            "expirationLabel": "Scadenza",
+            "lifetime": {
+              "30d": "30 giorni",
+              "90d": "90 giorni",
+              "180d": "180 giorni",
+              "never": "Nessuna scadenza"
+            },
+            "actsAsYou": "Questo token agisce come te: legge le dashboard scelte con il tuo ruolo su ciascuna, finché ne sei membro. Non condividerlo.",
+            "readOnly": "Sola lettura: può leggere le statistiche ma non modificare nulla.",
+            "cancel": "Annulla",
+            "create": "Crea token",
+            "creating": "Creazione...",
+            "createdTitle": "Copia il tuo token",
+            "createdNotice": "Copia questo token adesso. Non potrai vederlo di nuovo.",
+            "copyToken": "Copia token",
+            "tokenCopied": "Token copiato",
+            "endpointLabel": "URL del server",
+            "endpointHint": "Configura il tuo client MCP con l'URL del server e invia il token come bearer token. <link>Guide di configurazione per ogni client</link>",
+            "copyEndpoint": "Copia URL del server",
+            "endpointCopied": "URL del server copiato",
+            "done": "Fatto"
+          }
         }
       },
       "danger": {
@@ -3618,6 +4841,7 @@
   },
   "validation": {
     "termsOfServiceRequired": "Devi accettare i termini di servizio per continuare.",
+    "onboardingAlreadyComplete": "La configurazione iniziale è già stata completata.",
     "urlMustBeOnDomain": "L'URL deve essere su {domain} o un sottodominio",
     "monitorAlreadyExists": "Esiste già un monitor per questo URL",
     "statusPageSlugTaken": "Questo slug URL è già in uso",
@@ -3632,16 +4856,18 @@
     "statusPageImageBadType": "L'immagine deve essere un file PNG, JPEG o WebP",
     "statusPageImageSvgUnsafe": "Il file SVG contiene contenuti non supportati o non sicuri",
     "capabilities": {
-      "dashboardLimit": "Hai raggiunto il limite di dashboard. Passa a Pro per crearne di più.",
-      "monitorLimit": "Hai raggiunto il limite di monitor. Passa a Pro per crearne di più.",
-      "minInterval": "Intervalli di monitoraggio più veloci richiedono un piano Professional",
-      "httpMethod": "Metodi HTTP personalizzati richiedono un piano Professional",
-      "statusCodes": "Codici di stato personalizzati richiedono un piano Professional",
-      "customHeaders": "Header di richiesta personalizzati richiedono un piano Professional",
-      "keywordValidation": "La validazione delle parole chiave richiede un piano Professional",
-      "statusPageLimit": "Hai raggiunto il limite di pagine di stato. Esegui l'upgrade a Pro per crearne altre.",
-      "statusPageCustomDomain": "I domini personalizzati richiedono un piano Professional",
-      "statusPageBranding": "La rimozione del branding Betterlytics richiede un piano Professional"
+      "dashboardLimit": "Hai raggiunto il limite di dashboard. Passa a {plan} per crearne di più.",
+      "monitorLimit": "Hai raggiunto il limite di monitor. Passa a {plan} per crearne di più.",
+      "minInterval": "Intervalli di monitoraggio più veloci richiedono il piano {plan}",
+      "httpMethod": "Metodi HTTP personalizzati richiedono il piano {plan}",
+      "statusCodes": "Codici di stato personalizzati richiedono il piano {plan}",
+      "customHeaders": "Header di richiesta personalizzati richiedono il piano {plan}",
+      "keywordValidation": "La validazione delle parole chiave richiede il piano {plan}",
+      "statusPageLimit": "Hai raggiunto il limite di pagine di stato. Esegui l'upgrade a {plan} per crearne altre.",
+      "heatmapPageLimit": "Hai raggiunto il limite di pagine con heatmap. Passa a {plan} per catturarne altre.",
+      "statusPageCustomDomain": "I domini personalizzati richiedono il piano {plan}",
+      "statusPageBranding": "La rimozione del branding Betterlytics richiede il piano {plan}",
+      "limitReached": "Hai raggiunto il limite del tuo piano. Contattaci se ti serve di più."
     },
     "account": {
       "lastAdminCannotBeDeleted": "L'unico account amministratore di questa istanza non può essere eliminato.",
@@ -3655,6 +4881,18 @@
       "invitationExpired": "Questo invito è scaduto",
       "invitationEmailMismatch": "Questo invito è stato inviato a un indirizzo email diverso",
       "invitationNotFound": "Invito non trovato"
+    },
+    "mcpConnections": {
+      "notFound": "Questo collegamento non esiste più.",
+      "unavailable": "L'accesso AI non è disponibile.",
+      "dashboardUnavailable": "Una delle dashboard selezionate non è più disponibile.",
+      "aiAccessDisabled": "L'accesso AI a {domain} è stato disattivato dai suoi proprietari o amministratori."
+    },
+    "mcpTokens": {
+      "notFound": "Questo token non esiste più."
+    },
+    "heatmapCaptures": {
+      "storageNotConfigured": "Le acquisizioni per le heatmap richiedono uno spazio di archiviazione: questo server è impostato per salvare i replay su S3, ma S3 non è configurato. Configura S3 oppure imposta REPLAY_STORAGE=clickhouse."
     }
   },
   "banners": {
@@ -4088,40 +5326,64 @@
     }
   },
   "mcp": {
-    "settings": {
-      "title": "Token API",
-      "description": "Crea token per connettere agenti AI ai tuoi dati analitici tramite il Model Context Protocol.",
-      "tokenNameLabel": "Nome token",
-      "tokenNamePlaceholder": "es. Claude Desktop",
-      "createButton": "Crea token",
-      "creating": "Creazione...",
-      "newTokenNotice": "Copia questo token adesso. Non potrai vederlo di nuovo.",
-      "created": "Creato {date}",
-      "lastUsed": "Ultimo utilizzo {date}",
-      "expirationLabel": "Scadenza",
-      "lifetime": {
-        "30d": "30 giorni",
-        "90d": "90 giorni",
-        "180d": "180 giorni",
-        "never": "Nessuna scadenza"
-      },
-      "expires": "Scade {date}",
-      "expired": "Scaduto {date}",
-      "neverExpires": "Non scade mai",
+    "connect": {
+      "title": "Collega un agente AI",
+      "description": "Fai domande agli agenti AI sulle statistiche di questa dashboard tramite il Model Context Protocol (MCP).",
+      "body": "Configura il tuo agente con l'URL del server e accedi quando lo chiede, oppure usa un token di accesso personale dalle impostazioni dell'account. Gli agenti leggono solo ciò che puoi leggere tu. <link>Guide di configurazione per ogni client</link>",
+      "tokenBody": "Crea un token di accesso personale nelle impostazioni dell'account, poi aggiungi il token e l'URL del server al tuo agente. Gli agenti leggono solo ciò che puoi leggere tu. <link>Guide di configurazione per ogni client</link>",
+      "manageTokens": "Gestisci i tuoi token",
       "endpointLabel": "URL del server",
-      "endpointHint": "Configura il tuo client MCP con questo URL e invia il token come bearer token. <link>Guide di configurazione per ogni client</link>",
+      "endpointHint": "Se il tuo client MCP chiede un token, invia un token di accesso personale come bearer token.",
+      "tokenEndpointHint": "Invia il tuo token di accesso personale come bearer token.",
       "copyEndpoint": "Copia URL del server",
       "endpointCopied": "URL del server copiato"
     },
-    "toast": {
-      "created": "Token creato",
-      "createError": "Impossibile creare il token",
-      "deleted": "Token eliminato",
-      "deleteError": "Impossibile eliminare il token"
+    "aiAccess": {
+      "title": "Consenti l'accesso agli agenti AI",
+      "on": "I membri possono collegare agenti e token a questa dashboard.",
+      "off": "Disattivato: nessun agente o token può leggere questa dashboard.",
+      "toast": {
+        "on": "Accesso AI attivato.",
+        "off": "Accesso AI disattivato.",
+        "error": "Impossibile aggiornare l'accesso AI."
+      },
+      "turnOffDialog": {
+        "title": "Disattivare l'accesso AI?",
+        "description": "{connections, plural, one {# collegamento} other {# collegamenti}} e {tokens, plural, one {# token} other {# token}} perdono l'accesso a questa dashboard finché non lo riattivi. Non viene eliminato nulla.",
+        "cancel": "Annulla",
+        "confirm": "Disattiva",
+        "pending": "Disattivazione..."
+      }
     },
-    "deleteDialog": {
-      "title": "Elimina {name}",
-      "description": "Questo token verrà revocato permanentemente. Tutti i client MCP che lo utilizzano perderanno immediatamente l'accesso."
+    "access": {
+      "title": "Chi ha accesso",
+      "description": "I collegamenti agli agenti e i token dei membri che possono leggere questa dashboard.",
+      "descriptionOff": "L'accesso AI è disattivato, quindi nessuno di questi può leggere questa dashboard finché non viene riattivato.",
+      "empty": "Nessun collegamento o token può leggere questa dashboard.",
+      "kind": {
+        "connection": "Collegamento",
+        "token": "Token"
+      },
+      "member": "Di {name}",
+      "connected": "Collegato il {date}",
+      "created": "Creato il {date}",
+      "lastUsed": "Ultimo utilizzo {date}",
+      "neverUsed": "Mai utilizzato",
+      "expires": "Scade il {date}",
+      "expired": "Scaduto il {date}",
+      "neverExpires": "Non scade mai",
+      "remove": "Rimuovi da questa dashboard"
+    },
+    "removeDialog": {
+      "title": "Rimuovere {name} da questa dashboard?",
+      "connectionDescription": "{name} smette di leggere questa dashboard dalla prossima richiesta. Resta collegato alle altre dashboard del membro, che può aggiungere di nuovo questa nelle impostazioni dell'account.",
+      "tokenDescription": "{name} smette di leggere questa dashboard dalla prossima richiesta. Continua a funzionare sulle altre dashboard, e chi l'ha creato può aggiungere di nuovo questa nelle impostazioni dell'account.",
+      "cancel": "Annulla",
+      "confirm": "Rimuovi"
+    },
+    "toast": {
+      "removed": "{name} rimosso da questa dashboard.",
+      "removeError": "Impossibile rimuovere l'accesso."
     }
   },
   "integrationsSettings": {
@@ -4775,5 +6037,18 @@
     },
     "monitorsEmpty": "Nessun monitor",
     "monitorsUp": "attivi"
+  },
+  "promo": {
+    "bar": "{percent}% di sconto su Plus e Business per i primi {months} mesi. Termina il {date}.",
+    "barCta": "Vedi i prezzi",
+    "banner": {
+      "short": "{percent}% di sconto su Plus e Business",
+      "action": "Vedi i piani"
+    },
+    "then": "Per i primi {months} mesi, poi {price}/{interval, select, year {anno} other {mese}}",
+    "untilThen": "Fino al {date}, poi {price}/{interval, select, year {anno} other {mese}}",
+    "barTag": "Black Friday",
+    "tag": "−{percent}%",
+    "until": "fino al {date}"
   }
 }

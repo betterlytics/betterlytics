@@ -13,14 +13,16 @@ use crate::metrics::MetricsCollector;
 use crate::processing::{BotEvent, ProcessedEvent};
 
 mod models;
-pub use models::{ActiveSessionRow, BotEventRow, EventRow, ReferrerSourceCategoryRow, SessionReplayMetaRow, SessionReplayRow, SessionReplaySegmentRow, TelemetryPingRow};
+pub use models::{ActiveSessionRow, BotEventRow, EventRow, HeatmapCaptureRow, HeatmapClickRow, ReferrerSourceCategoryRow, SessionReplayMetaRow, SessionReplayRow, SessionReplaySegmentRow, TelemetryPingRow};
 
 const EVENT_CHANNEL_CAPACITY: usize = 100_000;
 const BOT_CHANNEL_CAPACITY: usize = 10_000;
+const HEATMAP_CHANNEL_CAPACITY: usize = 100_000;
 const INSERTER_TIMEOUT_SECS: u64 = 5;
 /// Cap on awaiting the insert acknowledgement, so a black-hole connection
 /// surfaces as a retryable timeout instead of hanging the flush.
 const INSERTER_END_TIMEOUT_SECS: u64 = 10;
+const HEATMAP_CAPTURE_TIMEOUT_SECS: u64 = 30;
 const INSERTER_PERIOD_SECS: u64 = 10;
 /// Flush when the batch reaches this many rows. Sized so even validation's
 /// worst-case event (~30 KB of properties + error payload) keeps a batch
@@ -37,14 +39,28 @@ pub struct Database {
 
 pub type SharedDatabase = Arc<Database>;
 
+pub struct IngestChannels {
+    pub events: Sender<ProcessedEvent>,
+    pub bot_events: Sender<BotEvent>,
+    pub heatmap_clicks: Sender<HeatmapClickRow>,
+}
+
+/// The inserter tasks only return once their ingest channel closes
+pub struct InserterHandles {
+    pub events: JoinHandle<()>,
+    pub bot_events: JoinHandle<()>,
+    pub heatmap_clicks: JoinHandle<()>,
+}
+
 impl Database {
-    /// Creates the database handle plus the event and bot-event ingest channels
+    /// Creates the database handle plus the event, bot-event and heatmap-click ingest channels
     pub async fn new(
         clickhouse: Arc<ClickHouseClient>,
         metrics: Option<Arc<MetricsCollector>>,
-    ) -> Result<(Self, Sender<ProcessedEvent>, Sender<BotEvent>, JoinHandle<()>, JoinHandle<()>)> {
+    ) -> Result<(Self, IngestChannels, InserterHandles)> {
         let (event_tx, event_rx) = mpsc::channel(EVENT_CHANNEL_CAPACITY);
         let (bot_event_tx, bot_event_rx) = mpsc::channel(BOT_CHANNEL_CAPACITY);
+        let (heatmap_click_tx, heatmap_click_rx) = mpsc::channel(HEATMAP_CHANNEL_CAPACITY);
 
         let client = clickhouse.inner().clone();
         let inserter_handle = tokio::spawn(run_inserter(
@@ -55,14 +71,33 @@ impl Database {
             metrics.clone(),
         ));
         let bot_inserter_handle = tokio::spawn(run_inserter(
-            client,
+            client.clone(),
             "analytics.bot_events",
             bot_event_rx,
             |event: BotEvent| Some(BotEventRow::from_bot(event)),
+            metrics.clone(),
+        ));
+        let heatmap_inserter_handle = tokio::spawn(run_inserter(
+            client,
+            "analytics.heatmap_clicks",
+            heatmap_click_rx,
+            Some,
             metrics,
         ));
 
-        Ok((Self { clickhouse }, event_tx, bot_event_tx, inserter_handle, bot_inserter_handle))
+        Ok((
+            Self { clickhouse },
+            IngestChannels {
+                events: event_tx,
+                bot_events: bot_event_tx,
+                heatmap_clicks: heatmap_click_tx,
+            },
+            InserterHandles {
+                events: inserter_handle,
+                bot_events: bot_inserter_handle,
+                heatmap_clicks: heatmap_inserter_handle,
+            },
+        ))
     }
 
     /// Fetch the current session of every visitor active within `window`, from `analytics.sessions`
@@ -209,6 +244,19 @@ impl Database {
 
     pub async fn insert_replay_segment(&self, row: SessionReplaySegmentRow) -> Result<()> {
         self.insert_one("analytics.session_replay_segments", &row).await
+    }
+
+    /// A plain insert: async_insert would buffer a snapshot of up to 40 MB in the server's queue
+    pub async fn insert_heatmap_capture(&self, row: HeatmapCaptureRow) -> Result<()> {
+        // The write streams up to 40 MB while the upload holds its capture link's row lock, so a
+        // stalled server has to time out there too, not only at the end
+        let timeout = Some(Duration::from_secs(HEATMAP_CAPTURE_TIMEOUT_SECS));
+        let mut insert = self.clickhouse.inner()
+            .insert::<HeatmapCaptureRow>("analytics.heatmap_captures")?
+            .with_timeouts(timeout, timeout);
+        insert.write(&row).await?;
+        insert.end().await?;
+        Ok(())
     }
 
     pub async fn insert_telemetry_ping(&self, row: TelemetryPingRow) -> Result<()> {
@@ -544,7 +592,7 @@ mod tests {
         assert!(timeout(Duration::from_secs(600), handle).await.is_err());
     }
 
-    #[tokio::test(start_paused = true)]
+    #[tokio::test]
     async fn transient_failure_then_recovery_loses_no_events() {
         let mock = Mock::new();
         mock.add(handlers::failure(http::StatusCode::INTERNAL_SERVER_ERROR));
@@ -559,16 +607,18 @@ mod tests {
         }
         drop(tx);
 
-        timeout(Duration::from_secs(120), handle)
+        timeout(Duration::from_secs(30), handle)
             .await
             .expect("inserter did not recover from transient failure")
             .expect("inserter task panicked");
 
         let rows: Vec<EventRow> = recording.collect().await;
-        assert_eq!(rows.len(), 3);
+        let mut session_ids: Vec<u64> = rows.iter().map(|r| r.session_id).collect();
+        session_ids.sort_unstable();
+        assert_eq!(session_ids, vec![0, 1, 2], "each buffered event should be inserted exactly once");
     }
 
-    #[tokio::test(start_paused = true)]
+    #[tokio::test]
     async fn poison_batch_is_dropped_and_does_not_block_later_batches() {
         let mock = Mock::new();
         let recording = mock.add(handlers::record());
@@ -583,19 +633,22 @@ mod tests {
         poison.timestamp = chrono::DateTime::from_timestamp(5_000_000_000, 0).unwrap();
         tx.send(poison).await.unwrap();
 
-        // Long enough for the flush period plus every rejected attempt.
-        tokio::time::sleep(Duration::from_secs(30)).await;
+        // Filling the batch flushes it on size, without waiting out the period.
+        for n in 1..INSERTER_MAX_ROWS as u64 {
+            tx.send(test_event(n)).await.unwrap();
+        }
 
-        tx.send(test_event(1)).await.unwrap();
+        let healthy = INSERTER_MAX_ROWS as u64;
+        tx.send(test_event(healthy)).await.unwrap();
         drop(tx);
 
-        timeout(Duration::from_secs(120), handle)
+        timeout(Duration::from_secs(30), handle)
             .await
             .expect("inserter blocked on poison batch")
             .expect("inserter task panicked");
 
         let rows: Vec<EventRow> = recording.collect().await;
-        assert_eq!(rows.len(), 1, "only the healthy row should be inserted");
-        assert_eq!(rows[0].session_id, 1);
+        assert_eq!(rows.len(), 1, "only the row after the poison batch should be inserted");
+        assert_eq!(rows[0].session_id, healthy);
     }
 }

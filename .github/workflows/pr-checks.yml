@@ -32,6 +32,8 @@ jobs:
               - 'backend/**'
             docs:
               - 'docs/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
             tracking-script:
               - 'static/analytics.js'
             translations:
@@ -50,7 +52,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "pnpm"
 
       - name: Install dependencies
@@ -79,7 +81,7 @@ jobs:
           workspaces: backend
 
       - name: Cargo check
-        run: cd backend && cargo check
+        run: cd backend && cargo check --locked
 
       - name: Cargo clippy # (|| true because clippy will block merges currently because we have a lot of warning, we should fix them and then remove || true)
         run: cd backend && cargo clippy || true
@@ -95,7 +97,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "pnpm"
 
       - name: Install dependencies
@@ -116,7 +118,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "pnpm"
 
       - name: Install dependencies
@@ -229,7 +231,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Verify translation keys against en.json
         run: node scripts/check-translations.js
@@ -243,7 +245,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Verify migration version numbers are unique
         run: node scripts/check-migration-versions.js

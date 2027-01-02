@@ -99,7 +99,7 @@ impl Config {
     pub fn new() -> Self {
         // Load environment variables from the root directory (parent of backend)
         let root_env_path = PathBuf::from("../.env");
-        dotenv::from_path(&root_env_path).ok();
+        dotenvy::from_path(&root_env_path).ok();
 
         let geo_enabled = env::var("ENABLE_GEOLOCATION")
             .map(|val| val.to_lowercase() == "true")

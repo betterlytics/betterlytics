@@ -8,13 +8,13 @@ import { createDataRetentionClampEmailTemplate } from '@/services/email/template
 import { createPasswordChangedEmailTemplate } from '@/services/email/template/password-changed-mail';
 import { createTwoFactorEnabledEmailTemplate } from '@/services/email/template/two-factor-enabled-mail';
 import { createTwoFactorDisabledEmailTemplate } from '@/services/email/template/two-factor-disabled-mail';
-import { createTwoFactorResetRequiredEmailTemplate } from '@/services/email/template/two-factor-reset-required-mail';
 import { createCreateSiteNudgeEmailTemplate } from '@/services/email/template/create-site-nudge-mail';
 import { createSetupHelpEmailTemplate } from '@/services/email/template/setup-help-mail';
 import { createFirstVisitorDetectedEmailTemplate } from '@/services/email/template/first-visitor-detected-mail';
 import type { EmailTemplate } from '@/services/email/types';
 import type { EmailTransportConfig } from '@/services/email/transport';
 import { createSubscriptionEndingSoonEmailTemplate } from './template/subscription-ending-soon-mail';
+import { createSubscriptionRenewalReminderEmailTemplate } from './template/subscription-renewal-reminder-mail';
 import { createSubscriptionPaymentCancelledEmailTemplate } from './template/subscription-payment-cancelled-mail';
 import { createInvitationAcceptedEmailTemplate } from './template/invitation-accepted-mail';
 import { createMemberRemovedEmailTemplate } from './template/member-removed-mail';
@@ -90,6 +90,11 @@ export const EMAIL_TYPES = {
     saasOnly: true,
     retry: DEFAULT_RETRY,
   },
+  'subscription-renewal-reminder': {
+    template: createSubscriptionRenewalReminderEmailTemplate,
+    saasOnly: true,
+    retry: DEFAULT_RETRY,
+  },
   'subscription-payment-cancelled': {
     template: createSubscriptionPaymentCancelledEmailTemplate,
     saasOnly: true,
@@ -117,11 +122,6 @@ export const EMAIL_TYPES = {
   },
   'two-factor-disabled': {
     template: createTwoFactorDisabledEmailTemplate,
-    saasOnly: false,
-    retry: URGENT_RETRY,
-  },
-  'two-factor-reset-required': {
-    template: createTwoFactorResetRequiredEmailTemplate,
     saasOnly: false,
     retry: URGENT_RETRY,
   },

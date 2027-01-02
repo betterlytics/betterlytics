@@ -46,4 +46,34 @@ describe('resolveBrowser', () => {
       expect(root, def.file).not.toMatch(/preserveAspectRatio="none"/);
     }
   });
+
+  it('resolves instagram to its hand-maintained file', () => {
+    const def = resolveBrowser('Instagram');
+    expect(def?.file).toBe('instagram.svg');
+    expect(def?.source).toBeUndefined();
+  });
+
+  it('resolves QQ Browser Mobile to its own entry, not the plain QQ Browser rule', () => {
+    expect(resolveBrowser('QQ Browser Mobile')?.label).toBe('QQ Browser Mobile');
+    expect(resolveBrowser('QQ Browser')?.label).toBe('QQ Browser');
+    expect(resolveBrowser('QQ Browser Mini')?.label).toBe('QQ Browser');
+  });
+
+  it('resolves the hand-maintained newcomers to their files', () => {
+    expect(resolveBrowser('Whale')?.file).toBe('whale.svg');
+    expect(resolveBrowser('Midori')?.file).toBe('midori.svg');
+    expect(resolveBrowser('Aloha Browser')?.file).toBe('aloha.svg');
+  });
+
+  it('does not treat a webview as a Chrome signal', () => {
+    expect(resolveBrowser('Chrome Mobile WebView')?.label).toBe('Google Chrome');
+    expect(resolveBrowser('Mobile Safari UI/WKWebView')?.label).toBe('Safari');
+    expect(resolveBrowser('BytedanceWebview')?.label).not.toBe('Google Chrome');
+  });
+
+  it('resolves TikTok, the family the parser emits for BytedanceWebview, to its hand-maintained file', () => {
+    const def = resolveBrowser('TikTok');
+    expect(def?.file).toBe('tiktok.svg');
+    expect(def?.source).toBeUndefined();
+  });
 });

@@ -28,7 +28,7 @@ export function ownHostsFrom(publicBaseUrl: string, statusPageDomain: string, wi
 const IPV4_LITERAL = /^\d{1,3}(\.\d{1,3}){3}$/;
 
 /**
- * The single reserved-host policy: middleware skips the custom-domain lookup for these hosts and
+ * The single reserved-host policy: the proxy skips the custom-domain lookup for these hosts and
  * the status page actions refuse to claim them.
  */
 export function isOwnHost(domain: string, own: OwnHosts): boolean {

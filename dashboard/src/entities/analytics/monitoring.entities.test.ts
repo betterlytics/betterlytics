@@ -42,10 +42,15 @@ describe('accepted status codes on monitor writes', () => {
     const result = MonitorCheckCreateSchema.parse({ url: MONITOR_URL });
     expect(result.acceptedStatusCodes).toEqual(['2xx']);
   });
+});
 
-  it('leaves the list out of a partial update that omits it', () => {
-    const result = MonitorCheckUpdateSchema.parse({ id: 'm1', name: 'Renamed' });
-    expect(result).not.toHaveProperty('acceptedStatusCodes');
+describe('monitor partial updates', () => {
+  it('leaves every setting out of a rename', () => {
+    expect(MonitorCheckUpdateSchema.parse({ id: 'm1', name: 'Renamed' })).toEqual({ id: 'm1', name: 'Renamed' });
+  });
+
+  it('leaves every other setting out of a pause', () => {
+    expect(MonitorCheckUpdateSchema.parse({ id: 'm1', isEnabled: false })).toEqual({ id: 'm1', isEnabled: false });
   });
 });
 

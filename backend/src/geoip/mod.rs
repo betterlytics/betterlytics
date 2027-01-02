@@ -19,6 +19,15 @@ pub struct GeoLocation {
     pub city: Option<String>,
 }
 
+// Svalbard is part of Norway, and MaxMind's SJ-21 becomes Norway's own NO-21
+fn normalize_country_code(iso_code: &str) -> String {
+    match iso_code {
+        "SJ" => "NO",
+        code => code,
+    }
+    .to_string()
+}
+
 #[derive(Clone)]
 pub struct GeoIpService {
     source: MmdbSource,
@@ -75,23 +84,20 @@ impl GeoIpService {
         };
 
         let result = if self.geolocation_mode.has_subdivisions() {
-            match reader.lookup::<geoip2::City>(ip) {
+            match reader.lookup(ip).and_then(|found| found.decode::<geoip2::City>()) {
                 Ok(Some(city)) => {
                     let country_code = city.country
-                        .and_then(|c| c.iso_code)
-                        .map(|s| s.to_string());
+                        .iso_code
+                        .map(normalize_country_code);
 
                     let subdivision_code = city.subdivisions
-                        .as_ref()
-                        .and_then(|subs| subs.first())
+                        .first()
                         .and_then(|sub| sub.iso_code)
                         .and_then(|sub_code| {
                             country_code.as_ref().map(|cc| format!("{}-{}", cc, sub_code))
                         });
 
-                    let city_name = city.city
-                        .and_then(|c| c.names)
-                        .and_then(|names| names.get("en").map(|s| s.to_string()));
+                    let city_name = city.city.names.english.map(|s| s.to_string());
 
                     GeoLocation {
                         country_code,
@@ -106,11 +112,11 @@ impl GeoIpService {
                 }
             }
         } else {
-            match reader.lookup::<geoip2::Country>(ip) {
+            match reader.lookup(ip).and_then(|found| found.decode::<geoip2::Country>()) {
                 Ok(Some(country)) => {
                     let country_code = country.country
-                        .and_then(|c| c.iso_code)
-                        .map(|s| s.to_string());
+                        .iso_code
+                        .map(normalize_country_code);
 
                     GeoLocation {
                         country_code,
@@ -133,6 +139,19 @@ impl GeoIpService {
 }
 
 #[cfg(test)]
+impl GeoIpService {
+    /// For tests that need an `EventProcessor` but no locations
+    pub fn disabled() -> Self {
+        let (_, watch_rx) = tokio::sync::watch::channel(None);
+        Self {
+            source: MmdbSource::new(None, watch_rx, READER_UPDATE_CHECK_INTERVAL),
+            cache: Cache::builder().max_capacity(CACHE_SIZE).build(),
+            geolocation_mode: GeolocationMode::Disabled,
+        }
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::geoip_updater::tests::minimal_mmdb;
@@ -146,6 +165,12 @@ mod tests {
             geolocation_mode: GeolocationMode::Countries,
         };
         (service, tx)
+    }
+
+    #[test]
+    fn svalbard_is_reported_as_norway() {
+        assert_eq!(normalize_country_code("SJ"), "NO");
+        assert_eq!(normalize_country_code("DK"), "DK");
     }
 
     #[test]

@@ -11,7 +11,7 @@ import {
 } from '@/app/status/shared/statusPageShell';
 
 /**
- * Custom-domain (tier-2) status host entry point. The middleware rewrites `/` on a host that has
+ * Custom-domain (tier-2) status host entry point. The proxy rewrites `/` on a host that has
  * a custom-domain row to `/status/domain/{host}` (see lib/status-host-routing.ts); this page still
  * answers 404 while that page is unpublished.
  */

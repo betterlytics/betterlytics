@@ -6,11 +6,13 @@ import {
   UserSettings,
   UserSettingsUpdateSchema,
 } from '@/entities/account/userSettings.entities';
+import type { TimeRangePresetValue } from '@/utils/timeRanges';
 import { withUserAuth, getCachedSession } from '@/auth/auth-actions';
 import * as UserSettingsService from '@/services/account/userSettings.service';
 import * as UserRepository from '@/repositories/postgres/user.repository';
 import { countUserSessions, invalidateOtherUserSessions } from '@/services/session.service';
 import { UserException } from '@/lib/exceptions';
+import { revalidateReleasedStatusPages } from '@/lib/statusPageRevalidation';
 import type { User } from '@/entities/auth/session.entities';
 import { setLocaleCookie } from '@/constants/cookies';
 import { Theme, AvatarMode } from '@prisma/client';
@@ -43,6 +45,13 @@ export const updateUserTimezoneAction = withUserAuth(
   },
 );
 
+export const updateUserDefaultDateRangeAction = withUserAuth(
+  async (user: User, input: { defaultDateRange: TimeRangePresetValue | null }): Promise<UserSettings> => {
+    const payload = UserSettingsUpdateSchema.required().pick({ defaultDateRange: true }).parse(input);
+    return UserSettingsService.updateUserSettings(user.id, payload);
+  },
+);
+
 export const updateUserAvatarAction = withUserAuth(
   async (user: User, input: { avatar: AvatarMode }): Promise<UserSettings> => {
     const payload = UserSettingsUpdateSchema.required().pick({ avatar: true }).parse(input);
@@ -64,7 +73,7 @@ export const getAccountDeletionBlockerAction = withUserAuth(
 );
 
 export const deleteUserAccountAction = withUserAuth(async (user: User): Promise<void> => {
-  return await UserSettingsService.deleteUser(user.id);
+  revalidateReleasedStatusPages(await UserSettingsService.deleteUser(user.id));
 });
 
 export const updateUserNameAction = withUserAuth(

@@ -43,11 +43,18 @@ import {
   Send,
   Tag,
   Radio,
+  Sparkles,
+  BotOff,
+  CircleDot,
 } from 'lucide-react';
 
 import { MCPIcon } from '@/components/icons';
 
 const UPTIME = '/features/uptime-monitoring';
+const REPLAY = '/features/session-replay';
+const ERRORS = '/features/error-tracking';
+const VITALS = '/features/core-web-vitals';
+const MCP = '/features/mcp';
 
 const CATEGORIES = [
   {
@@ -57,22 +64,25 @@ const CATEGORIES = [
       { id: 'visitors', icon: Users },
       { id: 'bounceRate', icon: TrendingDown },
       { id: 'trafficSources', icon: ArrowRightLeft },
+      { id: 'aiTraffic', icon: Sparkles },
       { id: 'location', icon: Globe },
       { id: 'devices', icon: Smartphone },
       { id: 'languages', icon: Languages },
       { id: 'filtering', icon: Filter },
       { id: 'realtimeData', icon: Activity },
-      { id: 'customEvents', icon: MousePointerClick },
+      { id: 'customEvents', icon: CircleDot },
       { id: 'utmTracking', icon: Target },
       { id: 'linkTracking', icon: Link2 },
       { id: 'globalProperties', icon: Tag },
+      { id: 'botFiltering', icon: BotOff },
     ],
   },
   {
     id: 'advancedAnalytics',
     features: [
-      { id: 'sessionReplay', icon: Video },
-      { id: 'errorTracking', icon: Bug },
+      { id: 'sessionReplay', icon: Video, href: REPLAY },
+      { id: 'heatmaps', icon: MousePointerClick },
+      { id: 'errorTracking', icon: Bug, href: ERRORS },
       { id: 'userJourneys', icon: GitBranch },
       { id: 'funnels', icon: TrendingUp },
       { id: 'annotations', icon: StickyNote },
@@ -84,7 +94,7 @@ const CATEGORIES = [
   {
     id: 'performanceMonitoring',
     features: [
-      { id: 'coreWebVitals', icon: Gauge },
+      { id: 'coreWebVitals', icon: Gauge, href: VITALS },
       { id: 'uptimeMonitoring', icon: MonitorCheck, href: UPTIME },
       { id: 'statusPages', icon: Radio, href: UPTIME },
       { id: 'sslMonitoring', icon: ShieldCheck, href: UPTIME },
@@ -119,7 +129,7 @@ const CATEGORIES = [
       { id: 'fullyManaged', icon: Cloud },
       { id: 'lightweightScript', icon: Zap },
       { id: 'highPerformance', icon: Gauge },
-      { id: 'mcpServer', icon: MCPIcon },
+      { id: 'mcpServer', icon: MCPIcon, href: MCP },
     ],
   },
   {

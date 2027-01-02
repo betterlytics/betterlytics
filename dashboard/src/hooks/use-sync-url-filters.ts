@@ -5,8 +5,9 @@ import { useBARouter } from '@/hooks/use-ba-router';
 import { useQueryFiltersContext } from '@/contexts/QueryFiltersContextProvider';
 import { useTimeRangeContext } from '@/contexts/TimeRangeContextProvider';
 import { useUserJourneyFilter } from '@/contexts/UserJourneyFilterContextProvider';
+import type { TimeRangePresetValue } from '@/utils/timeRanges';
 
-export function useSyncURLFilters() {
+export function useSyncURLFilters(defaultInterval: TimeRangePresetValue) {
   const searchParams = useSearchParams();
   const applyingFromUrlRef = useRef<boolean>(false);
 
@@ -43,7 +44,7 @@ export function useSyncURLFilters() {
 
       const encoded = Object.fromEntries(encodedFilterEntries);
 
-      const filters = BAFilterSearchParams.decode(encoded, timeZone);
+      const filters = BAFilterSearchParams.decode(encoded, timeZone, defaultInterval);
 
       if (filters.startDate && filters.endDate) {
         setPeriod(filters.startDate, filters.endDate);
@@ -131,17 +132,16 @@ export function useSyncURLFilters() {
         return true;
       });
 
-      const currentParamsString = searchParams?.toString() ?? '';
-      const nextParams = new URLSearchParams(currentParamsString);
-      URL_SEARCH_PARAMS.forEach((key) => nextParams.delete(key));
-      encodedFilters.forEach(([key, value]) => nextParams.set(key, value));
+      if (!BAFilterSearchParams.resolveUrlUpdate(searchParams?.toString() ?? '', encodedFilters)) return;
 
-      if (nextParams.toString() === currentParamsString) return;
+      // Built from the address at write time, so a param another component changed meanwhile is kept as it is
+      const updateRouteTimeout = setTimeout(() => {
+        const update = BAFilterSearchParams.resolveUrlUpdate(window.location.search, encodedFilters);
+        if (!update) return;
 
-      const updateRouteTimeout = setTimeout(
-        () => window.history.pushState(null, '', `?${nextParams.toString()}`),
-        10,
-      );
+        const updateHistory = update.addsHistoryEntry ? window.history.pushState : window.history.replaceState;
+        updateHistory.call(window.history, null, '', `?${update.search}`);
+      }, 10);
       return () => clearTimeout(updateRouteTimeout);
     } catch (error) {
       console.error('Failed to add filters:', error);

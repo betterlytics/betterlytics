@@ -1,5 +1,6 @@
+import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { createRouter, dashboardProcedure } from '@/trpc/init';
+import { createRouter, dashboardProcedure, memberDashboardProcedure } from '@/trpc/init';
 import {
   getMonitorChecksWithStatus,
   getMonitorCheck,
@@ -8,7 +9,9 @@ import {
   fetchMonitorIncidentSegments,
   fetchLatestMonitorTlsResult,
   fetchMonitorDailyUptime,
+  getMonitorDeletionImpact,
 } from '@/services/analytics/monitoring.service';
+import { getDashboardAlerts } from '@/services/analytics/dashboardAlerts.service';
 import { toMonitorUptimePresentation } from '@/presenters/toMonitorUptimeDays';
 import { BATimeZone } from '@/entities/analytics/analyticsQuery.entities';
 
@@ -49,10 +52,25 @@ export const monitorsRouter = createRouter({
       return await fetchLatestMonitorTlsResult(input.monitorId, ctx.authContext.siteId);
     }),
 
+  activeAlerts: dashboardProcedure.query(async ({ ctx }) => {
+    if (ctx.authContext.isDemo) return { hasDownMonitors: false };
+    return await getDashboardAlerts(ctx.authContext.dashboardId, ctx.authContext.siteId);
+  }),
+
   uptime: dashboardProcedure
     .input(z.object({ monitorId: z.string(), timezone: BATimeZone, days: z.number().optional().default(180) }))
     .query(async ({ ctx, input }) => {
       const rows = await fetchMonitorDailyUptime(input.monitorId, ctx.authContext.dashboardId, ctx.authContext.siteId, input.timezone, input.days);
       return toMonitorUptimePresentation(rows, input.timezone, input.days);
+    }),
+
+  // Same access as deleting a monitor, which viewers and public views can't do
+  deletionImpact: memberDashboardProcedure
+    .input(z.object({ monitorId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      if (ctx.authContext.role === 'viewer') {
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'You do not have permission to perform this action' });
+      }
+      return await getMonitorDeletionImpact(ctx.authContext.dashboardId, input.monitorId);
     }),
 });

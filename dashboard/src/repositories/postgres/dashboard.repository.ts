@@ -18,7 +18,8 @@ import {
 import { DEFAULT_DASHBOARD_SETTINGS } from '@/entities/dashboard/dashboardSettings.entities';
 import { DEFAULT_SITE_CONFIG_VALUES } from '@/entities/dashboard/siteConfig.entities';
 import { DashboardMember, DashboardMemberSchema } from '@/entities/dashboard/invitation.entities';
-import { DashboardRole } from '@prisma/client';
+import { DashboardMembership, DashboardMembershipSchema } from '@/entities/dashboard/mcpOAuth.entities';
+import { DashboardRole, type Prisma } from '@prisma/client';
 
 export async function findDashboardById(dashboardId: string): Promise<Dashboard> {
   try {
@@ -39,6 +40,7 @@ export async function findUserDashboardOrNull(data: DashboardFindByUserData): Pr
     where: {
       dashboardId: validatedData.dashboardId,
       userId: validatedData.userId,
+      deletedAt: null,
       dashboard: { deletedAt: null },
     },
   });
@@ -50,7 +52,7 @@ export async function findUserDashboardOrNull(data: DashboardFindByUserData): Pr
 
 export async function findUserDashboardWithDashboardOrNull(data: DashboardFindByUserData) {
   const rel = await prisma.userDashboard.findFirst({
-    where: { dashboardId: data.dashboardId, userId: data.userId, dashboard: { deletedAt: null } },
+    where: { dashboardId: data.dashboardId, userId: data.userId, deletedAt: null, dashboard: { deletedAt: null } },
     include: { dashboard: true },
   });
 
@@ -67,6 +69,7 @@ export async function findFirstUserDashboard(userId: string): Promise<Dashboard 
     const prismaUserDashboard = await prisma.userDashboard.findFirst({
       where: {
         userId,
+        deletedAt: null,
         dashboard: { deletedAt: null },
       },
       include: {
@@ -90,6 +93,7 @@ export async function findSoleUserDashboard(userId: string): Promise<Dashboard |
     const prismaUserDashboards = await prisma.userDashboard.findMany({
       where: {
         userId,
+        deletedAt: null,
         dashboard: { deletedAt: null },
       },
       include: {
@@ -114,13 +118,14 @@ export async function findAllUserDashboards(userId: string): Promise<DashboardWi
     const prismaUserDashboards = await prisma.userDashboard.findMany({
       where: {
         userId,
+        deletedAt: null,
         dashboard: { deletedAt: null },
       },
       include: {
         dashboard: {
           include: {
             _count: {
-              select: { userAccess: true },
+              select: { userAccess: { where: { deletedAt: null } } },
             },
           },
         },
@@ -142,14 +147,39 @@ export async function findAllUserDashboards(userId: string): Promise<DashboardWi
   }
 }
 
+/** The user's live memberships on dashboards that aren't deleted, newest membership first. */
+export async function findUserMemberships(userId: string): Promise<DashboardMembership[]> {
+  const rows = await prisma.userDashboard.findMany({
+    where: { userId, deletedAt: null, dashboard: { deletedAt: null } },
+    select: {
+      role: true,
+      dashboard: {
+        select: { id: true, siteId: true, domain: true, settings: { select: { aiAccessEnabled: true } } },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  return rows.map((row) =>
+    DashboardMembershipSchema.parse({
+      dashboardId: row.dashboard.id,
+      siteId: row.dashboard.siteId,
+      domain: row.dashboard.domain,
+      role: row.role,
+      // settings are created on first read, and AI access starts on
+      aiAccessEnabled: row.dashboard.settings?.aiAccessEnabled ?? true,
+    }),
+  );
+}
+
+function ownedDashboardsWhere(userId: string): Prisma.UserDashboardWhereInput {
+  return { userId, role: 'owner', deletedAt: null, dashboard: { deletedAt: null } };
+}
+
 export async function findOwnedDashboards(userId: string): Promise<Dashboard[]> {
   try {
     const prismaUserDashboards = await prisma.userDashboard.findMany({
-      where: {
-        userId,
-        role: 'owner',
-        dashboard: { deletedAt: null },
-      },
+      where: ownedDashboardsWhere(userId),
       include: {
         dashboard: true,
       },
@@ -171,6 +201,7 @@ export async function findMemberDashboardsCount(userId: string): Promise<number>
       where: {
         userId,
         role: { notIn: ['owner'] },
+        deletedAt: null,
         dashboard: { deletedAt: null },
       },
     });
@@ -182,44 +213,70 @@ export async function findMemberDashboardsCount(userId: string): Promise<number>
   }
 }
 
-export async function createDashboard(data: DashboardWriteData): Promise<Dashboard> {
-  try {
-    const validatedData = DashboardWriteSchema.parse(data);
-
-    const prismaDashboard = await prisma.dashboard.create({
-      data: {
-        domain: validatedData.domain,
-        siteId: validatedData.siteId,
-        userAccess: {
-          create: {
-            userId: validatedData.userId,
-            role: 'owner',
-          },
-        },
-        settings: {
-          create: {
-            ...DEFAULT_DASHBOARD_SETTINGS,
-          },
-        },
-        config: {
-          create: {
-            ...DEFAULT_SITE_CONFIG_VALUES,
-          },
+async function createDashboardWith(tx: Prisma.TransactionClient, data: DashboardWriteData): Promise<Dashboard> {
+  const prismaDashboard = await tx.dashboard.create({
+    data: {
+      domain: data.domain,
+      siteId: data.siteId,
+      userAccess: {
+        create: {
+          userId: data.userId,
+          role: 'owner',
         },
       },
-    });
+      settings: {
+        create: {
+          ...DEFAULT_DASHBOARD_SETTINGS,
+        },
+      },
+      config: {
+        create: {
+          ...DEFAULT_SITE_CONFIG_VALUES,
+        },
+      },
+    },
+  });
 
-    return DashboardSchema.parse(prismaDashboard);
+  return DashboardSchema.parse(prismaDashboard);
+}
+
+export async function createDashboard(data: DashboardWriteData): Promise<Dashboard> {
+  try {
+    return await createDashboardWith(prisma, DashboardWriteSchema.parse(data));
   } catch (error) {
     console.error('Error creating dashboard:', error);
     throw new Error('Failed to create dashboard.');
   }
 }
 
+/**
+ * Marks onboarding complete and creates the user's first dashboard in one transaction. The claim only matches
+ * while onboarding is open, so a concurrent call waits on the user row and then claims nothing.
+ * `assertWithinLimit` gets the owned dashboard count and throws to refuse; any throw rolls the claim back.
+ * Returns null when onboarding was already complete.
+ */
+export async function createDashboardCompletingOnboarding(
+  data: DashboardWriteData,
+  assertWithinLimit: (ownedCount: number) => Promise<void>,
+): Promise<Dashboard | null> {
+  const validatedData = DashboardWriteSchema.parse(data);
+  return prisma.$transaction(async (tx) => {
+    const claimed = await tx.user.updateMany({
+      where: { id: validatedData.userId, onboardingCompletedAt: null },
+      data: { onboardingCompletedAt: new Date() },
+    });
+    if (claimed.count === 0) return null;
+
+    await assertWithinLimit(await tx.userDashboard.count({ where: ownedDashboardsWhere(validatedData.userId) }));
+
+    return createDashboardWith(tx, validatedData);
+  });
+}
+
 export async function getUserSiteIds(userId: string): Promise<string[]> {
   try {
     const dashboards = await prisma.userDashboard.findMany({
-      where: { userId, dashboard: { deletedAt: null } },
+      where: { userId, deletedAt: null, dashboard: { deletedAt: null } },
       include: {
         dashboard: {
           select: { siteId: true },
@@ -240,6 +297,7 @@ export async function findDashboardOwner(dashboardId: string): Promise<{ userId:
       where: {
         dashboardId,
         role: 'owner',
+        deletedAt: null,
         dashboard: { deletedAt: null },
       },
       select: { userId: true },
@@ -265,6 +323,7 @@ export async function getOwnedSitesWithDomain(
       where: {
         userId,
         role: 'owner',
+        deletedAt: null,
         dashboard: includeDeleted ? {} : { deletedAt: null },
       },
       select: {
@@ -284,12 +343,32 @@ export async function getOwnedSitesWithDomain(
   }
 }
 
-export async function deleteDashboard(dashboardId: string): Promise<void> {
+/**
+ * The one place a dashboard is deleted: soft-deletes the dashboards, releases their live status pages'
+ * slugs and custom domains, and cancels pending invitations. The pages share the dashboards' deletedAt
+ * so a restore can tell them from pages the owner deleted earlier. Returns the released slugs.
+ */
+export async function softDeleteDashboardsWith(
+  tx: Prisma.TransactionClient,
+  dashboardIds: string[],
+): Promise<string[]> {
+  const deletedAt = new Date();
+  await tx.dashboard.updateMany({ where: { id: { in: dashboardIds }, deletedAt: null }, data: { deletedAt } });
+  const released = await tx.statusPage.updateManyAndReturn({
+    where: { dashboardId: { in: dashboardIds }, deletedAt: null },
+    data: { deletedAt },
+    select: { slug: true },
+  });
+  await tx.dashboardInvitation.updateMany({
+    where: { dashboardId: { in: dashboardIds }, status: 'pending' },
+    data: { status: 'cancelled' },
+  });
+  return released.map((page) => page.slug);
+}
+
+export async function deleteDashboard(dashboardId: string): Promise<string[]> {
   try {
-    await prisma.dashboard.update({
-      where: { id: dashboardId },
-      data: { deletedAt: new Date() },
-    });
+    return await prisma.$transaction((tx) => softDeleteDashboardsWith(tx, [dashboardId]));
   } catch (error) {
     console.error(`Error deleting dashboard ${dashboardId}:`, error);
     throw new Error(`Failed to delete dashboard ${dashboardId}.`);
@@ -330,6 +409,7 @@ export async function findOnboardingDashboardCandidates(
         userAccess: {
           some: {
             role: 'owner',
+            deletedAt: null,
             user: { deletedAt: null, disabledAt: null },
           },
         },
@@ -340,7 +420,7 @@ export async function findOnboardingDashboardCandidates(
         domain: true,
         createdAt: true,
         userAccess: {
-          where: { role: 'owner', user: { deletedAt: null, disabledAt: null } },
+          where: { role: 'owner', deletedAt: null, user: { deletedAt: null, disabledAt: null } },
           orderBy: { createdAt: 'asc' },
           take: 1,
           select: {
@@ -411,7 +491,7 @@ export async function findAllDashboardsWithSiteConfig(): Promise<DashboardWithSi
 export async function findDashboardMembers(dashboardId: string): Promise<DashboardMember[]> {
   try {
     const members = await prisma.userDashboard.findMany({
-      where: { dashboardId },
+      where: { dashboardId, deletedAt: null },
       include: {
         user: {
           select: {
@@ -467,26 +547,32 @@ export async function updateMemberRole(
   dashboardId: string,
   userId: string,
   role: DashboardRole,
+  options: { revokeHeatmapCaptureLinks: boolean },
 ): Promise<DashboardMember> {
   try {
-    const member = await prisma.userDashboard.update({
-      where: {
-        userId_dashboardId: {
-          userId,
-          dashboardId,
-        },
-      },
-      data: { role },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            image: true,
+    const member = await prisma.$transaction(async (tx) => {
+      const liveMember = await tx.userDashboard.findFirstOrThrow({
+        where: { userId, dashboardId, deletedAt: null },
+        select: { id: true },
+      });
+      const updated = await tx.userDashboard.update({
+        where: { id: liveMember.id },
+        data: { role },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              image: true,
+            },
           },
         },
-      },
+      });
+      if (options.revokeHeatmapCaptureLinks) {
+        await tx.heatmapCaptureLink.deleteMany({ where: { dashboardId, createdById: userId } });
+      }
+      return updated;
     });
 
     return DashboardMemberSchema.parse(member);
@@ -496,15 +582,15 @@ export async function updateMemberRole(
   }
 }
 
-export async function removeMember(dashboardId: string, userId: string): Promise<void> {
+export async function removeMember(dashboardId: string, userId: string, removedById: string): Promise<void> {
   try {
-    await prisma.userDashboard.delete({
-      where: {
-        userId_dashboardId: {
-          userId,
-          dashboardId,
-        },
-      },
+    await prisma.$transaction(async (tx) => {
+      const { count } = await tx.userDashboard.updateMany({
+        where: { userId, dashboardId, deletedAt: null },
+        data: { deletedAt: new Date(), deletedById: removedById },
+      });
+      if (count === 0) throw new Error('No live membership to remove');
+      await tx.heatmapCaptureLink.deleteMany({ where: { dashboardId, createdById: userId } });
     });
   } catch (error) {
     console.error('Error removing member:', error);

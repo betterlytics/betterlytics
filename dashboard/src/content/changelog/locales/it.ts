@@ -1,5 +1,503 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v161ChangelogEntryIt: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.6.1',
+    releasedAt: '2026-12-12',
+    title: 'Fatturazione annuale e una mappa mondiale più dettagliata',
+    summary:
+      'I piani Plus e Business ora sono disponibili anche con fatturazione annuale e 2 mesi gratis. Questa versione aggiunge inoltre decine di paesi e territori mancanti alla mappa mondiale, mostra i nomi dei paesi quando filtri per paese e corregge un paio di piccoli problemi.',
+  },
+  sections: [
+    {
+      id: 'v161-new-features',
+      title: 'Nuove funzionalità',
+      blocks: [
+        {
+          type: 'list',
+          items: ['I piani Plus e Business ora sono disponibili anche con fatturazione annuale e 2 mesi gratis.'],
+        },
+      ],
+    },
+    {
+      id: 'v161-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'La mappa mondiale è stata ridisegnata con più dettagli e ora include decine di paesi e territori che prima mancavano, come Hong Kong, Singapore e molti stati insulari.',
+            'Quando filtri per paese, ora vedi nomi e bandiere invece dei codici, e puoi cercare un paese per nome.',
+            'Le heatmap ora salvano meno dettagli su ogni clic.',
+            'Vari miglioramenti di usabilità in tutta la dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-fixes',
+      title: 'Correzioni',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            "Quando cambi piano, le email di avviso sull'utilizzo ora si basano sul nuovo limite di eventi.",
+            "Le visite dai browser in-app su iOS ora compaiono con l'icona di Safari invece di quella di Chrome, e il browser in-app di TikTok ha un'icona tutta sua.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-security',
+      title: 'Sicurezza',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Aggiornamenti generali di sicurezza e delle dipendenze per mantenere Betterlytics stabile e sicuro.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v161ChangelogModalIt: ChangelogEntryData = {
+  metadata: v161ChangelogEntryIt.metadata,
+  sections: [
+    {
+      id: 'v161-modal-new-features',
+      title: 'Nuove funzionalità',
+      blocks: [
+        {
+          type: 'list',
+          items: ['I piani Plus e Business ora sono disponibili anche con fatturazione annuale e 2 mesi gratis.'],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'La mappa mondiale ora include decine di paesi e territori che prima mancavano.',
+            'Quando filtri per paese, vedi nomi e bandiere invece dei codici.',
+            'Le heatmap ora salvano meno dettagli su ogni clic.',
+            'Vari miglioramenti di usabilità in tutta la dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-fixes',
+      title: 'Correzioni',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            "Gli avvisi sull'utilizzo si basano sul nuovo limite di eventi quando cambi piano.",
+            "I browser in-app su iOS compaiono con l'icona di Safari invece di quella di Chrome.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-security',
+      title: 'Sicurezza',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Aggiornamenti generali di sicurezza e delle dipendenze per mantenere Betterlytics stabile e sicuro.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v160ChangelogEntryIt: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.6.0',
+    releasedAt: '2026-11-29',
+    title: 'Heatmap dei clic e login MCP',
+    summary:
+      "Betterlytics ora include le heatmap, che mostrano dove cliccano i visitatori in ogni pagina, e i client MCP come Claude e Cursor possono collegarsi semplicemente effettuando l'accesso. Questa versione trasforma anche i token MCP in token di accesso personali, che qualsiasi membro può creare.",
+  },
+  sections: [
+    {
+      id: 'v160-new-features',
+      title: 'Nuove funzionalità',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Sono arrivate le heatmap. Scopri dove cliccano i visitatori in ogni pagina, su desktop, tablet e mobile.',
+            'Le heatmap vengono sovrapposte a una cattura della pagina che crei direttamente dalla dashboard, e puoi scegliere tra le catture precedenti.',
+            'Le heatmap si attivano solo se lo decidi tu e i clic non vengono collegati a singoli visitatori o sessioni.',
+            "Collega Claude, Cursor e altri client MCP a Betterlytics semplicemente effettuando l'accesso, e scegli quali dashboard possono consultare.",
+            'Gestisci le tue connessioni MCP dalla nuova scheda MCP nelle impostazioni utente.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            "I token MCP ora sono token di accesso personali e qualsiasi membro, anche chi ha accesso in sola lettura, può crearne uno dalle proprie impostazioni utente. Ogni token può leggere solo ciò che vede chi l'ha creato.",
+            'Puoi cambiare le dashboard a cui accede un token senza doverlo sostituire.',
+            'I token MCP esistenti ora appartengono al membro che li ha creati e smettono di funzionare se quel membro non fa più parte della dashboard.',
+            "Proprietari e amministratori possono disattivare l'accesso MCP per una dashboard e vedere tutte le connessioni e i token che vi hanno accesso.",
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v160ChangelogModalIt: ChangelogEntryData = {
+  metadata: v160ChangelogEntryIt.metadata,
+  sections: [
+    {
+      id: 'v160-modal-new-features',
+      title: 'Nuove funzionalità',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Sono arrivate le heatmap. Scopri dove cliccano i visitatori in ogni pagina, su desktop, tablet e mobile.',
+            'Le heatmap vengono sovrapposte a una cattura della pagina che crei direttamente dalla dashboard, e puoi scegliere tra le catture precedenti.',
+            'Le heatmap si attivano solo se lo decidi tu e i clic non vengono collegati a singoli visitatori o sessioni.',
+            "Collega Claude, Cursor e altri client MCP a Betterlytics semplicemente effettuando l'accesso, e scegli quali dashboard possono consultare.",
+            'Gestisci le tue connessioni MCP dalla nuova scheda MCP nelle impostazioni utente.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-modal-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            "I token MCP ora sono token di accesso personali e qualsiasi membro, anche chi ha accesso in sola lettura, può crearne uno dalle proprie impostazioni utente. Ogni token può leggere solo ciò che vede chi l'ha creato.",
+            'Puoi cambiare le dashboard a cui accede un token senza doverlo sostituire.',
+            'I token MCP esistenti ora appartengono al membro che li ha creati e smettono di funzionare se quel membro non fa più parte della dashboard.',
+            "Proprietari e amministratori possono disattivare l'accesso MCP per una dashboard e vedere tutte le connessioni e i token che vi hanno accesso.",
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v154ChangelogEntryIt: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.5.4',
+    releasedAt: '2026-11-25',
+    title: 'Dati più puliti e correzioni alla mappa',
+    summary:
+      'Meno visite di bot finiscono nelle tue statistiche e le proprietà non valide degli eventi personalizzati vengono ora gestite meglio. Questa versione semplifica anche la revoca del consenso al session replay e corregge alcuni problemi relativi alla mappa mondiale e alle metriche di riepilogo del report Siti di riferimento.',
+  },
+  sections: [
+    {
+      id: 'v154-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Il filtro anti-bot ora intercetta più visite automatizzate.',
+            'Le proprietà non valide degli eventi personalizzati vengono ora gestite meglio.',
+            'Quando un visitatore revoca il consenso al session replay, la registrazione ora si interrompe subito, anche nelle altre schede aperte.',
+            'Quando elimini una dashboard, gli indirizzi e i domini personalizzati delle sue pagine di stato vengono ora liberati, così puoi riutilizzarli.',
+            'Vari miglioramenti di usabilità in tutta la dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v154-fixes',
+      title: 'Correzioni',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Risolto un problema per cui i paesi con visitatori a volte potevano apparire neri sulla mappa mondiale.',
+            'Le metriche di riepilogo del report Siti di riferimento ora contano ogni sessione una sola volta.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v154-security',
+      title: 'Sicurezza',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Aggiornamenti generali di sicurezza e delle dipendenze per mantenere Betterlytics stabile e sicuro.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v154ChangelogModalIt: ChangelogEntryData = {
+  metadata: v154ChangelogEntryIt.metadata,
+  sections: [
+    {
+      id: 'v154-modal-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Il filtro anti-bot ora intercetta più visite automatizzate.',
+            'Le proprietà non valide degli eventi personalizzati vengono ora gestite meglio.',
+            'Quando un visitatore revoca il consenso al session replay, la registrazione ora si interrompe subito, anche nelle altre schede aperte.',
+            'Quando elimini una dashboard, gli indirizzi e i domini personalizzati delle sue pagine di stato vengono ora liberati, così puoi riutilizzarli.',
+            'Vari miglioramenti di usabilità in tutta la dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v154-modal-fixes',
+      title: 'Correzioni',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Risolto un problema per cui i paesi con visitatori a volte potevano apparire neri sulla mappa mondiale.',
+            'Le metriche di riepilogo del report Siti di riferimento ora contano ogni sessione una sola volta.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v154-modal-security',
+      title: 'Sicurezza',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Aggiornamenti generali di sicurezza e delle dipendenze per mantenere Betterlytics stabile e sicuro.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v153ChangelogEntryIt: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.5.3',
+    releasedAt: '2026-11-08',
+    title: 'Miglioramenti al monitoraggio e alla mappa',
+    summary:
+      "La barra laterale ora segnala quando un monitor è offline, e le percentuali di uptime sono più precise e coincidono ovunque compaiano. Questa versione blocca anche un'ondata di referrer spam, perfeziona la mappa geografica e corregge alcuni problemi nel monitoraggio e nel report Siti di riferimento.",
+  },
+  sections: [
+    {
+      id: 'v153-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'La voce Monitoraggio nella barra laterale ora mostra un pallino rosso finché uno dei tuoi monitor è offline.',
+            'Il tempo in cui un monitor non veniva controllato non conta più né come uptime né come downtime.',
+            'Quando elimini un monitor, ora ricevi un avviso se è usato in una pagina di stato.',
+            'I controlli di uptime sono ora più affidabili.',
+            "Il filtro anti-bot ora blocca un'ondata di referrer spam che compariva come visite false tra i tuoi siti di riferimento.",
+            'I popup e i filtri della mappa geografica non finiscono più nascosti dietro altri elementi della pagina.',
+            'Vari miglioramenti di usabilità in tutta la dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v153-fixes',
+      title: 'Correzioni',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            "Risolto un problema per cui le percentuali di uptime potevano differire leggermente da una schermata all'altra.",
+            'I visitatori dalle Svalbard vengono ora attribuiti correttamente alla Norvegia.',
+            'Le impostazioni degli avvisi di un monitor ora mostrano correttamente a chi vengono inviati gli avvisi via email.',
+            'I filtri per sorgente referrer ora mostrano correttamente il nome della categoria, ad esempio "AI" o "Ricerca".',
+            'Nella tabella dei siti di riferimento, le righe "Sconosciuto" non mostrano più il valore di confronto relativo al traffico diretto.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v153ChangelogModalIt: ChangelogEntryData = {
+  metadata: v153ChangelogEntryIt.metadata,
+  sections: [
+    {
+      id: 'v153-modal-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Un pallino rosso nella barra laterale segnala quando un monitor è offline.',
+            "L'uptime non conta più il tempo in cui un monitor non veniva controllato.",
+            'Quando elimini un monitor, ricevi un avviso se è usato in una pagina di stato.',
+            'Controlli di uptime più affidabili.',
+            "Un'ondata di referrer spam ora viene bloccata.",
+            'I popup e i filtri della mappa geografica non finiscono più nascosti.',
+            'Vari miglioramenti di usabilità in tutta la dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v153-modal-fixes',
+      title: 'Correzioni',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Le percentuali di uptime ora coincidono ovunque.',
+            'I visitatori dalle Svalbard vengono attribuiti correttamente alla Norvegia.',
+            'Le impostazioni degli avvisi dei monitor mostrano il destinatario email corretto.',
+            'I filtri per sorgente referrer mostrano il nome di categoria corretto.',
+            'I referrer sconosciuti non mostrano più il valore di confronto del traffico diretto.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v152ChangelogEntryIt: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.5.2',
+    releasedAt: '2026-10-28',
+    title: 'Traffico AI e rilevamento dei rage click',
+    summary:
+      'Le visite provenienti da assistenti AI come ChatGPT e Claude hanno ora una categoria di traffico dedicata, e il session replay può rilevare i rage click per aiutarti a individuare i visitatori frustrati. Questa versione porta anche suggerimenti più intelligenti nei filtri, un nuovo strumento MCP per le metriche delle sessioni, avvisi SSL più chiari e una serie di correzioni legate al fuso orario.',
+  },
+  sections: [
+    {
+      id: 'v152-new-features',
+      title: 'Nuove funzionalità',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Le visite provenienti da assistenti AI come ChatGPT, Claude, Gemini, Perplexity e Copilot sono state spostate in una categoria AI dedicata.',
+            'Il session replay ora rileva i rage click (clic di frustrazione), che si verificano quando un visitatore clicca ripetutamente sullo stesso punto in rapida successione.',
+            'Ora puoi mostrare o nascondere le annotazioni sul grafico della Panoramica.',
+            "Le pagine di stato possono ora usare un'intestazione trasparente che si fonde con la pagina.",
+            'Un nuovo strumento MCP permette al tuo assistente AI di analizzare frequenza di rimbalzo, durata della visita, pagine per sessione e pagine di ingresso e di uscita, suddivise per dispositivo, area geografica, sito di riferimento o campagna.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v152-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'I suggerimenti dei filtri ora mostrano fino a 200 valori, a partire da quelli più comuni.',
+            'I session replay non salvano più la query string né il frammento # degli URL delle pagine.',
+            "Il session replay ora registra in modo più affidabile quando i visitatori passano rapidamente da una pagina all'altra.",
+            'Il player del session replay ha un aspetto rinnovato, con un nuovo cursore e animazioni dei clic.',
+            'Quando un monitor va in errore per un problema con il certificato SSL, i relativi avvisi e incidenti ora indicano con precisione di quale problema si tratta.',
+            "Dopo l'accesso ora torni direttamente alla pagina che stavi cercando di aprire.",
+            'Vari miglioramenti di usabilità in tutta la dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v152-fixes',
+      title: 'Correzioni',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'I grafici ora seguono in modo più coerente il fuso orario selezionato.',
+            'I filtri ora trattano % e _ come caratteri normali. In precedenza questi simboli potevano fungere da caratteri wildcard nascosti e trovare corrispondenze che andavano oltre il testo digitato. Usa * come carattere wildcard.',
+            'Con la cattura degli errori della console attivata, gli errori registrati con console.error ora mostrano il messaggio effettivo e lo stack trace invece di {}.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v152ChangelogModalIt: ChangelogEntryData = {
+  metadata: v152ChangelogEntryIt.metadata,
+  sections: [
+    {
+      id: 'v152-modal-new-features',
+      title: 'Nuove funzionalità',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Le visite provenienti da assistenti AI hanno ora una categoria AI dedicata.',
+            'Il session replay ora rileva i rage click (clic di frustrazione).',
+            'Mostra o nascondi le annotazioni sul grafico della Panoramica.',
+            "Le pagine di stato possono usare un'intestazione trasparente.",
+            'Un nuovo strumento MCP fornisce metriche delle sessioni come frequenza di rimbalzo e durata della visita.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v152-modal-improvements',
+      title: 'Miglioramenti',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'I suggerimenti dei filtri mostrano prima i valori più comuni.',
+            'I session replay non salvano più le query string né i frammenti degli URL.',
+            'Il session replay registra in modo più affidabile durante la navigazione rapida tra le pagine.',
+            'Il player del session replay ha un aspetto rinnovato.',
+            'Gli avvisi SSL ora indicano con precisione il problema del certificato.',
+            "Dopo l'accesso torni direttamente alla pagina che stavi cercando di aprire.",
+            'Vari miglioramenti di usabilità in tutta la dashboard.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v152-modal-fixes',
+      title: 'Correzioni',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'I grafici seguono in modo più coerente il fuso orario selezionato.',
+            'I filtri trattano % e _ come caratteri normali.',
+            'Gli errori della console catturati ora mostrano il messaggio effettivo e lo stack trace.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const v151ChangelogEntryIt: ChangelogEntryData = {
   metadata: {
     version: 'v1.5.1',
@@ -688,9 +1186,14 @@ const v144ChangelogEntryIt: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalIt = v151ChangelogModalIt;
+export const latestChangelogModalIt = v161ChangelogModalIt;
 
 export const changelogEntriesIt: readonly ChangelogEntryData[] = [
+  v161ChangelogEntryIt,
+  v160ChangelogEntryIt,
+  v154ChangelogEntryIt,
+  v153ChangelogEntryIt,
+  v152ChangelogEntryIt,
   v151ChangelogEntryIt,
   v150ChangelogEntryIt,
   v149ChangelogEntryIt,

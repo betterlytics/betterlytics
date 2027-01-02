@@ -5,12 +5,6 @@ import {
   ReferrerTrafficBySourceRowSchema,
   TopChannel,
   TopChannelSchema,
-  DailyReferralSessionsRow,
-  DailyReferralSessionsRowSchema,
-  DailyReferralPercentageRow,
-  DailyReferralPercentageRowSchema,
-  DailyReferralSessionDurationRow,
-  DailyReferralSessionDurationRowSchema,
   ReferrerUrlRollupRow,
   ReferrerUrlRollupRowSchema,
 } from '@/entities/analytics/referrers.entities';
@@ -18,6 +12,8 @@ import { clickhouse } from '@/lib/clickhouse';
 import { BAQuery } from '@/lib/ba-query';
 import { safeSql, SQL } from '@/lib/safe-sql';
 import { BASiteQuery } from '@/entities/analytics/analyticsQuery.entities';
+import { BASessionQuery } from '@/lib/ba-session-query';
+import { SessionMetricSql } from '@/lib/session-metrics-sql';
 
 /**
  * Get the distribution of referrers by source type using unique sessions
@@ -101,64 +97,43 @@ export async function getReferrerTrafficTrendBySource(
 }
 
 /**
- * Get detailed referrer data for the table display
- * Including visits, bounce rate, and visit duration by referrer source
+ * Get detailed referrer data for the table display: visits, bounce rate and visit duration per
+ * referrer, from the sessions table so each row matches the Overview filtered to that referrer.
  */
 export async function getReferrerTableData(siteQuery: BASiteQuery, limit: number = 100): Promise<any[]> {
   const { siteId, queryFilters, startDateTime, endDateTime } = siteQuery;
-  const filters = BAQuery.getFilterQuery(queryFilters);
-  const { sample } = await BAQuery.getSampling(siteQuery.siteId, startDateTime, endDateTime);
+
+  const sessionSubQuery = BASessionQuery.getSessionTableSubQuery(
+    [
+      'session_start',
+      'session_end',
+      'pageview_count',
+      'referrer_source_effective',
+      'referrer_source_name',
+      'referrer_url',
+    ],
+    queryFilters,
+    siteId,
+    startDateTime,
+    endDateTime,
+  );
 
   const query = safeSql`
-    WITH session_data AS (
-      SELECT
-        session_id,
-        referrer_source_effective as source_type,
-        referrer_source_name as source_name,
-        referrer_url as source_url,
-        count() as page_count,
-        if(count() > 1,
-          dateDiff('second', min(timestamp), max(timestamp)),
-          0
-        ) as duration_seconds,
-        any(_sample_factor) as _sample_factor
-      FROM analytics.events ${sample}
-      WHERE site_id = {site_id:String}
-        AND timestamp BETWEEN {start:DateTime} AND {end:DateTime}
-        AND referrer_source_effective != 'internal'
-        AND ${SQL.AND(filters)}
-      GROUP BY session_id, source_type, source_name, source_url
-    )
     SELECT
-      source_type,
-      source_name,
-      source_url,
-      count() * any(_sample_factor) as visits,
-      if(count() > 0,
-        round((count() - countIf(page_count > 1)) / count() * 100, 1),
-        0
-      ) as bounce_rate,
-      if(countIf(page_count > 1) > 0,
-        avgIf(duration_seconds, page_count > 1),
-        0
-      ) as avg_visit_duration
-    FROM session_data
+      referrer_source_effective AS source_type,
+      referrer_source_name AS source_name,
+      referrer_url AS source_url,
+      ${SessionMetricSql.sessions} AS visits,
+      round(${SessionMetricSql.bounceRate}, 1) AS bounce_rate,
+      round(${SessionMetricSql.avgVisitDuration}) AS avg_visit_duration
+    FROM ${sessionSubQuery}
+    WHERE referrer_source_effective != 'internal'
     GROUP BY source_type, source_name, source_url
     ORDER BY visits DESC
-    LIMIT {limit:UInt32}
+    LIMIT ${SQL.UInt32({ limit })}
   `;
 
-  const result = (await clickhouse
-    .query(query.taggedSql, {
-      params: {
-        ...query.taggedParams,
-        site_id: siteId,
-        start: startDateTime,
-        end: endDateTime,
-        limit,
-      },
-    })
-    .toPromise()) as any[];
+  const result = (await clickhouse.query(query.taggedSql, { params: query.taggedParams }).toPromise()) as any[];
 
   return result;
 }
@@ -259,158 +234,6 @@ export async function getTopChannels(siteQuery: BASiteQuery, limit: number = 10)
     .toPromise()) as any[];
 
   return TopChannelSchema.array().parse(result);
-}
-
-/**
- * Get daily referral sessions chart data (aggregated across all sources)
- */
-export async function getDailyReferralSessions(siteQuery: BASiteQuery): Promise<DailyReferralSessionsRow[]> {
-  const { siteId, queryFilters, granularity, timezone, startDateTime, endDateTime } = siteQuery;
-  const { range, fill, timeWrapper, granularityFunc } = BAQuery.getTimestampRange(
-    granularity,
-    timezone,
-    startDateTime,
-    endDateTime,
-  );
-  const filters = BAQuery.getFilterQuery(queryFilters);
-  const { sample } = await BAQuery.getSampling(siteQuery.siteId, startDateTime, endDateTime);
-  const query = timeWrapper(
-    safeSql`
-      SELECT
-        ${granularityFunc('timestamp')} as date,
-        uniq(session_id) * any(_sample_factor) as referralSessions
-      FROM analytics.events ${sample}
-      WHERE site_id = {site_id:String}
-        AND ${range}
-        AND referrer_source_effective != 'direct'
-        AND referrer_source_effective != 'internal'
-        AND ${SQL.AND(filters)}
-      GROUP BY date
-      ORDER BY date ASC ${fill}
-      LIMIT 10080
-    `,
-  );
-
-  const result = (await clickhouse
-    .query(query.taggedSql, {
-      params: {
-        ...query.taggedParams,
-        site_id: siteId,
-        start_date: startDateTime,
-        end_date: endDateTime,
-      },
-    })
-    .toPromise()) as unknown[];
-
-  return result.map((row) => DailyReferralSessionsRowSchema.parse(row));
-}
-
-/**
- * Get daily referral traffic percentage chart data
- */
-export async function getDailyReferralTrafficPercentage(
-  siteQuery: BASiteQuery,
-): Promise<DailyReferralPercentageRow[]> {
-  const { siteId, queryFilters, granularity, timezone, startDateTime, endDateTime } = siteQuery;
-  const { range, fill, timeWrapper, granularityFunc } = BAQuery.getTimestampRange(
-    granularity,
-    timezone,
-    startDateTime,
-    endDateTime,
-  );
-  const filters = BAQuery.getFilterQuery(queryFilters);
-  const { sample } = await BAQuery.getSampling(siteQuery.siteId, startDateTime, endDateTime);
-  const query = timeWrapper(
-    safeSql`
-      WITH daily_stats AS (
-        SELECT
-          ${granularityFunc('timestamp')} as date,
-          uniq(session_id) * any(_sample_factor) as totalSessions,
-          uniqIf(session_id, referrer_source_effective != 'direct' AND referrer_source_effective != 'internal') * any(_sample_factor) as referralSessions
-        FROM analytics.events ${sample}
-        WHERE site_id = {site_id:String}
-          AND ${range}
-          AND ${SQL.AND(filters)}
-        GROUP BY date
-      )
-      SELECT
-        date,
-        if(totalSessions > 0,
-          round(referralSessions / totalSessions * 100, 1),
-          0
-        ) as referralPercentage
-      FROM daily_stats
-      ORDER BY date ASC ${fill}
-      LIMIT 10080
-    `,
-  );
-
-  const result = (await clickhouse
-    .query(query.taggedSql, {
-      params: {
-        ...query.taggedParams,
-        site_id: siteId,
-        start_date: startDateTime,
-        end_date: endDateTime,
-      },
-    })
-    .toPromise()) as unknown[];
-
-  return result.map((row) => DailyReferralPercentageRowSchema.parse(row));
-}
-
-/**
- * Get daily average session duration chart data for referral traffic
- */
-export async function getDailyReferralSessionDuration(
-  siteQuery: BASiteQuery,
-): Promise<DailyReferralSessionDurationRow[]> {
-  const { siteId, queryFilters, granularity, timezone, startDateTime, endDateTime } = siteQuery;
-  const { range, fill, timeWrapper, granularityFunc } = BAQuery.getTimestampRange(
-    granularity,
-    timezone,
-    startDateTime,
-    endDateTime,
-  );
-  const filters = BAQuery.getFilterQuery(queryFilters);
-  const { sample } = await BAQuery.getSampling(siteQuery.siteId, startDateTime, endDateTime);
-  const query = timeWrapper(
-    safeSql`
-      WITH session_durations AS (
-        SELECT
-          ${granularityFunc('timestamp')} as date,
-          session_id,
-          max(timestamp) - min(timestamp) as session_duration_seconds
-        FROM analytics.events ${sample}
-        WHERE site_id = {site_id:String}
-          AND ${range}
-          AND referrer_source_effective != 'direct'
-          AND referrer_source_effective != 'internal'
-          AND ${SQL.AND(filters)}
-        GROUP BY date, session_id
-      )
-      SELECT
-        date,
-        round(avg(session_duration_seconds), 1) as avgSessionDuration
-      FROM session_durations
-      GROUP BY date
-      ORDER BY date ASC ${fill}
-      LIMIT 10080
-    `,
-  );
-
-  const result = (await clickhouse
-    .query(query.taggedSql, {
-      params: {
-        ...query.taggedParams,
-        site_id: siteId,
-        start_date: startDateTime,
-        end_date: endDateTime,
-      },
-    })
-    .toPromise()) as unknown[];
-
-  return result.map((row) => DailyReferralSessionDurationRowSchema.parse(row));
 }
 
 /**

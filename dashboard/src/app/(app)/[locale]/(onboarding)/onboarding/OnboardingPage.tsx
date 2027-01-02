@@ -9,11 +9,16 @@ import Integration from './steps/Integration';
 import Logo from '@/components/logo';
 import { Link } from '@/i18n/navigation';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
+import { useBARouter } from '@/hooks/use-ba-router';
 
 type Steps = 'website' | 'integration';
 
 type OnboardingPageProps = {
   initialStep: Steps;
+  /** Adding a first site for an MCP client's consent page, which this resumes once the site is added. */
+  connectUrl: string | null;
+  /** Only reachable with `connectUrl`: the site is then added as a regular dashboard. */
+  onboardingComplete: boolean;
 };
 
 function useNewUserEvent() {
@@ -30,8 +35,9 @@ function useNewUserEvent() {
   }, []);
 }
 
-export default function OnboardingPage({ initialStep }: OnboardingPageProps) {
+export default function OnboardingPage({ initialStep, connectUrl, onboardingComplete }: OnboardingPageProps) {
   const [step, setStep] = useState<Steps>(initialStep);
+  const baRouter = useBARouter();
 
   useNewUserEvent();
 
@@ -53,7 +59,14 @@ export default function OnboardingPage({ initialStep }: OnboardingPageProps) {
             transition={{ duration: 0.3, ease: 'easeInOut' }}
             className='w-full'
           >
-            <WebsiteSetup onNext={() => setStep('integration')} />
+            <WebsiteSetup
+              onboardingComplete={onboardingComplete}
+              // the snippet stays a click away on the dashboard
+              onNext={() => (connectUrl ? window.location.assign(connectUrl) : setStep('integration'))}
+              onAlreadyComplete={() =>
+                connectUrl ? window.location.assign(connectUrl) : baRouter.push('/dashboards')
+              }
+            />
           </motion.div>
         )}
         {step === 'integration' && (

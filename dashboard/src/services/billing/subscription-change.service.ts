@@ -11,12 +11,24 @@ import type { SelectedPlan } from '@/types/pricing';
 import { UserException } from '@/lib/exceptions';
 import { syncSubscriptionFromStripe } from '@/services/system/webhookHandlers.service';
 import { findActivePriceByLookupKey } from '@/lib/billing/stripe-prices';
+import { purchasableLookupKey } from '@/lib/billing/catalog';
 import { clearScheduledCancellation } from '@/services/billing/subscription.service';
+import { DISCOUNT_EXPAND, applyPercentOff, percentDiscountOf } from '@/lib/billing/discount';
 
 function isProrationLine(line: Stripe.InvoiceLineItem): boolean {
   const parent = line.parent;
   if (!parent) return false;
   return Boolean(parent.subscription_item_details?.proration || parent.invoice_item_details?.proration);
+}
+
+// classic billing bills a new interval's full period as a non-proration line; flexible billing prorates it
+function isNewPeriodLine(line: Stripe.InvoiceLineItem): boolean {
+  return !isProrationLine(line) && Boolean(line.parent?.subscription_item_details);
+}
+
+function priceIdOf(line: Stripe.InvoiceLineItem): string | undefined {
+  const price = line.pricing?.price_details?.price;
+  return typeof price === 'string' ? price : price?.id;
 }
 
 const PRORATION_BEHAVIOR = 'always_invoice' as const;
@@ -44,7 +56,8 @@ async function resolvePrice(lookupKey: string): Promise<Stripe.Price> {
 }
 
 async function resolveSubscriptionContext(userId: string, targetPlan: SelectedPlan) {
-  if (!targetPlan.lookup_key) {
+  const lookupKey = purchasableLookupKey(targetPlan.planId, targetPlan.eventLimit, targetPlan.interval);
+  if (!lookupKey) {
     throw new UserException('Selected plan is not available.');
   }
 
@@ -53,7 +66,9 @@ async function resolveSubscriptionContext(userId: string, targetPlan: SelectedPl
     throw new UserException('You do not have an active subscription to change.');
   }
 
-  const stripeSubscription = await stripe.subscriptions.retrieve(localSubscription.paymentSubscriptionId);
+  const stripeSubscription = await stripe.subscriptions.retrieve(localSubscription.paymentSubscriptionId, {
+    expand: DISCOUNT_EXPAND,
+  });
 
   if (stripeSubscription.status !== 'active' && stripeSubscription.status !== 'trialing') {
     throw new UserException('You do not have an active subscription to change.');
@@ -64,13 +79,20 @@ async function resolveSubscriptionContext(userId: string, targetPlan: SelectedPl
     throw new UserException('Subscription is missing a line item.');
   }
 
-  const newPrice = await resolvePrice(targetPlan.lookup_key);
+  const newPrice = await resolvePrice(lookupKey);
 
   const subCurrency = stripeSubscription.currency;
   const priceSupportsSubCurrency =
     newPrice.currency === subCurrency || Boolean(newPrice.currency_options?.[subCurrency]);
   if (!priceSupportsSubCurrency) {
     throw new UserException('This plan is not available in your billing currency. Contact support.');
+  }
+
+  const discount = percentDiscountOf(stripeSubscription);
+  const changesInterval = currentItem.price.recurring?.interval !== targetPlan.interval;
+  // Stripe would apply a running coupon to the whole first invoice of the new interval
+  if (changesInterval && discount && (!discount.endsAt || discount.endsAt > new Date())) {
+    throw new UserException('You can switch between monthly and yearly billing once your discount has ended.');
   }
 
   const isSamePlan =
@@ -86,6 +108,9 @@ async function resolveSubscriptionContext(userId: string, targetPlan: SelectedPl
     itemId: currentItem.id,
     currentPeriodEnd: currentItem.current_period_end,
     newPrice,
+    lookupKey,
+    discount,
+    changesInterval,
   };
 }
 
@@ -94,10 +119,8 @@ export async function previewSubscriptionChange(
   targetPlan: SelectedPlan,
 ): Promise<SubscriptionChangePreview> {
   try {
-    const { subscriptionId, itemId, currentPeriodEnd, newPrice } = await resolveSubscriptionContext(
-      userId,
-      targetPlan,
-    );
+    const { subscriptionId, itemId, currentPeriodEnd, newPrice, discount, changesInterval } =
+      await resolveSubscriptionContext(userId, targetPlan);
 
     const preview = await stripe.invoices.createPreview({
       subscription: subscriptionId,
@@ -108,21 +131,30 @@ export async function previewSubscriptionChange(
       },
     });
 
-    const proratedSubtotal = preview.lines.data
-      .filter(isProrationLine)
-      .reduce((sum, line) => sum + line.amount, 0);
+    // a new interval moves the renewal, and the new price's line ends there in both billing modes
+    const newPriceLine = preview.lines.data.find((line) => priceIdOf(line) === newPrice.id);
+    const nextRenewalDate = new Date((newPriceLine?.period.end ?? currentPeriodEnd) * 1000);
+    const listAmount = priceAmountForCurrency(newPrice, preview.currency);
+    const discountedAtRenewal = discount && (!discount.endsAt || discount.endsAt > nextRenewalDate);
 
     return SubscriptionChangePreviewSchema.parse({
       amountDue: preview.amount_due,
+      total: preview.total,
       currency: preview.currency.toUpperCase(),
-      nextRenewalAmount: priceAmountForCurrency(newPrice, preview.currency),
-      nextRenewalDate: new Date(currentPeriodEnd * 1000),
-      appliedBalance: Math.max(0, proratedSubtotal - preview.amount_due),
+      nextRenewalAmount: discountedAtRenewal ? applyPercentOff(listAmount, discount.percentOff) : listAmount,
+      nextRenewalDate,
+      appliedBalance: Math.max(0, preview.total - preview.amount_due),
+      // flexible billing folds a discount into proration lines; one Stripe reports apart needs its own row
+      discountAmount: (preview.total_discount_amounts ?? []).reduce((sum, applied) => sum + applied.amount, 0),
       lines: preview.lines.data.map((line) => ({
         description: line.description,
         amount: line.amount,
         proration: isProrationLine(line),
+        newPeriod: isNewPeriodLine(line),
       })),
+      discount: discountedAtRenewal ? discount : null,
+      interval: targetPlan.interval,
+      changesInterval,
     });
   } catch (error) {
     if (error instanceof UserException) throw error;
@@ -131,9 +163,7 @@ export async function previewSubscriptionChange(
   }
 }
 
-export type ApplyChangeResult =
-  | { status: 'succeeded' }
-  | { status: 'requires_action'; clientSecret: string };
+export type ApplyChangeResult = { status: 'succeeded' } | { status: 'requires_action'; clientSecret: string };
 
 export async function applySubscriptionChange(
   userId: string,
@@ -141,7 +171,7 @@ export async function applySubscriptionChange(
   attemptId: string,
 ): Promise<ApplyChangeResult> {
   try {
-    const { subscriptionId, itemId, newPrice } = await resolveSubscriptionContext(userId, targetPlan);
+    const { subscriptionId, itemId, newPrice, lookupKey } = await resolveSubscriptionContext(userId, targetPlan);
 
     const updated = await stripe.subscriptions.update(
       subscriptionId,
@@ -150,7 +180,7 @@ export async function applySubscriptionChange(
         proration_behavior: PRORATION_BEHAVIOR,
         payment_behavior: 'pending_if_incomplete',
         metadata: {
-          lookupKey: targetPlan.lookup_key ?? '',
+          lookupKey,
         },
       },
       {

@@ -6,6 +6,8 @@ import { useDashboardId } from '@/hooks/use-dashboard-id';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useAnalyticsQuery } from '@/hooks/use-analytics-query';
 import { subDays } from 'date-fns';
+import { useLocale } from 'next-intl';
+import { getCountrySearchTerms } from '@/utils/countryCodes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 const SEARCH_LIMIT = 5000;
@@ -40,6 +42,10 @@ export function useQueryFilterSearch(filter: QueryFilter, options?: UseQueryFilt
   }, [options?.useExtendedRange, baseQuery]);
 
   const dashboardId = useDashboardId();
+  const locale = useLocale();
+
+  // Country values are searched by name, which the server can't match, and never come close to the limit
+  const alwaysSearchClient = filter.column === 'country_code';
 
   const [isDirty, setIsDirty] = useState(false);
   const [search, _setSearch] = useState('');
@@ -63,7 +69,7 @@ export function useQueryFilterSearch(filter: QueryFilter, options?: UseQueryFilt
       dashboardId,
       query,
       column: filter.column,
-      search: isDirty ? debouncedSearch || undefined : undefined,
+      search: isDirty && !alwaysSearchClient ? debouncedSearch || undefined : undefined,
       limit: SEARCH_LIMIT,
       // The extended range only widens which values are found; they still rank by the selected period
       rankFrom: query.startDate < baseQuery.startDate ? baseQuery.startDate : undefined,
@@ -95,15 +101,21 @@ export function useQueryFilterSearch(filter: QueryFilter, options?: UseQueryFilt
   }, [fetchedOptions.length, searchMetadataResult, isLoading, disabled]);
 
   const filteredOptions = useMemo(() => {
-    if (shouldSearchServer) {
+    if (shouldSearchServer && !alwaysSearchClient) {
       return serverOptions;
     } else {
       if (search.length === 0) {
         return serverOptions;
       }
-      return serverOptions.filter((option) => option.toLowerCase().includes(search.toLowerCase()));
+      const needle = search.toLowerCase();
+      if (alwaysSearchClient) {
+        return serverOptions.filter((option) =>
+          getCountrySearchTerms(option, locale).some((term) => term.includes(needle)),
+        );
+      }
+      return serverOptions.filter((option) => option.toLowerCase().includes(needle));
     }
-  }, [shouldSearchServer, serverOptions, search]);
+  }, [shouldSearchServer, alwaysSearchClient, serverOptions, search, locale]);
 
   // A full page means the server stopped at the limit, so more values exist than were returned
   const isTruncated = filteredOptions.length >= SEARCH_LIMIT;

@@ -42,6 +42,7 @@ export function AppTrackingScript({ globalProperties }: { globalProperties: Glob
       data-server-url={`${env.PUBLIC_TRACKING_SERVER_ENDPOINT}/event`}
       data-dynamic-urls={DYNAMIC_URLS}
       data-web-vitals='true'
+      data-heatmaps='true'
       data-track-errors='true'
       data-track-console-errors='true'
       data-global-properties={JSON.stringify(globalProperties)}

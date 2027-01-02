@@ -1,16 +1,20 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { twoFactor } from 'better-auth/plugins';
+import { jwt, twoFactor } from 'better-auth/plugins';
+import { mcp } from '@better-auth/mcp';
+import { cimd } from '@better-auth/cimd';
+import { fetchClientMetadataResource } from '@better-auth/cimd/node';
 import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
-import prisma from '@/lib/postgres';
+import { authPrisma } from '@/lib/better-auth-prisma';
 import { hashPassword, verifyPasswordHash } from '@/lib/password';
 import { env } from '@/lib/env';
 import { SESSION_MAX_AGE_SECONDS, SESSION_UPDATE_AGE_SECONDS } from '@/services/session.service';
 import { createDefaultUserSettings, getUserSettings } from '@/services/account/userSettings.service';
-import { createStarterSubscriptionForUser } from '@/services/billing/subscription.service';
+import { createFreeSubscriptionForUser } from '@/services/billing/subscription.service';
 import { sendVerificationEmail, VERIFICATION_LINK_EXPIRY_SECONDS } from '@/services/account/verification.service';
 import { sendTwoFactorChangedNotification } from '@/services/auth/twoFactorNotification.service';
+import { revokeAllMcpConnections } from '@/services/auth/mcpConnections.service';
 import { setLocaleCookie } from '@/constants/cookies';
 import { getSignupAllowance } from '@/services/auth/signupGate.service';
 import {
@@ -36,6 +40,10 @@ import {
   deleteUserResetTokens,
   findResetTokenUserId,
 } from '@/repositories/postgres/resetToken.repository';
+import { isMcpOAuthEnabled, MCP_CONSENT_PATH, MCP_READ_SCOPE, MCP_RESOURCE } from '@/mcp/auth/oauth';
+import { acceptMcpRedirectUri } from '@/mcp/auth/redirect-uri';
+import { withMcpAuthorizationDefaults } from '@/mcp/auth/authorize-request';
+import { withoutDpopClientMetadata, withoutDpopInput } from '@/mcp/auth/dpop';
 
 // better-auth only enforces password length; these body fields get our full policy.
 const PASSWORD_POLICY_FIELDS: Record<string, string> = {
@@ -66,6 +74,34 @@ function signupLanguage(body: unknown): SupportedLanguages | undefined {
     : undefined;
 }
 
+// The OAuth authorization server MCP clients connect through: discovery, registration (CIMD, or open DCR behind
+// the library's per-IP rate limit), sign-in, consent and JWT access tokens bound to the MCP endpoint.
+function mcpOAuthPlugins() {
+  return [
+    // The OAuth provider signs access tokens with it; the session JWT it would also hand out isn't used
+    jwt({ disableSettingJwtHeader: true }),
+    mcp({
+      resource: MCP_RESOURCE,
+      loginPage: '/signin',
+      consentPage: MCP_CONSENT_PATH,
+      scopes: [MCP_READ_SCOPE, 'offline_access'],
+      grantTypes: ['authorization_code', 'refresh_token'],
+      allowDynamicClientRegistration: true,
+      allowUnauthenticatedClientRegistration: true,
+      // Cursor and Claude Code register loopback redirects without saying they are native apps
+      clientRegistrationDefaultApplicationType: 'infer',
+      validateRedirectUri: acceptMcpRedirectUri,
+      // Clients come only from DCR and CIMD: nobody manages clients or resources through the API
+      clientPrivileges: () => false,
+      resourcePrivileges: () => false,
+    }),
+    cimd({
+      fetchClientMetadataResource: withoutDpopClientMetadata(fetchClientMetadataResource),
+      metadataProfile: 'mcp-2026-07-28',
+    }),
+  ];
+}
+
 export const auth = betterAuth({
   appName: 'Betterlytics',
   baseURL: env.AUTH_URL,
@@ -73,11 +109,15 @@ export const auth = betterAuth({
   // OAuth failures that carry no errorCallbackURL of their own (a lost state cookie) land on sign-in, which says what
   // went wrong, rather than better-auth's unbranded error page
   onAPIError: { errorURL: '/signin' },
-  database: prismaAdapter(prisma, { provider: 'postgresql', transaction: true }),
+  // the JWT plugin's session token endpoint; OAuth clients use /oauth2/token
+  disabledPaths: isMcpOAuthEnabled() ? ['/token'] : [],
+  database: prismaAdapter(authPrisma, { provider: 'postgresql', transaction: true }),
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
-    maxPasswordLength: 100,
+    // Well above the 100-character policy the before hook puts on new passwords: older flows stored longer ones
+    // (up to 128 characters, admin passwords from env with no cap), and 1.7 checks this on sign-in too
+    maxPasswordLength: 1024,
     password: {
       hash: (password) => hashPassword(password),
       verify: ({ hash, password }) => verifyPasswordHash(password, hash),
@@ -92,6 +132,7 @@ export const auth = betterAuth({
       } catch (error) {
         console.error('Failed to prune reset tokens after password reset:', { userId: user.id, error });
       }
+      await revokeMcpConnectionsAfterPasswordEvent(user.id);
       await sendPasswordChangedNotification(user.id, user.email, user.name ?? null);
     },
   },
@@ -156,6 +197,18 @@ export const auth = betterAuth({
       // Account mutations run through our server actions
       if (ctx.path === '/update-user') {
         throw new APIError('NOT_FOUND');
+      }
+
+      if (ctx.path === '/oauth2/authorize' && isMcpOAuthEnabled()) {
+        withoutDpopInput(ctx.method === 'POST' ? ctx.body : ctx.query, 'dpop_jkt');
+        if (ctx.method === 'POST') {
+          return { context: { body: withMcpAuthorizationDefaults(ctx.body ?? {}) } };
+        }
+        return { context: { query: withMcpAuthorizationDefaults(ctx.query ?? {}) } };
+      }
+
+      if (ctx.path === '/oauth2/register' && isMcpOAuthEnabled()) {
+        withoutDpopInput(ctx.body, 'dpop_bound_access_tokens');
       }
 
       // OAuth-only and disabled accounts get no reset token; the response must match the unknown-email case
@@ -281,7 +334,7 @@ export const auth = betterAuth({
           }
 
           try {
-            await createStarterSubscriptionForUser(user.id);
+            await createFreeSubscriptionForUser(user.id);
           } catch (error) {
             console.error('Failed to create initial subscription for new user:', error);
           }
@@ -315,6 +368,7 @@ export const auth = betterAuth({
       update: {
         after: async (account, ctx) => {
           if (ctx?.path === '/change-password') {
+            await revokeMcpConnectionsAfterPasswordEvent(account.userId);
             const user = ctx.context.session?.user;
             if (user) {
               await sendPasswordChangedNotification(user.id, user.email, user.name ?? null);
@@ -364,8 +418,21 @@ export const auth = betterAuth({
       },
     },
   },
-  plugins: [twoFactor({ issuer: 'Betterlytics' }), nextCookies()],
+  plugins: [
+    twoFactor({ issuer: 'Betterlytics' }),
+    ...(isMcpOAuthEnabled() ? mcpOAuthPlugins() : []),
+    nextCookies(),
+  ],
 });
+
+// Like the sessions revoked next to it: an agent connected by whoever knew the old password has to connect again
+async function revokeMcpConnectionsAfterPasswordEvent(userId: string) {
+  try {
+    await revokeAllMcpConnections(userId);
+  } catch (error) {
+    console.error('Failed to revoke MCP connections after a password change:', { userId, error });
+  }
+}
 
 export function getEnabledOAuthProviders(): { google: boolean; github: boolean } {
   return {

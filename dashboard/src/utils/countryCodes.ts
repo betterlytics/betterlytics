@@ -35,6 +35,75 @@ export function alpha3ToAlpha2Code(alpha3: string): string | undefined {
  * @returns The country name (e.g., 'Denmark') or 'Unknown' if not found
  */
 export function getCountryName(alpha2: string, locale: SupportedLanguages): string {
-  const name = countries.getName(alpha2.toUpperCase(), locale);
-  return name || 'Unknown';
+  return findCountryName(alpha2, locale) ?? 'Unknown';
+}
+
+/**
+ * Like `getCountryName`, but returns undefined instead of 'Unknown' for values that are not a known alpha-2 code
+ */
+export function findCountryName(alpha2: string, locale: SupportedLanguages): string | undefined {
+  // The library also names alpha-3 and numeric codes, such as 'GBR' and '826'
+  if (!/^[a-z]{2}$/i.test(alpha2)) return undefined;
+  return countries.getName(alpha2.toUpperCase(), locale) || undefined;
+}
+
+const SEARCH_LOCALE = 'en';
+
+function normalizeCountryText(text: string): string {
+  return text.trim().toLowerCase();
+}
+
+function getAllNames(locale: SupportedLanguages): Record<string, string[]> {
+  return countries.getNames(locale, { select: 'all' });
+}
+
+const searchTermsByLocale = new Map<SupportedLanguages, Map<string, string[]>>();
+
+/**
+ * The lowercased texts a country filter value is searched by: the code, its names in the locale,
+ * and its English names including aliases such as "UK" and "USA"
+ */
+export function getCountrySearchTerms(alpha2: string, locale: SupportedLanguages): string[] {
+  let terms = searchTermsByLocale.get(locale);
+  if (!terms) {
+    terms = new Map();
+    for (const names of [getAllNames(locale), getAllNames(SEARCH_LOCALE)]) {
+      for (const [code, codeNames] of Object.entries(names)) {
+        const existing = terms.get(code) ?? [code.toLowerCase()];
+        terms.set(code, [...new Set([...existing, ...codeNames.map(normalizeCountryText)])]);
+      }
+    }
+    searchTermsByLocale.set(locale, terms);
+  }
+  return terms.get(alpha2.toUpperCase()) ?? [normalizeCountryText(alpha2)];
+}
+
+const codesByTextByLocale = new Map<SupportedLanguages, Map<string, Set<string>>>();
+
+/**
+ * The alpha-2 codes of every country whose code, name (in the locale or English) or alias exactly equals the text.
+ * Most texts match one country or none; a shared name such as "Congo" matches more.
+ */
+export function findCountryCodes(text: string, locale: SupportedLanguages): string[] {
+  let codesByText = codesByTextByLocale.get(locale);
+  if (!codesByText) {
+    const index = new Map<string, Set<string>>();
+    for (const code of Object.keys(countries.getAlpha2Codes())) {
+      for (const term of getCountrySearchTerms(code, locale)) {
+        index.set(term, (index.get(term) ?? new Set()).add(code));
+      }
+    }
+    codesByText = index;
+    codesByTextByLocale.set(locale, codesByText);
+  }
+  return [...(codesByText.get(normalizeCountryText(text)) ?? [])];
+}
+
+/**
+ * Resolves text that exactly equals a country's code, name (in the locale or English) or alias to its alpha-2 code.
+ * Text shared by more than one country, such as "Congo", resolves to undefined.
+ */
+export function resolveCountryCode(text: string, locale: SupportedLanguages): string | undefined {
+  const codes = findCountryCodes(text, locale);
+  return codes.length === 1 ? codes[0] : undefined;
 }

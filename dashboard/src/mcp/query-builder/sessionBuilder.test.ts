@@ -30,7 +30,7 @@ describe('buildSessionsQuery', () => {
       'round(if(count() > 0, 100 * (count() - countIf(pageview_count > 1)) / count(), 0), 1) AS bounce_rate',
     );
     expect(result.taggedSql).toContain(
-      "round(if(countIf(pageview_count > 1) > 0, sum(dateDiff('second', session_start, session_end)) / countIf(pageview_count > 1), 0)) AS avg_visit_duration",
+      "round(if(count() > 0, sum(dateDiff('second', session_start, session_end)) / count(), 0)) AS avg_visit_duration",
     );
     expect(result.taggedSql).toContain(
       'round(if(count() > 0, sum(pageview_count) / count(), 0), 1) AS pages_per_session',
@@ -153,6 +153,25 @@ describe('buildSessionsQuery', () => {
     );
 
     expect(result.taggedSql).toContain("entry_page = ''");
+  });
+
+  it('matches %, _ and \\ in page filters literally', () => {
+    const result = buildSessionsQuery(
+      input({ filters: [{ column: 'entry_page', operator: '=', values: ['/plan_pro/100%*', '/a\\b'] }] }),
+      siteId,
+    );
+
+    expect(result.taggedParams.mcp_page_filter_0).toEqual(['/plan\\_pro/100\\%%', '/a\\\\b']);
+  });
+
+  it('treats a bare % page filter as a literal percent sign, not any value', () => {
+    const result = buildSessionsQuery(
+      input({ filters: [{ column: 'entry_page', operator: '=', values: ['%'] }] }),
+      siteId,
+    );
+
+    expect(result.taggedSql).not.toContain("entry_page != ''");
+    expect(result.taggedParams.mcp_page_filter_0).toEqual(['\\%']);
   });
 
   it('skips incomplete page filters like the other filters', () => {

@@ -6,21 +6,39 @@ import {
   SubscriptionWithOwnedSitesSchema,
   SubscriptionEndingSoonCandidate,
   SubscriptionEndingSoonCandidateSchema,
+  SubscriptionRenewingSoon,
+  SubscriptionRenewingSoonSchema,
   UpsertSubscriptionData,
   UpsertSubscriptionSchema,
-  buildStarterSubscription,
+  buildFreeSubscription,
 } from '@/entities/billing/billing.entities';
 import { addMonths, startOfDay } from 'date-fns';
+import type { z } from 'zod';
+
+/** Batch reads skip a malformed row instead of failing every account's scan. */
+function parseEachRow<T>(schema: z.ZodType<T, unknown>, rows: { userId: string }[], context: string): T[] {
+  return rows.flatMap((row) => {
+    const parsed = schema.safeParse(row);
+    if (parsed.success) return [parsed.data];
+    console.error(
+      `${context}: skipped subscription of user ${row.userId}`,
+      parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`),
+    );
+    return [];
+  });
+}
 
 export async function findActiveSubscriptionsWithOwnedSites(): Promise<SubscriptionWithOwnedSites[]> {
   const subs = await prisma.subscription.findMany({
     where: {
       status: { in: ['active', 'past_due'] },
+      user: { deletedAt: null },
     },
     select: {
       userId: true,
-      tier: true,
+      planId: true,
       eventLimit: true,
+      billingInterval: true,
       currentPeriodStart: true,
       currentPeriodEnd: true,
       paymentSubscriptionId: true,
@@ -29,7 +47,7 @@ export async function findActiveSubscriptionsWithOwnedSites(): Promise<Subscript
           email: true,
           name: true,
           dashboardAccess: {
-            where: { role: 'owner' },
+            where: { role: 'owner', deletedAt: null },
             select: { dashboard: { select: { siteId: true } } },
           },
         },
@@ -37,18 +55,21 @@ export async function findActiveSubscriptionsWithOwnedSites(): Promise<Subscript
     },
   });
 
-  return subs.map((s) =>
-    SubscriptionWithOwnedSitesSchema.parse({
+  return parseEachRow(
+    SubscriptionWithOwnedSitesSchema,
+    subs.map((s) => ({
       userId: s.userId,
       userEmail: s.user.email,
       userName: s.user.name,
-      tier: s.tier,
+      planId: s.planId,
       eventLimit: s.eventLimit,
+      billingInterval: s.billingInterval,
       currentPeriodStart: s.currentPeriodStart,
       currentPeriodEnd: s.currentPeriodEnd,
       paymentSubscriptionId: s.paymentSubscriptionId,
       siteIds: s.user.dashboardAccess.map((ud) => ud.dashboard.siteId),
-    }),
+    })),
+    'findActiveSubscriptionsWithOwnedSites',
   );
 }
 
@@ -66,13 +87,13 @@ export async function updateSubscriptionPeriod(
 
 export async function getUserSubscription(userId: string): Promise<Subscription | null> {
   try {
-    const starterSubscription = buildStarterSubscription();
+    const freeSubscription = buildFreeSubscription();
 
     const subscription = await prisma.subscription.upsert({
       where: { userId },
       create: {
         user: { connect: { id: userId } },
-        ...starterSubscription,
+        ...freeSubscription,
       },
       update: {},
     });
@@ -129,7 +150,7 @@ export async function setSubscriptionPaymentCustomerId(userId: string, paymentCu
     where: { userId },
     create: {
       user: { connect: { id: userId } },
-      ...buildStarterSubscription(),
+      ...buildFreeSubscription(),
       paymentCustomerId,
     },
     update: { paymentCustomerId },
@@ -163,30 +184,79 @@ export async function findSubscriptionsEndingSoon(endingBefore: Date): Promise<S
       where: {
         cancelAtPeriodEnd: true,
         status: 'active',
-        pricePerMonth: { gt: 0 },
+        price: { gt: 0 },
         currentPeriodEnd: { lte: endingBefore, gte: new Date() },
         user: { deletedAt: null },
       },
       select: {
         userId: true,
-        tier: true,
+        planId: true,
         currentPeriodEnd: true,
         user: { select: { email: true, name: true } },
       },
     });
 
-    return subs.map((s) =>
-      SubscriptionEndingSoonCandidateSchema.parse({
+    return parseEachRow(
+      SubscriptionEndingSoonCandidateSchema,
+      subs.map((s) => ({
         userId: s.userId,
         userEmail: s.user.email,
         userName: s.user.name,
-        tier: s.tier,
+        planId: s.planId,
         currentPeriodEnd: s.currentPeriodEnd,
-      }),
+      })),
+      'findSubscriptionsEndingSoon',
     );
   } catch (error) {
     console.error('Failed to find subscriptions ending soon:', error);
     throw new Error('Failed to find subscriptions ending soon');
+  }
+}
+
+export async function findYearlySubscriptionsRenewingSoon(
+  from: Date,
+  until: Date,
+): Promise<SubscriptionRenewingSoon[]> {
+  try {
+    const subs = await prisma.subscription.findMany({
+      where: {
+        billingInterval: 'year',
+        status: 'active',
+        cancelAtPeriodEnd: false,
+        price: { gt: 0 },
+        currentPeriodEnd: { gte: from, lte: until },
+        user: { deletedAt: null },
+      },
+      select: {
+        userId: true,
+        planId: true,
+        price: true,
+        currency: true,
+        currentPeriodEnd: true,
+        discountPercentOff: true,
+        discountEndsAt: true,
+        user: { select: { email: true, name: true } },
+      },
+    });
+
+    return parseEachRow(
+      SubscriptionRenewingSoonSchema,
+      subs.map((s) => ({
+        userId: s.userId,
+        userEmail: s.user.email,
+        userName: s.user.name,
+        planId: s.planId,
+        price: s.price,
+        currency: s.currency,
+        currentPeriodEnd: s.currentPeriodEnd,
+        discountPercentOff: s.discountPercentOff,
+        discountEndsAt: s.discountEndsAt,
+      })),
+      'findYearlySubscriptionsRenewingSoon',
+    );
+  } catch (error) {
+    console.error('Failed to find yearly subscriptions renewing soon:', error);
+    throw new Error('Failed to find yearly subscriptions renewing soon');
   }
 }
 

@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import { TierSchema, CurrencySchema } from '@/entities/billing/billing.entities';
+import { BillingIntervalSchema, CurrencySchema, PlanIdSchema } from '@/entities/billing/billing.entities';
 
+/** Prices and Stripe keys are resolved from the catalog on the server, never taken from here. */
 export const SelectedPlanSchema = z.object({
-  tier: TierSchema,
-  eventLimit: z.number(),
-  price_cents: z.number(),
-  period: z.string(),
+  planId: PlanIdSchema,
+  eventLimit: z.number().int().positive(),
   currency: CurrencySchema,
-  lookup_key: z.string().nullable(),
+  // a page loaded before yearly billing shipped keeps buying monthly
+  interval: BillingIntervalSchema.default('month'),
 });
 
 export type SelectedPlan = z.infer<typeof SelectedPlanSchema>;

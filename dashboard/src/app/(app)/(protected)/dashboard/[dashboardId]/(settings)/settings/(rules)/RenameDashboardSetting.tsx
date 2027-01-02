@@ -32,7 +32,7 @@ export default function RenameDashboardSetting({ initialDashboard }: RenameDashb
   const handleSave = () => {
     const result = domainValidation.safeParse(domain);
     if (!result.success) {
-      toast.error(result.error.errors[0]?.message || tValidation('errors.invalidDomain'));
+      toast.error(result.error.issues[0]?.message || tValidation('errors.invalidDomain'));
       return;
     }
 

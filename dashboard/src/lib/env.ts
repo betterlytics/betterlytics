@@ -2,7 +2,12 @@ import { SUPPORTED_LANGUAGES, type SupportedLanguages } from '@/constants/i18n';
 import { z } from 'zod';
 import { parseEnv } from '@/lib/env/parse-env';
 import { zTrustedProxies } from '@/lib/env/trusted-proxies';
-import { sharedEmailEnvSchema, zStringBoolean, zStringBooleanDefaultTrue } from '@/lib/env/shared.env';
+import {
+  sharedEmailEnvSchema,
+  zReplayRetentionDays,
+  zStringBoolean,
+  zStringBooleanDefaultTrue,
+} from '@/lib/env/shared.env';
 
 const appEnvSchema = z.object({
   CLICKHOUSE_URL: z.string().url(),
@@ -48,6 +53,7 @@ const appEnvSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional().default(''),
   GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
   SESSION_REPLAYS_ENABLED: zStringBoolean,
+  REPLAY_RETENTION_DAYS: zReplayRetentionDays,
   REPLAY_STORAGE: z.enum(['s3', 'clickhouse']).optional(),
   S3_ENABLED: zStringBoolean,
   S3_BUCKET: z.string().optional(),
@@ -72,6 +78,8 @@ const appEnvSchema = z.object({
     (value) => (value === '' ? undefined : value),
     z.string().url().optional().default('https://telemetry.betterlytics.io/v1/ping'),
   ),
+  // Raw string: only "false" turns the update check off in resolveUpdateCheckPolicy, so a typo never fails boot
+  UPDATE_CHECK_ENABLED: z.string().optional(),
   IS_DEVELOPMENT: zStringBoolean,
   // The selfhost compose sets true
   ALLOW_PRIVATE_TARGETS: zStringBoolean,

@@ -1,5 +1,503 @@
 import type { ChangelogEntryData } from '@/entities/system/changelog.entities';
 
+const v161ChangelogEntryNb: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.6.1',
+    releasedAt: '2026-12-12',
+    title: 'Årlig betaling og et mer detaljert verdenskart',
+    summary:
+      'Plus og Business kan nå betales årlig med 2 måneder gratis. Denne utgivelsen legger også til dusinvis av land og områder som manglet på verdenskartet, viser landnavn når du filtrerer på land, og retter et par mindre feil.',
+  },
+  sections: [
+    {
+      id: 'v161-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: ['Du kan nå betale årlig for Plus og Business og få 2 måneder gratis.'],
+        },
+      ],
+    },
+    {
+      id: 'v161-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Verdenskartet er tegnet på nytt med flere detaljer og viser nå dusinvis av land og områder som manglet før, for eksempel Hongkong, Singapore og mange øystater.',
+            'Når du filtrerer på land, vises landene nå med navn og flagg i stedet for landkoder, og du kan søke på navn.',
+            'Varmekart lagrer nå færre detaljer om hvert klikk.',
+            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Når du bytter plan, tar e-postvarslene om forbruk nå utgangspunkt i den nye hendelsesgrensen din.',
+            'Besøk fra in-app-nettlesere på iOS vises nå med Safari-ikonet i stedet for Chrome-ikonet, og TikToks in-app-nettleser har fått sitt eget ikon.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-security',
+      title: 'Sikkerhet',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Generelle sikkerhets- og avhengighetsoppdateringer for å holde Betterlytics stabilt og sikkert.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v161ChangelogModalNb: ChangelogEntryData = {
+  metadata: v161ChangelogEntryNb.metadata,
+  sections: [
+    {
+      id: 'v161-modal-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: ['Du kan nå betale årlig for Plus og Business og få 2 måneder gratis.'],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Verdenskartet viser nå dusinvis av land og områder som manglet før.',
+            'Når du filtrerer på land, vises landene med navn og flagg i stedet for koder.',
+            'Varmekart lagrer nå færre detaljer om hvert klikk.',
+            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'E-postvarsler om forbruk tar utgangspunkt i den nye hendelsesgrensen når du bytter plan.',
+            'In-app-nettlesere på iOS vises med Safari-ikonet i stedet for Chrome-ikonet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v161-modal-security',
+      title: 'Sikkerhet',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Generelle sikkerhets- og avhengighetsoppdateringer for å holde Betterlytics stabilt og sikkert.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v160ChangelogEntryNb: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.6.0',
+    releasedAt: '2026-11-29',
+    title: 'Varmekart for klikk og MCP-innlogging',
+    summary:
+      'Betterlytics har nå varmekart som viser hvor de besøkende klikker på hver side, og du kan koble til MCP-klienter som Claude og Cursor bare ved å logge inn. Denne utgivelsen gjør også MCP-nøkler om til personlige tilgangsnøkler som alle medlemmer kan opprette.',
+  },
+  sections: [
+    {
+      id: 'v160-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Varmekart er her. Se hvor de besøkende klikker på hver side, både på desktop, nettbrett og mobil.',
+            'Varmekartet vises oppå et opptak av siden, som du tar direkte fra dashbordet, og du kan bytte mellom tidligere opptak.',
+            'Du bestemmer selv om varmekart skal være slått på, og klikk knyttes ikke til enkeltbesøkende eller sesjoner.',
+            'Koble Claude, Cursor og andre MCP-klienter til Betterlytics bare ved å logge inn, og velg hvilke dashbord de skal ha tilgang til.',
+            'Administrer MCP-tilkoblingene dine under den nye MCP-fanen i brukerinnstillingene.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'MCP-nøkler er nå personlige tilgangsnøkler, og alle medlemmer, også de som bare har lesetilgang, kan opprette sine egne i brukerinnstillingene. En nøkkel kan bare se det samme som personen som opprettet den.',
+            'Du kan endre hvilke dashbord en nøkkel har tilgang til, uten å måtte lage en ny.',
+            'Eksisterende MCP-nøkler tilhører nå medlemmet som opprettet dem, og slutter å virke hvis vedkommende ikke lenger er medlem av dashbordet.',
+            'Eiere og administratorer kan slå av MCP-tilgang for et dashbord og se alle tilkoblinger og nøkler som har tilgang til det.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v160ChangelogModalNb: ChangelogEntryData = {
+  metadata: v160ChangelogEntryNb.metadata,
+  sections: [
+    {
+      id: 'v160-modal-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Varmekart er her. Se hvor de besøkende klikker på hver side, både på desktop, nettbrett og mobil.',
+            'Varmekartet vises oppå et opptak av siden, som du tar direkte fra dashbordet, og du kan bytte mellom tidligere opptak.',
+            'Du bestemmer selv om varmekart skal være slått på, og klikk knyttes ikke til enkeltbesøkende eller sesjoner.',
+            'Koble Claude, Cursor og andre MCP-klienter til Betterlytics bare ved å logge inn, og velg hvilke dashbord de skal ha tilgang til.',
+            'Administrer MCP-tilkoblingene dine under den nye MCP-fanen i brukerinnstillingene.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v160-modal-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'MCP-nøkler er nå personlige tilgangsnøkler, og alle medlemmer, også de som bare har lesetilgang, kan opprette sine egne i brukerinnstillingene. En nøkkel kan bare se det samme som personen som opprettet den.',
+            'Du kan endre hvilke dashbord en nøkkel har tilgang til, uten å måtte lage en ny.',
+            'Eksisterende MCP-nøkler tilhører nå medlemmet som opprettet dem, og slutter å virke hvis vedkommende ikke lenger er medlem av dashbordet.',
+            'Eiere og administratorer kan slå av MCP-tilgang for et dashbord og se alle tilkoblinger og nøkler som har tilgang til det.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v154ChangelogEntryNb: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.5.4',
+    releasedAt: '2026-11-25',
+    title: 'Renere data og rettelser i kartet',
+    summary:
+      'Færre besøk fra bots havner i statistikken din, og ugyldige egenskaper på egendefinerte hendelser håndteres nå bedre. Denne utgivelsen gjør det også enklere å trekke tilbake samtykke til session replay og retter feil på verdenskartet og i nøkkeltallene under Henvisere.',
+  },
+  sections: [
+    {
+      id: 'v154-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Bot-filteret fanger nå opp flere automatiserte besøk.',
+            'Ugyldige egenskaper på egendefinerte hendelser håndteres nå bedre.',
+            'Når en besøkende trekker tilbake samtykket til session replay, stopper opptaket nå med en gang, også i andre åpne faner.',
+            'Når du sletter et dashbord, blir adresser og egne domener for statussidene nå frigjort, slik at de kan brukes på nytt.',
+            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v154-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Rettet et problem der land med besøkende av og til kunne vises i svart på verdenskartet.',
+            'Nøkkeltallene under Henvisere teller ikke lenger den samme sesjonen flere ganger.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v154-security',
+      title: 'Sikkerhet',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Generelle sikkerhets- og avhengighetsoppdateringer for å holde Betterlytics stabilt og sikkert.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v154ChangelogModalNb: ChangelogEntryData = {
+  metadata: v154ChangelogEntryNb.metadata,
+  sections: [
+    {
+      id: 'v154-modal-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Bot-filteret fanger nå opp flere automatiserte besøk.',
+            'Ugyldige egenskaper på egendefinerte hendelser håndteres nå bedre.',
+            'Når en besøkende trekker tilbake samtykket til session replay, stopper opptaket nå med en gang, også i andre åpne faner.',
+            'Når du sletter et dashbord, blir adresser og egne domener for statussidene nå frigjort, slik at de kan brukes på nytt.',
+            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v154-modal-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Rettet et problem der land med besøkende av og til kunne vises i svart på verdenskartet.',
+            'Nøkkeltallene under Henvisere teller ikke lenger den samme sesjonen flere ganger.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v154-modal-security',
+      title: 'Sikkerhet',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Generelle sikkerhets- og avhengighetsoppdateringer for å holde Betterlytics stabilt og sikkert.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v153ChangelogEntryNb: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.5.3',
+    releasedAt: '2026-11-08',
+    title: 'Bedre overvåking og et finpusset kart',
+    summary:
+      'Sidemenyen viser nå når en oppetidsmonitor er nede, og oppetidsprosentene er mer nøyaktige og like overalt der du ser dem. Denne utgivelsen blokkerer også en bølge av henvisningsspam, finpusser geografikartet og retter en håndfull feil i overvåkingen og under Henvisere.',
+  },
+  sections: [
+    {
+      id: 'v153-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Menypunktet Overvåking i sidemenyen viser nå en rød prikk så lenge en av monitorene dine er nede.',
+            'Perioder der en monitor ikke ble sjekket, telles ikke lenger som oppetid eller nedetid.',
+            'Når du sletter en monitor, får du nå en advarsel hvis den brukes på en statusside.',
+            'Oppetidssjekker er nå mer pålitelige.',
+            'Bot-filteret blokkerer nå en bølge av henvisningsspam som dukket opp som falske besøk blant henvisningene dine.',
+            'Popup-vinduer og filtre på geografikartet skjules ikke lenger bak andre deler av siden.',
+            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v153-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Rettet et problem der oppetidsprosentene kunne variere litt fra sted til sted.',
+            'Besøkende fra Svalbard telles nå riktig med under Norge.',
+            'Varselinnstillingene for en monitor viser nå riktig hvem e-postvarslene sendes til.',
+            'Filtre på henvisningskilde viser nå riktig kategorinavn, for eksempel «AI» eller «Søk».',
+            'Rader merket «Ukjent» i tabellen under Henvisere viser ikke lenger sammenligningsverdien som hører til direkte trafikk.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v153ChangelogModalNb: ChangelogEntryData = {
+  metadata: v153ChangelogEntryNb.metadata,
+  sections: [
+    {
+      id: 'v153-modal-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'En rød prikk i sidemenyen viser når en monitor er nede.',
+            'Perioder der en monitor ikke ble sjekket, teller ikke lenger med i oppetiden.',
+            'Sletter du en monitor, får du en advarsel hvis den brukes på en statusside.',
+            'Mer pålitelige oppetidssjekker.',
+            'En bølge av henvisningsspam blir nå blokkert.',
+            'Popup-vinduer og filtre på geografikartet skjules ikke lenger.',
+            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v153-modal-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Oppetidsprosentene er nå like overalt.',
+            'Besøkende fra Svalbard telles riktig med under Norge.',
+            'Varselinnstillingene for monitorer viser riktig e-postmottaker.',
+            'Filtre på henvisningskilde viser riktig kategorinavn.',
+            'Ukjente henvisninger viser ikke lenger sammenligningsverdien for direkte trafikk.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v152ChangelogEntryNb: ChangelogEntryData = {
+  metadata: {
+    version: 'v1.5.2',
+    releasedAt: '2026-10-28',
+    title: 'AI-trafikk og registrering av raseriklikk',
+    summary:
+      'Besøk fra AI-assistenter som ChatGPT og Claude har nå sin egen trafikkategori, og session replay kan registrere raseriklikk, slik at du lettere finner frustrerte besøkende. Denne utgivelsen gir også smartere filterforslag, et nytt MCP-verktøy for sesjonsrelaterte måltall, tydeligere SSL-varsler og flere rettelser knyttet til tidssoner.',
+  },
+  sections: [
+    {
+      id: 'v152-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Besøk fra AI-assistenter som ChatGPT, Claude, Gemini, Perplexity og Copilot er nå flyttet til sin egen AI-kategori.',
+            'Session replay registrerer nå raseriklikk, altså når en besøkende klikker på samme sted igjen og igjen i rask rekkefølge.',
+            'Du kan nå skjule og vise merknader i oversiktsgrafen.',
+            'Statussider kan nå bruke en gjennomsiktig header som går i ett med siden.',
+            'Et nytt MCP-verktøy lar AI-assistenten din rapportere om fluktfrekvens, besøksvarighet, sider per sesjon og inngangs- og utgangssider, fordelt på enhet, geografi, henviser eller kampanje.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v152-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Filterforslag viser nå opptil 200 verdier, med de vanligste først.',
+            'Session replay lagrer ikke lenger spørrestrengen eller #-fragmentet i URL-ene til sidene.',
+            'Session replay tar nå opp mer pålitelig når besøkende raskt bytter mellom sider.',
+            'Avspilleren for session replay har fått et oppfrisket utseende, blant annet med ny markør og nye klikkanimasjoner.',
+            'Når en oppetidsmonitor feiler på grunn av et problem med SSL-sertifikatet, oppgir varslene og hendelsene nå nøyaktig hva som er galt.',
+            'Etter innlogging kommer du nå tilbake til siden du prøvde å åpne.',
+            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v152-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Grafer følger nå den valgte tidssonen din mer konsekvent.',
+            'Filtre behandler nå % og _ som vanlige tegn. Tidligere kunne de fungere som skjulte wildcards og gi treff på mer enn det du skrev inn. Bruk * som wildcard.',
+            'Feil fra console.error viser nå den faktiske meldingen med stack trace i stedet for {} når innsamling av konsollfeil er slått på.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const v152ChangelogModalNb: ChangelogEntryData = {
+  metadata: v152ChangelogEntryNb.metadata,
+  sections: [
+    {
+      id: 'v152-modal-new-features',
+      title: 'Nye funksjoner',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Besøk fra AI-assistenter har nå sin egen AI-kategori.',
+            'Session replay registrerer nå raseriklikk.',
+            'Vis eller skjul merknader i oversiktsgrafen.',
+            'Statussider kan bruke en gjennomsiktig header.',
+            'Nytt MCP-verktøy for sesjonsrelaterte måltall, som fluktfrekvens og besøksvarighet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v152-modal-improvements',
+      title: 'Forbedringer',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Filterforslag viser de vanligste verdiene først.',
+            'Session replay lagrer ikke lenger spørrestrenger eller fragmenter i URL-er.',
+            'Session replay tar opp mer pålitelig ved rask navigering mellom sider.',
+            'Oppfrisket utseende i avspilleren for session replay.',
+            'SSL-varsler oppgir nå nøyaktig hva som er galt med sertifikatet.',
+            'Etter innlogging kommer du tilbake til siden du prøvde å åpne.',
+            'Diverse forbedringer i brukervennlighet på tvers av dashbordet.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'v152-modal-fixes',
+      title: 'Rettelser',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Grafer følger den valgte tidssonen din mer konsekvent.',
+            'Filtre behandler % og _ som vanlige tegn.',
+            'Innsamlede konsollfeil viser den faktiske meldingen med stack trace.',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const v151ChangelogEntryNb: ChangelogEntryData = {
   metadata: {
     version: 'v1.5.1',
@@ -686,9 +1184,14 @@ const v144ChangelogEntryNb: ChangelogEntryData = {
   ],
 };
 
-export const latestChangelogModalNb = v151ChangelogModalNb;
+export const latestChangelogModalNb = v161ChangelogModalNb;
 
 export const changelogEntriesNb: readonly ChangelogEntryData[] = [
+  v161ChangelogEntryNb,
+  v160ChangelogEntryNb,
+  v154ChangelogEntryNb,
+  v153ChangelogEntryNb,
+  v152ChangelogEntryNb,
   v151ChangelogEntryNb,
   v150ChangelogEntryNb,
   v149ChangelogEntryNb,

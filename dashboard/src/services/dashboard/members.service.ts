@@ -11,7 +11,7 @@ import {
 } from '@/repositories/postgres/dashboard.repository';
 import { findUserById } from '@/repositories/postgres/user.repository';
 import { DashboardMember } from '@/entities/dashboard/invitation.entities';
-import { getRoleLevel } from '@/lib/permissions';
+import { getRoleLevel, hasPermission } from '@/lib/permissions';
 import { enqueueEmail } from '@/services/email/email.service';
 import { createUserRecipientKey } from '@/services/email/recipient-key.service';
 
@@ -66,7 +66,10 @@ export async function updateMemberRole(
     throw new Error('Requester cannot assign this role');
   }
 
-  return updateMemberRoleRepo(dashboardId, targetUserId, newRole);
+  // Capture links made before a demotion stop working, as on removal
+  return updateMemberRoleRepo(dashboardId, targetUserId, newRole, {
+    revokeHeatmapCaptureLinks: !hasPermission(newRole, 'canCaptureHeatmaps'),
+  });
 }
 
 export async function removeMemberFromDashboard(
@@ -93,7 +96,7 @@ export async function removeMemberFromDashboard(
     throw new Error('Admins cannot remove other admins');
   }
 
-  await removeMemberRepo(dashboardId, targetUserId);
+  await removeMemberRepo(dashboardId, targetUserId, requesterId);
   await sendMemberRemovedNotification(dashboardId, targetUserId);
 }
 
@@ -132,7 +135,7 @@ export async function leaveDashboard(dashboardId: string, userId: string): Promi
     throw new Error('Cannot leave dashboard as owner');
   }
 
-  await removeMemberRepo(dashboardId, userId);
+  await removeMemberRepo(dashboardId, userId, userId);
 }
 
 export async function isUserDashboardMember(userId: string): Promise<boolean> {

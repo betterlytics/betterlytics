@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const ipOrCidr = z.union([z.string().ip(), z.string().cidr()]);
+const ipOrCidr = z.union([z.ipv4(), z.ipv6(), z.cidrv4(), z.cidrv6()]);
 
 // better-auth drops zone ids and reads an IPv4-mapped range as IPv4, so accepting either would trust something else than written
 const isReadAsWritten = (entry: string) =>

@@ -8,6 +8,7 @@ import type { BAAnalyticsQuery } from '@/entities/analytics/analyticsQuery.entit
 import { getResolvedRanges } from '@/lib/ba-timerange';
 import { stableStringify } from '@/utils/stableStringify';
 import { formatDayKey, parseDayKey } from '@/utils/timezone';
+import type { TimeRangePresetValue } from '@/utils/timeRanges';
 import type { ReadonlyURLSearchParams } from 'next/navigation';
 
 export const TIME_RANGE_SEARCH_PARAMS = [
@@ -33,18 +34,40 @@ export const DASHBOARD_SWITCH_SEARCH_PARAMS = [
   'userJourney',
 ] as const satisfies readonly (keyof FilterQueryParams)[];
 
+// The range a dashboard opens on when neither the URL nor the user's preference picks one
+export const DEFAULT_INTERVAL: TimeRangePresetValue = '24h';
+
+/* The range a dashboard opens on when the URL has none. Share links ignore the viewer's own default. */
+export function resolveDefaultInterval(
+  isDemo: boolean,
+  userDefault: TimeRangePresetValue | null | undefined,
+): TimeRangePresetValue {
+  return isDemo ? DEFAULT_INTERVAL : (userDefault ?? DEFAULT_INTERVAL);
+}
+
 function getDefaultFilters(): FilterQueryParams {
   const granularity = 'hour';
 
   const now = new Date();
-  const range = getResolvedRanges('24h', 'previous', 'Etc/UTC', now, now, 'hour', undefined, undefined, 0, false);
+  const range = getResolvedRanges(
+    DEFAULT_INTERVAL,
+    'previous',
+    'Etc/UTC',
+    now,
+    now,
+    'hour',
+    undefined,
+    undefined,
+    0,
+    false,
+  );
 
   return {
     queryFilters: [],
     startDate: range.main.start,
     endDate: range.main.end,
     granularity,
-    interval: '24h',
+    interval: DEFAULT_INTERVAL,
     compare: 'previous',
     compareAlignWeekdays: false,
     userJourney: {
@@ -68,6 +91,11 @@ function filterVariable(key: string, value: unknown) {
   // Don't filter dates
   if (value instanceof Date) {
     return true;
+  }
+
+  // Always keep the range, so a shared link opens on it instead of the recipient's own default
+  if (key === 'interval') {
+    return value !== undefined && value !== null;
   }
 
   // Check if filters are required or if they already match the default filters
@@ -200,11 +228,17 @@ function enforceGranularityAndDuration(
   } as const;
 }
 
-function decode(params: FilterQuerySearchParams, timezone: string): BAAnalyticsQuery {
+/* `defaultInterval` applies only when the URL has no range, so it behaves exactly like `?interval=<default>`. */
+function decode(
+  params: FilterQuerySearchParams,
+  timezone: string,
+  defaultInterval: TimeRangePresetValue = DEFAULT_INTERVAL,
+): BAAnalyticsQuery {
   const defaultFilters = getDefaultFilters();
+  const paramsWithInterval = params.interval ? params : { ...params, interval: defaultInterval };
 
   /* A param that fails to decode falls back to its default instead of discarding the rest. */
-  const decodedEntries = Object.entries(params)
+  const decodedEntries = Object.entries(paramsWithInterval)
     .filter(([key]) => key in defaultFilters)
     .flatMap(([key, value]) => {
       try {
@@ -251,7 +285,11 @@ function decode(params: FilterQuerySearchParams, timezone: string): BAAnalyticsQ
   };
 }
 
-function parseFromSearchParams(searchParams: ReadonlyURLSearchParams, timezone: string): BAAnalyticsQuery {
+function parseFromSearchParams(
+  searchParams: ReadonlyURLSearchParams,
+  timezone: string,
+  defaultInterval?: TimeRangePresetValue,
+): BAAnalyticsQuery {
   const params: Partial<Record<string, string>> = {};
   for (const key of URL_SEARCH_PARAMS) {
     const value = searchParams.get(key);
@@ -259,7 +297,22 @@ function parseFromSearchParams(searchParams: ReadonlyURLSearchParams, timezone: 
       params[key] = value;
     }
   }
-  return decode(params, timezone);
+  return decode(params, timezone, defaultInterval);
+}
+
+/* The query string for these filters on top of the current address, or null when its filter params already match. */
+function resolveUrlUpdate(currentSearch: string, encodedFilters: string[][]) {
+  const current = new URLSearchParams(currentSearch);
+  const encoded = new Map(encodedFilters.map(([key, value]) => [key, value]));
+
+  if (URL_SEARCH_PARAMS.every((key) => current.get(key) === (encoded.get(key) ?? null))) return null;
+
+  const next = new URLSearchParams(current);
+  URL_SEARCH_PARAMS.forEach((key) => next.delete(key));
+  encodedFilters.forEach(([key, value]) => next.set(key, value));
+
+  // Filling in the range on an address that had none is not a navigation, so it adds no history entry
+  return { search: next.toString(), addsHistoryEntry: Boolean(current.get('interval')) };
 }
 
 export const BAFilterSearchParams = {
@@ -267,4 +320,5 @@ export const BAFilterSearchParams = {
   encode,
   decode,
   parseFromSearchParams,
+  resolveUrlUpdate,
 };

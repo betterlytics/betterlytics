@@ -14,10 +14,10 @@ import {
   Activity,
   AlertTriangle,
   Radio,
+  MousePointerClick,
 } from 'lucide-react';
 import {
   Sidebar,
-  SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
@@ -27,6 +27,7 @@ import {
   SidebarMenuItem,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
+import { SidebarContent } from '@/components/ui-extended/sidebar';
 import { CollapsibleSidebarGroup } from './CollapsibleSidebarGroup';
 import { CollapseSidebarButton } from './CollapseSidebarButton';
 import SettingsButton from '../SettingsButton';
@@ -40,8 +41,9 @@ import { DashboardDropdown } from './DashboardDropdown';
 
 import { getTranslations } from 'next-intl/server';
 import { ActiveUsersLabel } from './ActiveUsersLabel';
-import { Badge } from '../ui/badge';
 import { Dashboard } from '@/entities/dashboard/dashboard.entities';
+import { isFeatureEnabled } from '@/lib/feature-flags';
+import { SidebarAlertDot, SidebarAlertSummaryDot } from './SidebarAlertDot';
 
 const ICON_SIZE = 16;
 
@@ -57,6 +59,7 @@ type SidebarItem = {
   icon: ReactElement;
   hidden?: boolean;
   hideOnMobile?: boolean;
+  alert?: boolean;
 };
 
 export default async function BASidebar({ dashboardId, isDemo }: BASidebarProps) {
@@ -73,6 +76,8 @@ export default async function BASidebar({ dashboardId, isDemo }: BASidebarProps)
     : currentDashboardPromise.then((d) => ({ success: true, data: [d] }));
 
   const t = await getTranslations('dashboard.sidebar');
+
+  const showMonitorAlerts = !isDemo && isFeatureEnabled('enableUptimeMonitoring');
 
   const analyticsItems: SidebarItem[] = [
     { name: t('overview'), key: 'overview', href: '', icon: <LayoutDashboard size={ICON_SIZE} /> },
@@ -91,7 +96,6 @@ export default async function BASidebar({ dashboardId, isDemo }: BASidebarProps)
       key: 'campaigns',
       href: '/campaign',
       icon: <DollarSign size={ICON_SIZE} />,
-      hidden: isDemo,
     },
   ];
 
@@ -106,6 +110,13 @@ export default async function BASidebar({ dashboardId, isDemo }: BASidebarProps)
       icon: <Video size={ICON_SIZE} />,
       hideOnMobile: true,
     },
+    {
+      name: t('heatmaps'),
+      key: 'heatmaps',
+      href: '/heatmaps',
+      icon: <MousePointerClick size={ICON_SIZE} />,
+      hidden: isDemo,
+    },
   ];
 
   const observabilityItems: SidebarItem[] = [
@@ -116,6 +127,7 @@ export default async function BASidebar({ dashboardId, isDemo }: BASidebarProps)
       key: 'monitoring',
       href: '/monitoring',
       icon: <Activity size={ICON_SIZE} />,
+      alert: showMonitorAlerts,
     },
     {
       name: t('statusPages'),
@@ -143,7 +155,7 @@ export default async function BASidebar({ dashboardId, isDemo }: BASidebarProps)
       <SidebarSeparator className='mx-0' />
 
       <SidebarContent className='bg-sidebar overflow-x-hidden'>
-        <SidebarGroup>
+        <SidebarGroup className='pb-0 group-data-[collapsible=icon]:pb-2'>
           <SidebarGroupContent>
             <Suspense fallback={null}>
               <ActiveUsersLabel />
@@ -195,7 +207,11 @@ export default async function BASidebar({ dashboardId, isDemo }: BASidebarProps)
 
         <SidebarSeparator className='mx-0 hidden group-data-[collapsible=icon]:block' />
 
-        <CollapsibleSidebarGroup label={t('categories.observability')} storageKey='sidebar-observability'>
+        <CollapsibleSidebarGroup
+          label={t('categories.observability')}
+          storageKey='sidebar-observability'
+          foldedIndicator={showMonitorAlerts && <SidebarAlertSummaryDot />}
+        >
           <SidebarMenu>
             {observabilityItems
               .filter((item) => !item.hidden)
@@ -208,11 +224,14 @@ export default async function BASidebar({ dashboardId, isDemo }: BASidebarProps)
                       className='flex items-center justify-between'
                     >
                       <div className='flex items-center gap-2'>
-                        <span className='dark:text-muted-foreground/90'>{item.icon}</span>
+                        <span className='dark:text-muted-foreground/90 relative'>
+                          {item.icon}
+                          {item.alert && <SidebarAlertDot placement='icon' />}
+                        </span>
                         <span>{item.name}</span>
                       </div>
 
-                      {['statusPages'].includes(item.key) && <Badge variant='outline'>Beta</Badge>}
+                      {item.alert && <SidebarAlertDot placement='end' />}
                     </FilterPreservingLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

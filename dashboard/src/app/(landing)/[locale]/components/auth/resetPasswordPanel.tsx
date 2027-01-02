@@ -51,7 +51,7 @@ export function ResetPasswordPanel({ token, email }: { token: string; email: str
     if (!confirm) return fail(tFields('errors.confirmRequired'), 'confirm');
     const parsed = ResetPasswordSchema.safeParse({ token, newPassword: password, confirmPassword: confirm });
     if (!parsed.success) {
-      const field = parsed.error.errors[0]?.path[0];
+      const field = parsed.error.issues[0]?.path[0];
       if (field === 'token') fail(t('errors.invalidToken'));
       else if (field === 'confirmPassword') fail(tFields('errors.passwordsDoNotMatch'), 'confirm');
       else fail(tFields('errors.weakPassword'), 'password');
