@@ -48,7 +48,11 @@ export function LiveIndicator({
   const colors = colorClasses[color];
 
   return (
-    <div className={cn('relative', positionClassName, sizeClassName, className)} aria-hidden='true'>
+    <div
+      className={cn('relative', positionClassName, sizeClassName, className)}
+      aria-hidden='true'
+      data-idle-hold=''
+    >
       <div
         className={cn(
           'absolute inset-0 rounded-full shadow-lg',

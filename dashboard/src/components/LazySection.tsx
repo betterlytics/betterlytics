@@ -19,5 +19,9 @@ export function LazySection({ children, fallback }: LazySectionProps) {
     }
   }, [inView, hasBeenVisible]);
 
-  return <div ref={ref}>{hasBeenVisible ? children : fallback}</div>;
+  return (
+    <div ref={ref} data-idle-hold={hasBeenVisible ? undefined : ''}>
+      {hasBeenVisible ? children : fallback}
+    </div>
+  );
 }

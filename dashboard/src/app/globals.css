@@ -381,6 +381,12 @@
   }
 }
 
+/* The landing sets data-embed-idle on its veiled demo embed, where any running animation costs a frame per refresh */
+[data-embed-idle] [data-idle-hold],
+[data-embed-idle] [data-idle-hold] * {
+  animation: none;
+}
+
 /* Allow chart tooltips/annotations to extend beyond the SVG bounds */
 .recharts-wrapper svg {
   overflow: visible !important;

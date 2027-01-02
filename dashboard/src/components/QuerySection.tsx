@@ -38,7 +38,12 @@ export function QuerySection<T>(props: QuerySectionProps<T>) {
       <QuerySectionContext.Provider value={{ loading: Boolean(loadContext && refetching) }}>
         {content}
       </QuerySectionContext.Provider>
-      <div className={cn('transition-opacity duration-200', hasData && 'pointer-events-none opacity-0')}>
+      <div
+        className={cn(
+          'transition-opacity duration-200',
+          hasData && 'pointer-events-none opacity-0 **:[animation-play-state:paused]!',
+        )}
+      >
         {fallback}
       </div>
     </div>

@@ -358,7 +358,12 @@ export function ErrorTable({ errorGroups, initialVolumeMap, dashboardId, loading
           const isRecent = Date.now() - lastSeenDate.getTime() < RECENT_THRESHOLD_MS;
           return (
             <div className='flex items-center gap-1.5'>
-              {isRecent && <span className='bg-destructive h-1.5 w-1.5 shrink-0 animate-pulse rounded-full' />}
+              {isRecent && (
+                <span
+                  className='bg-destructive h-1.5 w-1.5 shrink-0 animate-pulse rounded-full'
+                  data-idle-hold=''
+                />
+              )}
               {t('table.ago', { time: formatElapsedTime(lastSeenDate) })}
             </div>
           );

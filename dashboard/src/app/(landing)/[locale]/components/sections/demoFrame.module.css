@@ -8,18 +8,14 @@
     z-index: 4;
     background: radial-gradient(
       70% 70% at 50% 46%,
-      --alpha(var(--color-canvas) / 44%),
-      --alpha(var(--color-canvas) / 78%)
+      --alpha(var(--color-canvas) / 52%),
+      --alpha(var(--color-canvas) / 82%)
     );
-    -webkit-backdrop-filter: blur(1.5px);
-    backdrop-filter: blur(1.5px);
     /* no fill mode: a held end state would override the :disabled opacity */
     animation: enter 0.45s var(--ease-out-expo);
     transition:
       opacity 0.28s var(--ease-out-expo),
-      background 0.3s var(--ease-out-expo),
-      -webkit-backdrop-filter 0.3s var(--ease-out-expo),
-      backdrop-filter 0.3s var(--ease-out-expo);
+      background 0.3s var(--ease-out-expo);
   }
   .scrim:hover,
   .scrim:focus-visible {
@@ -28,8 +24,6 @@
       --alpha(var(--color-canvas) / 28%),
       --alpha(var(--color-canvas) / 60%)
     );
-    -webkit-backdrop-filter: blur(0);
-    backdrop-filter: blur(0);
   }
   /* disabled rather than unmounted, so it fades out with the window edge and leaves the tab order */
   .scrim:disabled {

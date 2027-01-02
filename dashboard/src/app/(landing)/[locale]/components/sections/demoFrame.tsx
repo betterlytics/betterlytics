@@ -47,6 +47,10 @@ function whenPageSettles(start: () => void) {
   };
 }
 
+function setEmbedIdle(iframe: HTMLIFrameElement | null, idle: boolean) {
+  iframe?.contentDocument?.documentElement?.toggleAttribute('data-embed-idle', idle);
+}
+
 /** Click-to-activate: the scrim stops the iframe swallowing page scroll. */
 export function DemoFrame({ src, href = '/demo' }: { src: string; href?: string }) {
   const t = useTranslations('landing.demo');
@@ -84,6 +88,8 @@ export function DemoFrame({ src, href = '/demo' }: { src: string; href?: string 
     if (onScreen && !loaded && loaderSeenAt.current === null) loaderSeenAt.current = performance.now();
   }, [onScreen, loaded]);
   useEffect(() => () => window.clearTimeout(revealTimer.current), []);
+  // veiled, the embed holds its endless animations: each one makes this page render every frame
+  useEffect(() => setEmbedIdle(frame.current, !active), [active]);
 
   return (
     <div
@@ -129,7 +135,10 @@ export function DemoFrame({ src, href = '/demo' }: { src: string; href?: string 
           sandbox='allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'
           referrerPolicy='no-referrer'
           tabIndex={armed ? -1 : undefined}
-          onLoad={reveal}
+          onLoad={(event) => {
+            setEmbedIdle(event.currentTarget, !active);
+            reveal();
+          }}
         />
       )}
       {loaded && (
