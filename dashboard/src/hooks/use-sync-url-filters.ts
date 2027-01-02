@@ -10,6 +10,11 @@ import type { TimeRangePresetValue } from '@/utils/timeRanges';
 export function useSyncURLFilters(defaultInterval: TimeRangePresetValue) {
   const searchParams = useSearchParams();
   const applyingFromUrlRef = useRef<boolean>(false);
+  // Other params change through replaceState too and must not re-apply the filters
+  const filterParams = useMemo(
+    () => URL_SEARCH_PARAMS.map((param) => searchParams?.get(param) ?? '').join('\0'),
+    [searchParams],
+  );
 
   const { queryFilters, setQueryFilters } = useQueryFiltersContext();
   const {
@@ -91,7 +96,7 @@ export function useSyncURLFilters(defaultInterval: TimeRangePresetValue) {
     } finally {
       applyingFromUrlRef.current = false;
     }
-  }, [searchParams]);
+  }, [filterParams]);
 
   // State -> URL
   useEffect(() => {

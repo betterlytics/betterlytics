@@ -76,6 +76,11 @@ export default function MapPopupAutoPan({ L }: MapPopupAutoPanProps) {
       if (openPopup) makeRoom(openPopup, true);
     };
 
+    // An overlay sliding in is measured off its resting place, so the room is taken again once it lands
+    const onOverlaySettled = ({ target }: AnimationEvent) => {
+      if (openPopup && target instanceof HTMLElement && target.matches('[data-map-overlay]')) makeRoom(openPopup);
+    };
+
     const restoreBounds = () => {
       if (disposed || openPopup || !restBounds) return;
       map.setMaxBounds(restBounds);
@@ -101,7 +106,9 @@ export default function MapPopupAutoPan({ L }: MapPopupAutoPanProps) {
     map.on('popupclose', onClose);
     map.on('zoomend', onZoomEnd);
     map.on('unload', dispose);
+    document.addEventListener('animationend', onOverlaySettled);
     return () => {
+      document.removeEventListener('animationend', onOverlaySettled);
       map.off('popupopen', onOpen);
       map.off('popupclose', onClose);
       map.off('zoomend', onZoomEnd);
